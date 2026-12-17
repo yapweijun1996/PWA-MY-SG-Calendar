@@ -198,8 +198,19 @@ was NOT re-measured, so its figure is expected, not shown, to fall proportionall
 (desktop 0.40 ms), without lunar or holidays. So on a phone the Rust path computes these
 calendars about 50 times faster, mostly because the TypeScript allocates `Date` objects
 per day. That could be reduced in TypeScript, and both paths are far below the 10 ms
-budget, so speed alone is a weak reason to switch; the worker round trip on a phone was
-not measured. PASS: `npm run check:app` (101 tests; the real-module tests skip
+budget, so speed alone is a weak reason to switch; the worker round trip on the phone is below.
+
+**Phone browser measurement (2026-12-17, same phone, Chrome 159 for Android, production
+build with the real service worker, over a temporary HTTPS tunnel, online).** A temporary
+lab page (not committed) created the worker and adapter and ran 300 month requests of 42
+days: adapter startup 70.3 ms, round trip P50 2.1 ms, P95 3.3 ms, max 8.6 ms (desktop
+Chrome: P95 1.0 ms). The checks 2027-02-06 = lunar 1/1 and Saka 1948-11-17, and
+2028-06-23 = leap month 5, all passed in the browser. A first run reported `fetch-failed`
+because the lab page passed a relative URL that the worker resolved under `/assets/`;
+the adapter correctly returned `unavailable` instead of dates. Any future wiring must pass
+an absolute URL. The same session also exercised the real update flow on the phone: the
+old worker showed the new-version prompt and `Update now` activated the new one. NOT
+RUN: offline reload of the worker on the phone, installed-PWA mode, Safari/iPhone. PASS: `npm run check:app` (101 tests; the real-module tests skip
 when the wasm file is absent), 20 Chrome journeys and `npm run test:pwa`. NOT RUN: the
 worker itself running offline (the adapter is not in the production bundle yet), any
 browser on the phone (no route from the phone to this PC, and publishing a preview was
