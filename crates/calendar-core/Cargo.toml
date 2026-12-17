@@ -1,0 +1,9 @@
+[package]
+name = "calendar-core"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Experimental pure-Rust calendar computation core (not wired into the app)"
+
+[dependencies]

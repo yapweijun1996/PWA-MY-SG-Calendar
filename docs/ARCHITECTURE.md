@@ -104,9 +104,10 @@ to this app even when other applications share the origin.
 
 ## Proposed: Rust calendar engine (not implemented)
 
-Status: PROPOSED by the owner, 2026-12-17. No Rust, WASM or worker code exists. Paths
-below are proposed until created. This section does not change the implemented
-boundaries above.
+Status: PROPOSED by the owner, 2026-12-17. An experimental, unwired `calendar-core`
+crate now exists at `crates/calendar-core/` (civil date and Chinese lunar only). No
+WASM crate, worker or app integration exists; those paths remain proposed. This
+section does not change the implemented boundaries above.
 
 **Principle:** Rust owns computation; TypeScript owns browser integration (React,
 IndexedDB, service worker, fetch, notifications, localized formatting).
@@ -140,6 +141,21 @@ fixture, property-based, differential (Rust vs TypeScript), WASM contract, brows
 offline, N-to-N+1 update, device. The update test must prove JS glue and `.wasm` never
 mix versions after a worker update. Batch a month into one worker message. Do not use
 multithreading or SharedArrayBuffer.
+
+**Experiment results (2026-12-17, Rust 1.100.1, desktop).** `calendar-core` derives
+Chinese lunar dates from Meeus new-moon and solar-longitude formulas in Beijing time.
+`cargo test` PASS: all 730 days of the pinned HKO pack match (including 2027-02-06 as
+lunar 1/1); the leap months 2020 (4), 2023 (2), 2025 (6), 2028 (5), 2031 (3), 2033
+(11) and 2036 (6) match the expected list (from general knowledge, not yet checked
+against an independent published source). Supported years are 2006-2049 only.
+Each day carries an `uncertain` flag, set when a plausible error (solar terms +/-20
+min, new moons +/-3 min) changes the result. Over 2006-2049 one 30-day month is
+flagged (from 2018-11-07, new moon within a minute of Beijing midnight); no result
+changes from a solar-term shift. The flag is bounded by those assumed error sizes, not
+proven. Before any 2028+ output is shown to users, flagged days need an independent
+source and unflagged days still need an independent check beyond HKO and the leap list.
+Browser Intl differs from this result on three 30-day months (2018-11-07, 2027-02-06,
+2030-02-02); only the 2027 case has an authoritative reference (HKO).
 
 **Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
 current "no entitlement calculator or substitute-holiday engine" scope; must use the

@@ -317,6 +317,11 @@ architecture and PWA/platform requirements remain in scope.
   days (2027-02-06 to 2027-03-07; Intl placed lunar 1/1 on 2027-02-07).
   Dependencies: T02, T03; HKO publication of the new year. Third-party library or
   custom/WASM engine only after a real wider-range need and independent fixtures.
+  Experiment, 2026-12-17: `crates/calendar-core` (Rust, unwired) reproduces all 730
+  HKO days and the expected 2020-2036 leap months under `cargo test`, with a per-day
+  `uncertain` flag. Remaining before any 2028+ use: independent source for the leap
+  list and for flagged days, a higher-precision solar longitude or independent check
+  for near-midnight terms, and an owner decision to adopt computed dates.
   Acceptance: new pack pinned with SHA-256, boundary fixtures checked, dates outside
   coverage still show unavailable.
 
