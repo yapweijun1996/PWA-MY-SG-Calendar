@@ -3,6 +3,7 @@
 //! Status: PROPOSED/EXPERIMENTAL (see docs/ARCHITECTURE.md). Not used by the app.
 //! The TypeScript domain in `app/src/domain/` remains the shipped implementation.
 
+pub mod astro;
 pub mod chinese;
 pub mod civil;
 pub mod hijri;

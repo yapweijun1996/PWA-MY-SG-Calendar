@@ -186,6 +186,15 @@ Measured in desktop Chrome against the Vite dev server (unminified, headless): w
 start including fetch, compile and table build 219 ms; 42-day batch round trip P50 0.5 ms,
 P95 1.0 ms, which already includes messaging overhead.
 
+**Solar terms and moon phases experiment (2026-12-17, requirement R07, not wired).** The Rust
+core gained an `astro` module: all 24 solar terms and four moon phases for 1900-2100 as
+Beijing-date civil dates with an `uncertain` flag, using Meeus algorithms and Espenak-Meeus
+delta-T. Against five sample years the results match HKO and USNO as recorded in the PRD and
+TESTING; lunar parity with the HKO tables is unchanged (3848 fixture rows, 0 mismatches). The
+WASM module grew from 43,841 to 46,176 bytes (20,777 gzip) because of the extra phase terms;
+the new functions are not exported through the C ABI yet. Delta-T values after 2005 are
+predictions, so far-future results carry more time error than the 3-minute margin assumes.
+
 **Phone measurement (2026-12-17, Android001 Sony SOG02, Android 12, aarch64; Node v26.15
 in Termux, so a CPU proxy, NOT a browser or installed PWA).** The same module (SHA-256
 checked) and spot checks passed on the phone. Compile 5.6 ms, instantiate 0.5 ms, one-off

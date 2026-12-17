@@ -101,6 +101,12 @@ reuse or reviewed yet):
   in UTC+8, so a phase close to midnight needs the existing uncertainty flag. The HKO moon-phase
   page states its data comes from the UK HM Nautical Almanac Office and the USNO.
 
+Measured with an experimental Rust implementation (not in the app), against samples for
+1901, 1950, 2000, 2026 and 2100: 119 of 120 solar term dates equal the HKO PDF dates, and
+the one difference (1950-04-21 computed, 20 April in HKO) is flagged uncertain; all 246
+comparable moon phases are within 1.87 minutes of the USNO times. Five sample years do not
+verify every year in the range.
+
 Still open: confirm the reuse terms for both sources, decide whether the HKO PDFs are an
 acceptable machine-read reference (or only a spot-check reference for a computed result), and
 check Rust results against the sample years. R07 may be verified only for years a reviewed

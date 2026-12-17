@@ -113,22 +113,53 @@ fn sin_deg(d: f64) -> f64 {
     (d * PI / 180.0).sin()
 }
 
-/// Delta-T in seconds, NASA polynomial for 2005-2050 (prediction; error is far below the
-/// uncertainty margins used here).
-fn delta_t_seconds(year: i32) -> f64 {
-    let t = f64::from(year) - 2000.0;
-    62.92 + 0.32217 * t + 0.005589 * t * t
+/// Delta-T in seconds, Espenak and Meeus piecewise polynomials for 1900-2150. The 2005-2050
+/// branch is the polynomial used before, so lunar results for 2006-2049 are unchanged. Values
+/// after 2005 are predictions; their error stays below the uncertainty margins used here.
+pub(crate) fn delta_t_seconds(year: i32) -> f64 {
+    let y = f64::from(year);
+    if year < 1920 {
+        let t = y - 1900.0;
+        -2.79 + 1.494_119 * t - 0.059_893_9 * t * t + 0.006_196_6 * t.powi(3)
+            - 0.000_197 * t.powi(4)
+    } else if year < 1941 {
+        let t = y - 1920.0;
+        21.20 + 0.844_93 * t - 0.076_100 * t * t + 0.002_093_6 * t.powi(3)
+    } else if year < 1961 {
+        let t = y - 1950.0;
+        29.07 + 0.407 * t - t * t / 233.0 + t.powi(3) / 2547.0
+    } else if year < 1986 {
+        let t = y - 1975.0;
+        45.45 + 1.067 * t - t * t / 260.0 - t.powi(3) / 718.0
+    } else if year < 2005 {
+        let t = y - 2000.0;
+        63.86 + 0.3345 * t - 0.060_374 * t * t
+            + 0.001_727_5 * t.powi(3)
+            + 0.000_651_814 * t.powi(4)
+            + 0.000_023_735_99 * t.powi(5)
+    } else if year < 2050 {
+        let t = y - 2000.0;
+        62.92 + 0.32217 * t + 0.005589 * t * t
+    } else {
+        -20.0 + 32.0 * ((y - 1820.0) / 100.0).powi(2) - 0.5628 * (2150.0 - y)
+    }
 }
 
-fn local_jd(jde: f64, year: i32) -> f64 {
+pub(crate) fn local_jd(jde: f64, year: i32) -> f64 {
     jde - delta_t_seconds(year) / 86_400.0 + 0.5 + 8.0 / 24.0
 }
 
-fn local_day(jde: f64, year: i32) -> i64 {
+pub(crate) fn local_day(jde: f64, year: i32) -> i64 {
     local_jd(jde, year).floor() as i64
 }
 
 fn new_moon_jde(k: f64) -> f64 {
+    phase_jde(k)
+}
+
+/// Meeus chapter 49: instant (JDE) of a mean lunation phase. `k` is an integer for new moon and
+/// gains 0.25, 0.5, 0.75 for first quarter, full moon and last quarter.
+pub(crate) fn phase_jde(k: f64) -> f64 {
     let t = k / 1236.85;
     let jde = 2_451_550.097_66 + 29.530_588_861 * k + 0.000_154_37 * t * t
         - 0.000_000_150 * t.powi(3)
@@ -145,7 +176,7 @@ fn new_moon_jde(k: f64) -> f64 {
     );
     let om = norm(124.7746 - 1.563_755_88 * k + 0.002_067_2 * t * t + 0.000_002_15 * t.powi(3));
     let s = sin_deg;
-    let mut c = -0.40720 * s(mp)
+    let new_c = -0.40720 * s(mp)
         + 0.17241 * e * s(m)
         + 0.01608 * s(2.0 * mp)
         + 0.01039 * s(2.0 * f)
@@ -170,6 +201,67 @@ fn new_moon_jde(k: f64) -> f64 {
         - 0.00002 * s(mp - m - 2.0 * f)
         - 0.00002 * s(3.0 * mp + m)
         + 0.00002 * s(4.0 * mp);
+    let quarter_c = -0.62801 * s(mp) + 0.17172 * e * s(m) - 0.01183 * e * s(mp + m)
+        + 0.00862 * s(2.0 * mp)
+        + 0.00804 * s(2.0 * f)
+        + 0.00454 * e * s(mp - m)
+        + 0.00204 * e * e * s(2.0 * m)
+        - 0.00180 * s(mp - 2.0 * f)
+        - 0.00070 * s(mp + 2.0 * f)
+        - 0.00040 * s(3.0 * mp)
+        - 0.00034 * e * s(2.0 * mp - m)
+        + 0.00032 * e * s(m + 2.0 * f)
+        + 0.00032 * e * s(m - 2.0 * f)
+        - 0.00028 * e * e * s(mp + 2.0 * m)
+        + 0.00027 * e * s(2.0 * mp + m)
+        - 0.00017 * s(om)
+        - 0.00005 * s(mp - m - 2.0 * f)
+        + 0.00004 * s(2.0 * mp + 2.0 * f)
+        - 0.00004 * s(mp + m + 2.0 * f)
+        + 0.00004 * s(mp - 2.0 * m)
+        + 0.00003 * s(mp + m - 2.0 * f)
+        + 0.00003 * s(3.0 * m)
+        + 0.00002 * s(2.0 * mp - 2.0 * f)
+        + 0.00002 * s(mp - m + 2.0 * f)
+        - 0.00002 * s(3.0 * mp + m);
+    let quarter_w = 0.00306 - 0.00038 * e * (m * PI / 180.0).cos()
+        + 0.00026 * (mp * PI / 180.0).cos()
+        - 0.00002 * ((mp - m) * PI / 180.0).cos()
+        + 0.00002 * ((mp + m) * PI / 180.0).cos()
+        + 0.00002 * (2.0 * f * PI / 180.0).cos();
+    let full_c = -0.40614 * s(mp)
+        + 0.17302 * e * s(m)
+        + 0.01614 * s(2.0 * mp)
+        + 0.01043 * s(2.0 * f)
+        + 0.00734 * e * s(mp - m)
+        - 0.00515 * e * s(mp + m)
+        + 0.00209 * e * e * s(2.0 * m)
+        - 0.00111 * s(mp - 2.0 * f)
+        - 0.00057 * s(mp + 2.0 * f)
+        + 0.00056 * e * s(2.0 * mp + m)
+        - 0.00042 * s(3.0 * mp)
+        + 0.00042 * e * s(m + 2.0 * f)
+        + 0.00038 * e * s(m - 2.0 * f)
+        - 0.00024 * e * s(2.0 * mp - m)
+        - 0.00017 * s(om)
+        - 0.00007 * s(mp + 2.0 * m)
+        + 0.00004 * s(2.0 * mp - 2.0 * f)
+        + 0.00004 * s(3.0 * m)
+        + 0.00003 * s(mp + m - 2.0 * f)
+        + 0.00003 * s(2.0 * mp + 2.0 * f)
+        - 0.00003 * s(mp + m + 2.0 * f)
+        + 0.00003 * s(mp - m + 2.0 * f)
+        - 0.00002 * s(mp - m - 2.0 * f)
+        - 0.00002 * s(3.0 * mp + m)
+        + 0.00002 * s(4.0 * mp);
+    // Phase index: 0 new moon, 1 first quarter, 2 full moon, 3 last quarter.
+    let phase = ((k - k.floor()) * 4.0).round() as i64 % 4;
+    let mut c = match phase {
+        0 => new_c,
+        1 => quarter_c + quarter_w,
+        2 => full_c,
+        _ => quarter_c - quarter_w,
+    };
     let planetary = [
         (299.77 + 0.107_408 * k - 0.009_173 * t * t, 0.000_325),
         (251.88 + 0.016_321 * k, 0.000_165),
@@ -192,7 +284,7 @@ fn new_moon_jde(k: f64) -> f64 {
     jde + c
 }
 
-fn sun_longitude(jde: f64) -> f64 {
+pub(crate) fn sun_longitude(jde: f64) -> f64 {
     let t = (jde - 2_451_545.0) / 36_525.0;
     let l0 = 280.466_46 + 36_000.769_83 * t + 0.000_303_2 * t * t;
     let m = 357.529_11 + 35_999.050_29 * t - 0.000_153_7 * t * t;
