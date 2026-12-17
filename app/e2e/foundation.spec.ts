@@ -158,3 +158,50 @@ test('calculated Hijri never creates or moves an official holiday',async({page})
   await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-10-2');
   await expect(page.locator('[data-event-id="sg-hari-raya-puasa-2026-03-21"]')).toBeVisible();
 });
+
+// A pack stored by an earlier release (2026-2027, 730 days) must keep working, then upgrade.
+import { readFileSync } from 'node:fs';
+const oldPack = JSON.parse(readFileSync(new URL('../../tests/fixtures/chinese-pack-2026-2027.json', import.meta.url), 'utf8'));
+test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+  // Simulate a device that still holds the previous release's pack.
+  await page.evaluate(pack=>new Promise<void>((resolve,reject)=>{
+    const open=indexedDB.open('my-sg-calendar',1);
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result;const tx=db.transaction('state','readwrite');const store=tx.objectStore('state');
+      store.delete('previous-chinese');store.put(pack,'active-chinese');
+      tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);
+    };
+  }),oldPack);
+  await page.route('**/data/manifest.json',route=>route.continue()); // keep network refresh available
+  await page.reload();
+  await expect(page.locator('.version').filter({hasText:oldPack.version})).toBeVisible();
+  // Old pack still answers 2027 and does not invent 2028.
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByLabel('Go to date').fill('2027-02-06');
+  await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
+  await page.getByLabel('Go to date').fill('2028-06-23');
+  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await expect(page.getByText('Lunar information is unavailable for this date.',{exact:true})).toBeVisible();
+  // Refresh downloads the new verified pack; 2028 and its leap month become available.
+  await page.getByRole('button',{name:'Download / refresh data'}).click();
+  await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
+  await expect(page.locator('.lunar-detail')).toContainText('Month 5');
+  await expect(page.locator('.lunar-detail')).toContainText('Leap');
+  // The prior pack is kept as a validated recovery copy, and survives a reload.
+  const stored=await page.evaluate(()=>new Promise<{active:string;previous:string}>((resolve,reject)=>{
+    const open=indexedDB.open('my-sg-calendar',1);
+    open.onerror=()=>reject(open.error);
+    open.onsuccess=()=>{
+      const db=open.result;const store=db.transaction('state','readonly').objectStore('state');
+      const a=store.get('active-chinese'),p=store.get('previous-chinese');
+      setTimeout(()=>{db.close();resolve({active:a.result?.version,previous:p.result?.version});},50);
+    };
+  }));
+  expect(stored.active).toMatch(/^hko-2026-2028-/);
+  expect(stored.previous).toBe(oldPack.version);
+  await page.reload();
+  await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
+});
