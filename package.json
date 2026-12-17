@@ -10,6 +10,7 @@
   "scripts": {
     "build": "node scripts/build-site.mjs",
     "data:build": "node scripts/build-calendar-data.mjs && node scripts/build-holiday-data.mjs",
+    "wasm:build": "node scripts/build-wasm.mjs",
     "icons:build": "node scripts/build-icons.mjs",
     "licenses:build": "node scripts/build-notices.mjs",
     "test:pwa": "node scripts/test-pwa.mjs",

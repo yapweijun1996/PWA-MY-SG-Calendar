@@ -105,8 +105,9 @@ to this app even when other applications share the origin.
 ## Proposed: Rust calendar engine (not implemented)
 
 Status: PROPOSED by the owner, 2026-12-17. Experimental, unwired `calendar-core` and
-`calendar-wasm` crates exist under `crates/`. No worker, TypeScript adapter or app
-integration exists; those paths remain proposed. This
+`calendar-wasm` crates exist under `crates/`, with a worker, loader and adapter in
+`app/src/workers/` and `app/src/wasm/`. Nothing in the UI calls them; the TypeScript
+domain is still what the app uses. This
 section does not change the implemented boundaries above.
 
 **Principle:** Rust owns computation; TypeScript owns browser integration (React,
@@ -171,10 +172,23 @@ plain C ABI (no wasm-bindgen): 42,484 bytes raw, 19,215 gzip, 16,663 brotli (tar
 42-day batch of lunar + Saka + Hijri took P95 0.013 ms. All 3,848 fixture rows (730
 HKO days and the 3,118-row Saka/Hijri fixture) match through the WASM boundary. This
 excludes holiday lookup, the worker round trip, real browsers and phones (NOT RUN),
-so it is not a like-for-like comparison with the TypeScript figure above. Not yet
-done: worker, TypeScript adapter, Vite/Workbox handling of `.wasm`, N-to-N+1 update
-test, and a production binding with typed errors and versioning (`abi_version` is a
-placeholder).
+so it is not a like-for-like comparison with the TypeScript figure above.
+
+**Worker and adapter (2026-12-17).** `app/src/wasm/engine.ts` loads the module and checks
+`abi_version`; `calendar.worker.ts` hosts it; `calendar-adapter.ts` returns
+`status: 'ready'` or `status: 'unavailable'` with a reason (ABI mismatch, fetch/compile
+failure, timeout, worker crash), so a caller keeps using the TypeScript domain instead of
+showing guessed dates. `npm run wasm:build` writes `app/public/wasm/calendar_wasm.wasm`
+(git-ignored); the Workbox glob now includes `.wasm`, adding one precache entry (+41 KiB).
+Measured in desktop Chrome against the Vite dev server (unminified, headless): worker
+start including fetch, compile and table build 219 ms; 42-day batch round trip P50 0.5 ms,
+P95 1.0 ms. That is no faster than the TypeScript path, confirming that the reason to
+adopt Rust is not speed. PASS: `npm run check:app` (101 tests; the real-module tests skip
+when the wasm file is absent), 20 Chrome journeys and `npm run test:pwa`. NOT RUN: the
+worker inside the installed/offline service-worker flow, an N-to-N+1 update proving JS
+and `.wasm` never mix (expected, not shown: both are revisioned in one precache
+manifest), Safari/Android/iPhone, and a production binding with typed errors and
+versioning (`abi_version` is a placeholder).
 
 **Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
 current "no entitlement calculator or substitute-holiday engine" scope; must use the

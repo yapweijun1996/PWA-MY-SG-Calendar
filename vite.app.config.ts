@@ -27,7 +27,7 @@ export default defineConfig({
       ],
     },
     injectManifest: {
-      globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,txt}'],
+      globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,txt,wasm}'],
       globIgnores: ['data/**'],
     },
   })],

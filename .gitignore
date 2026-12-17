@@ -6,3 +6,4 @@ test-results/
 playwright-report/
 .site-preview/
 target/
+app/public/wasm/

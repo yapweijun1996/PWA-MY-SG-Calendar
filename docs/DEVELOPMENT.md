@@ -17,7 +17,8 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run test:app` | Domain, pack, IndexedDB integration and entry tests |
 | `npm run check:app` | Typecheck, lint and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests (needs Rust; not part of the app build or CI) |
-| `cargo build --release --target wasm32-unknown-unknown -p calendar-wasm` then `node crates/calendar-wasm/bench.mjs` | Experimental WASM build and Node measurement/correctness check (needs the wasm32 target) |
+| `npm run wasm:build` | Experimental: builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target; the app builds without it) |
+| `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
 | `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
