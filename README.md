@@ -41,7 +41,7 @@ proven through the acceptance matrix, not inferred from using web technology.
 | Calendar logic | Testable JavaScript/TypeScript adapters |
 | Offline storage | IndexedDB |
 | Static hosting | GitHub Pages preview under `/PWA-MY-SG-Calendar/calendar/` |
-| Optional future work | Rust/WASM astronomy; PostgreSQL-backed services |
+| Optional future work | Rust/WASM astronomy (experimental, not shipped; see ARCHITECTURE); PostgreSQL-backed services |
 
 Dependencies are pinned in `package.json` and `package-lock.json`.
 The GitHub Pages workflow publishes the documentation site and calendar preview.

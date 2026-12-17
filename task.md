@@ -310,8 +310,12 @@ architecture and PWA/platform requirements remain in scope.
   or move an official holiday. Do not claim MUIS/JAKIM confirmation.
 
 - [ ] **T22 - Extend Chinese lunar coverage beyond 2027.**
-  Status: IN PROGRESS. 2028 is pinned and shipped locally (pack `hko-2026-2028-9ca4e404fa31`,
-  1096 days; `check:app`, 20 Chrome tests and `test:pwa` PASS, 2026-12-17). 2029+ is open.
+  Status: IN PROGRESS. 2028 is pinned and published (pack `hko-2026-2028-9ca4e404fa31`, 1096
+  days). Published 2026-12-17: live `build.json` showed commit `1940289`, the data pack and
+  service worker returned 200, and phone Chrome showed `2026-2028` and the new data version.
+  Evidence: `check:app` 101 tests, 22 Chrome tests (including upgrade of a stored 2026-2027
+  pack) and `test:pwa` PASS. NOT RUN: installed phone PWA, offline reload of the live site,
+  Safari/iPhone. 2029+ is open.
   Owner: primary agent; data-maintenance owner supplies the source decision.
   Chosen direction, 2026-12-17: pin each new HKO annual CSV when published (same
   importer and fixtures as T02/T03). Do not use browser Intl as data authority: a
@@ -330,6 +334,19 @@ architecture and PWA/platform requirements remain in scope.
   midnight terms, and an owner decision to adopt computed dates.
   Acceptance: new pack pinned with SHA-256, boundary fixtures checked, dates outside
   coverage still show unavailable.
+
+- [ ] **T23 - Solar terms and moon phases (PRD R07, proposed).**
+  Status: EXPERIMENT ONLY, not wired into the app or the WASM C interface. Added 2026-12-17.
+  Owner decisions: range 1900-2100, HKO as reference, four moon phases, dates only.
+  Evidence: `crates/calendar-core/src/astro.rs`; `cargo test` compares all 9,945 phases of
+  1900-2100 within 1.97 minutes and all 804 equinoxes and solstices within 13.32 minutes
+  with USNO, and 119 of 120 solar term dates with HKO yearly PDFs for five sample years.
+  Open: the other 20 solar terms for most years need an independent source; the HKO
+  non-commercial use conditions could not be read, so no bulk HKO download was made and HKO
+  commercial use needs written authorisation; results near midnight must show the uncertainty
+  flag. Next: export the verified part through the C interface, add a TypeScript adapter with
+  an absolute wasm URL, show only dates, and keep unverified terms "not yet verified".
+  Acceptance: PRD R07 and TESTING row.
 
 - [ ] **T19 - Integrate full regional and multicultural flows.**
   Status: IMPLEMENTED / NOT VERIFIED. Owner: primary Codex agent.
