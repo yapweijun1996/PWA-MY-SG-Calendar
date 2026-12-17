@@ -7,3 +7,6 @@ playwright-report/
 .site-preview/
 target/
 app/public/wasm/
+
+# Local coding-agent session state
+.pi-glla/

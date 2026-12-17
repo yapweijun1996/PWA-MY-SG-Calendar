@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-12-17T15:27:20.208Z",
+  "browser": "159.0.8154.60",
+  "builds": [
+    "test-1797521222537-N",
+    "test-1797521222537-N1"
+  ],
+  "basePath": "/calendar/",
+  "passed": [
+    "Immediate offline reload after touch preserves theme, day, WASM phase and leave plan",
+    "Warm offline relaunch at /calendar/, persisted date/week, Chinese and holiday packs",
+    "Offline MY amendment, incomplete coverage and region/date persistence",
+    "Actual N+1 waits; defer keeps N and waiting worker",
+    "Explicit activation, per-tab reload control, preferences and foreign cache preserved",
+    "Real worker fetch failure retains calendar; retry recovers",
+    "Offline shell with evicted pack shows unavailable instead of fabricated data",
+    "Cold offline first visit is unavailable"
+  ]
+}

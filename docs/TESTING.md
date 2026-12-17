@@ -3,6 +3,31 @@
 Status: local domain/storage/browser/PWA checks pass; full release acceptance is partial.
 Updated: 2026-11-24.
 
+## Calendar-first refinement (local, 2026-12-17)
+
+The subsequent refinement uses the current workspace, not the original two-panel
+layout, as its baseline. See `design/calendar-first/README.md` for the AC-01 to
+AC-14 evidence, measurement protocol and limitations. Run `npm run wasm:build`
+before the UI checks. The added `calendar-first.spec.ts` exercises the eight
+requested viewport pairs from 360×800 to 1920×1080, both themes, four languages,
+combined date states, drawer and sheet return focus, sources, layers and boundaries.
+Use `npm run test:browser` with its default ports free. The local run used the
+same tests against ports 5192/5193 to leave an existing server undisturbed.
+The workspace remains a local preview; physical installations, screen readers
+and independent language review are not covered by this verification.
+
+## Calendar workspace verification (earlier local baseline, 2026-12-17)
+
+Chrome 159, Node 24.21.0, working tree based on `b2c4e86`. Local artifacts are in
+`design/workspace/` (before/after, light/dark, planner, sheet, regression log and
+PWA evidence). These are engineering checks, not release or device approval.
+
+- `npm run wasm:build` and `cargo test --workspace`: built the worker module; 19 Rust tests passed.
+- `npm run check:app`: TypeScript, ESLint and 109 tests passed, including the weekend/leave logic.
+- `npm run test:browser`: 32 Chrome cases passed across development and production preview. The workspace suite checks 320/375/390/430/768/1024/1280/1440/1920px screenshots, seven-column alignment, 44px date targets, reflow, theme contrast, comparison, layers, week/year navigation, collapse controls, touch swipes and sheet interaction. Existing fixtures cover keyboard, languages, sources, stale data, time zones and calculation boundaries.
+- `npm run test:pwa`: eight local scenarios passed, including a rapid theme/date change followed by an immediate offline reload, cached astronomy and leave planning, unavailable packs, user-controlled upgrades, recovery and multi-tab behavior.
+- NOT RUN: installed phones/tablets, physical low-power Android performance, screen readers or independent language review. Automated axe checks are not certification.
+
 ## Windows checkout and built-pack integrity
 
 On Windows (Node 25.2.1, Chrome 159.0.8154.13, working tree based on `11a4918`),

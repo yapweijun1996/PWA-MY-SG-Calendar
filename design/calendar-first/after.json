@@ -1,0 +1,166 @@
+{
+  "browser": "159.0.8154.60",
+  "nodes": 537,
+  "samples": [
+    {
+      "layout": 6,
+      "frame": 12,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 18,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 15,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 7,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 15,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 15,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 7,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 18,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 6,
+      "frame": 17,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 5,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    },
+    {
+      "layout": 4,
+      "frame": 16,
+      "formatters": 1,
+      "astro": 0
+    }
+  ],
+  "layout": {
+    "median": 5,
+    "p95": 7
+  },
+  "frame": {
+    "median": 16,
+    "p95": 18
+  },
+  "formatters": {
+    "median": 1,
+    "p95": 1
+  },
+  "astro": {
+    "median": 0,
+    "p95": 0
+  }
+}

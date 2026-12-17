@@ -1,0 +1,282 @@
+import { useRef, type KeyboardEvent } from 'react';
+import { addDays, addMonths, monthDays, weekday } from './domain/civil-date';
+import { chineseLookup, type ChinesePack } from './domain/chinese-calendar';
+import { holidayQuery, type HolidayPack } from './domain/holidays';
+import type { Locale, Preferences } from './data/repository';
+import { catalogs, lunarLabel } from './messages/catalogs';
+import { categoryNames, eventCategory, formatter, lunarDate, regionName } from './messages/presentation';
+import { words } from './messages/workspace';
+import { eventName } from './messages/events';
+import { solarTermName } from './messages/solar-terms';
+import { phaseKey } from './AstronomyDetails';
+import type { Sky } from './wasm/use-astro';
+
+export type View = 'month' | 'week' | 'year';
+export type Layers = Record<'lunar' | 'holidays' | 'festivals' | 'sky', boolean>;
+type Marker = { kind: keyof ReturnType<typeof categoryNames>; label: string; name: string; category: string };
+export function skyMarkers(sky: Sky, date: string, locale: Locale) {
+  const day = sky.days.get(date),
+    t = catalogs[locale];
+  const items: Marker[] = [];
+  if (day?.solarTerm) {
+    const name = solarTermName(day.solarTerm.longitude, locale) + (day.solarTerm.uncertain ? ' ±1' : '');
+    items.push({ kind: 'term', category: t.solarTerm, name, label: name });
+  }
+  if (day?.moonPhase) {
+    const name = t[phaseKey[day.moonPhase.phase]] + (day.moonPhase.uncertain ? ' ±1' : '');
+    items.push({ kind: 'phase', category: t.moonPhase, name, label: name });
+  }
+  return items;
+}
+function EventMarkers({ items, more }: { items: Marker[]; more: string }) {
+  if (!items.length) return null;
+  return (
+    <span className="markers" aria-hidden="true">
+      {items.slice(0, 2).map(({ kind, name }, index) => (
+        <span key={index} className={'marker ' + kind}>
+          <i />
+          <span>{name}</span>
+        </span>
+      ))}
+      {items.length > 2 && (
+        <small>
+          +{items.length - 2}
+          <span> {more}</span>
+        </small>
+      )}
+    </span>
+  );
+}
+export function weekOf(date: string, start: number) {
+  return addDays(date, -((weekday(date) - start + 7) % 7));
+}
+export function bounded(date: string) {
+  return date >= '1900-01-01' && date <= '2100-12-31';
+}
+interface Props {
+  preferences: Preferences;
+  pack: ChinesePack | null;
+  holidays: HolidayPack | null;
+  sky: Sky;
+  layers: Layers;
+  regions: string[];
+  today: string;
+  view: View;
+  anchor: string;
+  title: string;
+  select: (date: string) => void;
+  browse: (date: string) => void;
+  move: (step: number) => void;
+  openMonth: (date: string) => void;
+}
+export function CalendarGrid({
+  preferences,
+  pack,
+  holidays,
+  sky,
+  layers,
+  regions,
+  today,
+  view,
+  anchor,
+  title,
+  select,
+  browse,
+  move,
+  openMonth,
+}: Props) {
+  const table = useRef<HTMLTableElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const { locale, weekStart, selectedDate } = preferences;
+  const format = formatter(locale),
+    t = catalogs[locale],
+    w = words(locale);
+  const first = weekOf(anchor, weekStart);
+  const days =
+    view === 'week' ? Array.from({ length: 7 }, (_, i) => addDays(first, i)) : monthDays(anchor, weekStart);
+  if (view === 'month' && !days[35]?.startsWith(anchor.slice(0, 7))) days.splice(35);
+  const labels = days.slice(0, 7).map((d) => format(d, { weekday: 'short' }));
+  function marks(date: string) {
+    const items: Marker[] = [];
+    // Presentation order only: holiday, observance, term, phase; retain each jurisdiction.
+    for (const category of ['public-holiday', 'cultural-observance'] as const) {
+      for (const region of regions) {
+        const kind = category === 'public-holiday' ? 'holidays' : 'festivals';
+        if (!layers[kind]) continue;
+        for (const event of holidayQuery(date, region, holidays, category).records) {
+          const prefix = regions.length > 1 ? regionName(region, locale) + ' · ' : '';
+          const status =
+            event.status === 'verified'
+              ? ''
+              : event.status === 'disputed'
+                ? t.disputed + ': '
+                : t.provisional + ': ';
+          const name = eventName(event.nameKey, locale);
+          const label = prefix + status + name + (event.observedFor ? ' · ' + t.observed : '');
+          items.push({
+            kind,
+            label,
+            category: eventCategory(event, locale),
+            name: (status ? '? ' : '') + (regions.length > 1 ? event.country + ' · ' : '') + name,
+          });
+        }
+      }
+    }
+    if (layers.sky && view !== 'year') items.push(...skyMarkers(sky, date, locale));
+    return items;
+  }
+  if (view === 'year')
+    return (
+      <div className="year-grid">
+        {Array.from({ length: 12 }, (_, i) => {
+          const month = anchor.slice(0, 4) + '-' + String(i + 1).padStart(2, '0');
+          const start = month + '-01';
+          return (
+            <button key={month} onClick={() => openMonth(start)}>
+              <strong>{format(start, { month: 'long' })}</strong>
+              <span className="mini" aria-hidden="true">
+                {days.slice(0, 7).map((d) => (
+                  <b key={d}>{format(d, { weekday: 'narrow' })}</b>
+                ))}
+                {monthDays(start, weekStart).map((d) => {
+                  const visible = d.startsWith(month);
+                  const kind = visible && marks(d)[0]?.kind;
+                  return (
+                    <span
+                      key={d}
+                      className={`${kind || ''} ${visible && d === selectedDate ? 'chosen' : ''}`}
+                    >
+                      {visible ? Number(d.slice(-2)) : ''}
+                    </span>
+                  );
+                })}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+  function keyDown(event: KeyboardEvent, date: string) {
+    const first = weekOf(date, weekStart);
+    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+    let next = event.key === 'Home' ? first : event.key === 'End' ? addDays(first, 6) : undefined;
+    if (Object.hasOwn(offsets, event.key)) next = addDays(date, offsets[event.key]!);
+    if (event.key === 'PageUp' || event.key === 'PageDown')
+      next = addMonths(date, (event.shiftKey ? 12 : 1) * (event.key === 'PageUp' ? -1 : 1));
+    if (!next || !bounded(next)) return;
+    event.preventDefault();
+    browse(next);
+    requestAnimationFrame(() =>
+      table.current?.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus(),
+    );
+  }
+  return (
+    <>
+      <div
+        className={'grid-wrap ' + view}
+        onTouchStart={(e) => {
+          const point = e.touches[0];
+          touch.current = point && e.touches.length === 1 ? { x: point.clientX, y: point.clientY } : null;
+        }}
+        onTouchCancel={() => {
+          touch.current = null;
+        }}
+        onTouchEnd={(e) => {
+          const point = e.changedTouches[0],
+            start = touch.current;
+          touch.current = null;
+          if (!point || !start) return;
+          const dx = point.clientX - start.x;
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(point.clientY - start.y) * 1.6)
+            move(dx < 0 ? 1 : -1);
+        }}
+      >
+        <table ref={table} role="grid" aria-label={title} aria-describedby="keyboard-help">
+          <thead>
+            <tr>
+              {labels.map((label, i) => (
+                <th key={i} scope="col" aria-label={format(days[i]!, { weekday: 'long' })}>
+                  <span>{label}</span>
+                  <small>{format(days[i]!, { weekday: 'narrow' })}</small>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody key={days[0]}>
+            {Array.from({ length: days.length / 7 }, (_, r) => (
+              <tr key={r}>
+                {days.slice(r * 7, r * 7 + 7).map((date) => {
+                  const selected = date === selectedDate,
+                    isToday = date === today,
+                    weekend = [0, 6].includes(weekday(date));
+                  const result = chineseLookup(date, pack);
+                  const lunar =
+                    result.status === 'available'
+                      ? lunarLabel(result.record.month, result.record.day, result.record.leapMonth, locale)
+                      : '—';
+                  const items = marks(date);
+                  const description = items.map((item) => item.category + ': ' + item.label).join('; ');
+                  return (
+                    <td role="gridcell" aria-selected={selected} key={date}>
+                      <button
+                        data-date={date}
+                        disabled={!bounded(date)}
+                        tabIndex={date === anchor ? 0 : -1}
+                        aria-current={isToday ? 'date' : undefined}
+                        aria-label={[
+                          format(date, { dateStyle: 'full' }),
+                          layers.lunar &&
+                            (result.status === 'available'
+                              ? t.chinese + ' ' + lunarDate(result.record, locale)
+                              : t.unavailable),
+                          description,
+                        ]
+                          .filter(Boolean)
+                          .join('; ')}
+                        title={description || undefined}
+                        className={[
+                          'day',
+                          weekend && 'weekend',
+                          selected && 'selected',
+                          isToday && 'today',
+                          view === 'month' && !date.startsWith(anchor.slice(0, 7)) && 'adjacent',
+                          items.some((item) => item.kind === 'holidays') && 'holiday',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onKeyDown={(e) => keyDown(e, date)}
+                        onClick={() => select(date)}
+                      >
+                        <span className="cell-top">
+                          <span className="civil-day">{Number(date.slice(-2))}</span>
+                          {layers.lunar && <span className="lunar-day">{lunar}</span>}
+                        </span>
+                        <EventMarkers items={items} more={w.moreEvents} />
+                      </button>
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {view === 'week' && (
+        <div className="agenda">
+          {days.filter(bounded).map((d) => (
+            <button key={d} onClick={() => select(d)}>
+              <strong>{format(d, { weekday: 'short', month: 'short', day: 'numeric' })}</strong>
+              <span>
+                {marks(d).map((item, i) => (
+                  <span className={item.kind} key={i}>
+                    {item.label}
+                  </span>
+                ))}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

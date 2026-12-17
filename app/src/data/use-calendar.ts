@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChinesePack } from '../domain/chinese-calendar';
 import type { HolidayPack } from '../domain/holidays';
 import { regionalToday } from '../domain/civil-date';
@@ -55,9 +55,13 @@ export function useCalendar() {
     window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);
     return ()=>{active=false;abort.abort();window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);};
   },[]);
-  useEffect(()=>{
+  // Queue the transaction before painting the new selection, not in a later passive effect.
+  useLayoutEffect(()=>{
     if(!ready)return;
-    saving.current=saving.current.then(()=>savePreferences(preferences)).then(()=>{preferenceFailed.current=false;}).catch(()=>{preferenceFailed.current=true;setPersistent(false);});
+    saving.current = saving.current
+      .then(() => savePreferences(preferences))
+      .then(() => { preferenceFailed.current = false; })
+      .catch(() => { preferenceFailed.current = true; setPersistent(false); });
   },[preferences,ready]);
   const refresh=useCallback(async()=>{
     if(refreshing.current)return;

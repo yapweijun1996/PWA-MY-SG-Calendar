@@ -15,6 +15,7 @@
     "licenses:build": "node scripts/build-notices.mjs",
     "test:pwa": "node scripts/test-pwa.mjs",
     "check": "node scripts/check-site.mjs",
+    "dev": "vite --config vite.app.config.ts",
     "dev:app": "vite --config vite.app.config.ts",
     "typecheck:app": "tsc --project tsconfig.app.json --noEmit",
     "lint:app": "eslint app vite.app.config.ts playwright.config.ts --max-warnings 0",

@@ -4,7 +4,30 @@ Status: v1 visual direction APPROVED by the product owner on 2026-11-12.
 Baseline: 2026-11-12. Based on the project's selected PWA and visual-design Skills;
 their private research records are not part of this public website.
 
-## Approved direction v1
+## Local workspace redesign (not release approval)
+
+The implemented layout is described in the [feature map](FEATURE-MAP.md).
+Use `app/src/tokens.css` for semantic colors, typography, spacing, motion and
+panel dimensions. Vite reads the light background token for the launch surface.
+The app uses local font fallbacks; it does not load remote fonts. Day markers
+use squares for holiday records, diamonds for festivals, solid circles for solar
+terms and rings for moon phases. Presentation order is public/observed holidays,
+cultural observances, solar terms and moon phases, preserving region order within
+each category. The first two markers are followed by a remaining count. Compact
+cells omit the text, not the accessible names or the corresponding day records.
+The day view retains source details even when a display layer is off. An identical
+cross-border title may appear once in the phone summary; each jurisdiction retains
+its own classification, record, coverage and attribution in the expanded view.
+
+The calendar uses a five-row minimum and a sixth week when the month requires it.
+The desktop navigation defaults to 64px at 961–1359px and 200px above that range;
+a manual toggle takes precedence. The inspector is normally 320–360px. A narrow
+window with explicitly expanded navigation may use 292px for the inspector.
+Above 640px and up to 960px the expanded day is a right drawer. At smaller widths
+it is a bottom sheet. Both use native dialog focus containment and restoration.
+The comparison and planner controls must never generate official holidays.
+
+## Approved direction v1 (historical reference)
 
 Preview source: `design/preview.html`; anchors: `design/calendar-v1-390.png`,
 `design/calendar-v1-768.png`, `design/calendar-v1-1440.png`. These are local review

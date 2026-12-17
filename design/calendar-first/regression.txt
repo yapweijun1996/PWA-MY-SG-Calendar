@@ -1,0 +1,59 @@
+Local verification: Chrome 159, development :5192 / production preview :5193.
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.80s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+ Test Files  13 passed (13)
+      Tests  112 passed (112)
+Verified 2 built calendar packs against dist-app/data/manifest.json
+  ✓   1 [development] › app/e2e/calendar-first.spec.ts:74:3 › calendar-first reflow, comparison and combined states: light (18.5s)
+  ✓   2 [development] › app/e2e/calendar-first.spec.ts:74:3 › calendar-first reflow, comparison and combined states: dark (16.9s)
+  ✓   3 [development] › app/e2e/calendar-first.spec.ts:130:1 › long local names, festival visibility and unknown coverage stay distinct (4.2s)
+  ✓   4 [development] › app/e2e/calendar-first.spec.ts:173:1 › calendar boundaries, panels, layers, and independent source records (4.8s)
+  ✓   5 [development] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 390px (5.1s)
+  ✓   6 [development] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 768px (5.5s)
+  ✓   7 [development] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 1440px (5.4s)
+  ✓   8 [development] › app/e2e/foundation.spec.ts:41:1 › unavailable date and failed refresh preserve prior data (1.9s)
+  ✓   9 [development] › app/e2e/foundation.spec.ts:53:1 › rapid region changes and reload retain date without cross-region holidays (2.9s)
+  ✓  10 [development] › app/e2e/foundation.spec.ts:72:1 › MY amendments, incomplete coverage and source scope survive region and year changes (7.9s)
+  ✓  11 [development] › app/e2e/foundation.spec.ts:114:1 › 320px reflow, reduced motion, settings accessibility and storage denial (1.8s)
+  ✓  12 [development] › app/e2e/foundation.spec.ts:127:1 › verification age stays stale after a fresh download (1.2s)
+  ✓  13 [development] › app/e2e/foundation.spec.ts:136:1 › civil date and lunar result are invariant across device timezones (5.4s)
+  ✓  14 [development] › app/e2e/foundation.spec.ts:151:1 › calculated Hijri never creates or moves an official holiday (2.1s)
+  ✓  15 [development] › app/e2e/foundation.spec.ts:170:1 › stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh (3.5s)
+  ✓  16 [development] › app/e2e/foundation.spec.ts:222:1 › solar terms and moon phases show as computed facts, in four languages, with the uncertainty note (8.9s)
+  ✓  17 [development] › app/e2e/foundation.spec.ts:245:1 › when the astronomy engine cannot load the calendar still works and says so (3.0s)
+  ✓  18 [development] › app/e2e/workspace.spec.ts:13:1 › responsive workspace and both themes (16.6s)
+  ✓  19 [development] › app/e2e/workspace.spec.ts:47:1 › switch views and layers, compare independent regions and navigate from plans (6.0s)
+  ✓  20 [development] › app/e2e/workspace.spec.ts:87:3 › touch › swipe without selecting and tap to expand the day sheet (4.2s)
+  ✓  21 [production-preview] › app/e2e/calendar-first.spec.ts:74:3 › calendar-first reflow, comparison and combined states: light (37.9s)
+  ✓  22 [production-preview] › app/e2e/calendar-first.spec.ts:74:3 › calendar-first reflow, comparison and combined states: dark (26.0s)
+  ✓  23 [production-preview] › app/e2e/calendar-first.spec.ts:130:1 › long local names, festival visibility and unknown coverage stay distinct (3.6s)
+  ✓  24 [production-preview] › app/e2e/calendar-first.spec.ts:173:1 › calendar boundaries, panels, layers, and independent source records (3.7s)
+  ✓  25 [production-preview] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 390px (5.0s)
+  ✓  26 [production-preview] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 768px (5.0s)
+  ✓  27 [production-preview] › app/e2e/foundation.spec.ts:5:3 › calendar, keyboard and four locales at 1440px (4.2s)
+  ✓  28 [production-preview] › app/e2e/foundation.spec.ts:41:1 › unavailable date and failed refresh preserve prior data (1.3s)
+  ✓  29 [production-preview] › app/e2e/foundation.spec.ts:53:1 › rapid region changes and reload retain date without cross-region holidays (1.4s)
+  ✓  30 [production-preview] › app/e2e/foundation.spec.ts:72:1 › MY amendments, incomplete coverage and source scope survive region and year changes (5.0s)
+  ✓  31 [production-preview] › app/e2e/foundation.spec.ts:114:1 › 320px reflow, reduced motion, settings accessibility and storage denial (1.5s)
+  ✓  32 [production-preview] › app/e2e/foundation.spec.ts:127:1 › verification age stays stale after a fresh download (1.3s)
+  ✓  33 [production-preview] › app/e2e/foundation.spec.ts:136:1 › civil date and lunar result are invariant across device timezones (4.3s)
+  ✓  34 [production-preview] › app/e2e/foundation.spec.ts:151:1 › calculated Hijri never creates or moves an official holiday (1.4s)
+  ✓  35 [production-preview] › app/e2e/foundation.spec.ts:170:1 › stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh (2.5s)
+  ✓  36 [production-preview] › app/e2e/foundation.spec.ts:222:1 › solar terms and moon phases show as computed facts, in four languages, with the uncertainty note (5.0s)
+  ✓  37 [production-preview] › app/e2e/foundation.spec.ts:245:1 › when the astronomy engine cannot load the calendar still works and says so (2.3s)
+  ✓  38 [production-preview] › app/e2e/workspace.spec.ts:13:1 › responsive workspace and both themes (8.0s)
+  ✓  39 [production-preview] › app/e2e/workspace.spec.ts:47:1 › switch views and layers, compare independent regions and navigate from plans (3.7s)
+  ✓  40 [production-preview] › app/e2e/workspace.spec.ts:87:3 › touch › swipe without selecting and tap to expand the day sheet (2.7s)
+  40 passed (5.3m)
+Built test-1797521222537-N
+Built test-1797521222537-N1
+PASS Immediate offline reload after touch preserves theme, day, WASM phase and leave plan
+PASS Warm offline relaunch at /calendar/, persisted date/week, Chinese and holiday packs
+PASS Offline MY amendment, incomplete coverage and region/date persistence
+PASS Actual N+1 waits; defer keeps N and waiting worker
+PASS Explicit activation, per-tab reload control, preferences and foreign cache preserved
+PASS Real worker fetch failure retains calendar; retry recovers
+PASS Offline shell with evicted pack shows unavailable instead of fabricated data
+PASS Cold offline first visit is unavailable

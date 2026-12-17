@@ -10,6 +10,7 @@ test('all 24 terms have a name in every locale, with stable multiples of 15 as i
     expect(new Set(names).size).toBe(24);
   }
   expect(solarTermName(270, 'zh-Hans')).toBe('冬至');
-  expect(solarTermName(270, 'en')).toBe('Dongzhi (Winter Solstice)');
+  expect(solarTermName(270, 'en')).toBe('Winter Solstice');
+  expect(solarTermName(255, 'en')).toBe('Major Snow');
   expect(solarTermName(7, 'en')).toBe('');
 });

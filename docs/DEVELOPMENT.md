@@ -22,7 +22,7 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
 | `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
-| `npm run test:pwa` | Build N/N+1 in temporary directories; test subpath offline/update/failure/multi-tab behavior |
+| `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, planning, subpath updates, failure and multi-tab behavior |
 | `npm run data:build` | Reproduce Chinese and combined MY/SG holiday packs from pinned bytes and curated facts; no network |
 | `npm run icons:build` | Render the original SVG to PNG icons using local Chrome |
 | `npm run licenses:build` | Regenerate dependency inventory and distributed license notices |

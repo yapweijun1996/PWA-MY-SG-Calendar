@@ -28,13 +28,19 @@ const terms: Record<number, { zh: string; pinyin: string; en: string }> = {
   345: { zh: '惊蛰', pinyin: 'Jingzhe', en: 'Awakening of Insects' },
 };
 
-/** Chinese for zh-Hans; pinyin with the Chinese name for ms and ta; pinyin with an English gloss for en. */
+// Keep the established romanized name where no reviewed translation exists.
+const seasonalNames: Record<number, [string, string]> = {
+  0: ['Ekuinoks Mac', 'மார்ச் சம இரவு நாள்'],
+  90: ['Solstis Jun', 'ஜூன் கதிர்த்திருப்பம்'],
+  180: ['Ekuinoks September', 'செப்டம்பர் சம இரவு நாள்'],
+  270: ['Solstis Disember', 'டிசம்பர் கதிர்த்திருப்பம்'],
+};
 export function solarTermName(longitude: number, locale: Locale): string {
   const term = terms[longitude];
   if (!term) return '';
   if (locale === 'zh-Hans') return term.zh;
-  if (locale === 'en') return `${term.pinyin} (${term.en})`;
-  return `${term.pinyin} (${term.zh})`;
+  if (locale === 'en') return term.en;
+  return seasonalNames[longitude]?.[locale === 'ms' ? 0 : 1] ?? term.pinyin;
 }
 
 export const solarTermLongitudes = Object.keys(terms).map(Number);

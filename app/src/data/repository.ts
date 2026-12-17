@@ -5,7 +5,7 @@ import { isRegion } from '../domain/regions';
 
 export const locales = ['en','zh-Hans','ms','ta'] as const;
 export type Locale = typeof locales[number];
-export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string }
+export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean }
 const DB_NAME = 'my-sg-calendar';
 const STORE = 'state';
 export class DataValidationError extends Error {}
@@ -68,20 +68,35 @@ function validPreferences(value:unknown):value is Preferences {
   const p=value as Partial<Preferences>;
   return locales.includes(p.locale as Locale) && (p.weekStart===0 || p.weekStart===1)
     && typeof p.selectedDate==='string' && Boolean(civilParts(p.selectedDate)) && p.selectedDate>='1900-01-01' && p.selectedDate<='2100-12-31'
-    && isRegion(p.region);
+    && (p.dark===undefined||typeof p.dark==='boolean') && isRegion(p.region);
 }
 export async function loadPreferences(): Promise<Preferences | null> {
   const value=await read('preferences');return validPreferences(value)?value:null;
 }
 
+// Reuse the preference writer so a fast reload cannot interrupt a new open request.
+// Data pack transactions remain independent and still release their own connections.
+let writer: { factory: IDBFactory; db: IDBDatabase } | undefined;
 export async function savePreferences(preferences: Preferences): Promise<void> {
   if(!validPreferences(preferences))throw new Error('Invalid preferences');
-  const db=await openDatabase();
+  const factory = globalThis.indexedDB;
+  if (!writer || writer.factory !== factory) {
+    const connection = await openDatabase();
+    writer = { factory, db: connection };
+    const release = () => {
+      if (writer?.db === connection) writer = undefined;
+      connection.close();
+    };
+    connection.onversionchange = release;
+    connection.onclose = release;
+  }
+  const { db } = writer;
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE,'readwrite');
     tx.objectStore(STORE).put(preferences,'preferences');
-    tx.oncomplete=()=>{db.close();resolve();};
-    tx.onabort=tx.onerror=()=>{db.close();reject(tx.error ?? new Error('Preference save failed'));};
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Preference save failed'));
+    tx.commit?.();
   });
 }
 

@@ -53,7 +53,7 @@ export function eventName(key:string,locale:Locale):string {
   const day=key.match(/-day-([23])$/)?.[1];
   const base=day?key.replace(/-day-[23]$/,''):key;
   const value=names[base as keyof typeof names];
-  if(!value)return key;
+  if(!value)return {en:'Name unavailable','zh-Hans':'名称暂无翻译',ms:'Nama tidak tersedia',ta:'பெயர் கிடைக்கவில்லை'}[locale];
   const index={en:0,'zh-Hans':1,ms:2,ta:3} as const;
   const label=value[index[locale]];
   const suffix={en:`day ${day}`,'zh-Hans':`第${day}天`,ms:`hari ke-${day}`,ta:`நாள் ${day}`};

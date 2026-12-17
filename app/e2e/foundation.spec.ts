@@ -81,10 +81,13 @@ test('MY amendments, incomplete coverage and source scope survive region and yea
   await page.locator('.region-label select').selectOption('MY-02');
   await jump('2026-06-21');
   await expect(page.locator('.event')).toHaveCount(0);
+  await expect(page.locator('.limits summary')).toContainText('No holiday recorded. Partial holiday coverage');
+  await page.locator('.limits summary').click();
   await expect(page.getByText('Annual holidays and selected amendments are included.',{exact:false})).toBeVisible();
-  await expect(page.getByText('No applicable records in this verified coverage.',{exact:true})).toHaveCount(0);
+  await expect(page.getByText('No public holiday listed for this date.',{exact:true})).toHaveCount(0);
   await jump('2026-07-05');
   await expect(page.locator('[data-event-id="my-kedah-sultan-birthday-2026-07-05"]')).toBeVisible();
+  await page.locator('.sources > summary').click();
   await expect(page.locator('[data-source-id="my-kedah-birthday-amendment-2026"]')).toBeVisible();
   for(const locale of ['zh-Hans','ms','ta','en']){
     await page.locator('.language-label select').selectOption(locale);
@@ -153,6 +156,8 @@ test('calculated Hijri never creates or moves an official holiday',async({page})
   await page.getByRole('button',{name:'Close',exact:true}).click();
   await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-10-1');
   await expect(page.locator('.event')).toHaveCount(0);
+  await expect(page.locator('.regional-details')).toContainText('Hijri (arithmetic estimate)');
+  await page.locator('.sources > summary').click();
   await expect(page.getByText('Arithmetic estimate.',{exact:false})).toBeVisible();
   await page.locator('button[data-date="2026-03-21"]').click();
   await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-10-2');
@@ -177,6 +182,7 @@ test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',
   }),oldPack);
   await page.route('**/data/manifest.json',route=>route.continue()); // keep network refresh available
   await page.reload();
+  await page.locator('.sources > summary').click();
   await expect(page.locator('.version').filter({hasText:oldPack.version})).toBeVisible();
   // Old pack still answers 2027 and does not invent 2028.
   await page.getByRole('button',{name:'Settings',exact:true}).click();
@@ -203,6 +209,7 @@ test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',
   expect(stored.active).toMatch(/^hko-2026-2028-/);
   expect(stored.previous).toBe(oldPack.version);
   await page.reload();
+  await page.locator('.sources > summary').click();
   await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
 });
 
@@ -216,15 +223,16 @@ test('solar terms and moon phases show as computed facts, in four languages, wit
   await page.goto('/');
   await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
   await goToDate(page,'2026-12-22');
-  await expect(page.locator('[data-solar-term="270"]')).toContainText('Dongzhi (Winter Solstice)');
-  await expect(page.locator('.astronomy')).toContainText('not public holidays or observances');
+  await expect(page.locator('[data-solar-term="270"]')).toContainText('Winter Solstice');
+  await page.locator('.sources > summary').click();
+  await expect(page.locator('.sources')).toContainText('not public holidays or observances');
   await page.locator('.language-label select').selectOption('zh-Hans');
   await expect(page.locator('[data-solar-term="270"]')).toContainText('冬至');
   await page.locator('.language-label select').selectOption('ms');
-  await expect(page.locator('[data-solar-term="270"]')).toContainText('Dongzhi (冬至)');
+  await expect(page.locator('[data-solar-term="270"]')).toContainText('Solstis Disember');
   await page.locator('.language-label select').selectOption('en');
   await goToDate(page,'2026-12-09');
-  await expect(page.locator('[data-moon-phase="new"]')).toContainText('New moon');
+  await expect(page.locator('[data-moon-phase="new"]')).toContainText('New Moon');
   await goToDate(page,'2026-12-10');
   await expect(page.getByText('No solar term or principal moon phase on this day.')).toBeVisible();
   // Yushui 2026-02-18 is within the error margin of midnight in Beijing time and must say so.
