@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import { chineseLookup, validateChinesePack } from './chinese-calendar';
 import { normalizeHko } from '../../../scripts/hko-normalize.mjs';
 
-const raw = JSON.parse(readFileSync(new URL('../../public/data/chinese-2026-2027.json',import.meta.url),'utf8'));
+const raw = JSON.parse(readFileSync(new URL('../../public/data/chinese-2026-2028.json',import.meta.url),'utf8'));
 const pack = validateChinesePack(raw);
 // Expected values are transcribed from HKO annual PDF tables, not generated from CSV.
 const references = [
@@ -17,11 +17,28 @@ test.each(references)('PDF reference %s matches normalized lunar %i/%i',(date,mo
   expect(result.status).toBe('available');
   if(result.status==='available') expect([result.record.month,result.record.day]).toEqual([month,day]);
 });
-test('all 730 days resolve and out-of-range cells stay unavailable',()=>{
+test('all 1096 days resolve and out-of-range cells stay unavailable',()=>{
   for(const row of pack.records) expect(chineseLookup(row.date,pack).status).toBe('available');
   expect(chineseLookup('2025-12-31',pack)).toEqual({status:'unavailable',reason:'outside-range'});
-  expect(chineseLookup('2028-01-01',pack).status).toBe('unavailable');
+  expect(chineseLookup('2029-01-01',pack).status).toBe('unavailable');
   expect(chineseLookup('2026-02-17',null)).toEqual({status:'unavailable',reason:'not-downloaded'});
+});
+// 2028 comes from the pinned HKO CSV and was independently reproduced by the experimental
+// Rust astronomical core (cargo test); it is not cross-checked against the HKO PDF table.
+test('2028 boundary and leap month are present and explicit',()=>{
+  expect(chineseLookup('2028-01-25',pack)).toMatchObject({status:'available',record:{month:12,day:29}});
+  expect(chineseLookup('2028-01-26',pack)).toMatchObject({status:'available',record:{month:1,day:1,yearCycle:'戊申年'}});
+  const leap=pack.records.filter(r=>r.leapMonth);
+  expect(leap).toHaveLength(29);
+  expect(leap.every(r=>r.month===5&&r.date.startsWith('2028'))).toBe(true);
+});
+test('a 2026-2027 pack already saved on a device still validates',()=>{
+  const old=structuredClone(raw);
+  old.version='hko-2026-2027-'+old.version.slice(-12);old.end='2027-12-31';
+  old.sources=old.sources.slice(0,2);old.records=old.records.slice(0,730);
+  expect(validateChinesePack(old).records).toHaveLength(730);
+  const mixed=structuredClone(old);mixed.records=raw.records.slice(0,1096);
+  expect(()=>validateChinesePack(mixed)).toThrow();
 });
 test('year-cycle data changes at lunar new year, not January 1',()=>{
   expect(pack.records.find(r=>r.date==='2026-02-16')?.yearCycle).toBe('乙巳年');

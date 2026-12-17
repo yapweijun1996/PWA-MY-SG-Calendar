@@ -56,7 +56,17 @@ Pinned files are in `data/raw/hko/`, with exact SHA-256 and retrieval timestamps
 in `sources.json`. Each CSV has 365 unique consecutive civil dates. The five fields
 are Gregorian date, sexagenary year, zodiac, lunar month and lunar day.
 `npm run data:build` verifies fingerprints and produces 730 normalized records.
-The current version is `hko-2026-2027-862287abf7fa`.
+The 2026-2027 version was `hko-2026-2027-862287abf7fa`.
+
+**2028 extension, 2026-12-17.** `data/raw/hko/2028.csv` (SHA-256 `49304a71...bd8a`,
+retrieved 2026-12-17) was pinned additively by `scripts/pin-hko.mjs`; 2026-2027 files and
+hashes are unchanged. `npm run data:build` now produces 1096 records, version
+`hko-2026-2028-9ca4e404fa31`, file `chinese-2026-2028.json`. The 2028 table was also
+reproduced day by day (including leap month 5) by the experimental Rust astronomical
+core, but it has NOT been compared with the HKO 2028 PDF table. HKO CSVs for 2029 and
+later returned HTTP 404 on 2026-12-17. Holiday and observance coverage stays 2026-2027:
+the observance builder filters Dragon Boat/Mid-Autumn to those years, and the app shows
+no 2028 holiday records. Packs already saved on devices as 2026-2027 remain valid.
 
 The observed year-boundary sample is 2026-02-17 and 2027-02-06 as lunar month 1,
 day 1 in their respective CSVs. These are also executed

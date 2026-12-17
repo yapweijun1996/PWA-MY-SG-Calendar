@@ -15,18 +15,26 @@ export interface ChinesePack {
 export type CalendarResult = { status: 'available'; method: 'hko-table'; version: string; record: LunarRecord }
   | { status: 'unavailable'; reason: 'invalid-date' | 'not-downloaded' | 'outside-range' };
 
+// Pack shapes accepted by this build. 2026-2027 stays valid so a pack already saved on a
+// device is not discarded when the app updates; refresh then downloads the newest shape.
+const shapes: Record<string, { years: number[]; end: string; count: number }> = {
+  '2026-2027': { years: [2026, 2027], end: '2027-12-31', count: 730 },
+  '2026-2028': { years: [2026, 2027, 2028], end: '2028-12-31', count: 1096 },
+};
+
 function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 
 export function validateChinesePack(value: unknown): ChinesePack {
-  if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'chinese-calendar' || value.method !== 'hko-table'
-    || typeof value.version !== 'string' || !/^hko-2026-2027-[a-f0-9]{12}$/.test(value.version)
-    || value.start !== '2026-01-01' || value.end !== '2027-12-31'
+  const match = object(value) && typeof value.version === 'string' ? /^hko-(\d{4}-\d{4})-[a-f0-9]{12}$/.exec(value.version) : null;
+  const shape = match ? shapes[match[1] ?? ''] : undefined;
+  if (!object(value) || !shape || value.schemaVersion !== 1 || value.kind !== 'chinese-calendar' || value.method !== 'hko-table'
+    || value.start !== '2026-01-01' || value.end !== shape.end
     || typeof value.verifiedAt !== 'string' || !civilParts(value.verifiedAt)
-    || !Array.isArray(value.sources) || value.sources.length !== 2
-    || !Array.isArray(value.records) || value.records.length !== 730) throw new Error('Invalid Chinese calendar pack');
+    || !Array.isArray(value.sources) || value.sources.length !== shape.years.length
+    || !Array.isArray(value.records) || value.records.length !== shape.count) throw new Error('Invalid Chinese calendar pack');
   const sources = new Set<string>();
   for (const source of value.sources) {
-    if (!object(source) || (source.year !== 2026 && source.year !== 2027) || source.id !== `hko-${source.year}`
+    if (!object(source) || typeof source.year !== 'number' || !shape.years.includes(source.year) || source.id !== `hko-${source.year}`
       || source.file !== `${source.year}.csv` || source.url !== `https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_${source.year}.csv`
       || typeof source.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(source.sha256)
       || typeof source.retrievedAt !== 'string' || !Number.isFinite(Date.parse(source.retrievedAt))

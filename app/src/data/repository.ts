@@ -110,7 +110,7 @@ async function downloadValidatedPack<T extends {version:string}>(baseUrl:string,
 
 export const loadPack=()=>loadValidatedPack('chinese',validateChinesePack);
 export const savePack=(pack:ChinesePack)=>saveValidatedPack('chinese',pack,validateChinesePack);
-export const downloadPack=(base:string,signal?:AbortSignal)=>downloadValidatedPack(base,'chinese-2026-2027.json',validateChinesePack,signal);
+export const downloadPack=(base:string,signal?:AbortSignal)=>downloadValidatedPack(base,'chinese-2026-2028.json',validateChinesePack,signal);
 export const loadHolidays=()=>loadValidatedPack('holidays',validateHolidayPack);
 export const saveHolidays=(pack:HolidayPack)=>saveValidatedPack('holidays',pack,validateHolidayPack);
 export const downloadHolidays=(base:string,signal?:AbortSignal)=>downloadValidatedPack(base,'holidays-2026-2027.json',validateHolidayPack,signal);

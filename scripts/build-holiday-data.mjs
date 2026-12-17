@@ -18,7 +18,7 @@ const records=rows.map(row=>{
 if(records.length!==26)throw new Error('Annual coverage changed; review before generating');
 const rulesBytes=await readFile(new URL('../data/curated/chinese-observances.json',import.meta.url));
 const curation=JSON.parse(rulesBytes);
-const lunarBytes=await readFile(new URL('../app/public/data/chinese-2026-2027.json',import.meta.url));
+const lunarBytes=await readFile(new URL('../app/public/data/chinese-2026-2028.json',import.meta.url));
 const lunar=JSON.parse(lunarBytes);
 const culturalSources=curation.rules.map(rule=>({
   id:`rule-${rule.id}`,publisher:'Singapore Chinese Cultural Centre',title:`${rule.id} factual calendar rule`,
@@ -27,9 +27,9 @@ const culturalSources=curation.rules.map(rule=>({
   sha256:createHash('sha256').update(rulesBytes).digest('hex'),
   attribution:'Factual calendar rule referenced to Singapore Chinese Cultural Centre. No article text or artwork is reproduced. The fingerprint identifies the curated rule record, not the publisher page.',
 }));
-culturalSources.push({id:'hko-derived-observances',publisher:'Hong Kong Observatory',title:'HKO normalized date mapping for selected observances',country:'SG',years:[2026,2027],updatedAt:'2024-11-08',retrievedAt:lunar.sources[0].retrievedAt,verifiedAt:lunar.verifiedAt,reviewer:curation.reviewer,url:'https://www.hko.gov.hk/en/gts/time/conversion.htm',license:'https://data.gov.hk/en/terms-and-conditions',rightsKind:'dataset-license',sha256:createHash('sha256').update(lunarBytes).digest('hex'),attribution:lunar.sources[0].attribution});
+culturalSources.push({id:'hko-derived-observances',publisher:'Hong Kong Observatory',title:'HKO normalized date mapping for selected observances',country:'SG',years:[2026,2027],updatedAt:'2024-11-08',retrievedAt:lunar.sources[0].retrievedAt,verifiedAt:curation.verifiedAt,reviewer:curation.reviewer,url:'https://www.hko.gov.hk/en/gts/time/conversion.htm',license:'https://data.gov.hk/en/terms-and-conditions',rightsKind:'dataset-license',sha256:createHash('sha256').update(lunarBytes).digest('hex'),attribution:lunar.sources[0].attribution});
 for(const rule of curation.rules){
-  const dates=lunar.records.filter(row=>row.month===rule.month&&row.day===rule.day&&!row.leapMonth);
+  const dates=lunar.records.filter(row=>row.month===rule.month&&row.day===rule.day&&!row.leapMonth&&row.date>='2026-01-01'&&row.date<='2027-12-31');
   if(dates.length!==2)throw new Error(`Unexpected observance coverage: ${rule.id}`);
   for(const row of dates)records.push({id:`sg-${rule.id}-${row.date}`,eventId:rule.id,date:row.date,country:'SG',subdivisionIds:[],kind:'cultural-observance',nameKey:rule.id,status:'verified',sourceRefs:[`rule-${rule.id}`,'hko-derived-observances']});
 }

@@ -310,7 +310,9 @@ architecture and PWA/platform requirements remain in scope.
   or move an official holiday. Do not claim MUIS/JAKIM confirmation.
 
 - [ ] **T22 - Extend Chinese lunar coverage beyond 2027.**
-  Status: TODO. Owner: primary agent; data-maintenance owner supplies the source decision.
+  Status: IN PROGRESS. 2028 is pinned and shipped locally (pack `hko-2026-2028-9ca4e404fa31`,
+  1096 days; `check:app`, 20 Chrome tests and `test:pwa` PASS, 2026-12-17). 2029+ is open.
+  Owner: primary agent; data-maintenance owner supplies the source decision.
   Chosen direction, 2026-12-17: pin each new HKO annual CSV when published (same
   importer and fixtures as T02/T03). Do not use browser Intl as data authority: a
   2026-12-17 local comparison against the 2026-2027 pack disagreed on 30 of 730

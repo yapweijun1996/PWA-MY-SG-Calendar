@@ -5,7 +5,7 @@ An offline-capable Malaysia and Singapore multicultural calendar in preview.
 ## Status
 
 Local implementation, 2026-11-12: month/day navigation, HKO Chinese lunar dates
-for 2026-2027, Indian national Saka and estimated arithmetic Hijri dates for
+for 2026-2028, Indian national Saka and estimated arithmetic Hijri dates for
 1900-2100, four UI locales,
 17-region selection, Singapore public holidays, and Malaysian 2026-2027 annual
 schedules with selected verified amendments. IndexedDB storage,
@@ -20,7 +20,7 @@ and unknown coverage are shown explicitly. The GitHub Pages workflow publishes t
 See [task status](task.md) and [evidence](docs/TESTING.md).
 
 The owner-selected first milestone is the Chinese calendar: Gregorian + Chinese
-lunar month/day views. The engineering target is 2026-2027 using HKO annual data;
+lunar month/day views. The engineering target is 2026-2028 using HKO annual data (2028 added 2026-12-17; holidays remain 2026-2027);
 Saka and estimated Hijri are now implemented; full regional public holidays remain pending.
 
 ## Product intent

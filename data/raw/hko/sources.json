@@ -18,5 +18,15 @@
     "retrievedAt": "2026-11-12T05:11:11.978Z",
     "terms": "https://data.gov.hk/en/terms-and-conditions",
     "attribution": "Source: Hong Kong Observatory, Government of the Hong Kong Special Administrative Region; DATA.GOV.HK."
+  },
+  {
+    "id": "hko-2028",
+    "year": 2028,
+    "file": "2028.csv",
+    "url": "https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_2028.csv",
+    "sha256": "49304a711e0e57db7b8b2733159e735550febb17c1a4998a3cd9179dad78bd8a",
+    "retrievedAt": "2026-12-17T08:04:21.363Z",
+    "terms": "https://data.gov.hk/en/terms-and-conditions",
+    "attribution": "Source: Hong Kong Observatory, Government of the Hong Kong Special Administrative Region; DATA.GOV.HK."
   }
 ]

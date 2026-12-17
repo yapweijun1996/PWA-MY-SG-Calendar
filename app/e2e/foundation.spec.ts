@@ -42,7 +42,7 @@ test('unavailable date and failed refresh preserve prior data',async({page})=>{
   await page.goto('/');
   await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Settings',exact:true}).click();
-  await page.getByLabel('Go to date').fill('2028-01-01');
+  await page.getByLabel('Go to date').fill('2029-01-01');
   await page.getByRole('button',{name:'Close',exact:true}).click();
   await expect(page.getByText('Lunar information is unavailable for this date.',{exact:true})).toBeVisible();
   await page.route('**/data/manifest.json',route=>route.fulfill({status:200,body:'{}',contentType:'application/json'}));

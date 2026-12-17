@@ -36,7 +36,8 @@ The engineering baseline targets 2026-01-01 through 2027-12-31, with Gregorian m
 navigation, Today, selected-day details and Chinese lunar month/day labels. Use
 versioned HKO open-data tables through a deterministic date-only lookup, as specified
 in [data sources and methods](DATA-SOURCES.md). The two source years have been
-pinned and normalized; the implemented adapter resolves all 730 civil dates.
+pinned and normalized; the implemented adapter resolves all 1096 civil dates of 2026-2028
+(2028 was added later; holiday coverage is still 2026-2027).
 The local UI supports month/day navigation, four locales and explicit range limits.
 
 Keep the four-language architecture and eventual platform/offline requirements.

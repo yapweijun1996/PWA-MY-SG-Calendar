@@ -6,7 +6,7 @@ import { downloadPack, loadPack, loadPreferences, savePack, savePreferences, loa
 import { validateChinesePack } from '../domain/chinese-calendar';
 import { holidayQuery, validateHolidayPack } from '../domain/holidays';
 
-const bytes=readFileSync(new URL('../../public/data/chinese-2026-2027.json',import.meta.url));
+const bytes=readFileSync(new URL('../../public/data/chinese-2026-2028.json',import.meta.url));
 const manifest=readFileSync(new URL('../../public/data/manifest.json',import.meta.url),'utf8');
 const pack=validateChinesePack(JSON.parse(bytes.toString()));
 const holidays=validateHolidayPack(JSON.parse(readFileSync(new URL('../../public/data/holidays-2026-2027.json',import.meta.url),'utf8')));
@@ -21,7 +21,7 @@ async function corrupt(key:string,value:unknown) {
 test('atomic promotion retains a valid recovery pack and preferences',async()=>{
   const prefs={locale:'ta',weekStart:0,selectedDate:'2026-02-17',region:'SG'} as const;
   await savePreferences(prefs);await savePack(pack);
-  const next={...pack,version:'hko-2026-2027-aaaaaaaaaaaa'};
+  const next={...pack,version:'hko-2026-2028-aaaaaaaaaaaa'};
   await savePack(next);expect((await loadPack())?.version).toBe(next.version);
   await corrupt('active-chinese',{broken:true});
   expect((await loadPack())?.version).toBe(pack.version);
@@ -34,7 +34,7 @@ test('invalid replacement and aborted write leave the prior pack readable',async
   const spy=vi.spyOn(IDBObjectStore.prototype,'put').mockImplementation(function(this:IDBObjectStore,...args:Parameters<typeof put>){
     const result=put.apply(this,args);this.transaction.abort();return result;
   });
-  await expect(savePack({...pack,version:'hko-2026-2027-bbbbbbbbbbbb'})).rejects.toThrow();
+  await expect(savePack({...pack,version:'hko-2026-2028-bbbbbbbbbbbb'})).rejects.toThrow();
   spy.mockRestore();expect((await loadPack())?.version).toBe(pack.version);
 });
 

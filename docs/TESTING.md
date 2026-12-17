@@ -34,6 +34,7 @@ documentation build and documentation check then passed in that environment.
 | --- | --- | --- |
 | Types/lint/unit/integration | PASS, `npm run check:app`: 90 tests in 8 files | Includes arithmetic Hijri, MY source/scope/correction fixtures and cultural/official separation |
 | HKO fidelity | PASS, all 730 dates plus 10 separately rendered PDF fixtures, leap representation and invalid-source rejection | Table fidelity, not independent astronomical proof |
+| HKO 2028 extension (2026-12-17) | PASS, `npm run check:app` (90 + new tests), 20 Chrome journeys, `npm run test:pwa` (7 scenarios); 1096-day pack; a saved 2026-2027 pack still validates. NOT RUN: PDF cross-check of 2028, upgrade from a real stored 2026-2027 pack in a browser, installed devices | 2028 lunar dates only; no 2028 holiday or observance coverage |
 | Saka | PASS, 20 reference dates and every day of six selected common/leap/century years compared with ICU | Named national calendar only |
 | Arithmetic Hijri | PASS, six independent USNO references and every day of 2000-2030 against ICU; estimated date and SG holiday remain independent | Calculated civil estimate, not a local religious determination |
 | Holiday integrity | PASS, 17 jurisdictions; 26 SG official, four SG cultural and 108 MY records; 12 BKPP date/state-column fixtures, real Kedah withdrawal, explicit extra/observed dates, six total observed links, incomplete/unknown/verified-empty and provisional/disputed states | MY annual snapshots and selected amendments only; remaining source gaps are not complete coverage |

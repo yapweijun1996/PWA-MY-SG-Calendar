@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "packs": [
     {
-      "file": "chinese-2026-2027.json",
-      "version": "hko-2026-2027-862287abf7fa",
-      "sha256": "99c30e8252feb4e9242633a5bc6d36a2ab0b907002f03c2096c11e69143039e6"
+      "file": "chinese-2026-2028.json",
+      "version": "hko-2026-2028-9ca4e404fa31",
+      "sha256": "a9ee54921d5968867c11a6a0b6395d7a1d88bdbd3ddbc470ff27d4386ecd81e3"
     },
     {
       "file": "holidays-2026-2027.json",
-      "version": "holidays-2026-2027-2933dc6f80cd",
-      "sha256": "2d50ba5cea72c0b8f745ab527ea336700375a71f63b8f8928604ac3b3d1a4ab8"
+      "version": "holidays-2026-2027-53246b1ba5ee",
+      "sha256": "d6f755e44acfd6bf0d2c54f272a7ce8ce86e746d38a394ddb0db6a7ddea997b0"
     }
   ]
 }
