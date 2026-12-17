@@ -58,15 +58,20 @@ impl LunarTable {
         {
             return Err(BuildError::OutOfSupportedRange);
         }
-        let base = compute(first_year, last_year, 0.0, 0.0)?;
+        let astro = astronomy(first_year, last_year);
+        let base = rules(&astro, 0.0, 0.0)?;
         let variants = [
-            compute(first_year, last_year, SUN_ERROR_MIN, 0.0)?,
-            compute(first_year, last_year, -SUN_ERROR_MIN, 0.0)?,
-            compute(first_year, last_year, 0.0, MOON_ERROR_MIN)?,
-            compute(first_year, last_year, 0.0, -MOON_ERROR_MIN)?,
+            rules(&astro, SUN_ERROR_MIN, 0.0)?,
+            rules(&astro, -SUN_ERROR_MIN, 0.0)?,
+            rules(&astro, 0.0, MOON_ERROR_MIN)?,
+            rules(&astro, 0.0, -MOON_ERROR_MIN)?,
         ];
-        let find =
-            |rows: &[Row], jdn: i64| rows.iter().find(|r| r.0 == jdn).map(|r| (r.1, r.2, r.3));
+        // Rows are sorted by day, so a binary search replaces a quadratic scan.
+        let find = |rows: &[Row], jdn: i64| {
+            rows.binary_search_by_key(&jdn, |r| r.0)
+                .ok()
+                .map(|i| (rows[i].1, rows[i].2, rows[i].3))
+        };
         let days = base
             .iter()
             .map(|&(jdn, month, day, leap)| LunarDay {
@@ -211,31 +216,48 @@ fn zhongqi_jde(year: i32, index: i64) -> f64 {
 
 // ---------- calendar rules ----------
 
-fn compute(
-    first_year: i32,
-    last_year: i32,
-    sun_shift_min: f64,
-    moon_shift_min: f64,
-) -> Result<Vec<Row>, BuildError> {
+/// Astronomical times computed once and reused by every sensitivity pass.
+struct Astro {
+    start: i64,
+    end: i64,
+    new_moons: Vec<f64>,
+    zhongqi: Vec<(i64, f64, i32)>,
+}
+
+fn astronomy(first_year: i32, last_year: i32) -> Astro {
     let (y0, y1) = (first_year - 1, last_year);
     let start = CivilDate::new(y0, 10, 1).map_or(0, CivilDate::to_jdn);
     let end = CivilDate::new(y1 + 1, 3, 31).map_or(0, CivilDate::to_jdn);
     let k0 = (f64::from(y0 - 2000) * 12.3685) as i64 - 3;
     let k1 = (f64::from(y1 + 1 - 2000) * 12.3685) as i64 + 3;
-    let new_moons: Vec<i64> = (k0..=k1)
-        .map(|k| {
-            let jde = new_moon_jde(k as f64) + moon_shift_min / 1440.0;
+    let new_moons = (k0..=k1).map(|k| new_moon_jde(k as f64)).collect();
+    let zhongqi = (y0..=y1 + 1)
+        .flat_map(|y| (0..12).map(move |i| (y, i)))
+        .map(|(y, i)| (i, zhongqi_jde(y, i), y))
+        .collect();
+    Astro {
+        start,
+        end,
+        new_moons,
+        zhongqi,
+    }
+}
+
+fn rules(astro: &Astro, sun_shift_min: f64, moon_shift_min: f64) -> Result<Vec<Row>, BuildError> {
+    let new_moons: Vec<i64> = astro
+        .new_moons
+        .iter()
+        .map(|&jde| {
+            let jde = jde + moon_shift_min / 1440.0;
             let year = CivilDate::from_jdn(jde.round() as i64).year;
             local_day(jde, year)
         })
-        .filter(|d| *d >= start && *d <= end)
+        .filter(|d| *d >= astro.start && *d <= astro.end)
         .collect();
-    let zhongqi: Vec<(i64, i64)> = (y0..=y1 + 1)
-        .flat_map(|y| (0..12).map(move |i| (y, i)))
-        .map(|(y, i)| {
-            let jde = zhongqi_jde(y, i) + sun_shift_min / 1440.0;
-            (i, local_day(jde, y))
-        })
+    let zhongqi: Vec<(i64, i64)> = astro
+        .zhongqi
+        .iter()
+        .map(|&(index, jde, year)| (index, local_day(jde + sun_shift_min / 1440.0, year)))
         .collect();
     let n = new_moons.len();
     if n < 3 {

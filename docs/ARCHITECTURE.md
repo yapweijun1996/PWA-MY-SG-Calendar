@@ -167,8 +167,8 @@ TypeScript Saka and arithmetic Hijri. Output for every civil day 1900-01-01 to
 `cargo test`. The TypeScript remains the reference and the app does not use the Rust.
 
 **WASM measurement (2026-12-17, Node/V8 on the desktop).** `calendar-wasm` exposes a
-plain C ABI (no wasm-bindgen): 42,484 bytes raw, 19,215 gzip, 16,663 brotli (target
-300 KB). Compile 0.78 ms, instantiate 0.12 ms, one-off lunar table build 10.1 ms. A
+plain C ABI (no wasm-bindgen): 43,841 bytes raw, 19,600 gzip, 17,063 brotli (target
+300 KB; the first build was 42,484 bytes). Compile 0.78 ms, instantiate 0.12 ms, one-off lunar table build 10.1 ms. A
 42-day batch of lunar + Saka + Hijri took P95 0.013 ms. All 3,848 fixture rows (730
 HKO days and the 3,118-row Saka/Hijri fixture) match through the WASM boundary. This
 excludes holiday lookup, the worker round trip, real browsers and phones (NOT RUN),
@@ -179,7 +179,9 @@ so it is not a like-for-like comparison with the TypeScript figure above.
 `status: 'ready'` or `status: 'unavailable'` with a reason (ABI mismatch, fetch/compile
 failure, timeout, worker crash), so a caller keeps using the TypeScript domain instead of
 showing guessed dates. `npm run wasm:build` writes `app/public/wasm/calendar_wasm.wasm`
-(git-ignored); the Workbox glob now includes `.wasm`, adding one precache entry (+41 KiB).
+(git-ignored); the Workbox glob now includes `.wasm`, adding one precache entry (+42 KiB). In desktop Chrome, after the service worker took
+control and the network was switched off, `fetch('./wasm/calendar_wasm.wasm')` returned
+200 with 43,841 bytes from the precache.
 Measured in desktop Chrome against the Vite dev server (unminified, headless): worker
 start including fetch, compile and table build 219 ms; 42-day batch round trip P50 0.5 ms,
 P95 1.0 ms, which already includes messaging overhead.
@@ -187,8 +189,11 @@ P95 1.0 ms, which already includes messaging overhead.
 **Phone measurement (2026-12-17, Android001 Sony SOG02, Android 12, aarch64; Node v26.15
 in Termux, so a CPU proxy, NOT a browser or installed PWA).** The same module (SHA-256
 checked) and spot checks passed on the phone. Compile 5.6 ms, instantiate 0.5 ms, one-off
-lunar table build 90.5 ms (desktop 13.5 ms; it runs five passes and should be trimmed or
-cached before real use). A 42-day WASM batch (lunar + Saka + Hijri) took P95 0.064 ms
+lunar table build 90.5 ms with the first build (desktop 13.5 ms). That build was then
+trimmed: astronomy is computed once and shared by the five sensitivity passes, and a
+quadratic scan became a binary search. Desktop one-off build, 30 fresh instances: P50
+6.40 ms to 1.24 ms (about 5 times faster) with identical `cargo test` results; the phone
+was NOT re-measured, so its figure is expected, not shown, to fall proportionally. A 42-day WASM batch (lunar + Saka + Hijri) took P95 0.064 ms
 (desktop 0.014 ms); the shipped TypeScript Saka + Hijri alone for 42 days took P95 3.4 ms
 (desktop 0.40 ms), without lunar or holidays. So on a phone the Rust path computes these
 calendars about 50 times faster, mostly because the TypeScript allocates `Date` objects
@@ -196,7 +201,9 @@ per day. That could be reduced in TypeScript, and both paths are far below the 1
 budget, so speed alone is a weak reason to switch; the worker round trip on a phone was
 not measured. PASS: `npm run check:app` (101 tests; the real-module tests skip
 when the wasm file is absent), 20 Chrome journeys and `npm run test:pwa`. NOT RUN: the
-worker inside the installed/offline service-worker flow, an N-to-N+1 update proving JS
+worker itself running offline (the adapter is not in the production bundle yet), any
+browser on the phone (no route from the phone to this PC, and publishing a preview was
+not authorized), an N-to-N+1 update proving JS
 and `.wasm` never mix (expected, not shown: both are revisioned in one precache
 manifest), Safari/Android/iPhone, and a production binding with typed errors and
 versioning (`abi_version` is a placeholder).
