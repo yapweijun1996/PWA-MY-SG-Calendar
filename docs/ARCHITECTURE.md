@@ -145,9 +145,11 @@ multithreading or SharedArrayBuffer.
 **Experiment results (2026-12-17, Rust 1.100.1, desktop).** `calendar-core` derives
 Chinese lunar dates from Meeus new-moon and solar-longitude formulas in Beijing time.
 `cargo test` PASS: all 730 days of the pinned HKO pack match (including 2027-02-06 as
-lunar 1/1); the leap months 2020 (4), 2023 (2), 2025 (6), 2028 (5), 2031 (3), 2033
-(11) and 2036 (6) match the expected list (from general knowledge, not yet checked
-against an independent published source). Supported years are 2006-2049 only.
+lunar 1/1). A second, independent check against the published HKO tables for 2023,
+2024, 2025 and 2028 (1462 days, not used to design the algorithm) also matches
+exactly, including the leap months 2023 (2), 2025 (6) and 2028 (5). The expected
+leap months 2020 (4), 2031 (3), 2033 (11) and 2036 (6) match general knowledge only
+and have no independent source yet. Supported years are 2006-2049 only.
 Each day carries an `uncertain` flag, set when a plausible error (solar terms +/-20
 min, new moons +/-3 min) changes the result. Over 2006-2049 one 30-day month is
 flagged (from 2018-11-07, new moon within a minute of Beijing midnight); no result

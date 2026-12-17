@@ -78,3 +78,35 @@ fn flags_new_moon_close_to_midnight_as_uncertain() {
     assert!(table.lookup(date("2018-11-07")).unwrap().uncertain);
     assert!(!table.lookup(date("2019-03-15")).unwrap().uncertain);
 }
+
+const HKO_MORE: &str = include_str!("../../../tests/fixtures/chinese-hko-2023-2025-2028.csv");
+
+#[test]
+fn matches_independent_hko_years_including_three_leap_months() {
+    // 2023 (leap 2), 2024, 2025 (leap 6) and 2028 (leap 5): published HKO tables that were
+    // not used to design the algorithm. 2028 is not covered by the app's pack yet.
+    let table = LunarTable::build(2022, 2030).unwrap();
+    let (mut checked, mut leap_days) = (0, 0);
+    for line in HKO_MORE
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
+        let p: Vec<&str> = line.split(',').collect();
+        let day = table.lookup(date(p[0])).expect("covered");
+        let expected = (
+            p[1].parse::<u8>().unwrap(),
+            p[2].parse::<u8>().unwrap(),
+            p[3] == "1",
+        );
+        assert_eq!(
+            (day.month, day.day, day.leap),
+            expected,
+            "mismatch on {}",
+            p[0]
+        );
+        checked += 1;
+        leap_days += usize::from(expected.2);
+    }
+    assert_eq!(checked, 1462);
+    assert_eq!(leap_days, 29 * 3);
+}

@@ -318,10 +318,14 @@ architecture and PWA/platform requirements remain in scope.
   Dependencies: T02, T03; HKO publication of the new year. Third-party library or
   custom/WASM engine only after a real wider-range need and independent fixtures.
   Experiment, 2026-12-17: `crates/calendar-core` (Rust, unwired) reproduces all 730
-  HKO days and the expected 2020-2036 leap months under `cargo test`, with a per-day
-  `uncertain` flag. Remaining before any 2028+ use: independent source for the leap
-  list and for flagged days, a higher-precision solar longitude or independent check
-  for near-midnight terms, and an owner decision to adopt computed dates.
+  pinned HKO days and 1462 further published HKO days (2023-2025, 2028; three leap
+  months) under `cargo test`, with a per-day `uncertain` flag.
+  Source finding, 2026-12-17: HKO already publishes `nongli_calendar_YYYY.csv` for
+  2023-2028; 2018-2022 and 2029-2036 returned HTTP 404. So 2028 can be pinned now with
+  the T02 importer; 2029+ must wait for HKO or use computed dates. Remaining before
+  any computed 2029+ use: independent source for the 2031/2033/2036 leap months and
+  flagged days, a higher-precision solar longitude or independent check for near-
+  midnight terms, and an owner decision to adopt computed dates.
   Acceptance: new pack pinned with SHA-256, boundary fixtures checked, dates outside
   coverage still show unavailable.
 
