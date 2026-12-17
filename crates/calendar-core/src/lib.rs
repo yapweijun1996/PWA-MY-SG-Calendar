@@ -5,6 +5,10 @@
 
 pub mod chinese;
 pub mod civil;
+pub mod hijri;
+pub mod saka;
 
 pub use chinese::{BuildError, LunarDay, LunarTable, METHOD};
 pub use civil::CivilDate;
+pub use hijri::{hijri_date, HijriDate};
+pub use saka::{saka_date, SakaDate};

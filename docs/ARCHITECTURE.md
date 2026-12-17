@@ -159,6 +159,12 @@ source and unflagged days still need an independent check beyond HKO and the lea
 Browser Intl differs from this result on three 30-day months (2018-11-07, 2027-02-06,
 2030-02-02); only the 2027 case has an authoritative reference (HKO).
 
+**Saka and Hijri port (2026-12-17).** `calendar-core` also contains Rust ports of the
+TypeScript Saka and arithmetic Hijri. Output for every civil day 1900-01-01 to
+2100-12-31 (73,414 days) was diffed against the shipped TypeScript: 0 mismatches. A
+3,118-row fixture generated from the TypeScript is committed and checked by
+`cargo test`. The TypeScript remains the reference and the app does not use the Rust.
+
 **Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
 current "no entitlement calculator or substitute-holiday engine" scope; must use the
 user's own working days and never infer substitutes), the page-turn view, and the
