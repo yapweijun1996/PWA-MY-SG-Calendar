@@ -101,15 +101,33 @@ reuse or reviewed yet):
   in UTC+8, so a phase close to midnight needs the existing uncertainty flag. The HKO moon-phase
   page states its data comes from the UK HM Nautical Almanac Office and the USNO.
 
-Measured with an experimental Rust implementation (not in the app), against samples for
-1901, 1950, 2000, 2026 and 2100: 119 of 120 solar term dates equal the HKO PDF dates, and
-the one difference (1950-04-21 computed, 20 April in HKO) is flagged uncertain; all 246
-comparable moon phases are within 1.87 minutes of the USNO times. Five sample years do not
-verify every year in the range.
+Measured with an experimental Rust implementation (not in the app):
 
-Still open: confirm the reuse terms for both sources, decide whether the HKO PDFs are an
-acceptable machine-read reference (or only a spot-check reference for a computed result), and
-check Rust results against the sample years. R07 may be verified only for years a reviewed
+- Moon phases: all 9,945 phases of every year 1900-2100 are within 1.97 minutes of the USNO
+  times.
+- Equinoxes and solstices (4 of the 24 terms): all 804 for 1900-2100 are within 13.32 minutes
+  of the USNO times, inside the 20-minute margin used for the uncertainty flag.
+- All 24 terms: only five sample years (1901, 1950, 2000, 2026, 2100) were compared with the
+  HKO PDFs; 119 of 120 dates are equal and the one difference (1950-04-21 computed, 20 April
+  in HKO) is flagged uncertain. The other 20 terms use the same solver but are not checked for
+  every year.
+
+A first full-range run exposed a defect in the new code (phases near the end of December were
+missing because the search window was too short); it was fixed and the checks rerun.
+
+Reuse terms, checked 2026-12-17: the USNO API documentation states no usage restriction and
+only encourages an optional user ID, and its output is a U.S. government work; the full-range
+USNO files were fetched once at about five requests a second. For HKO, the site notice says
+materials may be used for non-commercial purposes under a separate "Conditions of the Use of
+Materials" page, which could not be located or read, and that commercial use needs prior
+written authorisation. So HKO bulk download of all 200 yearly PDFs was not done, only the five
+sample years are stored, and nothing HKO-specific should be redistributed or used commercially
+until those conditions are read.
+
+Still open: read the HKO conditions, decide whether the HKO PDFs are an acceptable
+machine-read reference (or only a spot-check reference for a computed result), and compare
+all 24 terms for every year if that is allowed, or find another independent source for the
+20 terms the USNO seasons API does not list. R07 may be verified only for years a reviewed
 source covers; other years stay unavailable rather than computed-and-unchecked.
 
 No launch date, performance budget, uptime promise or complete official holiday

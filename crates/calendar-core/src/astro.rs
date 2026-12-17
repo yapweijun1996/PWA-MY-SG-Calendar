@@ -27,6 +27,8 @@ pub enum MoonPhase {
 pub struct SolarTerm {
     pub longitude: u16,
     pub date: CivilDate,
+    /// Julian Day in Universal Time, kept for checks against published tables.
+    pub ut_jd: f64,
     pub uncertain: bool,
 }
 
@@ -75,6 +77,7 @@ pub fn solar_terms(year: i32) -> Option<Vec<SolarTerm>> {
             SolarTerm {
                 longitude,
                 date: CivilDate::from_jdn(day),
+                ut_jd: local_jd(jde, year) - 8.0 / 24.0 - 0.5,
                 uncertain: early != day || late != day,
             }
         })
@@ -90,7 +93,7 @@ pub fn moon_phases(year: i32) -> Option<Vec<MoonEvent>> {
     }
     let k0 = (f64::from(year - 2000) * 12.3685).floor() - 2.0;
     let mut out = Vec::new();
-    for step in 0..60 {
+    for step in 0..72 {
         let k = k0 + f64::from(step) * 0.25;
         let phase = match step % 4 {
             0 => MoonPhase::New,
