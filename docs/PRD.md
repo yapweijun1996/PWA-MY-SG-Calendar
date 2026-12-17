@@ -78,13 +78,21 @@ The scope difference must remain visible in release notes and acceptance results
 | Data refresh policy and ownership | Defines when cached information is trustworthy | Project owner accepted maintenance responsibility; see DEVELOPMENT |
 | License and translation review | Determines redistribution and language quality | Owner selected MIT; data terms remain separate; independent four-language review pending |
 
-R07 is the first requirement that needs astronomical calculation rather than a table
-lookup, so it is the intended first user of the experimental Rust engine described in
-[architecture](ARCHITECTURE.md). Before it is built, the owner must decide the supported
-year range and the reference to check results against (for example HKO or Purple Mountain
-Observatory tables), whether moon phases show only new/full moon or four phases, and
-whether times are shown or only dates. Existing sensitivity analysis flags results within
+R07 owner decisions, 2026-12-17: supported range 1900-2100; verification reference HKO;
+four moon phases (new moon, first quarter, full moon, last quarter); show dates only, no
+clock times. R07 is the first requirement that needs astronomical calculation rather than
+a table lookup, so it is the intended first user of the experimental Rust engine described
+in [architecture](ARCHITECTURE.md). Existing sensitivity analysis flags results within
 minutes of midnight as uncertain; R07 must surface that flag instead of hiding it.
+
+Unresolved before building: it is not confirmed that HKO provides machine-readable solar
+term dates or moon phases for the whole 1900-2100 range. The pinned HKO annual lunar tables
+(2023-2028) have no solar-term column, the HKO solar-term page explains the method without
+a yearly table that was inspected, and the HKO moon-phase page states that its data comes
+from the UK HM Nautical Almanac Office and the US Naval Observatory with a year range not
+yet confirmed. Until a source covering the range is identified and its terms are reviewed,
+R07 may be verified only for the years a source actually covers; years outside that stay
+unavailable rather than computed-and-unchecked.
 
 No launch date, performance budget, uptime promise or complete official holiday
 dataset is established by this document. Testing owns acceptance evidence;
