@@ -85,14 +85,26 @@ a table lookup, so it is the intended first user of the experimental Rust engine
 in [architecture](ARCHITECTURE.md). Existing sensitivity analysis flags results within
 minutes of midnight as uncertain; R07 must surface that flag instead of hiding it.
 
-Unresolved before building: it is not confirmed that HKO provides machine-readable solar
-term dates or moon phases for the whole 1900-2100 range. The pinned HKO annual lunar tables
-(2023-2028) have no solar-term column, the HKO solar-term page explains the method without
-a yearly table that was inspected, and the HKO moon-phase page states that its data comes
-from the UK HM Nautical Almanac Office and the US Naval Observatory with a year range not
-yet confirmed. Until a source covering the range is identified and its terms are reviewed,
-R07 may be verified only for the years a source actually covers; years outside that stay
-unavailable rather than computed-and-unchecked.
+Source research for R07, 2026-12-17 (candidates only; none is pinned, licensed for bulk
+reuse or reviewed yet):
+
+- Solar terms: the HKO yearly calendar PDFs at
+  `https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/<year>.pdf` were retrieved for 1901,
+  1950, 2026 and 2100. Their text layer holds only day numbers, two per month, with term names
+  drawn as graphics. The 2026 January to March numbers (5, 20, 4, 18, 5, 20) match the known
+  dates of Xiaohan, Dahan, Lichun, Yushui, Jingzhe and Chunfen. The English path returned 404.
+  Extraction would need a reviewed parser and the page's reuse terms checked, which differ from
+  the DATA.GOV.HK terms that cover the annual lunar CSV files.
+- Moon phases: the US Naval Observatory phase API
+  (`https://aa.usno.navy.mil/api/moon/phases/year?year=<year>`) returned the four phases for
+  1900 and 2100, with times in Universal Time. Whole-day dates for this calendar would be taken
+  in UTC+8, so a phase close to midnight needs the existing uncertainty flag. The HKO moon-phase
+  page states its data comes from the UK HM Nautical Almanac Office and the USNO.
+
+Still open: confirm the reuse terms for both sources, decide whether the HKO PDFs are an
+acceptable machine-read reference (or only a spot-check reference for a computed result), and
+check Rust results against the sample years. R07 may be verified only for years a reviewed
+source covers; other years stay unavailable rather than computed-and-unchecked.
 
 No launch date, performance budget, uptime promise or complete official holiday
 dataset is established by this document. Testing owns acceptance evidence;
