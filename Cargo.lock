@@ -5,3 +5,10 @@ version = 4
 [[package]]
 name = "calendar-core"
 version = "0.0.1"
+
+[[package]]
+name = "calendar-wasm"
+version = "0.0.1"
+dependencies = [
+ "calendar-core",
+]

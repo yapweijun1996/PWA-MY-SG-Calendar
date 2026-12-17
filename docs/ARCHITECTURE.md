@@ -104,9 +104,9 @@ to this app even when other applications share the origin.
 
 ## Proposed: Rust calendar engine (not implemented)
 
-Status: PROPOSED by the owner, 2026-12-17. An experimental, unwired `calendar-core`
-crate now exists at `crates/calendar-core/` (civil date and Chinese lunar only). No
-WASM crate, worker or app integration exists; those paths remain proposed. This
+Status: PROPOSED by the owner, 2026-12-17. Experimental, unwired `calendar-core` and
+`calendar-wasm` crates exist under `crates/`. No worker, TypeScript adapter or app
+integration exists; those paths remain proposed. This
 section does not change the implemented boundaries above.
 
 **Principle:** Rust owns computation; TypeScript owns browser integration (React,
@@ -164,6 +164,17 @@ TypeScript Saka and arithmetic Hijri. Output for every civil day 1900-01-01 to
 2100-12-31 (73,414 days) was diffed against the shipped TypeScript: 0 mismatches. A
 3,118-row fixture generated from the TypeScript is committed and checked by
 `cargo test`. The TypeScript remains the reference and the app does not use the Rust.
+
+**WASM measurement (2026-12-17, Node/V8 on the desktop).** `calendar-wasm` exposes a
+plain C ABI (no wasm-bindgen): 42,484 bytes raw, 19,215 gzip, 16,663 brotli (target
+300 KB). Compile 0.78 ms, instantiate 0.12 ms, one-off lunar table build 10.1 ms. A
+42-day batch of lunar + Saka + Hijri took P95 0.013 ms. All 3,848 fixture rows (730
+HKO days and the 3,118-row Saka/Hijri fixture) match through the WASM boundary. This
+excludes holiday lookup, the worker round trip, real browsers and phones (NOT RUN),
+so it is not a like-for-like comparison with the TypeScript figure above. Not yet
+done: worker, TypeScript adapter, Vite/Workbox handling of `.wasm`, N-to-N+1 update
+test, and a production binding with typed errors and versioning (`abi_version` is a
+placeholder).
 
 **Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
 current "no entitlement calculator or substitute-holiday engine" scope; must use the

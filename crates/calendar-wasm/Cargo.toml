@@ -1,0 +1,13 @@
+[package]
+name = "calendar-wasm"
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+publish = false
+description = "Experimental WebAssembly bindings (plain C ABI, no wasm-bindgen) for calendar-core"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+calendar-core = { path = "../calendar-core" }
