@@ -26,6 +26,7 @@ status is recorded in TESTING; full launch acceptance remains incomplete.
 | R04 | Four languages: en, zh-Hans, ms, ta | Locale switching preserves selected date/region and stable event identities |
 | R05 | Desktop, Android, iPhone and iPad access | Primary journeys work on the tested browser and installed-device matrix |
 | R06 | Offline access to cached calendar/festival information | Warm offline launch works; uncached years/regions show unavailable coverage |
+| R07 (proposed, added 2026-12-17 at the owner's request; no implementation or approval of scope yet) | Chinese solar terms (24 jieqi) and moon phases for a selected day | A day shows its solar term or moon phase as a computed astronomical fact with method, time zone (Beijing UTC+8) and supported range; it is never presented as a public holiday, observance or official almanac; outside the verified range it is unavailable, not guessed |
 
 ## First milestone: Chinese calendar first
 
@@ -76,6 +77,14 @@ The scope difference must remain visible in release notes and acceptance results
 | Initial region, week start and theme | Consequential interaction preferences | Approved v1 light neutral/green, Monday configurable; visible SG initial region, persisted selection |
 | Data refresh policy and ownership | Defines when cached information is trustworthy | Project owner accepted maintenance responsibility; see DEVELOPMENT |
 | License and translation review | Determines redistribution and language quality | Owner selected MIT; data terms remain separate; independent four-language review pending |
+
+R07 is the first requirement that needs astronomical calculation rather than a table
+lookup, so it is the intended first user of the experimental Rust engine described in
+[architecture](ARCHITECTURE.md). Before it is built, the owner must decide the supported
+year range and the reference to check results against (for example HKO or Purple Mountain
+Observatory tables), whether moon phases show only new/full moon or four phases, and
+whether times are shown or only dates. Existing sensitivity analysis flags results within
+minutes of midnight as uncertain; R07 must surface that flag instead of hiding it.
 
 No launch date, performance budget, uptime promise or complete official holiday
 dataset is established by this document. Testing owns acceptance evidence;

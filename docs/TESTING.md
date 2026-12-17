@@ -170,6 +170,7 @@ not exemptions from the later PWA release gate.
 | R03: MY/SG coverage | Validated jurisdiction list; national/local merge; Johor-to-Singapore switch; all supported subdivisions; verified coverage versus unknown; observed-date linkage |
 | R04: four languages | Key completeness, reviewed sample translations, long labels/Tamil glyphs, locale switch without lost context |
 | R05: platforms | Primary journeys at desktop/tablet/phone sizes; keyboard and screen reader; actual installed iPhone/iPad/Android checks for claimed support |
+| R07 (proposed): solar terms and moon phases | Not started. Planned evidence: computed dates against an independent published table for every year in the range, a midnight-boundary case, no holiday/observance labelling, unavailable outside the range, and the same results from the TypeScript and Rust paths if both exist |
 | R06: offline | Warm offline relaunch, cached and uncached year/region, interrupted refresh, storage rejection/eviction and honest recovery |
 
 ## Boundary checks

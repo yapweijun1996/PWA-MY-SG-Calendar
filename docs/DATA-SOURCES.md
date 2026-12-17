@@ -195,7 +195,10 @@ Selected SG Chinese observances are curated separately in
 excluding leap months. SCCC factual references support the rules; no article text,
 images or layout is redistributed. HKO mapping supplies the civil dates. Four
 fixtures are checked against the annual tables: 2026-06-19, 2027-06-09,
-2026-09-25 and 2027-09-15. These are cultural records, never public holidays.
+2026-09-25 and 2027-09-15. Rechecked 2026-12-17 against the 2026-2028 pack: each rule
+matches exactly one non-leap day per year, with no missing or duplicate date, and the
+same lunar dates come from the independent Rust astronomy. These are cultural records,
+never public holidays.
 Their coverage remains incomplete rather than implying an exhaustive festival list.
 The rule reference SHA identifies our curated record; its recorded/review date is
 not represented as the publication timestamp of the referenced article.
