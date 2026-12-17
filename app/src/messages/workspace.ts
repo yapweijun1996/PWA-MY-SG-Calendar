@@ -53,6 +53,10 @@ const labels = {
   next: ['Next', '下一个', 'Seterusnya', 'அடுத்த'],
   malaysia: ['Malaysia', '马来西亚', 'Malaysia', 'மலேசியா'],
   singapore: ['Singapore', '新加坡', 'Singapura', 'சிங்கப்பூர்'],
+  layout: ['Desktop layout', '桌面布局', 'Susun atur desktop', 'டெஸ்க்டாப் தளவமைப்பு'],
+  layoutFull: ['Full workspace', '完整三栏', 'Ruang kerja penuh', 'முழு பணியிடம்'],
+  layoutCompact: ['Compact navigation', '收窄导航', 'Navigasi ringkas', 'சுருக்கிய வழிசெலுத்தல்'],
+  layoutFocus: ['Calendar focus', '专注日历', 'Fokus kalendar', 'நாட்காட்டி கவனம்'],
 } satisfies Record<string, [string, string, string, string]>;
 function dictionary(index: 0 | 1 | 2 | 3) {
   return Object.fromEntries(Object.entries(labels).map(([key, values]) => [key, values[index]])) as Record<

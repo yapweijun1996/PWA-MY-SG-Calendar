@@ -13,7 +13,7 @@ import {
   yearSymbol,
 } from './messages/presentation';
 import { words } from './messages/workspace';
-import { locales, type Locale } from './data/repository';
+import { layouts, locales, type Layout, type Locale } from './data/repository';
 import { useCalendar } from './data/use-calendar';
 import { usePwa } from './pwa/use-pwa';
 import { useAstro } from './wasm/use-astro';
@@ -68,18 +68,21 @@ export function App() {
   const data = useCalendar(),
     pwa = usePwa(data.flushPreferences);
   const { preferences, pack, holidays, setPreferences } = data;
-  const { locale, selectedDate, region, weekStart, dark = false } = preferences;
+  const { locale, selectedDate, region, weekStart, dark = false, layout } = preferences;
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
+  const layoutNames: Record<Layout, string> = { full: w.layoutFull, compact: w.layoutCompact, focus: w.layoutFocus };
   const [now, setNow] = useState(() => Date.now());
   const [view, setView] = useState<View>('month');
   const [browsing, browse] = useState<string | null>(null);
   const [panel, open] = useState<Panel | null>(null);
   const autoRail = useSyncExternalStore(watchLayout, () => narrowDesktop?.matches ?? false);
   const [railChoice, setRail] = useState<boolean | null>(null);
-  const rail = railChoice ?? autoRail;
-  const [hidden, hide] = useState(false);
+  // A saved layout preset sets the default; the two header buttons are temporary overrides of it.
+  const rail = railChoice ?? (layout ? layout !== 'full' : autoRail);
+  const [hiddenChoice, hide] = useState<boolean | null>(null);
+  const hidden = hiddenChoice ?? layout === 'focus';
   const [compare, setCompare] = useState(false),
     [state, setState] = useState('MY-01');
   const [layers, setLayers] = useState<Layers>({ lunar: true, holidays: true, festivals: true, sky: true });
@@ -119,7 +122,7 @@ export function App() {
     if (!bounded(date)) return;
     setPreferences((p) => ({ ...p, selectedDate: date }));
     browse(null);
-    hide(false);
+    if (layout !== 'focus') hide(false);
   }
   function pick(date: string) {
     select(date);
@@ -671,6 +674,23 @@ export function App() {
                   />
                 </label>
                 {dateError && <p role="alert">{t.dateInvalid}</p>}
+                <label className="layout-choice">
+                  {w.layout}
+                  <select
+                    value={layout ?? (rail ? 'compact' : 'full')}
+                    onChange={(e) => {
+                      setPreferences((p) => ({ ...p, layout: e.target.value as Layout }));
+                      setRail(null);
+                      hide(null);
+                    }}
+                  >
+                    {layouts.map((id) => (
+                      <option key={id} value={id}>
+                        {layoutNames[id]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 {filters}
                 {comparison}
                 <h3>{t.about}</h3>

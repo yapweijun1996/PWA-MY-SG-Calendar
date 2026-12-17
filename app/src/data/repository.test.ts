@@ -72,3 +72,10 @@ test('verified download rejects tampering and interrupted transport',async()=>{
   fetchMock.mockRejectedValueOnce(new DOMException('Aborted','AbortError'));
   await expect(downloadPack('/calendar/')).rejects.toThrow('Aborted');
 });
+test('desktop layout preference round-trips and an unknown value is rejected',async()=>{
+  const prefs={locale:'en',weekStart:1,selectedDate:'2026-02-17',region:'SG',layout:'focus'} as const;
+  await savePreferences(prefs);
+  expect(await loadPreferences()).toEqual(prefs);
+  await corrupt('preferences',{...prefs,layout:'sidebar-left'});
+  expect(await loadPreferences()).toBeNull();
+});

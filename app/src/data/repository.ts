@@ -5,7 +5,9 @@ import { isRegion } from '../domain/regions';
 
 export const locales = ['en','zh-Hans','ms','ta'] as const;
 export type Locale = typeof locales[number];
-export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean }
+export const layouts = ['full', 'compact', 'focus'] as const;
+export type Layout = (typeof layouts)[number];
+export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: Layout }
 const DB_NAME = 'my-sg-calendar';
 const STORE = 'state';
 export class DataValidationError extends Error {}
@@ -68,7 +70,7 @@ function validPreferences(value:unknown):value is Preferences {
   const p=value as Partial<Preferences>;
   return locales.includes(p.locale as Locale) && (p.weekStart===0 || p.weekStart===1)
     && typeof p.selectedDate==='string' && Boolean(civilParts(p.selectedDate)) && p.selectedDate>='1900-01-01' && p.selectedDate<='2100-12-31'
-    && (p.dark===undefined||typeof p.dark==='boolean') && isRegion(p.region);
+    && (p.dark===undefined||typeof p.dark==='boolean') && (p.layout===undefined||layouts.includes(p.layout)) && isRegion(p.region);
 }
 export async function loadPreferences(): Promise<Preferences | null> {
   const value=await read('preferences');return validPreferences(value)?value:null;
