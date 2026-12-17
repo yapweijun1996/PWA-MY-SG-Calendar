@@ -522,6 +522,7 @@ export function App() {
                   layers,
                   regions: scope,
                   today,
+                  hijri: layout === 'heritage' && heritageStyle === 'kalendar-kuda',
                   view,
                   anchor,
                   title,

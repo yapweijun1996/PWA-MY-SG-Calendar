@@ -1496,7 +1496,8 @@ dialog::backdrop {
   --h-ink: #242424;
   --h-edge: #d8ccb7;
   --h-holiday: #b72828;
-  --h-weekend: #245291;
+  --h-weekend: #b72828;
+  --h-sat: #245291;
   --h-wk: #f6efe0;
   --h-sel: #fbe3c8;
 }
@@ -1530,7 +1531,8 @@ dialog::backdrop {
   --h-canvas: #221a17;
   --h-ink: #f3ebe0;
   --h-edge: #54483b;
-  --h-weekend: #8db8ff;
+  --h-weekend: #ff9b9b;
+  --h-sat: #8db8ff;
   --h-wk: #2a211c;
   --h-sel: #4a2a24;
 }
@@ -1595,7 +1597,7 @@ dialog::backdrop {
 .heritage-frame .adjacent .civil-day,
 .heritage-frame .adjacent .lunar-day {
   color: var(--h-ink);
-  opacity: 0.45;
+  opacity: 0.72;
 }
 .heritage-frame .cell-top {
   flex-direction: column;
@@ -1616,8 +1618,17 @@ dialog::backdrop {
 .heritage-frame .weekend .civil-day {
   color: var(--h-weekend);
 }
+.heritage-frame .sat .civil-day {
+  color: var(--h-sat, var(--h-weekend));
+}
 .heritage-frame .holiday .civil-day {
   color: var(--h-holiday);
+}
+.heritage-frame .hijri-day {
+  color: var(--h-ink);
+  opacity: 0.8;
+  font-size: clamp(10px, 1vw, 12px);
+  font-weight: 600;
 }
 .heritage-frame .lunar-day {
   color: var(--h-ink);

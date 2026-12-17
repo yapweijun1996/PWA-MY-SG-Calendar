@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent } from 'react';
 import { addDays, addMonths, monthDays, weekday } from './domain/civil-date';
 import { chineseLookup, type ChinesePack } from './domain/chinese-calendar';
+import { hijriLookup } from './domain/hijri-calendar';
 import { holidayQuery, type HolidayPack } from './domain/holidays';
 import type { Locale, Preferences } from './data/repository';
 import { catalogs, lunarLabel } from './messages/catalogs';
@@ -62,6 +63,7 @@ interface Props {
   layers: Layers;
   regions: string[];
   today: string;
+  hijri?: boolean;
   view: View;
   anchor: string;
   title: string;
@@ -78,6 +80,7 @@ export function CalendarGrid({
   layers,
   regions,
   today,
+  hijri = false,
   view,
   anchor,
   title,
@@ -209,7 +212,9 @@ export function CalendarGrid({
                 {days.slice(r * 7, r * 7 + 7).map((date) => {
                   const selected = date === selectedDate,
                     isToday = date === today,
-                    weekend = [0, 6].includes(weekday(date));
+                    dow = weekday(date),
+                    weekend = dow === 0 || dow === 6;
+                  const islamic = hijri ? hijriLookup(date) : null;
                   const result = chineseLookup(date, pack);
                   const lunar =
                     result.status === 'available'
@@ -230,6 +235,8 @@ export function CalendarGrid({
                             (result.status === 'available'
                               ? t.chinese + ' ' + lunarDate(result.record, locale)
                               : t.unavailable),
+                          islamic?.status === 'available' &&
+                            t.hijri + ' ' + islamic.day + '/' + islamic.month + '/' + islamic.year,
                           description,
                         ]
                           .filter(Boolean)
@@ -238,6 +245,8 @@ export function CalendarGrid({
                         className={[
                           'day',
                           weekend && 'weekend',
+                          dow === 6 && 'sat',
+                          dow === 0 && 'sun',
                           selected && 'selected',
                           isToday && 'today',
                           view === 'month' && !date.startsWith(anchor.slice(0, 7)) && 'adjacent',
@@ -251,6 +260,11 @@ export function CalendarGrid({
                         <span className="cell-top">
                           <span className="civil-day">{Number(date.slice(-2))}</span>
                           {layers.lunar && <span className="lunar-day">{lunar}</span>}
+                          {islamic?.status === 'available' && (
+                            <span className="hijri-day" aria-hidden="true" title={t.hijriEstimate}>
+                              H{islamic.month}·{islamic.day}
+                            </span>
+                          )}
                         </span>
                         <EventMarkers items={items} more={w.moreEvents} />
                       </button>
