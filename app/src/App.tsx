@@ -7,6 +7,7 @@ import { useCalendar } from './data/use-calendar';
 import { usePwa } from './pwa/use-pwa';
 import { regions } from './domain/regions';
 import { RegionalDetails } from './RegionalDetails';
+import { AstronomyDetails } from './AstronomyDetails';
 
 export function App() {
   const data=useCalendar();
@@ -74,7 +75,7 @@ export function App() {
         })}</tr>)}</tbody></table>
         <p id="keyboard-help" className="keyboard-help">{t.help}</p>
       </section>
-      <aside className="day-detail" aria-label={t.details}><p className="eyebrow">{t.selected}</p><p className="date-number">{Number(selectedDate.slice(-2))}</p><h2>{format(selectedDate,{dateStyle:'full'})}</h2><span className="tag">{t.chinese}</span>{result.status==='available'?<><p className="lunar-detail">{t.month} {result.record.month} · {t.day} {result.record.day}{result.record.leapMonth?' · '+t.leap:''}</p><p className="muted" lang="zh-Hans">{result.record.yearCycle} · {result.record.zodiac.replace('龍','龙').replace('馬','马').replace('雞','鸡').replace('豬','猪')}</p></>:<p className="muted">{t.unavailable}</p>}<hr/><h3>{t.source}</h3><p>{t.sourceName}</p><p className="muted">{t.range}</p><p className="small">{t.notHoliday}</p>{pack&&<><p className="small">{t.verified}: {pack.verifiedAt}</p><p className="small version">{t.version}: {pack.version}</p></>}{pack&&<details className="small"><summary>{t.source}</summary><p lang="en">{pack.sources[0]?.attribution}</p><p>hko-table · 2026–2028</p></details>}<a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noreferrer">{t.sourceTerms}</a></aside></div>
+      <aside className="day-detail" aria-label={t.details}><p className="eyebrow">{t.selected}</p><p className="date-number">{Number(selectedDate.slice(-2))}</p><h2>{format(selectedDate,{dateStyle:'full'})}</h2><span className="tag">{t.chinese}</span>{result.status==='available'?<><p className="lunar-detail">{t.month} {result.record.month} · {t.day} {result.record.day}{result.record.leapMonth?' · '+t.leap:''}</p><p className="muted" lang="zh-Hans">{result.record.yearCycle} · {result.record.zodiac.replace('龍','龙').replace('馬','马').replace('雞','鸡').replace('豬','猪')}</p></>:<p className="muted">{t.unavailable}</p>}<AstronomyDetails date={selectedDate} locale={locale}/><hr/><h3>{t.source}</h3><p>{t.sourceName}</p><p className="muted">{t.range}</p><p className="small">{t.notHoliday}</p>{pack&&<><p className="small">{t.verified}: {pack.verifiedAt}</p><p className="small version">{t.version}: {pack.version}</p></>}{pack&&<details className="small"><summary>{t.source}</summary><p lang="en">{pack.sources[0]?.attribution}</p><p>hko-table · 2026–2028</p></details>}<a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noreferrer">{t.sourceTerms}</a></aside></div>
       <RegionalDetails date={selectedDate} region={region} locale={locale} pack={data.holidays}/>
       <section className="data-bar" aria-label={t.dataState}><p>{data.ready&&pack?(data.persistent?t.cached:t.session):t.missing}</p><button disabled={data.busy||!data.online} onClick={()=>void data.refresh()}>{data.busy?t.refreshing:t.refresh}</button></section>
       <p className="footer-note">{t.allData}</p>

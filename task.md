@@ -336,16 +336,15 @@ architecture and PWA/platform requirements remain in scope.
   coverage still show unavailable.
 
 - [ ] **T23 - Solar terms and moon phases (PRD R07, proposed).**
-  Status: EXPERIMENT ONLY, not wired into the app or the WASM C interface. Added 2026-12-17.
+  Status: WIRED 2026-12-17 (ABI 2 `astro_day`, worker adapter, day detail, 4 languages). Not pushed.
   Owner decisions: range 1900-2100, HKO as reference, four moon phases, dates only.
   Evidence: `crates/calendar-core/src/astro.rs`; `cargo test` compares all 9,945 phases of
   1900-2100 within 1.97 minutes and all 804 equinoxes and solstices within 13.32 minutes
   with USNO, and 119 of 120 solar term dates with HKO yearly PDFs for five sample years.
-  Open: the other 20 solar terms for most years need an independent source; the HKO
+  All 4,824 terms also match NASA JPL within 14.65 min (differences flagged). Open: HKO
   non-commercial use conditions could not be read, so no bulk HKO download was made and HKO
   commercial use needs written authorisation; results near midnight must show the uncertainty
-  flag. Next: export the verified part through the C interface, add a TypeScript adapter with
-  an absolute wasm URL, show only dates, and keep unverified terms "not yet verified".
+  flag. Next: confirm the CI Rust build on a real push, then installed-device offline check.
   Acceptance: PRD R07 and TESTING row.
 
 - [ ] **T19 - Integrate full regional and multicultural flows.**

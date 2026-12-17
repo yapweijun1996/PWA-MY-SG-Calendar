@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// EXPERIMENTAL worker hosting the Rust calendar engine off the main thread.
+// Worker hosting the Rust calendar engine off the main thread.
 import { loadEngine, EngineLoadError, MAX_DAYS, type Engine } from '../wasm/engine';
 import type { WorkerRequest, WorkerResponse } from '../wasm/protocol';
 
@@ -25,6 +25,10 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
         reply({ type: 'error', id: request.id, reason: 'bad-request' }); return;
       }
       reply({ type: 'month', id: request.id, cells: engine.month(request.startJdn, request.days) });
+    } else if (request.type === 'astro') {
+      if (!engine) { reply({ type: 'error', id: request.id, reason: 'not-ready' }); return; }
+      if (!Number.isInteger(request.jdn)) { reply({ type: 'error', id: request.id, reason: 'bad-request' }); return; }
+      reply({ type: 'astro', id: request.id, day: engine.astro(request.jdn) });
     }
   })();
 });

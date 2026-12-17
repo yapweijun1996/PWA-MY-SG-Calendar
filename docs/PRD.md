@@ -109,8 +109,15 @@ Measured with an experimental Rust implementation (not in the app):
   of the USNO times, inside the 20-minute margin used for the uncertainty flag.
 - All 24 terms: only five sample years (1901, 1950, 2000, 2026, 2100) were compared with the
   HKO PDFs; 119 of 120 dates are equal and the one difference (1950-04-21 computed, 20 April
-  in HKO) is flagged uncertain. The other 20 terms use the same solver but are not checked for
-  every year.
+  in HKO) is flagged uncertain.
+- All 24 terms, every year: all 4,824 compared with the NASA JPL DE440s ephemeris (via Skyfield,
+  `scripts/make-solar-term-reference.py`); worst difference 14.65 minutes, none over 20. The
+  15 dates that differ from JPL are all flagged uncertain (133 flagged in total). JPL is an
+  independent ephemeris, not the HKO calendar; a full-range HKO comparison was not done.
+- UI (2026-12-17): the day detail shows the solar term and moon phase of the selected date,
+  computed by the Rust engine in a worker, labelled as computed and not a holiday, with the
+  uncertainty note. If the engine cannot load the section says it is unavailable; there is no
+  TypeScript fallback.
 
 A first full-range run exposed a defect in the new code (phases near the end of December were
 missing because the search window was too short); it was fixed and the checks rerun.

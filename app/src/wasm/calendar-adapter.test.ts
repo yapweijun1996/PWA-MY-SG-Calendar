@@ -15,6 +15,7 @@ function fakeWorker(behavior: Behavior): { worker: WorkerLike; terminated: () =>
 }
 const ok: Behavior = (request, send) => {
   if (request.type === 'init') send({ type: 'ready', id: request.id });
+  else if (request.type === 'astro') send({ type: 'astro', id: request.id, day: request.jdn === 2_461_443 ? { solarTerm: null, moonPhase: { phase: 'new', uncertain: true } } : null });
   else send({ type: 'month', id: request.id, cells: Array.from({ length: request.days }, (_, i) => ({ lunar: { month: 1, day: i + 1, leap: false, uncertain: false }, saka: null, hijri: null })) });
 };
 
@@ -30,6 +31,22 @@ test('ready adapter returns date-keyed cells and converts civil dates to a Julia
   await expect(result.adapter.month('2027-02-06', 63)).rejects.toThrow(RangeError);
   result.adapter.dispose();
   expect(fake.terminated()).toBe(true);
+});
+
+test('astro returns the engine answer for a civil date and null when the engine has none', async () => {
+  const fake = fakeWorker(ok);
+  const result = await createCalendarAdapter({ wasmUrl: 'x.wasm', workerFactory: () => fake.worker });
+  if (result.status !== 'ready') throw new Error('expected ready');
+  expect(await result.adapter.astro('2027-02-06')).toEqual({ solarTerm: null, moonPhase: { phase: 'new', uncertain: true } });
+  expect(await result.adapter.astro('2101-01-01')).toBeNull();
+  result.adapter.dispose();
+});
+
+test('astro rejects when the worker answers with an error', async () => {
+  const fake = fakeWorker((request, send) => { if (request.type === 'init') send({ type: 'ready', id: request.id }); else send({ type: 'error', id: request.id, reason: 'not-ready' }); });
+  const result = await createCalendarAdapter({ wasmUrl: 'x.wasm', workerFactory: () => fake.worker });
+  if (result.status !== 'ready') throw new Error('expected ready');
+  await expect(result.adapter.astro('2027-02-06')).rejects.toThrow();
 });
 
 test.each(['abi-mismatch', 'fetch-failed', 'invalid-module', 'build-failed'] as const)('engine failure %s becomes unavailable and stops the worker', async reason => {

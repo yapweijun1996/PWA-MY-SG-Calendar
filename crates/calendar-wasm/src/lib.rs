@@ -4,10 +4,17 @@
 //! binding (typed errors, versioning) is a later decision. Values are packed into `i32`:
 //! - Saka / Hijri: `year * 10000 + month * 100 + day`, or `-1` when unavailable.
 //! - Lunar: `month | day << 8 | leap << 16 | uncertain << 17`, or `-1` when not covered.
+//! - Astronomy (`astro_day`): `term | term_uncertain << 5 | phase << 6 | phase_uncertain << 9`, where
+//!   `term` is `longitude / 15 + 1` (0 = no solar term that day) and `phase` is 1 new moon,
+//!   2 first quarter, 3 full moon, 4 last quarter (0 = none); `-1` outside 1900-2100.
 //!
 //! Dates are Julian Day Numbers (civil dates, no time zone).
 
+use calendar_core::astro::{self, MoonEvent, MoonPhase, SolarTerm};
 use calendar_core::{hijri_date, saka_date, CivilDate, LunarTable};
+use std::cell::RefCell;
+use std::collections::hash_map::Entry;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 static TABLE: OnceLock<LunarTable> = OnceLock::new();
@@ -15,7 +22,7 @@ static TABLE: OnceLock<LunarTable> = OnceLock::new();
 /// ABI version; bump on any change to packed layouts or function signatures.
 #[no_mangle]
 pub extern "C" fn abi_version() -> i32 {
-    1
+    2
 }
 
 /// Builds the lunar table once. Returns the number of days, or a negative error code:
@@ -98,4 +105,50 @@ pub unsafe extern "C" fn month_batch(start_jdn: i32, days: i32, out: *mut i32) {
         *out.add(base + 1) = saka_packed(jdn);
         *out.add(base + 2) = hijri_packed(jdn);
     }
+}
+
+type YearAstro = (Vec<SolarTerm>, Vec<MoonEvent>);
+
+thread_local! {
+    // One entry per Gregorian year, computed on first use (WebAssembly here is single threaded).
+    static ASTRO: RefCell<HashMap<i32, YearAstro>> = RefCell::new(HashMap::new());
+}
+
+/// Solar term and moon phase falling on the Beijing civil day `jdn`, or `-1` outside 1900-2100.
+#[no_mangle]
+pub extern "C" fn astro_day(jdn: i32) -> i32 {
+    let date = CivilDate::from_jdn(i64::from(jdn));
+    ASTRO
+        .with(|cache| {
+            let mut cache = cache.borrow_mut();
+            let (terms, phases) = match cache.entry(date.year) {
+                Entry::Occupied(entry) => entry.into_mut(),
+                Entry::Vacant(entry) => {
+                    let terms = astro::solar_terms(date.year)?;
+                    let phases = astro::moon_phases(date.year)?;
+                    entry.insert((terms, phases))
+                }
+            };
+            let day = i64::from(jdn);
+            let term = terms
+                .iter()
+                .find(|t| t.date.to_jdn() == day)
+                .map_or(0, |t| {
+                    i32::from(t.longitude / 15 + 1) | i32::from(t.uncertain) << 5
+                });
+            let phase = phases
+                .iter()
+                .find(|e| e.date.to_jdn() == day)
+                .map_or(0, |e| {
+                    let code = match e.phase {
+                        MoonPhase::New => 1,
+                        MoonPhase::FirstQuarter => 2,
+                        MoonPhase::Full => 3,
+                        MoonPhase::LastQuarter => 4,
+                    };
+                    code << 6 | i32::from(e.uncertain) << 9
+                });
+            Some(term | phase)
+        })
+        .unwrap_or(-1)
 }

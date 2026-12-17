@@ -178,3 +178,69 @@ fn moon_phases_are_ordered_and_cycle_without_gaps() {
     assert!(solar_terms(1899).is_none() && solar_terms(2101).is_none());
     assert!(moon_phases(1899).is_none() && moon_phases(2101).is_none());
 }
+
+const JPL: &str = include_str!("../../../tests/fixtures/solar-terms-jpl-1900-2100.csv");
+
+#[test]
+fn all_solar_terms_match_jpl_ephemeris_for_every_year() {
+    let mut by_year: std::collections::BTreeMap<i32, Vec<calendar_core::astro::SolarTerm>> =
+        Default::default();
+    for year in 1900..=2100 {
+        by_year.insert(year, solar_terms(year).unwrap());
+    }
+    let (mut worst, mut worst_at, mut checked, mut over) = (0.0_f64, (0, 0), 0, Vec::new());
+    for r in rows(JPL) {
+        let year: i32 = r[0].parse().unwrap();
+        let longitude: u16 = r[1].parse().unwrap();
+        let reference: f64 = r[2].parse().unwrap();
+        let term = by_year[&year]
+            .iter()
+            .find(|t| t.longitude == longitude)
+            .unwrap();
+        let diff = (term.ut_jd - reference).abs() * 1440.0;
+        checked += 1;
+        if diff > worst {
+            worst = diff;
+            worst_at = (year, longitude);
+        }
+        if diff > 20.0 {
+            over.push((year, longitude, diff));
+        }
+    }
+    println!("solar terms vs JPL: {checked} compared, worst {worst:.2} min at {worst_at:?}, over 20 min: {}", over.len());
+    assert_eq!(checked, 4824);
+    assert!(
+        over.is_empty(),
+        "differences over 20 min: {:?}",
+        &over[..over.len().min(10)]
+    );
+}
+
+#[test]
+fn every_solar_term_date_that_differs_from_jpl_is_flagged_uncertain() {
+    let (mut differing, mut flagged_total, mut checked) = (0, 0, 0);
+    for r in rows(JPL) {
+        let year: i32 = r[0].parse().unwrap();
+        let longitude: u16 = r[1].parse().unwrap();
+        let reference: f64 = r[2].parse().unwrap();
+        let term = solar_terms(year)
+            .unwrap()
+            .into_iter()
+            .find(|t| t.longitude == longitude)
+            .unwrap();
+        // Beijing civil day of the reference instant (UT1 is within a second of UTC for this purpose).
+        let reference_day = (reference + 0.5 + 8.0 / 24.0).floor() as i64;
+        checked += 1;
+        if term.uncertain {
+            flagged_total += 1;
+        }
+        if term.date.to_jdn() != reference_day {
+            differing += 1;
+            assert!(
+                term.uncertain,
+                "{year} longitude {longitude}: date differs from JPL but is not flagged"
+            );
+        }
+    }
+    println!("checked {checked}; dates differing from JPL {differing}; flagged uncertain {flagged_total}");
+}

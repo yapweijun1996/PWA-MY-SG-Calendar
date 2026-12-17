@@ -1,12 +1,18 @@
-// EXPERIMENTAL adapter between the UI and the Rust engine worker. Not used by the app yet.
-// If the worker or module cannot start, callers get `status: 'unavailable'` and must keep
-// using the TypeScript domain; the adapter never returns guessed dates.
+// Adapter between the UI and the Rust engine worker. Used only for solar terms and moon phases
+// (requirement R07, `use-astro.ts`); lunar, Saka and Hijri in the UI still come from the TypeScript
+// domain. If the worker or module cannot start, callers get `status: 'unavailable'` and must say so;
+// the adapter never returns guessed dates.
 import { addDays, civilInstant } from '../domain/civil-date';
-import { MAX_DAYS, type RawCell } from './engine';
+import { MAX_DAYS, type AstroDay, type RawCell } from './engine';
 import type { WorkerFailure, WorkerRequest, WorkerResponse } from './protocol';
 
 export interface DayCells extends RawCell { date: string }
-export interface CalendarAdapter { month(startDate: string, days: number): Promise<DayCells[]>; dispose(): void }
+export interface CalendarAdapter {
+  month(startDate: string, days: number): Promise<DayCells[]>;
+  /** Solar term and moon phase of a civil date; `null` outside 1900-2100. Rejects if the worker fails. */
+  astro(date: string): Promise<AstroDay | null>;
+  dispose(): void;
+}
 export type AdapterResult = { status: 'ready'; adapter: CalendarAdapter }
   | { status: 'unavailable'; reason: WorkerFailure | 'worker-failed' | 'timeout' };
 
@@ -49,6 +55,11 @@ export async function createCalendarAdapter(options: AdapterOptions): Promise<Ad
       const response = await call(id => ({ type: 'month', id, startJdn: start, days }));
       if (response.type !== 'month') throw new Error('Calendar engine request failed');
       return response.cells.map((cell, index) => ({ date: addDays(startDate, index), ...cell }));
+    },
+    async astro(date) {
+      const response = await call(id => ({ type: 'astro', id, jdn: jdn(date) }));
+      if (response.type !== 'astro') throw new Error('Calendar engine request failed');
+      return response.day;
     },
     dispose() { worker.terminate(); },
   } };

@@ -205,3 +205,42 @@ test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',
   await page.reload();
   await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
 });
+
+async function goToDate(page: import('@playwright/test').Page, date: string) {
+  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByLabel('Go to date').fill(date);
+  await page.getByRole('button',{name:'Close',exact:true}).click();
+}
+
+test('solar terms and moon phases show as computed facts, in four languages, with the uncertainty note',async({page})=>{
+  await page.goto('/');
+  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+  await goToDate(page,'2026-12-22');
+  await expect(page.locator('[data-solar-term="270"]')).toContainText('Dongzhi (Winter Solstice)');
+  await expect(page.locator('.astronomy')).toContainText('not public holidays or observances');
+  await page.locator('.language-label select').selectOption('zh-Hans');
+  await expect(page.locator('[data-solar-term="270"]')).toContainText('冬至');
+  await page.locator('.language-label select').selectOption('ms');
+  await expect(page.locator('[data-solar-term="270"]')).toContainText('Dongzhi (冬至)');
+  await page.locator('.language-label select').selectOption('en');
+  await goToDate(page,'2026-12-09');
+  await expect(page.locator('[data-moon-phase="new"]')).toContainText('New moon');
+  await goToDate(page,'2026-12-10');
+  await expect(page.getByText('No solar term or principal moon phase on this day.')).toBeVisible();
+  // Yushui 2026-02-18 is within the error margin of midnight in Beijing time and must say so.
+  await goToDate(page,'2026-02-18');
+  await expect(page.locator('[data-solar-term="330"]')).toHaveAttribute('data-uncertain','true');
+  await expect(page.locator('[data-solar-term="330"]')).toContainText('this date may be one day earlier or later');
+  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+});
+
+test('when the astronomy engine cannot load the calendar still works and says so',async({page})=>{
+  await page.route('**/wasm/calendar_wasm.wasm',route=>route.abort());
+  await page.goto('/');
+  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+  await goToDate(page,'2026-12-22');
+  await expect(page.getByText('Astronomical details are not available on this device.')).toBeVisible();
+  await expect(page.locator('[data-solar-term]')).toHaveCount(0);
+  await goToDate(page,'2027-02-06');
+  await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
+});

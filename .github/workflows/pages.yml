@@ -26,6 +26,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run check
+      - name: Build and test the Rust calendar engine
+        run: |
+          rustup target add wasm32-unknown-unknown
+          cargo test --release
+          npm run wasm:build
       - run: npm run check:app
       - run: npm run build:app
         env:
