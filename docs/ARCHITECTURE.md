@@ -182,8 +182,19 @@ showing guessed dates. `npm run wasm:build` writes `app/public/wasm/calendar_was
 (git-ignored); the Workbox glob now includes `.wasm`, adding one precache entry (+41 KiB).
 Measured in desktop Chrome against the Vite dev server (unminified, headless): worker
 start including fetch, compile and table build 219 ms; 42-day batch round trip P50 0.5 ms,
-P95 1.0 ms. That is no faster than the TypeScript path, confirming that the reason to
-adopt Rust is not speed. PASS: `npm run check:app` (101 tests; the real-module tests skip
+P95 1.0 ms, which already includes messaging overhead.
+
+**Phone measurement (2026-12-17, Android001 Sony SOG02, Android 12, aarch64; Node v26.15
+in Termux, so a CPU proxy, NOT a browser or installed PWA).** The same module (SHA-256
+checked) and spot checks passed on the phone. Compile 5.6 ms, instantiate 0.5 ms, one-off
+lunar table build 90.5 ms (desktop 13.5 ms; it runs five passes and should be trimmed or
+cached before real use). A 42-day WASM batch (lunar + Saka + Hijri) took P95 0.064 ms
+(desktop 0.014 ms); the shipped TypeScript Saka + Hijri alone for 42 days took P95 3.4 ms
+(desktop 0.40 ms), without lunar or holidays. So on a phone the Rust path computes these
+calendars about 50 times faster, mostly because the TypeScript allocates `Date` objects
+per day. That could be reduced in TypeScript, and both paths are far below the 10 ms
+budget, so speed alone is a weak reason to switch; the worker round trip on a phone was
+not measured. PASS: `npm run check:app` (101 tests; the real-module tests skip
 when the wasm file is absent), 20 Chrome journeys and `npm run test:pwa`. NOT RUN: the
 worker inside the installed/offline service-worker flow, an N-to-N+1 update proving JS
 and `.wasm` never mix (expected, not shown: both are revisioned in one precache
