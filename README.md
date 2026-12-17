@@ -21,7 +21,7 @@ See [task status](task.md) and [evidence](docs/TESTING.md).
 
 The owner-selected first milestone is the Chinese calendar: Gregorian + Chinese
 lunar month/day views. The engineering target is 2026-2028 using HKO annual data (2028 added 2026-12-17; holidays remain 2026-2027);
-Saka and estimated Hijri are now implemented; full regional public holidays remain pending.
+Saka and estimated Hijri are now implemented. Solar terms and moon phases (R07, 1900-2100, computed by the Rust/WASM engine, shown as dates with an uncertainty flag; live 2026-12-17) are astronomy, not holidays. Full regional public holidays remain pending.
 
 ## Product intent
 

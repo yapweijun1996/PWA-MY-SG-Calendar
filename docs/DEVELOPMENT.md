@@ -17,7 +17,7 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run test:app` | Domain, pack, IndexedDB integration and entry tests |
 | `npm run check:app` | Typecheck, lint and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
-| `npm run wasm:build` | Experimental: builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target; the app builds without it) |
+| `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). The Pages workflow runs it; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
