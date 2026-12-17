@@ -309,6 +309,17 @@ architecture and PWA/platform requirements remain in scope.
   cycle, disagreements and unavailable results; algorithm dates never generate
   or move an official holiday. Do not claim MUIS/JAKIM confirmation.
 
+- [ ] **T22 - Extend Chinese lunar coverage beyond 2027.**
+  Status: TODO. Owner: primary agent; data-maintenance owner supplies the source decision.
+  Chosen direction, 2026-12-17: pin each new HKO annual CSV when published (same
+  importer and fixtures as T02/T03). Do not use browser Intl as data authority: a
+  2026-12-17 local comparison against the 2026-2027 pack disagreed on 30 of 730
+  days (2027-02-06 to 2027-03-07; Intl placed lunar 1/1 on 2027-02-07).
+  Dependencies: T02, T03; HKO publication of the new year. Third-party library or
+  custom/WASM engine only after a real wider-range need and independent fixtures.
+  Acceptance: new pack pinned with SHA-256, boundary fixtures checked, dates outside
+  coverage still show unavailable.
+
 - [ ] **T19 - Integrate full regional and multicultural flows.**
   Status: IMPLEMENTED / NOT VERIFIED. Owner: primary Codex agent.
   Working 17-region selector, region/year-scoped provenance, Saka/Hijri, incomplete/unknown coverage and rapid

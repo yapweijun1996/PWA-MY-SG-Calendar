@@ -102,6 +102,50 @@ Ship no private credentials in browser bundles. Allow only public, license-clear
 data; record any third-party requests. Service-worker/cache cleanup must be scoped
 to this app even when other applications share the origin.
 
+## Proposed: Rust calendar engine (not implemented)
+
+Status: PROPOSED by the owner, 2026-12-17. No Rust, WASM or worker code exists. Paths
+below are proposed until created. This section does not change the implemented
+boundaries above.
+
+**Principle:** Rust owns computation; TypeScript owns browser integration (React,
+IndexedDB, service worker, fetch, notifications, localized formatting).
+
+**Evidence for the decision.** A 2026-12-17 local measurement of the current
+TypeScript domain (Node v25.2.1 on the desktop, four lookups per day: Chinese,
+Hijri, Saka, holidays) gave P95 0.82 ms for a 42-day month and 4.98 ms for 365
+days. Performance is therefore not a reason to adopt WASM; a worker round trip may
+cost more than the lookup. The reasons are future astronomical calculation (T22 and
+beyond) and reuse of one core by other clients. Phone and Safari timings are NOT RUN.
+
+**Proposed crates.** `calendar-core` (pure Rust, no browser dependency),
+`calendar-wasm` (bindings for TypeScript), `calendar-pack-builder` (offline build and
+validation, later phase). The core is testable with `cargo test` without a browser.
+
+**Phase 1 scope.** Civil date, Chinese lunar (verified HKO annual lookup first; no
+custom astronomy engine), Hijri estimate and Saka, behind a worker and a thin
+TypeScript adapter. Deferred until evidence or approval: holiday applicability,
+festival rules, coverage, data-pack validation, pack builder, Leave Planner.
+
+**Data packs stay outside WASM.** Versioned packs remain JSON in IndexedDB, are
+validated at the storage boundary, and are passed to the engine as input. Pack and
+engine versions are independent. Keep `data/curated/` as the human-curated authority;
+do not run two competing pack builders. Same-origin hosting is assumed; a third-party
+CDN needs its own request, offline and licence review.
+
+**Migration safety.** Keep the TypeScript domain as the reference and fallback until
+Rust output is identical across language-neutral golden fixtures, including 2027-02-06
+to 2027-03-07 where browser Intl disagrees with HKO. Layers: Rust unit, golden
+fixture, property-based, differential (Rust vs TypeScript), WASM contract, browser,
+offline, N-to-N+1 update, device. The update test must prove JS glue and `.wasm` never
+mix versions after a worker update. Batch a month into one worker message. Do not use
+multithreading or SharedArrayBuffer.
+
+**Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
+current "no entitlement calculator or substitute-holiday engine" scope; must use the
+user's own working days and never infer substitutes), the page-turn view, and the
+MY/SG comparison view.
+
 ## Future decision triggers
 
 - Add PostgreSQL only for an approved server-owned persistence need.

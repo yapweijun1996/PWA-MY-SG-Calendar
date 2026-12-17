@@ -29,6 +29,12 @@ coverage alone does not prove festival or statutory leave coverage.
 | Third-party lunar library | Could support broader ranges; needs independent fixtures, license and maintenance review | Defer until a real wider-range need |
 | Custom astronomical engine / WASM | Adds method, precision and validation responsibilities | Defer; unnecessary for a two-year table lookup |
 
+Observed 2026-12-17: Node/ICU `chinese` output disagreed with the pinned HKO pack on
+30 of 730 days (2027-02-06 to 2027-03-07; ICU placed lunar 1/1 on 2027-02-07). This
+confirms Intl is a secondary comparison only. Which source is correct was not
+independently adjudicated here; HKO remains the selected authority. Coverage beyond
+2027 is tracked as T22 in `task.md`.
+
 [MDN documents calendar identifiers](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/supportedValuesOf),
 including `chinese`, multiple Hijri variants and `indian` (the national Saka calendar).
 Do not equate `indian` with a selected Tamil tradition or treat an Intl Hijri
