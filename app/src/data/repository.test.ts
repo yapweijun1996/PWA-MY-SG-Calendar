@@ -72,10 +72,15 @@ test('verified download rejects tampering and interrupted transport',async()=>{
   fetchMock.mockRejectedValueOnce(new DOMException('Aborted','AbortError'));
   await expect(downloadPack('/calendar/')).rejects.toThrow('Aborted');
 });
-test('desktop layout preference round-trips and an unknown value is rejected',async()=>{
-  const prefs={locale:'en',weekStart:1,selectedDate:'2026-02-17',region:'SG',layout:'focus'} as const;
+test('layout preferences round-trip, legacy presets migrate and unknown values are dropped without losing other preferences',async()=>{
+  const base={locale:'en',weekStart:1,selectedDate:'2026-02-17',region:'SG'} as const;
+  const prefs={...base,layout:'heritage',heritageStyle:'kalendar-kuda'} as const;
   await savePreferences(prefs);
   expect(await loadPreferences()).toEqual(prefs);
-  await corrupt('preferences',{...prefs,layout:'sidebar-left'});
-  expect(await loadPreferences()).toBeNull();
+  await corrupt('preferences',{...base,layout:'focus'});
+  expect((await loadPreferences())?.layout).toBe('focus');
+  await corrupt('preferences',{...base,layout:'full'});
+  expect((await loadPreferences())?.layout).toBe('classic');
+  await corrupt('preferences',{...base,layout:'sidebar-left',heritageStyle:'neon'});
+  expect(await loadPreferences()).toEqual(base);
 });

@@ -13,7 +13,10 @@ import {
   yearSymbol,
 } from './messages/presentation';
 import { words } from './messages/workspace';
-import { layouts, locales, type Layout, type Locale } from './data/repository';
+import { locales, type Locale } from './data/repository';
+import { defaultHeritageStyle, effectiveLayout, layouts, resolveView } from './layouts';
+import { HeritageFrame } from './Heritage';
+import { LayoutSwitcher } from './LayoutSwitcher';
 import { useCalendar } from './data/use-calendar';
 import { usePwa } from './pwa/use-pwa';
 import { useAstro } from './wasm/use-astro';
@@ -30,7 +33,7 @@ function watchLayout(change: () => void) {
   return () => narrowDesktop?.removeEventListener('change', change);
 }
 
-type Panel = 'settings' | 'holidays' | 'planner' | 'sky' | 'details' | 'layers';
+type Panel = 'settings' | 'holidays' | 'planner' | 'sky' | 'details' | 'layers' | 'layout';
 function Modal({
   title,
   close,
@@ -68,19 +71,20 @@ export function App() {
   const data = useCalendar(),
     pwa = usePwa(data.flushPreferences);
   const { preferences, pack, holidays, setPreferences } = data;
-  const { locale, selectedDate, region, weekStart, dark = false, layout } = preferences;
+  const { locale, selectedDate, region, weekStart, dark = false, heritageStyle = defaultHeritageStyle } = preferences;
+  const layout = effectiveLayout(preferences.layout);
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
-  const layoutNames: Record<Layout, string> = { full: w.layoutFull, compact: w.layoutCompact, focus: w.layoutFocus };
   const [now, setNow] = useState(() => Date.now());
-  const [view, setView] = useState<View>('month');
+  const [requestedView, setView] = useState<View>('month');
+  const view = resolveView(layout, requestedView);
   const [browsing, browse] = useState<string | null>(null);
   const [panel, open] = useState<Panel | null>(null);
   const autoRail = useSyncExternalStore(watchLayout, () => narrowDesktop?.matches ?? false);
   const [railChoice, setRail] = useState<boolean | null>(null);
-  // A saved layout preset sets the default; the two header buttons are temporary overrides of it.
-  const rail = railChoice ?? (layout ? layout !== 'full' : autoRail);
+  // The Focus layout sets the default; the two header buttons are temporary overrides of it.
+  const rail = railChoice ?? (layout === 'focus' || autoRail);
   const [hiddenChoice, hide] = useState<boolean | null>(null);
   const hidden = hiddenChoice ?? layout === 'focus';
   const [compare, setCompare] = useState(false),
@@ -199,9 +203,9 @@ export function App() {
     sky: w.almanac,
     settings: t.settings,
   };
-  const titles = { ...navLabels, sky: w.sky, details: w.more, layers: w.layers };
+  const titles = { ...navLabels, sky: w.sky, details: w.more, layers: w.layers, layout: w.layout };
   const viewNames = { month: t.month, week: w.week, year: t.year };
-  const views = Object.keys(viewNames) as View[];
+  const views = (Object.keys(viewNames) as View[]).filter((v) => layouts[layout].views.includes(v));
   const directions = {
     month: [t.previous, t.next],
     week: [w.previousWeek, w.nextWeek],
@@ -483,6 +487,9 @@ export function App() {
                 </option>
               ))}
             </select>
+            <button className="plain" aria-label={w.layout} title={w.layout} onClick={() => open('layout')}>
+              <Icon name="layout" />
+            </button>
             <button
               className="layer-button plain"
               aria-label={w.layers}
@@ -504,27 +511,38 @@ export function App() {
           {(compare || rail) && (
             <p className={`comparison-label${compare ? '' : ' rail-context'}`}>{context}</p>
           )}
-          <CalendarGrid
-            {...{
-              preferences,
-              pack,
-              holidays,
-              sky,
-              layers,
-              regions: scope,
-              today,
-              view,
-              anchor,
-              title,
-              select,
-              browse,
-              move,
-            }}
-            openMonth={(date) => {
-              browse(date);
-              setView('month');
-            }}
-          />
+          {(() => {
+            const grid = (
+              <CalendarGrid
+                {...{
+                  preferences,
+                  pack,
+                  holidays,
+                  sky,
+                  layers,
+                  regions: scope,
+                  today,
+                  view,
+                  anchor,
+                  title,
+                  select,
+                  browse,
+                  move,
+                }}
+                openMonth={(date) => {
+                  browse(date);
+                  setView('month');
+                }}
+              />
+            );
+            return layout === 'heritage' ? (
+              <HeritageFrame {...{ view, anchor, locale, pack, context }} style={heritageStyle}>
+                {grid}
+              </HeritageFrame>
+            ) : (
+              grid
+            );
+          })()}
           <div className="legend">
             {(Object.keys(names) as (keyof typeof names)[]).map(
               (key) =>
@@ -592,6 +610,17 @@ export function App() {
                 {dateHead(true)}
                 {details}
               </>
+            )}
+            {panel === 'layout' && (
+              <LayoutSwitcher
+                {...{ locale, layout, heritageStyle }}
+                onLayout={(id) => {
+                  setPreferences((p) => ({ ...p, layout: id }));
+                  setRail(null);
+                  hide(null);
+                }}
+                onStyle={(id) => setPreferences((p) => ({ ...p, heritageStyle: id }))}
+              />
             )}
             {panel === 'layers' && (
               <>
@@ -674,23 +703,6 @@ export function App() {
                   />
                 </label>
                 {dateError && <p role="alert">{t.dateInvalid}</p>}
-                <label className="layout-choice">
-                  {w.layout}
-                  <select
-                    value={layout ?? (rail ? 'compact' : 'full')}
-                    onChange={(e) => {
-                      setPreferences((p) => ({ ...p, layout: e.target.value as Layout }));
-                      setRail(null);
-                      hide(null);
-                    }}
-                  >
-                    {layouts.map((id) => (
-                      <option key={id} value={id}>
-                        {layoutNames[id]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
                 {filters}
                 {comparison}
                 <h3>{t.about}</h3>

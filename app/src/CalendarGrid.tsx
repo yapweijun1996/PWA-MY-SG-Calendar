@@ -10,8 +10,9 @@ import { eventName } from './messages/events';
 import { solarTermName } from './messages/solar-terms';
 import { phaseKey } from './AstronomyDetails';
 import type { Sky } from './wasm/use-astro';
+import type { View } from './layouts';
 
-export type View = 'month' | 'week' | 'year';
+export type { View } from './layouts';
 export type Layers = Record<'lunar' | 'holidays' | 'festivals' | 'sky', boolean>;
 type Marker = { kind: keyof ReturnType<typeof categoryNames>; label: string; name: string; category: string };
 export function skyMarkers(sky: Sky, date: string, locale: Locale) {
