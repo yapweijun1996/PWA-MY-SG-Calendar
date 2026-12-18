@@ -4,6 +4,12 @@ Status: active execution backlog, 2026-11-12. T01-T06, T08-T11 and revised T18 a
 verified. Full product delivery remains PARTIAL due to source, review, device and
 publication gates. This file records actual evidence; it does not authorize release.
 
+Update 2026-12-18: seven layouts and Malaysia Heritage shipped; behaviour, data-discovery and
+performance fixes, error boundary and Prettier landed (see `docs/ACCEPTANCE-LEDGER.md`, `docs/TESTING.md`).
+GitHub Actions is no longer used (billing); the gate is `npm run verify` and the live preview is published
+from `gh-pages` (`docs/DEPLOYMENT.md`). Still open: screen reader, installed devices and independent Malay
+and Tamil review (`docs/MANUAL-VERIFICATION.md`), and an unexplained one-off `test:pwa` timeout on a hosted runner.
+
 ## Objective and baseline
 
 Deliver R01-R06 in the [PRD](docs/PRD.md), beginning with its Chinese-first
@@ -344,7 +350,7 @@ architecture and PWA/platform requirements remain in scope.
   All 4,824 terms also match NASA JPL within 14.65 min (differences flagged). Open: HKO
   non-commercial use conditions could not be read, so no bulk HKO download was made and HKO
   commercial use needs written authorisation; results near midnight must show the uncertainty
-  flag. Next: confirm the CI Rust build on a real push, then installed-device offline check.
+  flag. The Rust build ran on hosted runners (2026-12-18, before Actions was dropped); installed-device offline check is still open.
   Acceptance: PRD R07 and TESTING row.
 
 - [ ] **T19 - Integrate full regional and multicultural flows.**
