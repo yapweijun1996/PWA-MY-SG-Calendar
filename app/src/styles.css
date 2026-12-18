@@ -1670,22 +1670,22 @@ dialog::backdrop {
 }
 
 /* Compact layout and the Dense density setting share one set of rules. Marker names stay in each cell's accessible label. */
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .day {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) .day {
   gap: 2px;
   padding: 3px 4px;
 }
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) :is(.marker > span, .markers small > span) {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) :is(.marker > span, .markers small > span) {
   display: none;
 }
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .markers {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) .markers {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 4px;
 }
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .civil-day {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) .civil-day {
   font-size: 15px;
 }
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .lunar-day {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) .lunar-day {
   font-size: 11px;
 }
 
@@ -1718,4 +1718,32 @@ dialog::backdrop {
   :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .day {
     justify-content: center;
   }
+}
+
+/* Comparison layout: one month grid per jurisdiction, side by side when the column is wide enough. */
+.compare-grids {
+  container-type: inline-size;
+}
+.compare-grids > section {
+  min-width: 0;
+}
+.compare-region {
+  margin: 8px 0 4px;
+  font-size: 16px;
+}
+@container (min-width: 700px) {
+  .compare-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+}
+
+.compare-cols .cell-top {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+.compare-cols .civil-day {
+  white-space: nowrap;
 }

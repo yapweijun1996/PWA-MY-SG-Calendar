@@ -13,7 +13,7 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Registry | Unsupported combinations never shown as working | PASS | Heritage and Cultural hide Week; Comparison hides Year; Planner is Month only (e2e) |
 | Layouts | L01 Classic, L02 Focus | PASS | e2e `workspace`, `layouts` |
 | Layouts | L03 Compact | PASS | Desktop: icon rail and dot markers. Phone: 46 px rows, lunar label hidden (still in accessible label); e2e checks rows are shorter than Classic and at least 44 px. |
-| Layouts | L04 Comparison | PARTIAL | SG plus one second region, Month and Week. Not a separate two-grid view. |
+| Layouts | L04 Comparison | PASS | Month shows one grid per jurisdiction (Singapore and a second region) side by side when the column is at least 700 px wide, stacked otherwise; Week keeps one merged grid. Cells use dot markers; names are in each cell's accessible label and the day details. e2e checks two named grids, side-by-side and stacked positions. |
 | Layouts | L05 Planner | PARTIAL | Planner pane inline under the grid; reuses the existing planner. No new planning features. |
 | Layouts | L06 Cultural | PARTIAL | Lunar, Hijri estimate and Saka in cells. No festival-detail redesign. |
 | Layouts | L07 Malaysia Heritage, four styles | PASS | e2e style cycling, axe in light and dark, screenshots in `design/heritage/` |

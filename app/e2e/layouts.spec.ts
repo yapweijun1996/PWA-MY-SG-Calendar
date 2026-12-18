@@ -107,12 +107,31 @@ test('Comparison forces SG/MY compare, keeps Week, drops Year and releases on Cl
   await expect(compare).toBeChecked();
   await expect(compare).toBeDisabled();
   await expect(page.locator('.comparison-label')).toContainText('Singapore');
+  const grids = page.getByRole('grid');
+  await expect(grids).toHaveCount(2);
+  await expect(grids.nth(0)).toHaveAccessibleName(/Singapore/);
+  await expect(grids.nth(1)).toHaveAccessibleName(/Johor|Malaysia/);
+  const [a, b] = await Promise.all([grids.nth(0).boundingBox(), grids.nth(1).boundingBox()]);
+  expect(Math.abs(a!.y - b!.y)).toBeLessThan(2); // side by side
+  expect(b!.x).toBeGreaterThan(a!.x + a!.width - 1);
   await expect(page.getByRole('button', { name: 'Year', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Week', exact: true }).click();
   await expect(page.locator('button.day')).toHaveCount(7);
+  await expect(page.getByRole('grid')).toHaveCount(1);
   await choose(page, /Classic/);
   await expect(compare).not.toBeChecked();
   await expect(compare).toBeEnabled();
+});
+
+test('Comparison stacks the two grids on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await choose(page, /Comparison/);
+  const grids = page.getByRole('grid');
+  await expect(grids).toHaveCount(2);
+  const [a, b] = await Promise.all([grids.nth(0).boundingBox(), grids.nth(1).boundingBox()]);
+  expect(b!.y).toBeGreaterThan(a!.y + a!.height - 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 
 test('Planner shows the planner inline and Compact collapses the rail, both persist', async ({ page }) => {

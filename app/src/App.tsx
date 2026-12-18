@@ -520,7 +520,7 @@ export function App() {
             <p className={`comparison-label${compare ? '' : ' rail-context'}`}>{context}</p>
           )}
           {(() => {
-            const grid = (
+            const gridFor = (regions: string[], label = title) => (
               <CalendarGrid
                 {...{
                   preferences,
@@ -528,13 +528,13 @@ export function App() {
                   holidays,
                   sky,
                   layers,
-                  regions: scope,
+                  regions,
                   today,
                   hijri: layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda'),
                   saka: layout === 'cultural',
                   view,
                   anchor,
-                  title,
+                  title: label,
                   select,
                   browse,
                   move,
@@ -545,6 +545,21 @@ export function App() {
                 }}
               />
             );
+            const grid = gridFor(scope);
+            // Comparison shows one month grid per jurisdiction; Week keeps the single merged grid.
+            if (layout === 'comparison' && view === 'month')
+              return (
+                <div className="compare-grids">
+                  <div className="compare-cols">
+                    {scope.map((id) => (
+                      <section key={id} aria-label={regionName(id, locale)}>
+                        <h2 className="compare-region">{regionName(id, locale)}</h2>
+                        {gridFor([id], title + ' · ' + regionName(id, locale))}
+                      </section>
+                    ))}
+                  </div>
+                </div>
+              );
             return layout === 'heritage' ? (
               <HeritageFrame {...{ view, anchor, locale, pack, context }} style={heritageStyle}>
                 {grid}
