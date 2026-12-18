@@ -1692,7 +1692,7 @@ dialog::backdrop {
 /* Planner layout: the long-weekend planner is a persistent pane beside the grid, not a dialog. */
 .planner-pane {
   padding: 8px 16px 16px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--edge);
 }
 
 /* Cultural layout: Chinese lunar, Hijri estimate and Saka labels side by side. */

@@ -1,6 +1,19 @@
 // Single source of truth for calendar layouts, heritage styles and layout/view compatibility.
 // Pure data and functions: no UI, storage or calendar logic lives here.
-export type View = 'month' | 'week' | 'year';
+export const viewIds = ['month', 'week', 'year'] as const;
+export type View = (typeof viewIds)[number];
+export const layerIds = ['lunar', 'holidays', 'festivals', 'sky'] as const;
+export type Layers = Record<(typeof layerIds)[number], boolean>;
+export const allLayers: Layers = { lunar: true, holidays: true, festivals: true, sky: true };
+export const isView = (value: unknown): value is View => viewIds.includes(value as View);
+export function isLayers(value: unknown): value is Layers {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Object.keys(value).length === layerIds.length &&
+    layerIds.every((id) => typeof (value as Record<string, unknown>)[id] === 'boolean')
+  );
+}
 
 export const layoutIds = ['classic', 'focus', 'compact', 'comparison', 'planner', 'cultural', 'heritage'] as const;
 export type LayoutId = (typeof layoutIds)[number];

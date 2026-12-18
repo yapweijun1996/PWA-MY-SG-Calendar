@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { addDays } from './domain/civil-date';
 import { breaks, distance, schedule } from './domain/planning';
 import { holidayQuery, type HolidayPack, type CalendarEvent } from './domain/holidays';
+import { weekendStart } from './domain/regions';
 import type { Locale } from './data/repository';
 import { catalogs } from './messages/catalogs';
 import { words } from './messages/workspace';
@@ -73,7 +74,8 @@ export function Upcoming({ locale, today, regions, pack, pick, open }: Props & {
   );
 }
 export function Planner({ locale, today, regions, pack, pick, planning }: Props & { planning: boolean }) {
-  const [weekend, setWeekend] = useState(6);
+  // null follows each region's own rest days; a choice overrides it for every region shown.
+  const [weekend, setWeekend] = useState<number | null>(null);
   const w = words(locale),
     t = catalogs[locale],
     format = formatter(locale);
@@ -84,7 +86,11 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
         <>
           <label>
             {w.weekend}
-            <select value={weekend} onChange={(e) => setWeekend(Number(e.target.value))}>
+            <select
+              value={weekend ?? ''}
+              onChange={(e) => setWeekend(e.target.value ? Number(e.target.value) : null)}
+            >
+              <option value="">{w.weekendRegional}</option>
               {[6, 5].map((start) => (
                 <option key={start} value={start}>
                   {[start, start + 1]
@@ -103,7 +109,7 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
           const years = new Set([today.slice(0, 4), ...rows.map((r) => r.date.slice(0, 4))]);
           const opportunities = breaks(
             new Set(rows.filter((r) => r.status === 'verified').map((r) => r.date)),
-            weekend,
+            weekend ?? weekendStart(region),
             today,
           );
           return (

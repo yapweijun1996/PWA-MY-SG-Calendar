@@ -4,6 +4,7 @@ import { chineseLookup, type ChinesePack } from './domain/chinese-calendar';
 import { hijriLookup } from './domain/hijri-calendar';
 import { sakaLookup } from './domain/saka-calendar';
 import { holidayQuery, type HolidayPack } from './domain/holidays';
+import { isWeekend } from './domain/regions';
 import type { Locale, Preferences } from './data/repository';
 import { catalogs, lunarLabel } from './messages/catalogs';
 import { categoryNames, eventCategory, formatter, lunarDate, regionName } from './messages/presentation';
@@ -12,10 +13,9 @@ import { eventName } from './messages/events';
 import { solarTermName } from './messages/solar-terms';
 import { phaseKey } from './AstronomyDetails';
 import type { Sky } from './wasm/use-astro';
-import type { View } from './layouts';
+import type { Layers, View } from './layouts';
 
-export type { View } from './layouts';
-export type Layers = Record<'lunar' | 'holidays' | 'festivals' | 'sky', boolean>;
+export type { Layers, View } from './layouts';
 type Marker = { kind: keyof ReturnType<typeof categoryNames>; label: string; name: string; category: string };
 export function skyMarkers(sky: Sky, date: string, locale: Locale) {
   const day = sky.days.get(date),
@@ -216,7 +216,8 @@ export function CalendarGrid({
                   const selected = date === selectedDate,
                     isToday = date === today,
                     dow = weekday(date),
-                    weekend = dow === 0 || dow === 6;
+                    // A merged grid tints only the days that are rest days in every region shown.
+                    weekend = regions.every((region) => isWeekend(dow, region));
                   const islamic = hijri ? hijriLookup(date) : null,
                     indian = saka ? sakaLookup(date) : null;
                   const result = chineseLookup(date, pack);

@@ -2,12 +2,12 @@ import { validateChinesePack, type ChinesePack } from '../domain/chinese-calenda
 import { civilParts } from '../domain/civil-date';
 import { validateHolidayPack, type HolidayPack } from '../domain/holidays';
 import { isRegion } from '../domain/regions';
-import { isHeritageStyle, migrateLayout, type HeritageStyleId, type LayoutId } from '../layouts';
+import { isHeritageStyle, isLayers, isView, migrateLayout, type HeritageStyleId, type Layers, type LayoutId, type View } from '../layouts';
 
 export const locales = ['en','zh-Hans','ms','ta'] as const;
 export type Locale = typeof locales[number];
 export type Density = 'comfortable' | 'dense';
-export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId; density?: Density }
+export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId; density?: Density; view?: View; layers?: Layers; compare?: boolean }
 const DB_NAME = 'my-sg-calendar';
 const STORE = 'state';
 export class DataValidationError extends Error {}
@@ -72,11 +72,12 @@ function validPreferences(value:unknown):value is Preferences {
     && typeof p.selectedDate==='string' && Boolean(civilParts(p.selectedDate)) && p.selectedDate>='1900-01-01' && p.selectedDate<='2100-12-31'
     && (p.dark===undefined||typeof p.dark==='boolean') && isRegion(p.region);
 }
-// Layout fields are optional and migrated or dropped individually, so an obsolete value never discards the other preferences.
+// Layout and view fields are optional and migrated or dropped individually, so an obsolete value never discards the other preferences.
 function normalizePreferences(value:Preferences):Preferences {
-  const {layout,heritageStyle,density,...rest}=value as Preferences & {layout?:unknown;heritageStyle?:unknown;density?:unknown};
+  const {layout,heritageStyle,density,view,layers,compare,...rest}=value as Omit<Preferences,'layout'|'heritageStyle'|'density'|'view'|'layers'|'compare'> & Record<'layout'|'heritageStyle'|'density'|'view'|'layers'|'compare',unknown>;
   const migrated=migrateLayout(layout);
-  return {...rest,...(migrated?{layout:migrated}:{}),...(isHeritageStyle(heritageStyle)?{heritageStyle}:{}),...(density==='comfortable'||density==='dense'?{density}:{})};
+  return {...rest,...(migrated?{layout:migrated}:{}),...(isHeritageStyle(heritageStyle)?{heritageStyle}:{}),...(density==='comfortable'||density==='dense'?{density}:{}),
+    ...(isView(view)?{view}:{}),...(isLayers(layers)?{layers}:{}),...(typeof compare==='boolean'?{compare}:{})};
 }
 export async function loadPreferences(): Promise<Preferences | null> {
   const value=await read('preferences');return validPreferences(value)?normalizePreferences(value):null;

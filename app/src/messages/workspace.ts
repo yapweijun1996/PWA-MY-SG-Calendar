@@ -40,6 +40,7 @@ const labels = {
   days: ['Days away', '距今（天）', 'Hari lagi', 'மீதமுள்ள நாட்கள்'],
   leave: ['Leave needed', '需请假', 'Cuti diperlukan', 'தேவையான விடுப்பு'],
   rest: ['Days off', '连休天数', 'Hari rehat', 'ஓய்வு நாட்கள்'],
+  weekendRegional: ['Follow the region', '按地区', 'Ikut wilayah', 'பகுதியின்படி'],
   weekend: ['Weekend', '周休日', 'Hujung minggu', 'வார இறுதி'],
   planNote: [
     'Verified holidays with up to one day of leave. Check your work schedule. No replacement days assumed.',

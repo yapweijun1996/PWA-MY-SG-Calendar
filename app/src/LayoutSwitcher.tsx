@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import type { Locale } from './data/repository';
 import { Icon } from './Icons';
 import {
@@ -26,6 +27,17 @@ const styleText = {
   'kalendar-kuda': 'styleKalendarKuda',
 } as const satisfies Record<HeritageStyleId, keyof Words>;
 
+// Radio group keyboard pattern: arrows move and select, Tab reaches only the checked option.
+function arrows(event: KeyboardEvent<HTMLDivElement>) {
+  const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+  const radios = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
+  const index = radios.indexOf(document.activeElement as HTMLButtonElement);
+  if (!step || index < 0) return;
+  event.preventDefault();
+  const next = radios[(index + step + radios.length) % radios.length]!;
+  next.focus();
+  next.click();
+}
 interface Props {
   locale: Locale;
   layout: LayoutId;
@@ -37,7 +49,7 @@ export function LayoutSwitcher({ locale, layout, heritageStyle, onLayout, onStyl
   const w = words(locale);
   return (
     <>
-      <div className="layout-list" role="radiogroup" aria-label={w.layout}>
+      <div className="layout-list" role="radiogroup" aria-label={w.layout} onKeyDown={arrows}>
         {layoutIds.map((id) => {
           const { icon, available } = layouts[id];
           const [name, description] = layoutText[id];
@@ -46,6 +58,7 @@ export function LayoutSwitcher({ locale, layout, heritageStyle, onLayout, onStyl
               key={id}
               role="radio"
               aria-checked={layout === id}
+              tabIndex={layout === id ? 0 : -1}
               disabled={!available}
               className="layout-option"
               onClick={() => onLayout(id)}
@@ -61,13 +74,14 @@ export function LayoutSwitcher({ locale, layout, heritageStyle, onLayout, onStyl
         })}
       </div>
       {layout === 'heritage' && (
-        <div className="layout-list" role="radiogroup" aria-label={w.heritageStyle}>
+        <div className="layout-list" role="radiogroup" aria-label={w.heritageStyle} onKeyDown={arrows}>
           <h3>{w.heritageStyle}</h3>
           {heritageStyleIds.map((id) => (
             <button
               key={id}
               role="radio"
               aria-checked={heritageStyle === id}
+              tabIndex={heritageStyle === id ? 0 : -1}
               className={`layout-option style-option ${id}`}
               onClick={() => onStyle(id)}
             >

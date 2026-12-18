@@ -2,13 +2,24 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ChinesePack } from '../domain/chinese-calendar';
 import type { HolidayPack } from '../domain/holidays';
 import { regionalToday } from '../domain/civil-date';
-import { DataValidationError, downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays, downloadHolidays, type Preferences } from './repository';
+import { locales, DataValidationError, downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays, downloadHolidays, type Preferences } from './repository';
 
+// First run only: a stored preference always wins over the device language.
+function deviceLocale() {
+  for (const tag of globalThis.navigator?.languages ?? []) {
+    const base = tag.toLowerCase().split('-')[0];
+    const match = locales.find((code) => code.split('-')[0]!.toLowerCase() === base);
+    if (match) return match;
+  }
+  return 'en' as const;
+}
 export function useCalendar() {
   const [pack,setPack]=useState<ChinesePack|null>(null);
   const [holidays,setHolidays]=useState<HolidayPack|null>(null);
-  const [preferences,setPreferences]=useState<Preferences>(()=>({locale:'en',weekStart:1,selectedDate:regionalToday(),region:'SG'}));
+  const [preferences,setPreferences]=useState<Preferences>(()=>({locale:deviceLocale(),weekStart:1,selectedDate:regionalToday(),region:'SG'}));
   const [ready,setReady]=useState(false);
+  // True once stored preferences were read (or found unreadable), so the first paint uses them.
+  const [loaded,setLoaded]=useState(false);
   const [busy,setBusy]=useState(false);
   const [persistent,setPersistent]=useState(true);
   const [refreshFailed,setRefreshFailed]=useState(false);
@@ -33,6 +44,7 @@ export function useCalendar() {
           if([stored,settings,events].some(result=>result.status==='rejected'))setPersistent(false);
         }
       } catch { if(active)setPersistent(false); }
+      if(active)setLoaded(true);
       if(!current && navigator.onLine){
         if(active)setBusy(true);
         try {
@@ -77,5 +89,5 @@ export function useCalendar() {
       setHolidays(events);
     } catch(error) {setRefreshFailed(true);setInvalidData(error instanceof DataValidationError);} finally {refreshing.current=false;setBusy(false);}
   },[]);
-  return {pack,holidays,preferences,setPreferences,ready,busy,persistent,refreshFailed,invalidData,online,refresh,flushPreferences:async()=>{await saving.current;if(preferenceFailed.current)throw new Error('Preferences are not persisted');}};
+  return {pack,holidays,preferences,setPreferences,ready,loaded,busy,persistent,refreshFailed,invalidData,online,refresh,flushPreferences:async()=>{await saving.current;if(preferenceFailed.current)throw new Error('Preferences are not persisted');}};
 }

@@ -14,7 +14,7 @@ import {
 } from './messages/presentation';
 import { words } from './messages/workspace';
 import { locales, type Density, type Locale } from './data/repository';
-import { defaultHeritageStyle, effectiveLayout, layouts, resolveView } from './layouts';
+import { allLayers, defaultHeritageStyle, effectiveLayout, layerIds, layouts, resolveView } from './layouts';
 import { HeritageFrame } from './Heritage';
 import { LayoutSwitcher } from './LayoutSwitcher';
 import { useCalendar } from './data/use-calendar';
@@ -28,6 +28,8 @@ import { Planner, Upcoming } from './Planner';
 import { Icon, Logo } from './Icons';
 
 const narrowDesktop = window.matchMedia?.('(min-width:961px) and (max-width:1359px)');
+// Used until the user picks a theme; the stored choice then wins.
+const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
 function watchLayout(change: () => void) {
   narrowDesktop?.addEventListener('change', change);
   return () => narrowDesktop?.removeEventListener('change', change);
@@ -71,13 +73,24 @@ export function App() {
   const data = useCalendar(),
     pwa = usePwa(data.flushPreferences);
   const { preferences, pack, holidays, setPreferences } = data;
-  const { locale, selectedDate, region, weekStart, dark = false, heritageStyle = defaultHeritageStyle, density = 'comfortable' } = preferences;
+  const {
+    locale,
+    selectedDate,
+    region,
+    weekStart,
+    dark = systemDark,
+    heritageStyle = defaultHeritageStyle,
+    density = 'comfortable',
+    view: requestedView = 'month',
+    layers = allLayers,
+    compare: compareChoice = false,
+  } = preferences;
   const layout = effectiveLayout(preferences.layout);
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
   const [now, setNow] = useState(() => Date.now());
-  const [requestedView, setView] = useState<View>('month');
+  const setView = (next: View) => setPreferences((p) => ({ ...p, view: next }));
   const view = resolveView(layout, requestedView);
   const [browsing, browse] = useState<string | null>(null);
   const [panel, open] = useState<Panel | null>(null);
@@ -87,10 +100,10 @@ export function App() {
   const rail = railChoice ?? (layout === 'focus' || layout === 'compact' || autoRail);
   const [hiddenChoice, hide] = useState<boolean | null>(null);
   const hidden = hiddenChoice ?? layout === 'focus';
-  const [compareChoice, setCompare] = useState(false),
-    [state, setState] = useState('MY-01');
+  const setCompare = (next: boolean) => setPreferences((p) => ({ ...p, compare: next }));
+  const [state, setState] = useState('MY-01');
   const compare = compareChoice || layout === 'comparison';
-  const [layers, setLayers] = useState<Layers>({ lunar: true, holidays: true, festivals: true, sky: true });
+  const setLayers = (next: Layers) => setPreferences((p) => ({ ...p, layers: next }));
   const [dateError, setDateError] = useState(false);
   const today = regionalToday(() => new Date(now));
   const anchor = browsing ?? selectedDate;
@@ -190,7 +203,7 @@ export function App() {
   const layerNames = { lunar: t.chinese, holidays: t.publicHoliday, festivals: w.festivals, sky: w.sky };
   const filters = (
     <div className="filters">
-      {(Object.keys(layers) as (keyof Layers)[]).map((key) => (
+      {layerIds.map((key) => (
         <label key={key} className={key}>
           <input
             type="checkbox"
@@ -334,6 +347,13 @@ export function App() {
     </>
   );
   const coverage = scope.filter((id) => holidayQuery(anchor, id, holidays).coverage !== 'verified');
+  // Wait for stored preferences so the first paint is not the default language, theme and layout.
+  if (!data.loaded)
+    return (
+      <main id="calendar-main">
+        <p role="status">{t.loading}</p>
+      </main>
+    );
   return (
     <>
       <div
@@ -373,6 +393,9 @@ export function App() {
                     setView('month');
                     browse(null);
                     window.scrollTo(0, 0);
+                  } else if (key === 'planner' && layout === 'planner') {
+                    // The Planner layout already shows the planner on the page.
+                    document.querySelector('.planner-pane')?.scrollIntoView();
                   } else open(key);
                 }}
               >
@@ -663,7 +686,7 @@ export function App() {
               <>
                 {regionControl}
                 {comparison}
-                <button
+                {layout !== 'planner' && (<button
                   className="switch"
                   onClick={(e) => {
                     e.currentTarget.closest('dialog')?.scrollTo(0, 0);
@@ -672,7 +695,7 @@ export function App() {
                 >
                   {panel === 'planner' ? w.upcoming : w.planner}
                   <Icon name="right" />
-                </button>
+                </button>)}
                 <Planner {...plannerProps} planning={panel === 'planner'} />
               </>
             )}

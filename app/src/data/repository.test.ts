@@ -83,6 +83,11 @@ test('layout preferences round-trip, legacy presets migrate and unknown values a
   expect((await loadPreferences())?.layout).toBe('classic');
   await corrupt('preferences',{...base,density:'dense'});
   expect((await loadPreferences())?.density).toBe('dense');
+  const session={...base,view:'week',compare:true,layers:{lunar:false,holidays:true,festivals:true,sky:false}} as const;
+  await savePreferences(session);
+  expect(await loadPreferences()).toEqual(session);
+  await corrupt('preferences',{...base,view:'decade',compare:'yes',layers:{lunar:false}});
+  expect(await loadPreferences()).toEqual(base);
   await corrupt('preferences',{...base,layout:'sidebar-left',heritageStyle:'neon',density:'huge'});
   expect(await loadPreferences()).toEqual(base);
 });

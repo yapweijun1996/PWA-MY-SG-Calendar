@@ -208,3 +208,41 @@ test('Cultural cell prefixes follow the language', async ({ page }) => {
     await expect(page.locator('.saka-day').first()).toHaveText(new RegExp(`^${saka}\\d+·\\d+$`));
   }
 });
+
+test('view, layers and comparison survive a reload', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  await page.getByRole('button', { name: 'Week', exact: true }).click();
+  await page.locator('.sidebar .filters').getByLabel('Chinese lunar').uncheck();
+  await page.locator('.sidebar').getByLabel('Compare SG / MY').check();
+  await expect(page.locator('button.day')).toHaveCount(7);
+  await page.reload();
+  await expect(page.locator('button.day')).toHaveCount(7);
+  await expect(page.locator('.sidebar .filters').getByLabel('Chinese lunar')).not.toBeChecked();
+  await expect(page.locator('.sidebar').getByLabel('Compare SG / MY')).toBeChecked();
+  await expect(page.locator('.lunar-day')).toHaveCount(0);
+});
+
+test('Kedah tints Friday and Saturday as the weekend; Singapore tints Saturday and Sunday', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  // 2026-02-13 is a Friday, 02-14 a Saturday, 02-15 a Sunday.
+  const tinted = (date: string) =>
+    page.locator(`[data-date="${date}"]`).evaluate((el) => el.classList.contains('weekend'));
+  expect([await tinted('2026-02-13'), await tinted('2026-02-14'), await tinted('2026-02-15')]).toEqual([false, true, true]);
+  await page.locator('.sidebar').getByLabel('Region').selectOption('MY-02');
+  await expect(page.locator('[data-date="2026-02-13"]')).toHaveClass(/weekend/);
+  expect([await tinted('2026-02-14'), await tinted('2026-02-15')]).toEqual([true, false]);
+});
+
+test('layout radios follow the arrow keys', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  await openSwitcher(page);
+  await page.getByRole('radio', { name: /Classic/ }).focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('radio', { name: /Focus/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: /Focus/ })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('radio', { name: /Classic/ })).toBeChecked();
+});
