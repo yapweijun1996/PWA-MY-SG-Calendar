@@ -91,6 +91,9 @@ test.describe('touch', () => {
       [300, 80, 'March'],
       [80, 300, 'February'],
     ] as const) {
+      // Playwright's click scrolls its target into view by a layout-dependent amount; a swipe starts from the top.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
       const grid = await page.locator('.grid-wrap').boundingBox();
       const y = grid!.y + grid!.height / 2;
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: start, y }] });
