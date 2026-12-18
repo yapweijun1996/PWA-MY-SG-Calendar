@@ -105,11 +105,13 @@ test.describe('touch', () => {
       await expect(page.locator('h1')).toHaveText(`${month} 2026`);
       await expect(page.locator('.date-head h2')).toContainText('17');
     }
-    // On the runner the page was still scrolling after the swipe (the trace shows an unstable target and a tap
-    // that only stopped the scroll). Stop it, then tap a cell that is on screen.
+    // The cell is already on screen at the top of the page. Locator.tap() would scroll it by a layout-dependent
+    // amount first (on the CI runner it aligned the row to the viewport top and the touch missed), so tap its
+    // current position directly.
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    await page.locator('[data-date="2026-02-18"]').tap();
+    const cell = await page.locator('[data-date="2026-02-18"]').boundingBox();
+    await page.touchscreen.tap(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2);
     await expect(page.locator('.date-head h2')).toContainText('18');
     await page.locator('.expand').tap();
     await expect(page.locator('dialog [data-solar-term="330"]')).toHaveAttribute('data-uncertain', 'true');
