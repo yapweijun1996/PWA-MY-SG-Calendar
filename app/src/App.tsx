@@ -498,7 +498,8 @@ export function App() {
                   layers,
                   regions,
                   today,
-                  hijri: layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda'),
+                  hijri:
+                    layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda'),
                   saka: layout === 'cultural',
                   view,
                   anchor,
@@ -631,16 +632,18 @@ export function App() {
               <>
                 {regionControl}
                 {comparison}
-                {layout !== 'planner' && (<button
-                  className="switch"
-                  onClick={(e) => {
-                    e.currentTarget.closest('dialog')?.scrollTo(0, 0);
-                    open(panel === 'planner' ? 'holidays' : 'planner');
-                  }}
-                >
-                  {panel === 'planner' ? w.upcoming : w.planner}
-                  <Icon name="right" />
-                </button>)}
+                {layout !== 'planner' && (
+                  <button
+                    className="switch"
+                    onClick={(e) => {
+                      e.currentTarget.closest('dialog')?.scrollTo(0, 0);
+                      open(panel === 'planner' ? 'holidays' : 'planner');
+                    }}
+                  >
+                    {panel === 'planner' ? w.upcoming : w.planner}
+                    <Icon name="right" />
+                  </button>
+                )}
                 <Planner {...plannerProps} planning={panel === 'planner'} />
               </>
             )}

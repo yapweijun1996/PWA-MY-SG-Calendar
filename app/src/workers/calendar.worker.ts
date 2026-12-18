@@ -13,21 +13,43 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
     if (request.type === 'init') {
       try {
         const response = await fetch(request.wasmUrl);
-        if (!response.ok) { reply({ type: 'error', id: request.id, reason: 'fetch-failed' }); return; }
+        if (!response.ok) {
+          reply({ type: 'error', id: request.id, reason: 'fetch-failed' });
+          return;
+        }
         engine = await loadEngine(await response.arrayBuffer());
         reply({ type: 'ready', id: request.id });
       } catch (error) {
-        reply({ type: 'error', id: request.id, reason: error instanceof EngineLoadError ? error.reason : 'fetch-failed' });
+        reply({
+          type: 'error',
+          id: request.id,
+          reason: error instanceof EngineLoadError ? error.reason : 'fetch-failed',
+        });
       }
     } else if (request.type === 'month') {
-      if (!engine) { reply({ type: 'error', id: request.id, reason: 'not-ready' }); return; }
-      if (!Number.isInteger(request.startJdn) || !Number.isInteger(request.days) || request.days < 1 || request.days > MAX_DAYS) {
-        reply({ type: 'error', id: request.id, reason: 'bad-request' }); return;
+      if (!engine) {
+        reply({ type: 'error', id: request.id, reason: 'not-ready' });
+        return;
+      }
+      if (
+        !Number.isInteger(request.startJdn) ||
+        !Number.isInteger(request.days) ||
+        request.days < 1 ||
+        request.days > MAX_DAYS
+      ) {
+        reply({ type: 'error', id: request.id, reason: 'bad-request' });
+        return;
       }
       reply({ type: 'month', id: request.id, cells: engine.month(request.startJdn, request.days) });
     } else if (request.type === 'astro') {
-      if (!engine) { reply({ type: 'error', id: request.id, reason: 'not-ready' }); return; }
-      if (!Number.isInteger(request.jdn)) { reply({ type: 'error', id: request.id, reason: 'bad-request' }); return; }
+      if (!engine) {
+        reply({ type: 'error', id: request.id, reason: 'not-ready' });
+        return;
+      }
+      if (!Number.isInteger(request.jdn)) {
+        reply({ type: 'error', id: request.id, reason: 'bad-request' });
+        return;
+      }
       reply({ type: 'astro', id: request.id, day: engine.astro(request.jdn) });
     }
   })();

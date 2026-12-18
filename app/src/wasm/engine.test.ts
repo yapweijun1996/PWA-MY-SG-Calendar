@@ -24,7 +24,10 @@ describe.skipIf(!existsSync(wasmUrl))('Rust engine through the real WASM module'
   });
   test('solar terms and moon phases come through the boundary with the uncertainty flag', async () => {
     const engine = await load();
-    expect(engine.astro(jdn('2026-12-22'))).toEqual({ solarTerm: { longitude: 270, uncertain: false }, moonPhase: null }); // winter solstice
+    expect(engine.astro(jdn('2026-12-22'))).toEqual({
+      solarTerm: { longitude: 270, uncertain: false },
+      moonPhase: null,
+    }); // winter solstice
     expect(engine.astro(jdn('2026-06-21'))?.solarTerm).toMatchObject({ longitude: 90 }); // summer solstice
     expect(engine.astro(jdn('2026-12-09'))?.moonPhase).toEqual({ phase: 'new', uncertain: false });
     expect(engine.astro(jdn('2026-12-17'))?.moonPhase?.phase).toBe('first-quarter');

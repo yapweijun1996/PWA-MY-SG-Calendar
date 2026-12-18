@@ -6,10 +6,23 @@
 export const EXPECTED_ABI = 2;
 export const MAX_DAYS = 62;
 
-export interface LunarCell { month: number; day: number; leap: boolean; uncertain: boolean }
-export interface YmdCell { year: number; month: number; day: number }
+export interface LunarCell {
+  month: number;
+  day: number;
+  leap: boolean;
+  uncertain: boolean;
+}
+export interface YmdCell {
+  year: number;
+  month: number;
+  day: number;
+}
 /** `null` means unavailable or outside the covered range, never an invented value. */
-export interface RawCell { lunar: LunarCell | null; saka: YmdCell | null; hijri: YmdCell | null }
+export interface RawCell {
+  lunar: LunarCell | null;
+  saka: YmdCell | null;
+  hijri: YmdCell | null;
+}
 export type MoonPhaseId = 'new' | 'first-quarter' | 'full' | 'last-quarter';
 /** `longitude` is the sun's ecliptic longitude in degrees (multiple of 15): 0 spring equinox, 270 winter solstice. */
 export interface AstroDay {
@@ -25,7 +38,10 @@ export type EngineErrorReason = 'invalid-module' | 'abi-mismatch' | 'build-faile
 
 export class EngineLoadError extends Error {
   readonly reason: EngineErrorReason;
-  constructor(reason: EngineErrorReason) { super(reason); this.reason = reason; }
+  constructor(reason: EngineErrorReason) {
+    super(reason);
+    this.reason = reason;
+  }
 }
 
 interface Exports {
@@ -38,14 +54,27 @@ interface Exports {
 }
 
 function isExports(value: WebAssembly.Exports): value is WebAssembly.Exports & Exports {
-  return value['memory'] instanceof WebAssembly.Memory
-    && ['abi_version', 'lunar_build', 'buffer_alloc', 'month_batch', 'astro_day'].every(name => typeof value[name] === 'function');
+  return (
+    value['memory'] instanceof WebAssembly.Memory &&
+    ['abi_version', 'lunar_build', 'buffer_alloc', 'month_batch', 'astro_day'].every(
+      (name) => typeof value[name] === 'function',
+    )
+  );
 }
 
-const ymd = (packed: number): YmdCell | null => packed < 0 ? null
-  : { year: Math.floor(packed / 10000), month: Math.floor(packed / 100) % 100, day: packed % 100 };
-const lunar = (packed: number): LunarCell | null => packed < 0 ? null
-  : { month: packed & 255, day: (packed >> 8) & 255, leap: ((packed >> 16) & 1) === 1, uncertain: ((packed >> 17) & 1) === 1 };
+const ymd = (packed: number): YmdCell | null =>
+  packed < 0
+    ? null
+    : { year: Math.floor(packed / 10000), month: Math.floor(packed / 100) % 100, day: packed % 100 };
+const lunar = (packed: number): LunarCell | null =>
+  packed < 0
+    ? null
+    : {
+        month: packed & 255,
+        day: (packed >> 8) & 255,
+        leap: ((packed >> 16) & 1) === 1,
+        uncertain: ((packed >> 17) & 1) === 1,
+      };
 
 const PHASES: Record<number, MoonPhaseId> = { 1: 'new', 2: 'first-quarter', 3: 'full', 4: 'last-quarter' };
 function astroDay(packed: number): AstroDay | null {
@@ -53,12 +82,16 @@ function astroDay(packed: number): AstroDay | null {
   const term = packed & 31;
   const phase = PHASES[(packed >> 6) & 7];
   return {
-    solarTerm: term >= 1 && term <= 24 ? { longitude: (term - 1) * 15, uncertain: ((packed >> 5) & 1) === 1 } : null,
+    solarTerm:
+      term >= 1 && term <= 24 ? { longitude: (term - 1) * 15, uncertain: ((packed >> 5) & 1) === 1 } : null,
     moonPhase: phase ? { phase, uncertain: ((packed >> 9) & 1) === 1 } : null,
   };
 }
 
-export async function loadEngine(bytes: BufferSource, years: { first: number; last: number } = { first: 2026, last: 2029 }): Promise<Engine> {
+export async function loadEngine(
+  bytes: BufferSource,
+  years: { first: number; last: number } = { first: 2026, last: 2029 },
+): Promise<Engine> {
   let exports: WebAssembly.Exports;
   try {
     exports = (await WebAssembly.instantiate(bytes, {})).instance.exports;
@@ -71,12 +104,15 @@ export async function loadEngine(bytes: BufferSource, years: { first: number; la
   const pointer = exports.buffer_alloc(MAX_DAYS * 3);
   return {
     month(startJdn, days) {
-      if (!Number.isInteger(startJdn) || !Number.isInteger(days) || days < 1 || days > MAX_DAYS) throw new RangeError('Invalid month request');
+      if (!Number.isInteger(startJdn) || !Number.isInteger(days) || days < 1 || days > MAX_DAYS)
+        throw new RangeError('Invalid month request');
       exports.month_batch(startJdn, days, pointer);
       // Memory may have grown since the last call, so build the view on every call.
       const view = new Int32Array(exports.memory.buffer, pointer, days * 3);
       return Array.from({ length: days }, (_, index) => ({
-        lunar: lunar(view[index * 3] ?? -1), saka: ymd(view[index * 3 + 1] ?? -1), hijri: ymd(view[index * 3 + 2] ?? -1),
+        lunar: lunar(view[index * 3] ?? -1),
+        saka: ymd(view[index * 3 + 1] ?? -1),
+        hijri: ymd(view[index * 3 + 2] ?? -1),
       }));
     },
     astro(jdn) {

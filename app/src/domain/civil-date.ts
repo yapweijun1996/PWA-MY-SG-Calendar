@@ -1,12 +1,22 @@
-export interface CivilParts { year: number; month: number; day: number }
+export interface CivilParts {
+  year: number;
+  month: number;
+  day: number;
+}
 
 export function civilParts(value: string): CivilParts | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
-  const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
+  const year = Number(match[1]),
+    month = Number(match[2]),
+    day = Number(match[3]);
   if (year < 1 || year > 9999 || month < 1 || month > 12 || day < 1) return null;
   const instant = utcDate(year, month, day);
-  return instant.getUTCFullYear() === year && instant.getUTCMonth() === month - 1 && instant.getUTCDate() === day ? { year, month, day } : null;
+  return instant.getUTCFullYear() === year &&
+    instant.getUTCMonth() === month - 1 &&
+    instant.getUTCDate() === day
+    ? { year, month, day }
+    : null;
 }
 
 function utcDate(year: number, month: number, day: number): Date {
@@ -43,7 +53,9 @@ export function addMonths(value: string, months: number): string {
   return formatCivil(first.getUTCFullYear(), first.getUTCMonth() + 1, Math.min(parts.day, last.getUTCDate()));
 }
 
-export function weekday(value: string): number { return civilInstant(value).getUTCDay(); }
+export function weekday(value: string): number {
+  return civilInstant(value).getUTCDay();
+}
 
 export function monthDays(value: string, weekStart: 0 | 1): string[] {
   const first = value.slice(0, 7) + '-01';
@@ -52,6 +64,11 @@ export function monthDays(value: string, weekStart: 0 | 1): string[] {
 }
 
 export function regionalToday(clock: () => Date = () => new Date(), region: 'MY' | 'SG' = 'SG'): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {timeZone: region === 'MY' ? 'Asia/Kuala_Lumpur' : 'Asia/Singapore',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(clock());
-  return `${parts.find(p=>p.type==='year')?.value}-${parts.find(p=>p.type==='month')?.value}-${parts.find(p=>p.type==='day')?.value}`;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: region === 'MY' ? 'Asia/Kuala_Lumpur' : 'Asia/Singapore',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(clock());
+  return `${parts.find((p) => p.type === 'year')?.value}-${parts.find((p) => p.type === 'month')?.value}-${parts.find((p) => p.type === 'day')?.value}`;
 }

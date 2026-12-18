@@ -15,7 +15,15 @@ export function isLayers(value: unknown): value is Layers {
   );
 }
 
-export const layoutIds = ['classic', 'focus', 'compact', 'comparison', 'planner', 'cultural', 'heritage'] as const;
+export const layoutIds = [
+  'classic',
+  'focus',
+  'compact',
+  'comparison',
+  'planner',
+  'cultural',
+  'heritage',
+] as const;
 export type LayoutId = (typeof layoutIds)[number];
 export const heritageStyleIds = ['classic-red', 'classic-blue', 'classic-yellow', 'kalendar-kuda'] as const;
 export type HeritageStyleId = (typeof heritageStyleIds)[number];

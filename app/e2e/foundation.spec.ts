@@ -4,98 +4,120 @@ import AxeBuilder from '@axe-core/playwright';
 for (const width of [390, 768, 1440]) {
   test(`calendar, keyboard and four locales at ${width}px`, async ({ page }) => {
     const errors: string[] = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', (error) => errors.push(error.message));
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to calendar' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('main')).toBeFocused();
-    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Go to date').fill('2026-02-17');
-    await page.getByRole('button',{name:'Close',exact:true}).click();
-    await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeFocused();
-    await expect(page.getByRole('heading',{level:1})).toHaveText('February 2026');
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('February 2026');
     await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
-    const chosen=page.locator('button[data-date="2026-02-17"]');
+    const chosen = page.locator('button[data-date="2026-02-17"]');
     await chosen.focus();
     await page.keyboard.press('ArrowRight');
     await expect(page.locator('button[data-date="2026-02-18"]')).toBeFocused();
-    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date','2026-02-17');
+    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-17');
     await page.keyboard.press('Enter');
-    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date','2026-02-18');
-    for(const locale of ['zh-Hans','ms','ta','en']){
+    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-18');
+    for (const locale of ['zh-Hans', 'ms', 'ta', 'en']) {
       await page.locator('.language-label select').selectOption(locale);
-      await expect(page.locator('html')).toHaveAttribute('lang',locale);
-      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-      await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date','2026-02-18');
-      await page.screenshot({path:test.info().outputPath(`calendar-${width}-${locale}.png`),fullPage:true});
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-18');
+      await page.screenshot({
+        path: test.info().outputPath(`calendar-${width}-${locale}.png`),
+        fullPage: true,
+      });
     }
     await page.reload();
-    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date','2026-02-18');
-    expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+    await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-18');
+    expect(
+      (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())
+        .violations,
+    ).toEqual([]);
     expect(errors).toEqual([]);
   });
 }
-test('unavailable date and failed refresh preserve prior data',async({page})=>{
+test('unavailable date and failed refresh preserve prior data', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill('2029-01-01');
-  await page.getByRole('button',{name:'Close',exact:true}).click();
-  await expect(page.getByText('Lunar information is unavailable for this date.',{exact:true})).toBeVisible();
-  await page.route('**/data/manifest.json',route=>route.fulfill({status:200,body:'{}',contentType:'application/json'}));
-  await page.getByRole('button',{name:'Download / refresh data'}).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(
+    page.getByText('Lunar information is unavailable for this date.', { exact: true }),
+  ).toBeVisible();
+  await page.route('**/data/manifest.json', (route) =>
+    route.fulfill({ status: 200, body: '{}', contentType: 'application/json' }),
+  );
+  await page.getByRole('button', { name: 'Download / refresh data' }).click();
   await expect(page.getByRole('alert')).toContainText('failed validation');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
 });
-test('rapid region changes and reload retain date without cross-region holidays',async({page})=>{
+test('rapid region changes and reload retain date without cross-region holidays', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill('2026-02-17');
-  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.locator('[data-event-id="sg-chinese-new-year-2026-02-17"]')).toBeVisible();
-  for(const region of ['MY-01','SG','MY-12','MY-16','SG','MY-01']){
-    await page.getByRole('combobox',{name:'Region',exact:true}).selectOption(region);
+  for (const region of ['MY-01', 'SG', 'MY-12', 'MY-16', 'SG', 'MY-01']) {
+    await page.getByRole('combobox', { name: 'Region', exact: true }).selectOption(region);
     await expect(page.locator('.event')).toHaveCount(1);
-    await expect(page.locator('.event')).toHaveAttribute('data-event-id',`${region==='SG'?'sg':'my'}-chinese-new-year-2026-02-17`);
+    await expect(page.locator('.event')).toHaveAttribute(
+      'data-event-id',
+      `${region === 'SG' ? 'sg' : 'my'}-chinese-new-year-2026-02-17`,
+    );
   }
   await page.locator('.language-label select').selectOption('zh-Hans');
   await page.reload();
   await expect(page.locator('.region-label select')).toHaveValue('MY-01');
-  await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date','2026-02-17');
-  await expect(page.locator('.event')).toHaveAttribute('data-event-id','my-chinese-new-year-2026-02-17');
+  await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-17');
+  await expect(page.locator('.event')).toHaveAttribute('data-event-id', 'my-chinese-new-year-2026-02-17');
 });
 
-test('MY amendments, incomplete coverage and source scope survive region and year changes',async({page})=>{
-  await page.setViewportSize({width:390,height:900});
+test('MY amendments, incomplete coverage and source scope survive region and year changes', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  const jump=async(date:string)=>{
-    await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  const jump = async (date: string) => {
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Go to date').fill(date);
-    await page.getByRole('button',{name:'Close',exact:true}).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
   };
   await page.locator('.region-label select').selectOption('MY-02');
   await jump('2026-06-21');
   await expect(page.locator('.event')).toHaveCount(0);
-  await expect(page.locator('.limits summary')).toContainText('No holiday recorded. Partial holiday coverage');
+  await expect(page.locator('.limits summary')).toContainText(
+    'No holiday recorded. Partial holiday coverage',
+  );
   await page.locator('.limits summary').click();
-  await expect(page.getByText('Annual holidays and selected amendments are included.',{exact:false})).toBeVisible();
-  await expect(page.getByText('No public holiday listed for this date.',{exact:true})).toHaveCount(0);
+  await expect(
+    page.getByText('Annual holidays and selected amendments are included.', { exact: false }),
+  ).toBeVisible();
+  await expect(page.getByText('No public holiday listed for this date.', { exact: true })).toHaveCount(0);
   await jump('2026-07-05');
   await expect(page.locator('[data-event-id="my-kedah-sultan-birthday-2026-07-05"]')).toBeVisible();
   await page.locator('.sources > summary').click();
   await expect(page.locator('[data-source-id="my-kedah-birthday-amendment-2026"]')).toBeVisible();
-  for(const locale of ['zh-Hans','ms','ta','en']){
+  for (const locale of ['zh-Hans', 'ms', 'ta', 'en']) {
     await page.locator('.language-label select').selectOption(locale);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator('.event h3')).not.toHaveText('kedah-sultan-birthday');
   }
-  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
-  await page.screenshot({path:test.info().outputPath('kedah-corrected.png'),fullPage:true});
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())
+      .violations,
+  ).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath('kedah-corrected.png'), fullPage: true });
   await jump('2026-11-08');
   await page.locator('.region-label select').selectOption('MY-12');
   await expect(page.locator('[data-event-id="my-deepavali-2026-11-08"]')).toBeVisible();
@@ -111,122 +133,158 @@ test('MY amendments, incomplete coverage and source scope survive region and yea
   await expect(page.locator('.region-label select')).toHaveValue('MY-02');
   await expect(page.locator('[data-event-id="my-kedah-sultan-birthday-2027-06-20"]')).toBeVisible();
 });
-test('320px reflow, reduced motion, settings accessibility and storage denial',async({page})=>{
-  await page.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));
-  await page.setViewportSize({width:320,height:800});
-  await page.emulateMedia({reducedMotion:'reduce'});
+test('320px reflow, reduced motion, settings accessibility and storage denial', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { value: undefined }));
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   await expect(page.locator('.lunar-detail')).toBeVisible();
-  await expect(page.getByText('Session only — storage is unavailable. Offline data is not guaranteed.').first()).toBeVisible();
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
-  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+  await expect(
+    page.getByText('Session only — storage is unavailable. Offline data is not guaranteed.').first(),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())
+      .violations,
+  ).toEqual([]);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button',{name:'Settings',exact:true})).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
 });
-test('verification age stays stale after a fresh download',async({page})=>{
+test('verification age stays stale after a fresh download', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-06-01T12:00:00Z'));
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await expect(page.getByText('The source verification is over 90 days old. Check for updates.')).toBeVisible();
-  await page.getByRole('button',{name:'Download / refresh data'}).click();
-  await expect(page.getByRole('button',{name:'Download / refresh data'})).toBeEnabled();
-  await expect(page.getByText('The source verification is over 90 days old. Check for updates.')).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('The source verification is over 90 days old. Check for updates.'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Download / refresh data' }).click();
+  await expect(page.getByRole('button', { name: 'Download / refresh data' })).toBeEnabled();
+  await expect(
+    page.getByText('The source verification is over 90 days old. Check for updates.'),
+  ).toBeVisible();
 });
-test('civil date and lunar result are invariant across device timezones',async({browser,baseURL})=>{
-  for(const timezoneId of ['Pacific/Honolulu','UTC','Asia/Singapore']){
-    const context=await browser.newContext({timezoneId});
-    const page=await context.newPage();
+test('civil date and lunar result are invariant across device timezones', async ({ browser, baseURL }) => {
+  for (const timezoneId of ['Pacific/Honolulu', 'UTC', 'Asia/Singapore']) {
+    const context = await browser.newContext({ timezoneId });
+    const page = await context.newPage();
     await page.goto(baseURL!);
-    await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-    await page.getByRole('button',{name:'Settings',exact:true}).click();
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
     await page.getByLabel('Go to date').fill('2026-02-17');
-    await page.getByRole('button',{name:'Close',exact:true}).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
-    await expect(page.locator('[data-saka]')).toHaveAttribute('data-saka','1947-11-28');
-    await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-8-29');
+    await expect(page.locator('[data-saka]')).toHaveAttribute('data-saka', '1947-11-28');
+    await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri', '1447-8-29');
     await context.close();
   }
 });
-test('calculated Hijri never creates or moves an official holiday',async({page})=>{
+test('calculated Hijri never creates or moves an official holiday', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill('2026-03-20');
-  await page.getByRole('button',{name:'Close',exact:true}).click();
-  await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-10-1');
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri', '1447-10-1');
   await expect(page.locator('.event')).toHaveCount(0);
   await expect(page.locator('.regional-details')).toContainText('Hijri (arithmetic estimate)');
   await page.locator('.sources > summary').click();
-  await expect(page.getByText('Arithmetic estimate.',{exact:false})).toBeVisible();
+  await expect(page.getByText('Arithmetic estimate.', { exact: false })).toBeVisible();
   await page.locator('button[data-date="2026-03-21"]').click();
-  await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri','1447-10-2');
+  await expect(page.locator('[data-hijri]')).toHaveAttribute('data-hijri', '1447-10-2');
   await expect(page.locator('[data-event-id="sg-hari-raya-puasa-2026-03-21"]')).toBeVisible();
 });
 
 // A pack stored by an earlier release (2026-2027, 730 days) must keep working, then upgrade.
 import { readFileSync } from 'node:fs';
-const oldPack = JSON.parse(readFileSync(new URL('../../tests/fixtures/chinese-pack-2026-2027.json', import.meta.url), 'utf8'));
-test('stored 2026-2027 pack keeps working while the server is unreachable, then upgrades by itself',async({page})=>{
+const oldPack = JSON.parse(
+  readFileSync(new URL('../../tests/fixtures/chinese-pack-2026-2027.json', import.meta.url), 'utf8'),
+);
+test('stored 2026-2027 pack keeps working while the server is unreachable, then upgrades by itself', async ({
+  page,
+}) => {
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   // Simulate a device that still holds the previous release's pack.
-  await page.evaluate(pack=>new Promise<void>((resolve,reject)=>{
-    const open=indexedDB.open('my-sg-calendar',1);
-    open.onerror=()=>reject(open.error);
-    open.onsuccess=()=>{
-      const db=open.result;const tx=db.transaction('state','readwrite');const store=tx.objectStore('state');
-      store.delete('previous-chinese');store.put(pack,'active-chinese');
-      tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);
-    };
-  }),oldPack);
+  await page.evaluate(
+    (pack) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('my-sg-calendar', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('state', 'readwrite');
+          const store = tx.objectStore('state');
+          store.delete('previous-chinese');
+          store.put(pack, 'active-chinese');
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    oldPack,
+  );
   // The startup check cannot reach the server: the stored pack must keep answering, with no error shown.
-  await page.route('**/data/manifest.json',route=>route.abort());
+  await page.route('**/data/manifest.json', (route) => route.abort());
   await page.reload();
   await page.locator('.sources > summary').click();
-  await expect(page.locator('.version').filter({hasText:oldPack.version})).toBeVisible();
+  await expect(page.locator('.version').filter({ hasText: oldPack.version })).toBeVisible();
   // Old pack still answers 2027 and does not invent 2028.
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill('2027-02-06');
   await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
   await page.getByLabel('Go to date').fill('2028-06-23');
-  await page.getByRole('button',{name:'Close',exact:true}).click();
-  await expect(page.getByText('Lunar information is unavailable for this date.',{exact:true})).toBeVisible();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(
+    page.getByText('Lunar information is unavailable for this date.', { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   // Once the server is reachable the next launch replaces the pack without a manual refresh.
   await page.unroute('**/data/manifest.json');
   await page.reload();
   await page.locator('.sources > summary').click();
-  await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
+  await expect(page.locator('.version').filter({ hasText: 'hko-2026-2028' })).toBeVisible();
   await expect(page.locator('.lunar-detail')).toContainText('Month 5');
   await expect(page.locator('.lunar-detail')).toContainText('Leap');
   // The prior pack is kept as a validated recovery copy, and survives a reload.
-  const stored=await page.evaluate(()=>new Promise<{active:string;previous:string}>((resolve,reject)=>{
-    const open=indexedDB.open('my-sg-calendar',1);
-    open.onerror=()=>reject(open.error);
-    open.onsuccess=()=>{
-      const db=open.result;const store=db.transaction('state','readonly').objectStore('state');
-      const a=store.get('active-chinese'),p=store.get('previous-chinese');
-      setTimeout(()=>{db.close();resolve({active:a.result?.version,previous:p.result?.version});},50);
-    };
-  }));
+  const stored = await page.evaluate(
+    () =>
+      new Promise<{ active: string; previous: string }>((resolve, reject) => {
+        const open = indexedDB.open('my-sg-calendar', 1);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const store = db.transaction('state', 'readonly').objectStore('state');
+          const a = store.get('active-chinese'),
+            p = store.get('previous-chinese');
+          setTimeout(() => {
+            db.close();
+            resolve({ active: a.result?.version, previous: p.result?.version });
+          }, 50);
+        };
+      }),
+  );
   expect(stored.active).toMatch(/^hko-2026-2028-/);
   expect(stored.previous).toBe(oldPack.version);
   await page.reload();
   await page.locator('.sources > summary').click();
-  await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
+  await expect(page.locator('.version').filter({ hasText: 'hko-2026-2028' })).toBeVisible();
 });
 
 async function goToDate(page: import('@playwright/test').Page, date: string) {
-  await page.getByRole('button',{name:'Settings',exact:true}).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill(date);
-  await page.getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('button', { name: 'Close', exact: true }).click();
 }
 
-test('solar terms and moon phases show as computed facts, in four languages, with the uncertainty note',async({page})=>{
+test('solar terms and moon phases show as computed facts, in four languages, with the uncertainty note', async ({
+  page,
+}) => {
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await goToDate(page,'2026-12-22');
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await goToDate(page, '2026-12-22');
   await expect(page.locator('[data-solar-term="270"]')).toContainText('Winter Solstice');
   await page.locator('.sources > summary').click();
   await expect(page.locator('.sources')).toContainText('not public holidays or observances');
@@ -235,24 +293,29 @@ test('solar terms and moon phases show as computed facts, in four languages, wit
   await page.locator('.language-label select').selectOption('ms');
   await expect(page.locator('[data-solar-term="270"]')).toContainText('Solstis Disember');
   await page.locator('.language-label select').selectOption('en');
-  await goToDate(page,'2026-12-09');
+  await goToDate(page, '2026-12-09');
   await expect(page.locator('[data-moon-phase="new"]')).toContainText('New Moon');
-  await goToDate(page,'2026-12-10');
+  await goToDate(page, '2026-12-10');
   await expect(page.getByText('No solar term or principal moon phase on this day.')).toBeVisible();
   // Yushui 2026-02-18 is within the error margin of midnight in Beijing time and must say so.
-  await goToDate(page,'2026-02-18');
-  await expect(page.locator('[data-solar-term="330"]')).toHaveAttribute('data-uncertain','true');
-  await expect(page.locator('[data-solar-term="330"]')).toContainText('this date may be one day earlier or later');
-  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
+  await goToDate(page, '2026-02-18');
+  await expect(page.locator('[data-solar-term="330"]')).toHaveAttribute('data-uncertain', 'true');
+  await expect(page.locator('[data-solar-term="330"]')).toContainText(
+    'this date may be one day earlier or later',
+  );
+  expect(
+    (await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze())
+      .violations,
+  ).toEqual([]);
 });
 
-test('when the astronomy engine cannot load the calendar still works and says so',async({page})=>{
-  await page.route('**/wasm/calendar_wasm.wasm',route=>route.abort());
+test('when the astronomy engine cannot load the calendar still works and says so', async ({ page }) => {
+  await page.route('**/wasm/calendar_wasm.wasm', (route) => route.abort());
   await page.goto('/');
-  await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
-  await goToDate(page,'2026-12-22');
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await goToDate(page, '2026-12-22');
   await expect(page.getByText('Astronomical details are not available on this device.')).toBeVisible();
   await expect(page.locator('[data-solar-term]')).toHaveCount(0);
-  await goToDate(page,'2027-02-06');
+  await goToDate(page, '2027-02-06');
   await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
 });

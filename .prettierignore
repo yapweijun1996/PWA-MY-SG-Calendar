@@ -1,0 +1,13 @@
+dist/
+dist-app/
+target/
+node_modules/
+test-results/
+package-lock.json
+app/public/
+data/
+tests/fixtures/
+design/
+docs/
+site/
+*.md

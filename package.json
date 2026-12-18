@@ -20,7 +20,9 @@
     "typecheck:app": "tsc --project tsconfig.app.json --noEmit",
     "lint:app": "eslint app vite.app.config.ts playwright.config.ts --max-warnings 0",
     "test:app": "vitest run --config vite.app.config.ts",
-    "check:app": "npm run typecheck:app && npm run lint:app && npm run test:app",
+    "format": "prettier --write app scripts vite.app.config.ts playwright.config.ts eslint.config.mjs",
+    "format:check": "prettier --check app scripts vite.app.config.ts playwright.config.ts eslint.config.mjs",
+    "check:app": "npm run typecheck:app && npm run lint:app && npm run format:check && npm run test:app",
     "build:app": "npm run typecheck:app && vite build --config vite.app.config.ts && node scripts/check-built-packs.mjs",
     "preview:app": "vite preview --config vite.app.config.ts",
     "test:browser": "npm run build:app && playwright test"
@@ -38,6 +40,7 @@
     "fake-indexeddb": "6.2.8",
     "jsdom": "27.4.0",
     "marked": "18.2.0",
+    "prettier": "3.10.3",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.2",
     "vite": "8.3.8",

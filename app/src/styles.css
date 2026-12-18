@@ -1674,7 +1674,8 @@ dialog::backdrop {
   gap: 2px;
   padding: 3px 4px;
 }
-:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) :is(.marker > span, .markers small > span) {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols)
+  :is(.marker > span, .markers small > span) {
   display: none;
 }
 :is(.workspace[data-layout='compact'], .workspace[data-density='dense'], .compare-cols) .markers {
@@ -1709,7 +1710,8 @@ dialog::backdrop {
 
 /* On phones Compact and Dense shrink the rows and drop the per-cell lunar label (still in the accessible label and day details). */
 @media (max-width: 640px) {
-  :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) :is(td, tbody:has(tr:nth-child(6)) td) {
+  :is(.workspace[data-layout='compact'], .workspace[data-density='dense'])
+    :is(td, tbody:has(tr:nth-child(6)) td) {
     height: 46px;
   }
   :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .lunar-day {

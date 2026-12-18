@@ -24,9 +24,7 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
         {t.weekStart}
         <select
           value={weekStart}
-          onChange={(e) =>
-            setPreferences((p) => ({ ...p, weekStart: Number(e.target.value) as 0 | 1 }))
-          }
+          onChange={(e) => setPreferences((p) => ({ ...p, weekStart: Number(e.target.value) as 0 | 1 }))}
         >
           <option value="1">{t.monday}</option>
           <option value="0">{t.sunday}</option>

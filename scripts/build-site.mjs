@@ -13,7 +13,8 @@ const docs = [
   ['DEVELOPMENT', '开发路线图', '编码约定与阶段计划'],
   ['DEPLOYMENT', '网站发布', 'GitHub Actions、Pages 与恢复流程'],
 ];
-const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const escape = (value) =>
+  value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const publicFiles = new Set(docs.map(([id]) => `${id}.md`));
 const renderer = new marked.Renderer();
 renderer.html = ({ text }) => escape(text);
@@ -28,12 +29,20 @@ renderer.link = function ({ href, text: label, tokens }) {
   return `<a href="${escape(target)}">${tokens ? this.parser.parseInline(tokens) : escape(label)}</a>`;
 };
 marked.use({ renderer });
-const buildId = process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const buildId =
+  process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 await mkdir('dist/docs', { recursive: true });
 await copyFile('site/styles.css', 'dist/styles.css');
 await writeFile('dist/.nojekyll', '');
-const cards = docs.map(([id, title, description], i) => `<a class="doc-card" href="./docs/${id}.html"><div><span class="number">${String(i + 1).padStart(2, '0')}</span><h3>${title}</h3><p>${description}</p></div><span aria-hidden="true">↗</span></a>`).join('\n');
-const home = (await readFile('site/index.html', 'utf8')).replace('<!-- DOCUMENT_CARDS -->', cards).replace('<!-- BUILD_ID -->', escape(buildId.slice(0, 12)));
+const cards = docs
+  .map(
+    ([id, title, description], i) =>
+      `<a class="doc-card" href="./docs/${id}.html"><div><span class="number">${String(i + 1).padStart(2, '0')}</span><h3>${title}</h3><p>${description}</p></div><span aria-hidden="true">↗</span></a>`,
+  )
+  .join('\n');
+const home = (await readFile('site/index.html', 'utf8'))
+  .replace('<!-- DOCUMENT_CARDS -->', cards)
+  .replace('<!-- BUILD_ID -->', escape(buildId.slice(0, 12)));
 await writeFile('dist/index.html', home);
 for (const [id] of docs) {
   const source = await readFile(`docs/${id}.md`, 'utf8');
@@ -41,5 +50,12 @@ for (const [id] of docs) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(title)} · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article>${marked.parse(source)}</article></main><footer><a href="../">Project home</a><span>Build ${escape(buildId.slice(0, 12))}</span></footer></body></html>`;
   await writeFile(`dist/docs/${id}.html`, html);
 }
-await writeFile('dist/build.json', JSON.stringify({ commit: buildId, kind: 'documentation-preview', documents: docs.map(([id]) => id) }, null, 2) + '\n');
+await writeFile(
+  'dist/build.json',
+  JSON.stringify(
+    { commit: buildId, kind: 'documentation-preview', documents: docs.map(([id]) => id) },
+    null,
+    2,
+  ) + '\n',
+);
 console.log(`Built documentation preview: ${docs.length} documents, commit ${buildId.slice(0, 12)}`);

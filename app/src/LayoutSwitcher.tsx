@@ -1,13 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import type { Locale } from './data/repository';
 import { Icon } from './Icons';
-import {
-  heritageStyleIds,
-  layoutIds,
-  layouts,
-  type HeritageStyleId,
-  type LayoutId,
-} from './layouts';
+import { heritageStyleIds, layoutIds, layouts, type HeritageStyleId, type LayoutId } from './layouts';
 import { words } from './messages/workspace';
 
 type Words = ReturnType<typeof words>;
@@ -30,7 +24,9 @@ const styleText = {
 // Radio group keyboard pattern: arrows move and select, Tab reaches only the checked option.
 function arrows(event: KeyboardEvent<HTMLDivElement>) {
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
-  const radios = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)')];
+  const radios = [
+    ...event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]:not(:disabled)'),
+  ];
   const index = radios.indexOf(document.activeElement as HTMLButtonElement);
   if (!step || index < 0) return;
   event.preventDefault();

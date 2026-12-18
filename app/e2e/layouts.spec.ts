@@ -185,10 +185,16 @@ test('Cultural shows lunar, Hijri and Saka labels and Dense density persists', a
   await expect(page.locator('.workspace')).toHaveAttribute('data-density', 'dense');
 });
 
-test('Compact on a phone has shorter rows than Classic and still meets the 44 px target', async ({ page }) => {
+test('Compact on a phone has shorter rows than Classic and still meets the 44 px target', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await start(page);
-  const rowHeight = () => page.locator('button.day').first().evaluate((el) => el.getBoundingClientRect().height);
+  const rowHeight = () =>
+    page
+      .locator('button.day')
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().height);
   const classic = await rowHeight();
   await choose(page, /Compact/);
   const compact = await rowHeight();
@@ -223,13 +229,19 @@ test('view, layers and comparison survive a reload', async ({ page }) => {
   await expect(page.locator('.lunar-day')).toHaveCount(0);
 });
 
-test('Kedah tints Friday and Saturday as the weekend; Singapore tints Saturday and Sunday', async ({ page }) => {
+test('Kedah tints Friday and Saturday as the weekend; Singapore tints Saturday and Sunday', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await start(page);
   // 2026-02-13 is a Friday, 02-14 a Saturday, 02-15 a Sunday.
   const tinted = (date: string) =>
     page.locator(`[data-date="${date}"]`).evaluate((el) => el.classList.contains('weekend'));
-  expect([await tinted('2026-02-13'), await tinted('2026-02-14'), await tinted('2026-02-15')]).toEqual([false, true, true]);
+  expect([await tinted('2026-02-13'), await tinted('2026-02-14'), await tinted('2026-02-15')]).toEqual([
+    false,
+    true,
+    true,
+  ]);
   await page.locator('.sidebar').getByLabel('Region').selectOption('MY-02');
   await expect(page.locator('[data-date="2026-02-13"]')).toHaveClass(/weekend/);
   expect([await tinted('2026-02-14'), await tinted('2026-02-15')]).toEqual([true, false]);
