@@ -16,7 +16,7 @@ This is a partial product. Complete Malaysian special/replacement holiday covera
 curated observances, independent language review,
 screen-reader testing and installed-device acceptance remain incomplete. Incomplete
 and unknown coverage are shown explicitly. The [calendar preview](https://yapweijun1996.github.io/PWA-MY-SG-Calendar/calendar/)
-is frozen at the last deployed build (commit 2e2e830).
+is published from the `gh-pages` branch by `scripts/publish-gh-pages.sh` (no GitHub Actions).
 See [task status](task.md) and [evidence](docs/TESTING.md).
 
 The owner-selected first milestone is the Chinese calendar: Gregorian + Chinese
@@ -45,7 +45,7 @@ proven through the acceptance matrix, not inferred from using web technology.
 | Optional future work | PostgreSQL-backed services |
 
 Dependencies are pinned in `package.json` and `package-lock.json`.
-GitHub Actions is not in use (billing); the Pages workflow is manual-only and `npm run verify` is the local release check. The live preview is frozen at commit 2e2e830.
+GitHub Actions is not in use (billing); the Pages workflow is manual-only and `npm run verify` is the local release check. The live preview is published from the `gh-pages` branch with `scripts/publish-gh-pages.sh` (see DEPLOYMENT).
 See DEVELOPMENT for executable commands.
 
 ## Documentation map

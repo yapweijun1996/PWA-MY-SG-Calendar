@@ -84,4 +84,5 @@ Add one only after a real directory-specific mandatory boundary exists.
 
 GitHub Actions is not used (owner decision, 2026-12-18, billing issues). Never push in a way that
 starts a run, dispatch the workflow, re-enable its triggers or wait on CI. Verify locally with
-`npm run verify`; state that hosted CI was not run. See `docs/DEPLOYMENT.md`.
+`npm run verify`; state that hosted CI was not run. The live preview is published with
+`scripts/publish-gh-pages.sh` (gh-pages branch) only when the owner asks. See `docs/DEPLOYMENT.md`.

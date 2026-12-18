@@ -34,21 +34,27 @@ are copied to the published directory.
 ## Workflow
 
 **GitHub Actions is not in use** (owner decision, 2026-12-18, billing issues). `.github/workflows/pages.yml`
-only has a manual `workflow_dispatch` trigger, so pushes and pull requests start no run and nothing is
-deployed automatically. Verification is local: `npm run verify` runs the documentation checks, `check:app`,
-the browser suites in installed Chrome and the PWA tests. Do not dispatch the workflow or re-enable its
-push and pull_request triggers unless the owner says Actions can be used again.
+only has a manual `workflow_dispatch` trigger, so pushes and pull requests start no run. Do not dispatch it or
+re-enable its push and pull_request triggers unless the owner says Actions can be used again.
 
-The live preview therefore stays at the last build deployed before this decision (commit `2e2e830`,
-run 50235787004). Later commits are not published. When Actions is available again, the workflow
-below applies: it runs a clean install, build and checks, then `test:browser` and `test:pwa`; main pushes
-and explicit dispatches may deploy. The deploy job depends on the successful build and uses the
-`github-pages` environment with `pages: write` and `id-token: write`; the default
-workflow permission is `contents: read`. Its browser and PWA steps passed on GitHub-hosted runners in
-4 of 5 runs of one commit; the failure was an unexplained 5 s timeout in the update check.
+**Publishing now** (owner-approved 2026-12-18): Pages serves the `gh-pages` branch (root), not a workflow
+(Settings, Pages, Source: Deploy from a branch). `scripts/publish-gh-pages.sh` builds the documentation site
+and the app with `CALENDAR_BUILD_ID` set to the commit, assembles `dist/` with the app at `/calendar/`, and
+force-pushes it as one commit to `gh-pages`, then requests a Pages build. `gh-pages` holds only build
+output and is replaced on every publish; never edit it by hand. Run `npm run verify` first, publish only from a
+clean `main`, and publish only when the owner asks. GitHub itself still runs its built-in
+`pages-build-deployment` job for a branch source; that is not a workflow in this repository.
+
+First publish: commit `b67f952`, 2026-12-18; `build.json` and the app bundle on the live site carry that
+commit, and the data manifest, service worker and WASM files answered HTTP 200. To go back to workflow
+deployment, set the Pages source to "GitHub Actions" and re-enable the workflow triggers.
+
+Local gate: `npm run verify` runs the documentation checks, `check:app`, the browser suites in installed Chrome
+and the PWA tests. When Actions was used, its browser and PWA steps passed on hosted runners in 4 of 5 runs of
+one commit; the failure was an unexplained 5 s timeout in the update check.
 
 The workflow follows [GitHub's custom Pages workflow contract](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
-Do not enable a second branch-based publishing workflow for the same site.
+Do not run the `gh-pages` publish and a Pages workflow deployment at the same time for the same site.
 
 ## Verification and recovery
 

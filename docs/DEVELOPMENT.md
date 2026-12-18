@@ -19,7 +19,7 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run verify` | Everything a release needs, locally: site check, `check:app`, `test:browser`, `test:pwa`. This replaces CI, which is not in use |
 | `npm run check:app` | Typecheck, lint, format check and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
-| `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). The Pages workflow runs it; without it the app still builds but the astronomy section shows "unavailable" |
+| `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). Run it before `scripts/publish-gh-pages.sh`, which refuses to publish without the engine; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
@@ -49,8 +49,8 @@ packs and owns IndexedDB. `use-calendar.ts` coordinates loading/preferences;
 `vite.app.config.ts` owns the app root/output and test configuration;
 Vitest uses at most two workers to avoid resource contention in local browser/DOM tests.
 `tsconfig.app.json` enables strict checking. App build output is isolated from the
-documentation publication allowlist. The authorized Pages workflow first checks the
-documentation allowlist, then copies `dist-app/` into `dist/calendar/` for deployment. See
+documentation publication allowlist. The publish script builds the documentation
+site (its allowlist check runs in `npm run check`), then copies `dist-app/` into `dist/calendar/` for deployment. See
 [deployment](DEPLOYMENT.md) for the documentation-site release contract.
 
 Direct dependencies are pinned in the package and transitive dependencies in the

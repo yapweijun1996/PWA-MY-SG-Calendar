@@ -80,4 +80,4 @@ D. <alternative>
 
 Do not use GitHub Actions (billing issues, owner decision 2026-12-18): do not dispatch or re-enable
 `.github/workflows/pages.yml`, and do not check CI after a push. Verify with `npm run verify` and
-report hosted CI as NOT RUN.
+report hosted CI as NOT RUN. Publish the live preview only when asked, with `scripts/publish-gh-pages.sh`.
