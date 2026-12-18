@@ -26,7 +26,7 @@ export function isRegion(value: unknown): value is string {
 
 // Rest days by state: Kedah, Kelantan and Terengganu rest on Friday and Saturday; the others on
 // Saturday and Sunday (Johor returned to Saturday/Sunday on 2025-01-01). This is the general state
-// convention, not an employment rule: the planner lets the user override it.
+// convention, not an employment rule: the planner lets the user override it. Sources: docs/DATA-SOURCES.md.
 const fridayWeekend = new Set(['MY-02', 'MY-03', 'MY-11']);
 /** First day of the two-day weekend as a JS weekday: 5 = Friday, 6 = Saturday. */
 export function weekendStart(region: string): 5 | 6 {

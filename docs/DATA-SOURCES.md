@@ -139,6 +139,20 @@ Twenty fixed references include month starts, the 1957 introduction and the
 Independent ICU comparisons cover every day in 1900, 2000, 2024, 2026, 2027 and
 2100; algorithm inputs and outputs remain date-only.
 
+## Regional weekend convention
+
+Used by `app/src/domain/regions.ts` for weekend shading and the planner default; the planner lets
+the user override it. Kedah, Kelantan and Terengganu rest on Friday and Saturday; every other
+state and territory, and Singapore, on Saturday and Sunday. Johor moved from Friday/Saturday back to
+Saturday/Sunday on 2025-01-01. Secondary sources, checked 2026-12-18 (news reports of October 2024 to
+January 2025; no primary state gazette or circular was found, and nothing after January 2025 was
+found that changes the arrangement):
+[SCMP](https://www.scmp.com/news/asia/southeast-asia/article/3281348/malaysias-johor-state-reverts-saturday-sunday-weekend-after-11-years),
+[The Star](https://thestar.com.my/news/nation/2024/10/07/johor039s-weekend-to-be-saturday-sunday-from-jan-1-2025),
+[RTM](https://berita.rtm.gov.my/highlights/senarai-berita-highlights/senarai-artikel/johor-to-revert-weekend-to-saturday-and-sunday-in-2025/).
+Status: SECONDARY-SOURCED, not verified against a primary text. The rule is a state convention, not
+an employment rule: private employers and federal agencies may differ.
+
 ## Owner-selected arithmetic Hijri
 
 On 2026-11-12 the owner approved: arithmetic Hijri labelled as an estimate,

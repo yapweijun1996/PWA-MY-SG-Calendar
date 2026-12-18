@@ -101,19 +101,20 @@ test.describe('touch', () => {
         const x = start + ((end - start) * i) / 5;
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y + i }] });
       }
+      // Without a pause the scripted swipe leaves at speed, Chrome starts a fling, and the next touch only stops
+      // that fling (it fires pointer and touch events but no click). Reproduced in Linux Chrome; 120 ms is enough.
+      await page.waitForTimeout(120);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await expect(page.locator('h1')).toHaveText(`${month} 2026`);
       await expect(page.locator('.date-head h2')).toContainText('17');
     }
-    // On the CI runner the first touch after the scripted swipe is consumed by Chrome's gesture state (the trace
-    // shows a tap at the right point that selects nothing), so retry the tap until the day is selected. The cell
-    // is already on screen, so tap its current position instead of letting Playwright scroll first.
-    await expect(async () => {
-      await page.evaluate(() => window.scrollTo(0, 0));
-      const cell = await page.locator('[data-date="2026-02-18"]').boundingBox();
-      await page.touchscreen.tap(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2);
-      await expect(page.locator('.date-head h2')).toContainText('18', { timeout: 1500 });
-    }).toPass({ timeout: 15_000 });
+    // The swipe above ends at speed 0 (see the hold before touchEnd), so Chrome starts no fling and this tap is
+    // delivered as a click. The cell is already on screen, so tap its position rather than letting Playwright
+    // scroll first.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const cell = await page.locator('[data-date="2026-02-18"]').boundingBox();
+    await page.touchscreen.tap(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2);
+    await expect(page.locator('.date-head h2')).toContainText('18');
     await page.locator('.expand').tap();
     await expect(page.locator('dialog [data-solar-term="330"]')).toHaveAttribute('data-uncertain', 'true');
     await page.getByRole('button', { name: 'Close' }).tap();
