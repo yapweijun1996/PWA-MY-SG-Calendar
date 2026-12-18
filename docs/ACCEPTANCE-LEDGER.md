@@ -16,7 +16,7 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Layouts | L04 Comparison | PASS | Month shows one grid per jurisdiction (Singapore and a second region) side by side when the column is at least 700 px wide, stacked otherwise; Week keeps one merged grid. Cells use dot markers; names are in each cell's accessible label and the day details. e2e checks two named grids, side-by-side and stacked positions. |
 | Layouts | L05 Planner | PARTIAL | Planner pane inline under the grid; reuses the existing planner. No new planning features. |
 | Layouts | L06 Cultural | PARTIAL | Lunar, Hijri estimate and Saka in cells. No festival-detail redesign. |
-| Layouts | L07 Malaysia Heritage, four styles | PASS | e2e style cycling, axe in light and dark, screenshots in `design/heritage/` |
+| Layouts | L07 Malaysia Heritage, four styles | PASS | e2e style cycling, axe in light and dark, screenshots written to `design/heritage/` by the capture scripts (the PNGs are git-ignored and not tracked; regenerate them, they remain in earlier commits) |
 | Heritage | Token colours per style (H01-H04) | PASS | Values in `styles.css` per `data-style`; hex values from the spec |
 | Heritage | Sat blue / Sun red, Hijri label (H04) | PASS | Screenshot `kalendar-kuda-*`; Hijri value matches the day-detail panel |
 | Heritage | Week and agenda views | NOT IMPLEMENTED | By design: falls back to Month |
