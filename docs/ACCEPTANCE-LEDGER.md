@@ -27,7 +27,7 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Data | Official holidays, observances and estimates stay distinct | PASS | Existing e2e "calculated Hijri never creates or moves an official holiday" passes |
 | i18n | en / zh-Hans / ms labels | PARTIAL | Cell prefixes for Hijri and Saka follow the language (e2e, four locales). ms and ta strings have no independent review; the list to review is `docs/TRANSLATION-REVIEW.md`. |
 | Accessibility | axe WCAG 2.1 AA, no violations | PASS | All seven layouts, 390 and 1440 px; Heritage in both themes (`layouts.spec.ts`) |
-| Accessibility | Screen reader and keyboard pass on real devices | NOT VERIFIED | Only automated checks run |
+| Accessibility | Screen reader and keyboard pass on real devices | NOT VERIFIED | Only automated checks run. Script and result table: `docs/MANUAL-VERIFICATION.md`, section 1 |
 | Responsive | No horizontal overflow | PASS | 390 and 1440 px for all layouts, plus existing 320-1920 px test for Classic |
 | Responsive | Full 320-1920 matrix for every layout | PASS | `design/heritage/matrix.mjs`: 7 layouts x 9 widths (320, 375, 390, 430, 768, 1024, 1280, 1440, 1920), no overflow, all day targets at least 44 px, no console errors |
 | PWA | Offline and update behaviour unchanged | PASS | `npm run test:pwa`, 8 checks |

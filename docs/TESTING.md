@@ -141,7 +141,24 @@ keep T07, T12-T17 and T19-T21 partial or blocked as specified in task.md. T18 is
 complete for the revised owner-selected methods. Remaining gates are not converted
 to passes by desktop emulation, a successful build or an exception.
 
+## Notes for writing browser tests (learned on CI, 2026-12-18)
+
+- **Scripted touch swipes need a pause.** A CDP swipe that ends at speed makes Chrome start a fling; the next
+  touch only stops it, so pointer and touch events fire but no `click` does. Reproduced in Linux Chrome (not
+  on macOS). Hold about 120 ms before `touchEnd` (see `workspace.spec.ts`, the touch test).
+- **Locator.click and tap scroll first, by a layout-dependent amount.** Reset with `window.scrollTo(0, 0)`
+  before measuring a bounding box for a manual touch, and tap the coordinates directly when the target is
+  already on screen.
+- **Reproduce runner-only failures in a Linux container** (`mcr.microsoft.com/playwright:v<version>-noble`)
+  before adding waits or retries. It runs Chromium, not the installed Chrome the CI uses, so it can miss
+  differences between them.
+- **`test:pwa` once failed on CI** at "A new app version is available." (5 s timeout) and passed on the next
+  run of the same code. The cause is unknown. The script now prints the service worker state when it fails;
+  read that line before changing the timeout.
+
 ## Manual acceptance still required
+
+Scripts and result tables: `docs/MANUAL-VERIFICATION.md`.
 
 | Surface | Environment/build/dataset | Status |
 | --- | --- | --- |

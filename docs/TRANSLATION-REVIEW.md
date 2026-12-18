@@ -35,4 +35,4 @@ Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).
 - `styleKalendarKuda` is a style name based on a printed-calendar tradition, not a brand; keep it untranslated unless a better local name exists.
 
-Review status: Malay NOT REVIEWED. Tamil NOT REVIEWED.
+Review status: Malay NOT REVIEWED. Tamil NOT REVIEWED. Procedure and result table: `docs/MANUAL-VERIFICATION.md`, section 3.
