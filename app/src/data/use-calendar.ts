@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { ChinesePack } from '../domain/chinese-calendar';
 import type { HolidayPack } from '../domain/holidays';
 import { regionalToday } from '../domain/civil-date';
-import { locales, DataValidationError, downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays, downloadHolidays, type Preferences } from './repository';
+import { locales, DataValidationError, downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays, downloadHolidays, newerPack, newerHolidays, type Preferences } from './repository';
 
 // First run only: a stored preference always wins over the device language.
 function deviceLocale() {
@@ -45,6 +45,8 @@ export function useCalendar() {
         }
       } catch { if(active)setPersistent(false); }
       if(active)setLoaded(true);
+      // Packs already on the device are checked for a newer published version after the calendar is usable.
+      const storedPack=current,storedHolidays=currentHolidays;
       if(!current && navigator.onLine){
         if(active)setBusy(true);
         try {
@@ -62,6 +64,16 @@ export function useCalendar() {
         }catch(error){if(active&&!abort.signal.aborted){setRefreshFailed(true);setInvalidData(error instanceof DataValidationError);}}
       }
       if(active){setBusy(false);setReady(true);}
+      if(!navigator.onLine)return;
+      // A failed check keeps the stored pack and stays silent; the manual refresh still reports errors.
+      try {
+        const next=storedPack&&await newerPack(import.meta.env.BASE_URL,storedPack.version,abort.signal);
+        if(next){try {await savePack(next);} catch {if(active)setPersistent(false);} if(active)setPack(next);}
+      } catch { /* keep the stored pack */ }
+      try {
+        const next=storedHolidays&&await newerHolidays(import.meta.env.BASE_URL,storedHolidays.version,abort.signal);
+        if(next){try {await saveHolidays(next);} catch {if(active)setPersistent(false);} if(active)setHolidays(next);}
+      } catch { /* keep the stored pack */ }
     })();
     const connectivity=()=>setOnline(navigator.onLine);
     window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);

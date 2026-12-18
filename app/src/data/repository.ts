@@ -109,15 +109,22 @@ export async function savePreferences(preferences: Preferences): Promise<void> {
   });
 }
 
-async function downloadValidatedPack<T extends {version:string}>(baseUrl:string,file:string,validate:(value:unknown)=>T,signal?:AbortSignal): Promise<T> {
+// The manifest names the current pack for each kind, so publishing a new year range needs no app release.
+// Manifests published before `kind` existed are matched by their file name instead.
+type PackKind='chinese-calendar'|'holidays';
+const legacyFile:Record<PackKind,RegExp>={'chinese-calendar':/^chinese-\d{4}-\d{4}\.json$/,holidays:/^holidays-\d{4}-\d{4}\.json$/};
+/** Resolves to null when `current` is already the published version, without downloading the pack. */
+async function downloadValidatedPack<T extends {version:string}>(baseUrl:string,kind:PackKind,validate:(value:unknown)=>T,signal?:AbortSignal,current?:string): Promise<T|null> {
   const response=await fetch(`${baseUrl}data/manifest.json`,{cache:'no-store',...(signal?{signal}:{})});
   if(!response.ok)throw new Error('Calendar manifest unavailable');
   const manifest: unknown=await response.json().catch(()=>{throw new DataValidationError('Invalid manifest JSON');});
   if(!manifest || typeof manifest!=='object' || !('schemaVersion' in manifest) || manifest.schemaVersion!==1 || !('packs' in manifest) || !Array.isArray(manifest.packs))throw new DataValidationError('Invalid manifest');
-  const entries=manifest.packs.filter(p=>p&&typeof p==='object'&&'file' in p&&p.file===file);
+  const packs=manifest.packs.filter((p):p is {file:string;kind?:unknown}=>p&&typeof p==='object'&&'file' in p&&typeof p.file==='string');
+  const entries=packs.some(p=>p.kind!==undefined)?packs.filter(p=>p.kind===kind):packs.filter(p=>legacyFile[kind].test(p.file));
   const entry: unknown=entries.length===1?entries[0]:null;
-  if(!entry || typeof entry!=='object' || !('file' in entry) || entry.file!==file
+  if(!entry || typeof entry!=='object' || !('file' in entry) || typeof entry.file!=='string' || !/^[a-z0-9][a-z0-9-]{0,80}\.json$/.test(entry.file)
     || !('sha256' in entry) || typeof entry.sha256!=='string' || !/^[a-f0-9]{64}$/.test(entry.sha256))throw new DataValidationError('Invalid data entry');
+  if(current!==undefined && 'version' in entry && entry.version===current)return null;
   const data=await fetch(`${baseUrl}data/${entry.file}`,{cache:'no-store',...(signal?{signal}:{})});
   if(!data.ok)throw new Error('Calendar pack unavailable');
   const bytes=await data.arrayBuffer();
@@ -131,10 +138,14 @@ async function downloadValidatedPack<T extends {version:string}>(baseUrl:string,
     return pack;
   }catch(error){throw new DataValidationError(error instanceof Error?error.message:'Invalid pack');}
 }
+async function required<T>(pack:Promise<T|null>):Promise<T> {const value=await pack;if(!value)throw new Error('Calendar pack unavailable');return value;}
 
 export const loadPack=()=>loadValidatedPack('chinese',validateChinesePack);
 export const savePack=(pack:ChinesePack)=>saveValidatedPack('chinese',pack,validateChinesePack);
-export const downloadPack=(base:string,signal?:AbortSignal)=>downloadValidatedPack(base,'chinese-2026-2028.json',validateChinesePack,signal);
+export const downloadPack=(base:string,signal?:AbortSignal)=>required(downloadValidatedPack(base,'chinese-calendar',validateChinesePack,signal));
+/** The published pack when it differs from `current`, otherwise null. */
+export const newerPack=(base:string,current:string,signal?:AbortSignal)=>downloadValidatedPack(base,'chinese-calendar',validateChinesePack,signal,current);
 export const loadHolidays=()=>loadValidatedPack('holidays',validateHolidayPack);
 export const saveHolidays=(pack:HolidayPack)=>saveValidatedPack('holidays',pack,validateHolidayPack);
-export const downloadHolidays=(base:string,signal?:AbortSignal)=>downloadValidatedPack(base,'holidays-2026-2027.json',validateHolidayPack,signal);
+export const downloadHolidays=(base:string,signal?:AbortSignal)=>required(downloadValidatedPack(base,'holidays',validateHolidayPack,signal));
+export const newerHolidays=(base:string,current:string,signal?:AbortSignal)=>downloadValidatedPack(base,'holidays',validateHolidayPack,signal,current);

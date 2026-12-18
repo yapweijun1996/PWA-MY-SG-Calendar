@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "packs": [
     {
+      "kind": "chinese-calendar",
       "file": "chinese-2026-2028.json",
       "version": "hko-2026-2028-9ca4e404fa31",
       "sha256": "a9ee54921d5968867c11a6a0b6395d7a1d88bdbd3ddbc470ff27d4386ecd81e3"
     },
     {
+      "kind": "holidays",
       "file": "holidays-2026-2027.json",
       "version": "holidays-2026-2027-53246b1ba5ee",
       "sha256": "d6f755e44acfd6bf0d2c54f272a7ce8ce86e746d38a394ddb0db6a7ddea997b0"

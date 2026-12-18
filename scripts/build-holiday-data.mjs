@@ -46,7 +46,7 @@ const pack={schemaVersion:1,kind:'holidays',version,verifiedAt:source.verifiedAt
 const output=new URL('../app/public/data/',import.meta.url);const json=JSON.stringify(pack)+'\n';
 await writeFile(new URL('holidays-2026-2027.json',output),json);
 const manifest=JSON.parse(await readFile(new URL('manifest.json',output),'utf8'));
-manifest.packs=manifest.packs.filter(p=>p.file!=='holidays-2026-2027.json');
-manifest.packs.push({file:'holidays-2026-2027.json',version,sha256:createHash('sha256').update(json).digest('hex')});
+manifest.packs=manifest.packs.filter(p=>p.kind!=='holidays'&&!p.file.startsWith('holidays-'));
+manifest.packs.push({kind:'holidays',file:'holidays-2026-2027.json',version,sha256:createHash('sha256').update(json).digest('hex')});
 await writeFile(new URL('manifest.json',output),JSON.stringify(manifest,null,2)+'\n');
 console.log(`Generated ${version}: ${records.length} records, explicit coverage for 17 jurisdictions.`);

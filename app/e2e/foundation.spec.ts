@@ -167,7 +167,7 @@ test('calculated Hijri never creates or moves an official holiday',async({page})
 // A pack stored by an earlier release (2026-2027, 730 days) must keep working, then upgrade.
 import { readFileSync } from 'node:fs';
 const oldPack = JSON.parse(readFileSync(new URL('../../tests/fixtures/chinese-pack-2026-2027.json', import.meta.url), 'utf8'));
-test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',async({page})=>{
+test('stored 2026-2027 pack keeps working while the server is unreachable, then upgrades by itself',async({page})=>{
   await page.goto('/');
   await expect(page.getByText('Saved on this device',{exact:true})).toBeVisible();
   // Simulate a device that still holds the previous release's pack.
@@ -180,7 +180,8 @@ test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',
       tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>reject(tx.error);
     };
   }),oldPack);
-  await page.route('**/data/manifest.json',route=>route.continue()); // keep network refresh available
+  // The startup check cannot reach the server: the stored pack must keep answering, with no error shown.
+  await page.route('**/data/manifest.json',route=>route.abort());
   await page.reload();
   await page.locator('.sources > summary').click();
   await expect(page.locator('.version').filter({hasText:oldPack.version})).toBeVisible();
@@ -191,8 +192,11 @@ test('stored 2026-2027 pack keeps working and upgrades to 2026-2028 on refresh',
   await page.getByLabel('Go to date').fill('2028-06-23');
   await page.getByRole('button',{name:'Close',exact:true}).click();
   await expect(page.getByText('Lunar information is unavailable for this date.',{exact:true})).toBeVisible();
-  // Refresh downloads the new verified pack; 2028 and its leap month become available.
-  await page.getByRole('button',{name:'Download / refresh data'}).click();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  // Once the server is reachable the next launch replaces the pack without a manual refresh.
+  await page.unroute('**/data/manifest.json');
+  await page.reload();
+  await page.locator('.sources > summary').click();
   await expect(page.locator('.version').filter({hasText:'hko-2026-2028'})).toBeVisible();
   await expect(page.locator('.lunar-detail')).toContainText('Month 5');
   await expect(page.locator('.lunar-detail')).toContainText('Leap');

@@ -58,3 +58,12 @@ test('normalizer rejects unknown labels and preserves an explicit synthetic leap
   expect(normalizeHko(csv.replace('十一月','閏十一月'),2026)[0]?.leapMonth).toBe(true);
   expect(()=>normalizeHko(csv.replace('1-Jan-26','31-Feb-26'),2026)).toThrow();
 });
+
+test('the pack range comes from its version, and a mismatched or out-of-range range is rejected',()=>{
+  const packFile=JSON.parse(readFileSync(new URL('../../public/data/chinese-2026-2028.json',import.meta.url),'utf8'));
+  expect(validateChinesePack(packFile).end).toBe('2028-12-31');
+  const hash=packFile.version.slice(-12);
+  expect(()=>validateChinesePack({...packFile,version:`hko-2026-2029-${hash}`})).toThrow();
+  expect(()=>validateChinesePack({...packFile,version:`hko-2027-2028-${hash}`})).toThrow();
+  expect(()=>validateChinesePack({...packFile,version:`hko-1899-2028-${hash}`})).toThrow();
+});

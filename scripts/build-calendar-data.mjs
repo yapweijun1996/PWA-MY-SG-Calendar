@@ -21,5 +21,5 @@ const output = new URL('../app/public/data/', import.meta.url);
 await mkdir(output, { recursive: true });
 const json = JSON.stringify(pack) + '\n';
 await writeFile(new URL(`chinese-${range}.json`, output), json);
-await writeFile(new URL('manifest.json', output), JSON.stringify({schemaVersion: 1, packs: [{file: `chinese-${range}.json`, version: pack.version, sha256: createHash('sha256').update(json).digest('hex')}]}, null, 2) + '\n');
+await writeFile(new URL('manifest.json', output), JSON.stringify({schemaVersion: 1, packs: [{kind: 'chinese-calendar', file: `chinese-${range}.json`, version: pack.version, sha256: createHash('sha256').update(json).digest('hex')}]}, null, 2) + '\n');
 console.log(`Generated ${pack.version}: ${records.length} dates from pinned sources.`);

@@ -1,4 +1,4 @@
-import { addDays, civilParts } from './civil-date';
+import { addDays, civilInstant, civilParts } from './civil-date';
 
 export interface Source {
   id: string; year: number; file: string; url: string; sha256: string;
@@ -15,26 +15,33 @@ export interface ChinesePack {
 export type CalendarResult = { status: 'available'; method: 'hko-table'; version: string; record: LunarRecord }
   | { status: 'unavailable'; reason: 'invalid-date' | 'not-downloaded' | 'outside-range' };
 
-// Pack shapes accepted by this build. 2026-2027 stays valid so a pack already saved on a
-// device is not discarded when the app updates; refresh then downloads the newest shape.
-const shapes: Record<string, { years: number[]; end: string; count: number }> = {
-  '2026-2027': { years: [2026, 2027], end: '2027-12-31', count: 730 },
-  '2026-2028': { years: [2026, 2027, 2028], end: '2028-12-31', count: 1096 },
-};
+// Any whole-year range inside the supported civil range is accepted, so a pack already saved on a
+// device stays valid after an update and a newly published year needs no app release.
+function shape(range: string | undefined) {
+  const match = /^(\d{4})-(\d{4})$/.exec(range ?? '');
+  const first = Number(match?.[1]), last = Number(match?.[2]);
+  if (!match || first < 1900 || last > 2100 || first > last) return undefined;
+  const start = `${first}-01-01`, end = `${last}-12-31`;
+  return {
+    start, end,
+    years: Array.from({ length: last - first + 1 }, (_, index) => first + index),
+    count: (civilInstant(end).getTime() - civilInstant(start).getTime()) / 86400000 + 1,
+  };
+}
 
 function object(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
 
 export function validateChinesePack(value: unknown): ChinesePack {
   const match = object(value) && typeof value.version === 'string' ? /^hko-(\d{4}-\d{4})-[a-f0-9]{12}$/.exec(value.version) : null;
-  const shape = match ? shapes[match[1] ?? ''] : undefined;
-  if (!object(value) || !shape || value.schemaVersion !== 1 || value.kind !== 'chinese-calendar' || value.method !== 'hko-table'
-    || value.start !== '2026-01-01' || value.end !== shape.end
+  const expected = match ? shape(match[1]) : undefined;
+  if (!object(value) || !expected || value.schemaVersion !== 1 || value.kind !== 'chinese-calendar' || value.method !== 'hko-table'
+    || value.start !== expected.start || value.end !== expected.end
     || typeof value.verifiedAt !== 'string' || !civilParts(value.verifiedAt)
-    || !Array.isArray(value.sources) || value.sources.length !== shape.years.length
-    || !Array.isArray(value.records) || value.records.length !== shape.count) throw new Error('Invalid Chinese calendar pack');
+    || !Array.isArray(value.sources) || value.sources.length !== expected.years.length
+    || !Array.isArray(value.records) || value.records.length !== expected.count) throw new Error('Invalid Chinese calendar pack');
   const sources = new Set<string>();
   for (const source of value.sources) {
-    if (!object(source) || typeof source.year !== 'number' || !shape.years.includes(source.year) || source.id !== `hko-${source.year}`
+    if (!object(source) || typeof source.year !== 'number' || !expected.years.includes(source.year) || source.id !== `hko-${source.year}`
       || source.file !== `${source.year}.csv` || source.url !== `https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_${source.year}.csv`
       || typeof source.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(source.sha256)
       || typeof source.retrievedAt !== 'string' || !Number.isFinite(Date.parse(source.retrievedAt))

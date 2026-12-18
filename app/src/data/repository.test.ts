@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
-import { downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays } from './repository';
+import { downloadPack, newerPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays } from './repository';
 import { validateChinesePack } from '../domain/chinese-calendar';
 import { holidayQuery, validateHolidayPack } from '../domain/holidays';
 
@@ -90,4 +90,25 @@ test('layout preferences round-trip, legacy presets migrate and unknown values a
   expect(await loadPreferences()).toEqual(base);
   await corrupt('preferences',{...base,layout:'sidebar-left',heritageStyle:'neon',density:'huge'});
   expect(await loadPreferences()).toEqual(base);
+});
+
+test('the manifest picks the pack by kind, skips an unchanged version and rejects unsafe file names',async()=>{
+  const listed=JSON.parse(manifest) as {packs:{kind?:string;file:string;version:string;sha256:string}[]};
+  const fetchMock=vi.fn();vi.stubGlobal('fetch',fetchMock);
+  // Unchanged: only the manifest is requested.
+  fetchMock.mockResolvedValueOnce(new Response(manifest));
+  expect(await newerPack('/calendar/',pack.version)).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  // A different stored version downloads the published pack.
+  fetchMock.mockResolvedValueOnce(new Response(manifest)).mockResolvedValueOnce(new Response(bytes));
+  expect((await newerPack('/calendar/','hko-2026-2027-aaaaaaaaaaaa'))?.version).toBe(pack.version);
+  expect(String(fetchMock.mock.calls.at(-1)?.[0])).toBe('/calendar/data/chinese-2026-2028.json');
+  // Manifests published before `kind` existed still resolve by file name.
+  const legacy={...listed,packs:listed.packs.map(({kind,...rest})=>{void kind;return rest;})};
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(legacy))).mockResolvedValueOnce(new Response(bytes));
+  expect((await downloadPack('/calendar/')).version).toBe(pack.version);
+  // A file name is never used as a path.
+  const unsafe={...listed,packs:listed.packs.map(entry=>entry.kind==='chinese-calendar'?{...entry,file:'../secret.json'}:entry)};
+  fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(unsafe)));
+  await expect(downloadPack('/calendar/')).rejects.toThrow('Invalid data entry');
 });
