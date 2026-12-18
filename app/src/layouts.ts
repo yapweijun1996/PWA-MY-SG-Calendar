@@ -17,9 +17,9 @@ export interface LayoutDefinition {
 export const layouts: Record<LayoutId, LayoutDefinition> = {
   classic: { icon: 'layout', views: ['month', 'week', 'year'], available: true },
   focus: { icon: 'calendar', views: ['month', 'week', 'year'], available: true },
-  compact: { icon: 'menu', views: ['month', 'week', 'year'], available: false },
-  comparison: { icon: 'globe', views: ['month'], available: false },
-  planner: { icon: 'planner', views: ['month'], available: false },
+  compact: { icon: 'menu', views: ['month', 'week', 'year'], available: true },
+  comparison: { icon: 'globe', views: ['month', 'week'], available: true },
+  planner: { icon: 'planner', views: ['month'], available: true },
   cultural: { icon: 'sky', views: ['month'], available: false },
   heritage: { icon: 'holidays', views: ['month', 'year'], available: true },
 };
@@ -30,9 +30,9 @@ const isLayout = (value: unknown): value is LayoutId => layoutIds.includes(value
 export const isHeritageStyle = (value: unknown): value is HeritageStyleId =>
   heritageStyleIds.includes(value as HeritageStyleId);
 
-/** Maps a stored value, including the earlier full/compact/focus presets, to a known layout. */
+/** Maps a stored value, including the earlier full preset, to a known layout. */
 export function migrateLayout(value: unknown): LayoutId | undefined {
-  if (value === 'full' || value === 'compact') return 'classic';
+  if (value === 'full') return 'classic';
   return isLayout(value) ? value : undefined;
 }
 /** A stored layout that is unknown or not yet implemented falls back to the default. */

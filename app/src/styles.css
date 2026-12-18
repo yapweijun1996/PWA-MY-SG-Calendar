@@ -1668,3 +1668,30 @@ dialog::backdrop {
     break-inside: avoid;
   }
 }
+
+/* Compact layout: icon rail plus a denser grid. Marker names stay in each cell's accessible label. */
+.workspace[data-layout='compact'] .day {
+  gap: 2px;
+  padding: 3px 4px;
+}
+.workspace[data-layout='compact'] .marker > span,
+.workspace[data-layout='compact'] .markers small > span {
+  display: none;
+}
+.workspace[data-layout='compact'] .markers {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.workspace[data-layout='compact'] .civil-day {
+  font-size: 15px;
+}
+.workspace[data-layout='compact'] .lunar-day {
+  font-size: 11px;
+}
+
+/* Planner layout: the long-weekend planner is a persistent pane beside the grid, not a dialog. */
+.planner-pane {
+  padding: 8px 16px 16px;
+  border-top: 1px solid var(--line);
+}

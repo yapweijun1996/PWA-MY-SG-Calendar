@@ -84,11 +84,12 @@ export function App() {
   const autoRail = useSyncExternalStore(watchLayout, () => narrowDesktop?.matches ?? false);
   const [railChoice, setRail] = useState<boolean | null>(null);
   // The Focus layout sets the default; the two header buttons are temporary overrides of it.
-  const rail = railChoice ?? (layout === 'focus' || autoRail);
+  const rail = railChoice ?? (layout === 'focus' || layout === 'compact' || autoRail);
   const [hiddenChoice, hide] = useState<boolean | null>(null);
   const hidden = hiddenChoice ?? layout === 'focus';
-  const [compare, setCompare] = useState(false),
+  const [compareChoice, setCompare] = useState(false),
     [state, setState] = useState('MY-01');
+  const compare = compareChoice || layout === 'comparison';
   const [layers, setLayers] = useState<Layers>({ lunar: true, holidays: true, festivals: true, sky: true });
   const [dateError, setDateError] = useState(false);
   const today = regionalToday(() => new Date(now));
@@ -171,7 +172,12 @@ export function App() {
   const comparison = (
     <div className="comparison">
       <label>
-        <input type="checkbox" checked={compare} onChange={(e) => setCompare(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={compare}
+          disabled={layout === 'comparison'}
+          onChange={(e) => setCompare(e.target.checked)}
+        />
         {w.compare}
       </label>
       {compare && region === 'SG' && (
@@ -332,6 +338,7 @@ export function App() {
     <>
       <div
         inert={pwa.status === 'updating'}
+        data-layout={layout}
         className={'workspace' + (rail ? ' compact' : '') + (hidden ? ' wide' : '')}
       >
         <a className="skip-link" href="#calendar-main">
@@ -576,7 +583,13 @@ export function App() {
             {dateHead(false)}
             {panel !== 'details' && details}
           </aside>
-          <Upcoming {...plannerProps} open={() => open('holidays')} />
+          {layout === 'planner' ? (
+            <section className="planner-pane" aria-label={titles.planner}>
+              <Planner {...plannerProps} planning />
+            </section>
+          ) : (
+            <Upcoming {...plannerProps} open={() => open('holidays')} />
+          )}
           <footer>
             <span>{data.ready && pack ? (data.persistent ? t.cached : t.session) : t.missing}</span>
             <button
