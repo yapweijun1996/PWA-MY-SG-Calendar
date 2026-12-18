@@ -1,0 +1,128 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calendar and Holiday Data Contract · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Calendar and Holiday Data Contract</h1>
+<p>Status: implemented Chinese/holiday runtime validators and Saka adapter; full observance/MY data remain incomplete. Owner-selected arithmetic Hijri is
+implemented with explicit estimate status. Updated: 2026-11-12.</p>
+<h2>Separate concepts</h2>
+<ol>
+<li>Civil date: a Gregorian date-only identifier, independent of an instant.</li>
+<li>Calendar conversion: a derived label from a named method/version/range.</li>
+<li>Cultural observance: an event whose cultural relevance does not confer leave.</li>
+<li>Official public holiday: a jurisdiction-specific, source-backed record.</li>
+<li>Observed/substitute holiday: an independently verified date linked to its event.</li>
+</ol>
+<p>Never turn a computed date or an unreviewed third-party API response into an
+official record. Do not apply one jurisdiction&#39;s substitution/weekend logic to
+another. This document defines product integrity, not legal advice or legal rules.</p>
+<h2>Record semantics</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning and validation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>Stable record ID, independent of translated title</td>
+</tr>
+<tr>
+<td>eventId</td>
+<td>Groups related occurrences without collapsing distinct records</td>
+</tr>
+<tr>
+<td>date</td>
+<td>Valid date-only YYYY-MM-DD; no timezone conversion of this value</td>
+</tr>
+<tr>
+<td>country</td>
+<td>MY or SG</td>
+</tr>
+<tr>
+<td>subdivisionIds</td>
+<td>Explicit applicability using a validated jurisdiction registry</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>cultural-observance, public-holiday, or observed-public-holiday</td>
+</tr>
+<tr>
+<td>observedFor</td>
+<td>Related original record when applicable; never guessed</td>
+</tr>
+<tr>
+<td>nameKey</td>
+<td>Localization key with four-language completeness tracking</td>
+</tr>
+<tr>
+<td>status</td>
+<td>verified, provisional, disputed or withdrawn</td>
+</tr>
+<tr>
+<td>sourceRefs</td>
+<td>References to evidence supporting this occurrence and applicability</td>
+</tr>
+<tr>
+<td>datasetVersion</td>
+<td>Immutable release identity for the containing data pack</td>
+</tr>
+</tbody></table>
+<p>The registry includes SG and MY-01 through MY-16, checked against the
+<a href="https://sdk.myinvois.hasil.gov.my/codes/state-codes/">LHDN state-code list</a>.
+Empty subdivision applicability means national scope within the record&#39;s country.
+The registry validates all 13 states and 3 federal territories; available region
+selection does not imply verified holiday coverage.
+An applicability query may combine national and subdivision entries but must not
+duplicate the same occurrence.</p>
+<h2>Source register</h2>
+<p>Each source entry needs publisher, title, original URL, jurisdiction, covered year,
+publication/amendment date when available, retrieval date, verification date,
+reviewer/evidence, license/attribution and supersession relationships. Preserve a
+permitted evidence snapshot or content fingerprint where practical.</p>
+<p>The <a href="DATA-SOURCES.html">source register and method decision</a> records the current
+research and Chinese-first implementation baseline. Source discovery is not full
+holiday verification. Before importing holiday data, check the applicable authority
+and amendments. Where sources disagree, retain evidence and expose disputed
+status; do not select the newest retrieval timestamp as automatic truth.</p>
+<h2>Coverage model</h2>
+<p>Track coverage by country/subdivision, year, dataset version and record category.
+An empty verified result means &quot;no applicable records in a covered interval.&quot;
+Missing, incomplete or unverified coverage means &quot;unknown/unavailable,&quot; not zero.
+The UI distinguishes <code>incomplete</code> (some source-backed records are available) from
+<code>unknown</code> (coverage has not been established). Neither permits a verified-empty
+message. Source disclosures are selected through the current region/year coverage
+references rather than all sources belonging to a country.</p>
+<p>MY curation keeps <code>annualRecords</code> and explicit <code>changes</code> in one owning input.
+<code>confirm</code> adds declaration evidence, <code>replace-date</code> withdraws the original while
+retaining its provenance and adds the corrected date, and <code>add</code> requires explicit
+subdivision scope. Observed dates require an original record link. There is no
+weekday-based fallback or automatic extension of a special holiday into later years.</p>
+<p>Keep source verification date separate from download time. A pack downloaded
+today can contain old or incomplete information. Make corrections versioned and
+traceable; validate a replacement before atomically promoting it.</p>
+<h2>Calendar adapter contract</h2>
+<p>Input: civil date + explicit method and applicable region settings.
+Output: calendar identifier, method/version, supported range, date components,
+display-label key and confidence/limitations or a typed unavailable result.</p>
+<p>Fixtures must cover leap days, leap lunar months where relevant, month/year
+boundaries and known disagreement cases. Reference expected values independently
+from the implementation under test. Do not call a library-derived fixture proof
+of that same library&#39;s correctness.</p>
+<p>The Chinese adapter uses HKO annual lookup tables, with numeric month/day
+and an explicit leap-month flag after normalization. Preserve raw source values and
+provenance; never derive a numeric lunar year from the Gregorian year alone. Method
+identifier: <code>hko-table</code>; version comes from the pinned source snapshot/pack.</p>
+<p>The Indian method is <code>indian-national-saka</code>, version <code>saka-gregorian-v1</code>, supported
+for 1900-2100 civil dates. The owner selected <code>islamic-civil</code>, version <code>tabular-friday-v1</code>, for 1900-2100.
+It returns <code>confidence: calculated-estimate</code> and <code>regionalVerification: unavailable</code>;
+regional official mapping is not implied. The civil date labels the daytime portion,
+not an instant-based sunset calculation. Do not present a generic method as a locally confirmed
+religious or official determination.
+Keep any future astronomy calculation separate from official announcements.</p>
+<h2>Localization and distribution</h2>
+<p>Translations change labels, never IDs, applicability or dates. Record fallback and
+review state; do not advertise complete four-language coverage with hidden missing
+translations. Preserve proper names where required and test Tamil rendering with
+actual content. Confirm redistribution rights before packaging third-party data. Source
+<code>rightsKind</code> distinguishes a dataset license from a factual reference; for factual
+references, the rights URL points to the referenced page and does not assert an
+open-content license. No third-party article prose or artwork is packaged.</p>
+</article></main><footer><a href="../">Project home</a><span>Build b67f9523915d</span></footer></body></html>

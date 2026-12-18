@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>GitHub Pages Deployment · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>GitHub Pages Deployment</h1>
+<h2>Scope</h2>
+<p>The owner authorized publication of the calendar preview alongside the existing
+documentation website. The preview has incomplete holiday coverage and has not
+passed all installed-device, accessibility or language acceptance gates.</p>
+<p>Repository: <a href="https://github.com/yapweijun1996/PWA-MY-SG-Calendar">PWA-MY-SG-Calendar</a>.
+Intended site: <a href="https://yapweijun1996.github.io/PWA-MY-SG-Calendar/">project website</a>.
+Calendar preview: <a href="https://yapweijun1996.github.io/PWA-MY-SG-Calendar/calendar/">open calendar</a>.
+The repository Pages API was read back with <code>build_type: workflow</code>.</p>
+<h2>Build and publication</h2>
+<p>Use Node.js 24 in GitHub Actions; the package supports Node.js 22 or newer.
+The project uses a pinned npm lockfile. Run <code>npm ci</code>, <code>npm run build</code>,
+<code>npm run check</code>, <code>npm run check:app</code> and <code>npm run build:app</code>.</p>
+<p>Source: <code>site/</code> plus the explicit public document allowlist in
+<code>scripts/build-site.mjs</code>. Output: ignored <code>dist/</code>. Do not hand-edit output.
+The site uses relative links for the repository subpath. It requires no API keys,
+runtime JavaScript, external fonts, analytics, database or service worker.</p>
+<p>Only selected project documents become HTML. Agent governance, KB preference
+records, local task history and unrelated files are not copied into the website.
+The documentation build emits <code>build.json</code> with the full source commit. After the
+documentation allowlist check, the workflow copies only the built <code>dist-app/</code>
+output into <code>dist/calendar/</code>. The application build embeds <code>GITHUB_SHA</code> as its
+build ID. The relative Vite base keeps app assets and worker scope under the
+repository subpath. No repository source, unpublished research or local artifacts
+are copied to the published directory.</p>
+<h2>Workflow</h2>
+<p><strong>GitHub Actions is not in use</strong> (owner decision, 2026-12-18, billing issues). <code>.github/workflows/pages.yml</code>
+only has a manual <code>workflow_dispatch</code> trigger, so pushes and pull requests start no run and nothing is
+deployed automatically. Verification is local: <code>npm run verify</code> runs the documentation checks, <code>check:app</code>,
+the browser suites in installed Chrome and the PWA tests. Do not dispatch the workflow or re-enable its
+push and pull_request triggers unless the owner says Actions can be used again.</p>
+<p>The live preview therefore stays at the last build deployed before this decision (commit <code>2e2e830</code>,
+run 50235787004). Later commits are not published. When Actions is available again, the workflow
+below applies: it runs a clean install, build and checks, then <code>test:browser</code> and <code>test:pwa</code>; main pushes
+and explicit dispatches may deploy. The deploy job depends on the successful build and uses the
+<code>github-pages</code> environment with <code>pages: write</code> and <code>id-token: write</code>; the default
+workflow permission is <code>contents: read</code>. Its browser and PWA steps passed on GitHub-hosted runners in
+4 of 5 runs of one commit; the failure was an unexplained 5 s timeout in the update check.</p>
+<p>The workflow follows <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages">GitHub&#39;s custom Pages workflow contract</a>.
+Do not enable a second branch-based publishing workflow for the same site.</p>
+<h2>Verification and recovery</h2>
+<p>Local checks validate the nine generated documentation pages, links, build identity
+and publication allowlist before app assembly. Live verification must compare
+<code>build.json</code> and the app&#39;s build ID with the pushed SHA, open the calendar at the
+actual subpath, load its data and verify the worker and warm offline reload.
+Workflow success alone is not proof of the correct live artifact.</p>
+<p>For recovery, revert the specific bad site change through an authorized focused
+commit, rebuild and redeploy. Do not force-push or erase unrelated work. For the
+first release there is no previous published artifact to roll back to; preserve
+the first accepted commit as the subsequent recovery baseline.</p>
+<p>Do not present desktop browser checks as installed-device or screen-reader acceptance.</p>
+</article></main><footer><a href="../">Project home</a><span>Build b67f9523915d</span></footer></body></html>

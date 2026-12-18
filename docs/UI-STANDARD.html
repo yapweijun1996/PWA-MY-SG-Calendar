@@ -1,0 +1,182 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calendar UI and PWA Standard · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Calendar UI and PWA Standard</h1>
+<p>Status: v1 visual direction APPROVED by the product owner on 2026-11-12.
+Baseline: 2026-11-12. Based on the project&#39;s selected PWA and visual-design Skills;
+their private research records are not part of this public website.</p>
+<h2>Local workspace redesign (not release approval)</h2>
+<p>The implemented layout is described in the feature map.
+Use <code>app/src/tokens.css</code> for semantic colors, typography, spacing, motion and
+panel dimensions. Vite reads the light background token for the launch surface.
+The app uses local font fallbacks; it does not load remote fonts. Day markers
+use squares for holiday records, diamonds for festivals, solid circles for solar
+terms and rings for moon phases. Presentation order is public/observed holidays,
+cultural observances, solar terms and moon phases, preserving region order within
+each category. The first two markers are followed by a remaining count. Compact
+cells omit the text, not the accessible names or the corresponding day records.
+The day view retains source details even when a display layer is off. An identical
+cross-border title may appear once in the phone summary; each jurisdiction retains
+its own classification, record, coverage and attribution in the expanded view.</p>
+<p>The calendar uses a five-row minimum and a sixth week when the month requires it.
+The desktop navigation defaults to 64px at 961–1359px and 200px above that range;
+a manual toggle takes precedence. The inspector is normally 320–360px. A narrow
+window with explicitly expanded navigation may use 292px for the inspector.
+Above 640px and up to 960px the expanded day is a right drawer. At smaller widths
+it is a bottom sheet. Both use native dialog focus containment and restoration.
+The comparison and planner controls must never generate official holidays.</p>
+<h2>Approved direction v1 (historical reference)</h2>
+<p>Preview source: <code>design/preview.html</code>; anchors: <code>design/calendar-v1-390.png</code>,
+<code>design/calendar-v1-768.png</code>, <code>design/calendar-v1-1440.png</code>. These are local review
+artifacts, not public-site pages. Sample content is explicitly labelled. Owner
+feedback: &quot;采用此方向（推荐）&quot;. This approves the direction; runtime accessibility
+and installed-device acceptance still require their own evidence.</p>
+<p>The primary job is selecting a civil day and understanding its lunar label and
+source. A month grid is the main surface; day/source detail is adjacent on desktop
+and follows the grid on mobile. Approved defaults: light theme, Monday week start
+(configurable), English initial locale with four-language selection. No region
+selector until region-dependent data is implemented.</p>
+<table>
+<thead>
+<tr>
+<th>Reference pattern</th>
+<th>Application and limit</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/">WAI date-picker grid</a></td>
+<td>One tab stop within the grid; arrows, Home/End and Page Up/Down move focus. This is an inline calendar, not a modal date picker; do not copy its focus trap.</td>
+</tr>
+<tr>
+<td><a href="https://design-system.service.gov.uk/components/date-input/">GOV.UK date input</a></td>
+<td>Explicit labels for a known-date jump; month browsing remains the main interaction for exploratory use.</td>
+</tr>
+<tr>
+<td><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility">Apple accessibility</a></td>
+<td>Readable text and alternatives to visual cues; actual installed-device acceptance is separate.</td>
+</tr>
+<tr>
+<td><a href="https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html">WCAG target sizes</a></td>
+<td>Aim for 44px main controls; preserve reflow and usable date cells at narrow widths.</td>
+</tr>
+</tbody></table>
+<p>Keyboard specification: arrows move by 1/7 civil days, Home/End to week edges,
+Page Up/Down by a month, Shift+Page Up/Down by a year; Enter/Space selects. Focus
+and selection are separate. Today selects regional today even outside data coverage,
+where a typed unavailable state is shown. Settings uses a labelled native dialog,
+Escape closes and restores focus. Date/region/locale changes retain user context.</p>
+<p>Agent self-review (subjective design rubric, not runtime or owner approval):</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>Score</th>
+<th>Evidence/limitation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>User purpose</td>
+<td>13/15</td>
+<td>Month grid dominates; selection reveals date/source detail.</td>
+</tr>
+<tr>
+<td>Information architecture</td>
+<td>9/10</td>
+<td>Calendar, detail, language and settings; no unrelated dashboard.</td>
+</tr>
+<tr>
+<td>Visual hierarchy</td>
+<td>13/15</td>
+<td>Month then dates, selected day, provenance.</td>
+</tr>
+<tr>
+<td>Spacing/density</td>
+<td>9/10</td>
+<td>Consistent spacing; desktop two columns, mobile stacked.</td>
+</tr>
+<tr>
+<td>Typography/content</td>
+<td>8/10</td>
+<td>Readable major text; compact lunar labels require real-language testing.</td>
+</tr>
+<tr>
+<td>Feedback/recovery</td>
+<td>8/10</td>
+<td>Selection and unavailable-data sample; production states specified above.</td>
+</tr>
+<tr>
+<td>Responsive</td>
+<td>9/10</td>
+<td>390/768/1440 captures inspected; no horizontal overflow.</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>8/10</td>
+<td>Labelled controls and visible focus; full grid and screen-reader tests pending.</td>
+</tr>
+<tr>
+<td>Trust</td>
+<td>5/5</td>
+<td>Preview/sample status and calendar-versus-holiday distinction explicit.</td>
+</tr>
+<tr>
+<td>Consistency</td>
+<td>4/5</td>
+<td>Restrained neutral/green palette and reused controls.</td>
+</tr>
+</tbody></table>
+<p>Total: 86/100, agent self-review. Owner accepted the direction on 2026-11-12. The preview
+demonstrates layout only; its toolbar and language choices are illustrative.</p>
+<p>First milestone: Gregorian + Chinese lunar calendar, per the owner&#39;s Chinese-first
+direction. Build month/day navigation and source/range visibility first; regional
+holiday selection and other calendar methods are later flows. Do not display
+unimplemented selectors or imply those later capabilities already work.</p>
+<p>The main task is to understand a date and its applicable local holidays.
+Prioritize region + month, the calendar, selected-day details, then provenance and
+settings. Avoid imposing an ERP sidebar or KPI-card dashboard on this task.</p>
+<p>Proposed screens: month calendar, day/event detail, region selection, and settings
+with language/data availability/update information. On small screens, retain
+legible day cells and move long event descriptions to an accessible detail view.
+Do not hide the selected region or imply that a cultural badge means a day off.</p>
+<h2>Interaction acceptance</h2>
+<ul>
+<li>Today, previous/next month and day selection are operable by keyboard and touch.</li>
+<li>Region switching updates applicability and does not retain stale region results.</li>
+<li>Locale switching retains context and handles longer Malay/Tamil labels.</li>
+<li>Keyboard focus, selected day and today have distinct non-color-only cues.</li>
+<li>Define calendar-grid keyboard behavior before implementation; manage focus when
+opening/closing detail dialogs and when changing months.</li>
+<li>Announce relevant date/selection changes without excessive screen-reader noise.</li>
+<li>Source/status details are reachable without hover and remain readable offline
+when included in the cached pack.</li>
+</ul>
+<h2>States</h2>
+<p>Design initial selection, loading, covered/no events, incomplete coverage, offline
+cached, offline uncached, stale pack, source conflict, storage unavailable, update
+available, updating and update failed states. Unknown data must never look like a
+verified empty day. Errors should state what happened and a useful recovery action.</p>
+<h2>PWA acceptance inherited from the selected Skill</h2>
+<ul>
+<li>Treat iPhone installed behavior as a primary target. Use safe areas for all
+affected controls/overlays and an intentional opaque, theme-aware top surface.</li>
+<li>Match manifest, launch appearance and app chrome. Test light/dark coherence if
+both themes are implemented. Avoid horizontal overflow.</li>
+<li>Offer updates explicitly, show immediate loader feedback, prevent duplicate
+activation and reload only after the update transition is ready.</li>
+<li>Define offline capability by actual cached coverage and show failure recovery.</li>
+<li>Smart hide/reveal top bars apply only where meaningful scrolling exists;
+contextual scroll-to-top applies to long screens, not automatically to a month grid.</li>
+<li>Target approximately 44x44 CSS-pixel primary controls; preserve readability,
+visible focus and reduced-motion behavior.</li>
+</ul>
+<p>These are project applications of <code>pwa:product-standard</code>; its canonical procedure
+remains in KB. See the testing matrix for required evidence and unrun states.</p>
+<h2>Visual design workflow</h2>
+<p>Before a substantial visual implementation, establish a direction with concrete
+desktop/mobile samples, record feedback and distinguish draft from approved anchors.
+The v1 anchors above establish the approved neutral/green light palette and layout.
+Additional themes and materially different directions require new review.</p>
+<p>Use a small consistent spacing/type system, plain action labels and deliberate
+density. Review real desktop, tablet and mobile screenshots; machine checks cannot
+establish visual quality. The canonical UI workflow owns any detailed scoring.</p>
+<p>Accessibility target: WCAG 2.2 AA, with keyboard, focus, contrast, zoom/reflow,
+text sizing and screen-reader journey checks. This is a target, not a conformance
+claim. See <a href="https://www.w3.org/TR/WCAG22/">W3C WCAG 2.2</a>.</p>
+</article></main><footer><a href="../">Project home</a><span>Build b67f9523915d</span></footer></body></html>

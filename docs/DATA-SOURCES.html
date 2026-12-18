@@ -1,0 +1,412 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Data Sources and Calendar Method Decisions · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Data Sources and Calendar Method Decisions</h1>
+<p>Updated: 2026-11-12. Status: Chinese and Singapore packs, Malaysian annual schedules
+with selected amendments, and tested Saka/Hijri adapters. Full MY/observance coverage remains incomplete. The owner selected an independent
+arithmetic Hijri estimate instead of a licensed official mapping.
+Project owner accepted ongoing data-maintenance responsibility.</p>
+<h2>First milestone decision</h2>
+<p>Target 2026-01-01 through 2027-12-31. Implement civil Gregorian navigation and
+Chinese lunar month/day detail first. The range is an engineering choice based on
+available source coverage, not a promise of complete holiday coverage.</p>
+<p>Select <code>hko-table</code>: normalize the Hong Kong Observatory annual open-data CSVs into
+a small versioned lookup pack. Runtime lookup uses a date-only key. This is simpler
+for two years than building an astronomy engine and makes outputs reproducible
+across browsers. No calendar npm dependency or Rust/WASM is selected.</p>
+<p>HKO provides conversion references, not authority for Malaysian/Singapore public
+holidays. Any Chinese cultural event names/rules need separate review; lunar date
+coverage alone does not prove festival or statutory leave coverage.</p>
+<h2>Method comparison</h2>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Assessment</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pinned HKO annual lookup</td>
+<td>Bounded coverage, inspectable inputs, deterministic offline behavior</td>
+<td>Selected for first milestone</td>
+</tr>
+<tr>
+<td>Browser Intl Chinese calendar</td>
+<td>Useful for formatting/comparison; output depends on supported engine behavior</td>
+<td>Optional secondary check, not data authority</td>
+</tr>
+<tr>
+<td>Third-party lunar library</td>
+<td>Could support broader ranges; needs independent fixtures, license and maintenance review</td>
+<td>Defer until a real wider-range need</td>
+</tr>
+<tr>
+<td>Custom astronomical engine / WASM</td>
+<td>Adds method, precision and validation responsibilities</td>
+<td>Defer; unnecessary for a two-year table lookup</td>
+</tr>
+</tbody></table>
+<p>Observed 2026-12-17: Node/ICU <code>chinese</code> output disagreed with the pinned HKO pack on
+30 of 730 days (2027-02-06 to 2027-03-07; ICU placed lunar 1/1 on 2027-02-07). This
+confirms Intl is a secondary comparison only. Which source is correct was not
+independently adjudicated here; HKO remains the selected authority. Coverage beyond
+2027 is tracked as T22 in <code>task.md</code>.</p>
+<p><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/supportedValuesOf">MDN documents calendar identifiers</a>,
+including <code>chinese</code>, multiple Hijri variants and <code>indian</code> (the national Saka calendar).
+Do not equate <code>indian</code> with a selected Tamil tradition or treat an Intl Hijri
+variant as MUIS/JAKIM confirmation.</p>
+<h2>Chinese-calendar source register</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Source</th>
+<th>Read/verification status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HKO-INDEX</td>
+<td><a href="https://www.hko.gov.hk/en/gts/time/conversion.htm">Gregorian-Lunar conversion index</a></td>
+<td>Opened; annual references available; broad index range is not app support</td>
+</tr>
+<tr>
+<td>HKO-2026</td>
+<td><a href="https://data.gov.hk/tc-data/dataset/hk-hko-rss-gregorian-lunar-calendar-conversion-table/resource/2825dae5-b532-4cdd-85a3-fdfd2eef5518">2026 catalog record</a> and <a href="https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_2026.csv">CSV</a></td>
+<td>CSV fetched and date coverage checked</td>
+</tr>
+<tr>
+<td>HKO-2027</td>
+<td><a href="https://data.gov.hk/en-data/dataset/hk-hko-rss-gregorian-lunar-calendar-conversion-table/resource/bc159cbb-e99c-435b-881e-74d4b03bd60a">2027 catalog record</a> and <a href="https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_2027.csv">CSV</a></td>
+<td>CSV fetched and date coverage checked</td>
+</tr>
+<tr>
+<td>HKO-PDF</td>
+<td><a href="https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2026e.pdf">2026 table</a>, <a href="https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/2027e.pdf">2027 table</a></td>
+<td>Opened as second representation; full cell-by-cell comparison not performed</td>
+</tr>
+</tbody></table>
+<p>Catalog records report Traditional Chinese content and a last update of 2024-11-08.
+Retrieval date and source publication/update date must remain separate.</p>
+<p>Pinned files are in <code>data/raw/hko/</code>, with exact SHA-256 and retrieval timestamps
+in <code>sources.json</code>. Each CSV has 365 unique consecutive civil dates. The five fields
+are Gregorian date, sexagenary year, zodiac, lunar month and lunar day.
+<code>npm run data:build</code> verifies fingerprints and produces 730 normalized records.
+The 2026-2027 version was <code>hko-2026-2027-862287abf7fa</code>.</p>
+<p><strong>2028 extension, 2026-12-17.</strong> <code>data/raw/hko/2028.csv</code> (SHA-256 <code>49304a71...bd8a</code>,
+retrieved 2026-12-17) was pinned additively by <code>scripts/pin-hko.mjs</code>; 2026-2027 files and
+hashes are unchanged. <code>npm run data:build</code> now produces 1096 records, version
+<code>hko-2026-2028-9ca4e404fa31</code>, file <code>chinese-2026-2028.json</code>. The 2028 table was also
+reproduced day by day (including leap month 5) by the experimental Rust astronomical
+core, but it has NOT been compared with the HKO 2028 PDF table. HKO CSVs for 2029 and
+later returned HTTP 404 on 2026-12-17. Holiday and observance coverage stays 2026-2027:
+the observance builder filters Dragon Boat/Mid-Autumn to those years, and the app shows
+no 2028 holiday records. Packs already saved on devices as 2026-2027 remain valid.</p>
+<p>The observed year-boundary sample is 2026-02-17 and 2027-02-06 as lunar month 1,
+day 1 in their respective CSVs. These are also executed
+application fixtures. Ten boundary fixtures were checked against separately
+rendered HKO PDF tables on 2026-11-12; full cell-by-cell PDF comparison is not claimed. The CSV is not a solar-term or statutory-holiday dataset.</p>
+<h2>Normalization and acceptance contract</h2>
+<ol>
+<li>Pin the two raw sources with retrieval timestamp and SHA-256; generate outputs
+through a reproducible importer, preserving provenance and attribution.</li>
+<li>Parse the known CSV date format explicitly. Do not rely on browser parsing of
+English month abbreviations or implicit two-digit-year pivot behavior.</li>
+<li>Map lunar month/day labels to numeric values; retain a separate leap-month flag.
+Normalize display text separately for Simplified Chinese. Unknown labels fail
+validation instead of silently becoming a regular month.</li>
+<li>Preserve year-cycle/zodiac metadata across Lunar New Year. Do not infer a lunar
+numeric year solely from the Gregorian year; add it only with a defined convention.</li>
+<li>Compare boundary fixtures against the published table by a separate review path.
+A CSV/PDF comparison verifies import fidelity, not independent astronomy.</li>
+<li>Test every covered civil date for valid lookup, adjacent-date navigation and
+timezone invariance. Use 2025 or a clearly labelled synthetic fixture to exercise
+leap-month representation; this does not expand advertised coverage.</li>
+<li>Outside the range, show lunar information unavailable. A month grid&#39;s leading/
+trailing civil days may be shown, but must not fabricate out-of-range lunar labels.</li>
+<li>Test warm offline access and clear cache/storage failures once the app exists.</li>
+</ol>
+<h2>Attribution and distribution</h2>
+<p>The <a href="https://data.gov.hk/en/terms-and-conditions">DATA.GOV.HK terms</a> permit reuse
+subject to their conditions, including identification of source and attribution to
+the Government, relevant organisation and DATA.GOV.HK. Keep an attribution record
+for the selected open dataset. Do not assume that separate HKO publication artwork,
+logos or PDF layouts have identical reuse terms; only the open-data mapping is
+packaged. Attribution is retained in the pack, UI and <code>data/raw/hko/NOTICE.md</code>.</p>
+<h2>Later-phase source register</h2>
+<p>These sources preserve the broader research without making them first-milestone
+dependencies. Discovery and accessible metadata are not full record verification.</p>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Preferred source</th>
+<th>Evidence and remaining work</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SG public holidays</td>
+<td><a href="https://data.gov.sg/datasets/d_8ef23381f9417e4d4254ee8b4dcdb176/view">MOM consolidated dataset</a>, <a href="https://www.mom.gov.sg/employment-practices/public-holidays">MOM holiday page</a></td>
+<td>Pinned complete 104-record response; 26 records for 2026-2027 packaged and compared with MOM annual dates; four observed links explicitly reviewed</td>
+</tr>
+<tr>
+<td>MY public holidays</td>
+<td><a href="https://www.kabinet.gov.my/storage/2025/08/HKA-2026.pdf">2026 BKPP schedule</a>, <a href="https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf">2027 BKPP schedule</a></td>
+<td>Both official PDFs retrieved with certificate validation and rendered for state-column review; 99 annual records plus selected verified amendments ingested. Complete special/replacement coverage remains pending; see the MY register below</td>
+</tr>
+<tr>
+<td>SG Hijri</td>
+<td><a href="https://www.muis.gov.sg/resources/islamic-calendar/">MUIS Islamic calendar</a></td>
+<td>Index and linked 2026/2027 PDFs opened; mapping extraction/validation and redistribution review remain pending</td>
+</tr>
+<tr>
+<td>MY Hijri</td>
+<td><a href="https://www.muftiwp.gov.my/images/falak/takwim/tarikh_penting/Takwim_Hijri_Miladi_2026.pdf">JAKIM-labelled 2026 calendar hosted by Mufti WP</a></td>
+<td>PDF accessible but text extraction empty; full mapping/footnotes not verified; 2027 mapping not established</td>
+</tr>
+<tr>
+<td>SG Hindu observances</td>
+<td><a href="https://heb.org.sg/calendar/">Hindu Endowments Board calendar</a></td>
+<td>Calendar entry page accessible; full annual content not extracted or verified</td>
+</tr>
+<tr>
+<td>MY Hindu observances</td>
+<td>Local recognised publisher to be selected</td>
+<td>No verified annual mapping obtained; do not substitute a generic India calendar</td>
+</tr>
+</tbody></table>
+<p>The <a href="https://data.gov.sg/open-data-licence">Singapore Open Data Licence</a> is linked by
+the MOM dataset. This does not establish licensing of other agencies&#39; PDFs.
+Use separately validated regional published mappings for future Hijri support;
+never silently substitute one country&#39;s calendar for the other.</p>
+<p>The owner selected the Indian national Saka calendar. No employment/pay entitlement
+calculator or automatic holiday substitution engine is part of this product.</p>
+<h2>Saka implementation</h2>
+<p><code>indian-national-saka</code>, version <code>saka-gregorian-v1</code>, supports civil dates from
+1900-01-01 through 2100-12-31. The arithmetic follows the
+<a href="https://packolkata.imd.gov.in/panchang/en/explanation">IMD Positional Astronomy Centre explanation</a>:
+the year begins March 22, or March 21 in a Gregorian leap year; Chaitra has 30/31
+days, the following five months have 31, and the final six have 30. The Saka year
+is the Gregorian anchor year minus 78. Dates before the anchor belong to the prior
+year. This is not a Tamil religious calendar or a source of Indian festival dates.</p>
+<p>Twenty fixed references include month starts, the 1957 introduction and the
+<a href="https://internal.imd.gov.in/press_release/20250322_pr_3824.pdf">IMD 2025 announcement</a>.
+Independent ICU comparisons cover every day in 1900, 2000, 2024, 2026, 2027 and
+2100; algorithm inputs and outputs remain date-only.</p>
+<h2>Regional weekend convention</h2>
+<p>Used by <code>app/src/domain/regions.ts</code> for weekend shading and the planner default; the planner lets
+the user override it. Kedah, Kelantan and Terengganu rest on Friday and Saturday; every other
+state and territory, and Singapore, on Saturday and Sunday. Johor moved from Friday/Saturday back to
+Saturday/Sunday on 2025-01-01. Secondary sources, checked 2026-12-18 (news reports of October 2024 to
+January 2025; no primary state gazette or circular was found, and nothing after January 2025 was
+found that changes the arrangement):
+<a href="https://www.scmp.com/news/asia/southeast-asia/article/3281348/malaysias-johor-state-reverts-saturday-sunday-weekend-after-11-years">SCMP</a>,
+<a href="https://thestar.com.my/news/nation/2024/10/07/johor039s-weekend-to-be-saturday-sunday-from-jan-1-2025">The Star</a>,
+<a href="https://berita.rtm.gov.my/highlights/senarai-berita-highlights/senarai-artikel/johor-to-revert-weekend-to-saturday-and-sunday-in-2025/">RTM</a>.
+Status: SECONDARY-SOURCED, not verified against a primary text. The rule is a state convention, not
+an employment rule: private employers and federal agencies may differ.</p>
+<h2>Owner-selected arithmetic Hijri</h2>
+<p>On 2026-11-12 the owner approved: arithmetic Hijri labelled as an estimate,
+with official holidays independently verified. This replaces the earlier required
+regional-mapping dependency. No MUIS table is redistributed or used at runtime.</p>
+<p>The independently written <code>islamic-civil</code> adapter uses a 30-year cycle, alternating
+30/29-day months and leap years 2, 5, 7, 10, 13, 16, 18, 21, 24, 26 and 29.
+Its Friday epoch is Julian 622-07-16, proleptic Gregorian 622-07-19. References:
+<a href="https://aa.usno.navy.mil/faq/islamic">USNO calendar explanation</a> and
+<a href="https://cldr.unicode.org/development/development-process/design-proposals/islamic-calendar-types">Unicode calendar identifiers</a>.
+Method version: <code>tabular-friday-v1</code>; supported civil dates: 1900-2100.</p>
+<p>Six independently fetched <a href="https://aa.usno.navy.mil/data/api.html">USNO API</a> fixtures cover Ramadan, Shawwal and New Year
+in 2026/2027. Every day from 2000 through 2030 is compared with ICU&#39;s separate
+<code>islamic-civil</code> implementation, covering a full leap cycle. The runtime algorithm
+does not depend on ICU calendar support, networking or third-party mapping data.</p>
+<p>The estimate labels the civil day&#39;s daytime portion. Islamic days begin at sunset;
+this application does not calculate sunset or determine religious observance.
+An explicit disagreement test preserves 2026-03-20 as arithmetic 1 Shawwal while
+the independently sourced SG Hari Raya Puasa holiday remains 2026-03-21.</p>
+<h2>Official jurisdiction/year coverage and unresolved sources</h2>
+<p>Registry: SG and MY-01 through MY-16, checked against
+<a href="https://sdk.myinvois.hasil.gov.my/codes/state-codes/">LHDN&#39;s ISO-based state codes</a>.
+<code>app/public/data/holidays-2026-2027.json</code> explicitly contains a coverage row for
+each of 17 jurisdictions, both years and both record categories.</p>
+<table>
+<thead>
+<tr>
+<th>Jurisdictions</th>
+<th>2026 / 2027 official holiday coverage</th>
+<th>Cultural observances</th>
+<th>Regional Hijri</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SG</td>
+<td>Verified MOM annual snapshot; 14 / 12 records</td>
+<td>Selected Dragon Boat/Mid-Autumn dates; incomplete</td>
+<td>Official mapping unavailable</td>
+</tr>
+<tr>
+<td>MY-01 Johor; MY-02 Kedah; MY-03 Kelantan; MY-04 Melaka</td>
+<td>Annual schedules + selected amendments / annual schedule; incomplete</td>
+<td>Unknown</td>
+<td>Unavailable</td>
+</tr>
+<tr>
+<td>MY-05 Negeri Sembilan; MY-06 Pahang; MY-07 Pulau Pinang; MY-08 Perak</td>
+<td>Annual schedules + selected amendments / annual schedule; incomplete</td>
+<td>Unknown</td>
+<td>Unavailable</td>
+</tr>
+<tr>
+<td>MY-09 Perlis; MY-10 Selangor; MY-11 Terengganu; MY-12 Sabah</td>
+<td>Annual schedules + selected amendments / annual schedule; incomplete</td>
+<td>Unknown</td>
+<td>Unavailable</td>
+</tr>
+<tr>
+<td>MY-13 Sarawak; MY-14 Kuala Lumpur; MY-15 Labuan; MY-16 Putrajaya</td>
+<td>Annual schedules + applicable selected amendments / annual schedule; incomplete</td>
+<td>Unknown</td>
+<td>Unavailable</td>
+</tr>
+</tbody></table>
+<p>The owner-selected arithmetic Hijri estimate is available in every region. The
+last column describes official regional mappings, which are not used by that method.</p>
+<p>MOM&#39;s <a href="https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027">2027 release</a>
+was compared with the pinned records, including February 8 as the observed day.
+The four explicit links are June 1 / May 31, August 10 / August 9, November 9 /
+November 8 in 2026, and February 8 / February 7 in 2027. No Saturday substitutes
+are inferred. Current combined dataset version: <code>holidays-2026-2027-2933dc6f80cd</code>; retrieval and
+fingerprint live in <code>data/raw/sg-holidays/provenance.json</code>. The upstream update
+shown by data.gov.sg was 2026-07-03; that differs from retrieval and verification.
+Pack versions hash normalized content, source metadata and coverage, so a corrected
+rule or attribution produces a new identity even when the original bytes are unchanged.</p>
+<p>Selected SG Chinese observances are curated separately in
+<code>data/curated/chinese-observances.json</code>: Dragon Boat lunar 5/5 and Mid-Autumn 8/15,
+excluding leap months. SCCC factual references support the rules; no article text,
+images or layout is redistributed. HKO mapping supplies the civil dates. Four
+fixtures are checked against the annual tables: 2026-06-19, 2027-06-09,
+2026-09-25 and 2027-09-15. Rechecked 2026-12-17 against the 2026-2028 pack: each rule
+matches exactly one non-leap day per year, with no missing or duplicate date, and the
+same lunar dates come from the independent Rust astronomy. These are cultural records,
+never public holidays.
+Their coverage remains incomplete rather than implying an exhaustive festival list.
+The rule reference SHA identifies our curated record; its recorded/review date is
+not represented as the publication timestamp of the referenced article.</p>
+<h3>MY annual schedules and selected amendments</h3>
+<p>The authoritative curation input is <code>data/curated/my-holidays.json</code>.
+<code>scripts/my-holidays.mjs</code> consumes explicit facts and corrections; it does not
+calculate substitute holidays. <code>npm run data:build</code> packages them with SG data.
+The current pack contains 108 MY records (107 active, one withdrawn), 26 SG
+official records and four SG cultural records. All 32 MY region/year public
+coverage rows remain <strong>incomplete</strong>; a missing entry is not proof of a working day.</p>
+<p>Both BKPP PDFs were retrieved on 2026-11-12 using Windows HTTPS certificate
+validation. Earlier browser/Node fetch failures did not establish unavailability
+through every supported client. The 2026 government-library mirror was also
+byte-identical to the BKPP original. Fingerprints of the original annual PDFs:</p>
+<ul>
+<li>2026: <code>415023261014e30880b0fbb7a40c47a9655605183ef976204489d760fed769a3</code>.</li>
+<li>2027: <code>4b13d6b956ebba64e8ca80209f838439b2956a193fa37957e6446531752f96f9</code>.</li>
+</ul>
+<p>The combined tables on pages 4-6 and their state columns were visually reviewed,
+with federal provisional footnotes checked. The 49 rows for 2026 and 52 rows for
+2027 normalize to 49 and 50 records respectively: 2027 Chinese New Year day two
+and Hari Raya Haji day two each combine federal/state rows with the same occurrence.
+Day-two/day-three labels retain distinct record identities. Provisional footnotes
+remain provisional unless an announcement independently confirms the date.</p>
+<p>Each source in the curation records publisher, covered year, URL, retrieval and
+verification dates, reviewer, SHA-256 and rights kind. <code>updatedAt</code> is a known
+publication/amendment date where available; the 2026 annual PDF and Kelantan index
+explicitly use the review date because an original publication date was not established.
+PDF/HTML byte fingerprints and hashes of our own factual-reference objects are
+distinguished in attribution. Raw publisher PDFs, prose, artwork and layouts are
+not distributed; these are original factual transcriptions, not an assertion that
+government pages carry the project&#39;s MIT license.</p>
+<table>
+<thead>
+<tr>
+<th>Verified change</th>
+<th>Authority and explicit scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kedah birthday: withdraw 2026-06-21; add 2026-07-05</td>
+<td><a href="https://www.kedah.gov.my/wp-content/uploads/2026/05/DOC070526-07052026114442.pdf">Signed 6 May letter</a>, paragraphs 2-3; MY-02 only. Both source references remain attached to the withdrawn and replacement records</td>
+</tr>
+<tr>
+<td>Kedah Thaipusam, 2026-02-01</td>
+<td><a href="https://www.kedah.gov.my/wp-content/uploads/2026/01/Cuti-Peristiwa-Thaipusam-Negeri-Kedah-Darul-Aman-2026.pdf">20 January declaration</a>, page 1 paragraph 2; MY-02. Both pages inspected; no automatic 2027 extension</td>
+</tr>
+<tr>
+<td>Penang Thaipusam replacement, 2026-02-02</td>
+<td><a href="https://www.mbsp.gov.my/db/kenyataan/2026/januari.pdf">29 January MBSP statement</a>, page 11 section 9 explicitly names the statewide date; MY-07, linked to 2026-02-01</td>
+</tr>
+<tr>
+<td>Aidilfitri confirmed 2026-03-21</td>
+<td><a href="https://dmedia.penerangan.gov.my/upload/sm/19032026.1309983745.pdf">Keeper of the Rulers&#39; Seal announcement</a>, 19 March. The annual table supplies the named subsequent days; this confirmation also resolves the additional-day condition below</td>
+</tr>
+<tr>
+<td>Additional Aidilfitri holiday, 2026-03-20</td>
+<td><a href="https://www.kabinet.gov.my/storage/2026/03/PUB-111_2026.pdf">P.U. (B) 111</a> for Peninsular Malaysia, <a href="https://www.kabinet.gov.my/storage/2026/03/PUB-112_2026.pdf">P.U. (B) 112</a> for Labuan, and <a href="https://cm.sabah.gov.my/index.php/siaran-media/6439">Sabah Chief Minister statement</a>, all 18 March. Their conditional date is resolved by the national announcement; none establishes Sarawak scope</td>
+</tr>
+<tr>
+<td>Kelantan additional Aidilfitri holiday, 2026-03-19</td>
+<td><a href="https://jps.kelantan.gov.my/index.php/arahan-psuk/96-2026">Official 2026 circular index</a> explicitly identifies the date and statewide scope; MY-03. Index entry reviewed; attached scanned PDF not inspected</td>
+</tr>
+<tr>
+<td>Aidiladha confirmed 2026-05-27</td>
+<td><a href="https://www.kedah.gov.my/index.php/2026/05/17/hari-raya-aidiladha-1447h-disambut-pada-27-mei-2026/">17 May official Kedah report of the national announcement</a>; second-day applicability still comes from the annual table</td>
+</tr>
+<tr>
+<td>Selangor Silver Jubilee 2026-10-25 and replacement 2026-10-26</td>
+<td><a href="https://www.jpn.gov.my/pengumuman/makluman-cuti-peristiwa-bagi-pusat-rekod-pendaftaran-negara-prpn-cyberjaya-sempena-sambutan-jubli-perak-25-tahun-pemerintahan-sultan-selangor-2026/">JPN official notice</a>, first two paragraphs explicitly state declaration and replacement; MY-10. Individual leave/pay entitlement is outside the calendar&#39;s scope</td>
+</tr>
+</tbody></table>
+<h3>MY remaining evidence gaps</h3>
+<p>Annual transcription is complete for the stated snapshots. A complete independent
+gazette/amendment/replacement audit is not. The following register identifies
+known follow-ups rather than silently converting them to dates in the pack.</p>
+<table>
+<thead>
+<tr>
+<th>Jurisdiction/year</th>
+<th>Outstanding evidence and next source</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>All MY jurisdictions, 2026 and 2027</td>
+<td>Reconcile annual tables against jurisdiction-specific gazettes and all subsequent declarations; independently verify each substitute date and any collision. Retain future announcement-dependent dates as provisional</td>
+</tr>
+<tr>
+<td>MY-01, 2026</td>
+<td>Verify special holidays reported for 25 May and 13 July from full <a href="https://jtksm.gov.my/en/media/press-statements">JTKSM statements</a> and state declarations; direct PDF retrieval timed out</td>
+</tr>
+<tr>
+<td>MY-05, 2026</td>
+<td>Verify 3 August special holiday from the JTKSM/state declaration; source retrieval timed out</td>
+</tr>
+<tr>
+<td>MY-10, 2026</td>
+<td>Verify 1 September SUKMA special holiday from the JTKSM/state declaration; the October Jubilee entries above do not resolve this gap</td>
+</tr>
+<tr>
+<td>MY-13, 2026</td>
+<td>Obtain the Sarawak Aidilfitri declaration and <a href="https://ecircular.sarawak.gov.my/view_circular.php?id=9585">19 May Wesak/Agong/Gawai circular</a>; direct retrieval timed out. No peninsula substitution rule is applied</td>
+</tr>
+<tr>
+<td>MY-12 / MY-15, 2026</td>
+<td>Independently resolve Kaamatan/Wesak/Agong overlap and replacement scope; annual dates alone are insufficient</td>
+</tr>
+<tr>
+<td>MY-14 / MY-15 / MY-16, 2026</td>
+<td><a href="https://docs.jpa.gov.my/docs/akhbar/2026/siaran_media08012026.pdf">JPA 8 January notice</a> concerns public servants. Do not generalize it to a universal employment entitlement or ingest an unrestricted date without reviewing scope</td>
+</tr>
+</tbody></table>
+<p>The BKPP homepage also describes the 2026 Wesak/Agong collision, conditional on
+Sunday being the weekly holiday. No date is generated by assuming a state&#39;s or
+an individual&#39;s weekly rest day. Source access failures are specific to the
+listed references; accessible annual data is already usable offline.</p>
+<p>The MUIS index links 2026 and 2027 monthly mappings, but its
+<a href="https://www.muis.gov.sg/terms-of-use/">Terms of Use</a> require prior permission for
+redistribution. No MUIS mapping or artwork is packaged. The owner confirmed there
+is no current permission; redistribution remains pending. MY JAKIM 2027 mapping
+and data rights are also unresolved.
+The owner subsequently approved an independently implemented arithmetic Hijri
+estimate, with official public holidays remaining separate. No Intl or regional
+mapping is silently substituted. MY holiday source gaps still block full R03.</p>
+</article></main><footer><a href="../">Project home</a><span>Build b67f9523915d</span></footer></body></html>

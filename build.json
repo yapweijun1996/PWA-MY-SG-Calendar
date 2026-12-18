@@ -1,0 +1,14 @@
+{
+  "commit": "b67f9523915d27745693fb36787c029deaa60deb",
+  "kind": "documentation-preview",
+  "documents": [
+    "PRD",
+    "DATA-SOURCES",
+    "ARCHITECTURE",
+    "DATA-CONTRACT",
+    "UI-STANDARD",
+    "TESTING",
+    "DEVELOPMENT",
+    "DEPLOYMENT"
+  ]
+}
