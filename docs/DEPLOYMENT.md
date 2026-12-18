@@ -33,6 +33,8 @@ are copied to the published directory.
 
 ## Workflow
 
+The build job also runs `npm run test:browser` and `npm run test:pwa`; a failure blocks deployment. These steps were added on 2026-12-18 and have not yet been observed running on GitHub-hosted runners.
+
 `.github/workflows/pages.yml` runs a clean install, build and checks on main pushes
 and pull requests. Pull requests validate only; main pushes and explicit dispatches
 may deploy. The deploy job depends on the successful build and uses the

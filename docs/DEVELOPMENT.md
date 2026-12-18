@@ -15,13 +15,15 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run typecheck:app` | Strict TypeScript checks without emitting files |
 | `npm run lint:app` | ESLint checks of app source and Vite configuration |
 | `npm run test:app` | Domain, pack, IndexedDB integration and entry tests |
-| `npm run check:app` | Typecheck, lint and test in sequence |
+| `npm run format` / `npm run format:check` | Prettier (single quotes, width 110; `.prettierrc.json`) over `app`, `scripts` and the configs |
+| `npm run check:app` | Typecheck, lint, format check and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
 | `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). The Pages workflow runs it; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
-| `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
+| `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome (also run by the Pages workflow) |
+| `npm run test:pwa` | Offline, update and persistence scenarios (also run by the Pages workflow) |
 | `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, planning, subpath updates, failure and multi-tab behavior |
 | `npm run data:build` | Reproduce Chinese and combined MY/SG holiday packs from pinned bytes and curated facts; no network |
 | `npm run icons:build` | Render the original SVG to PNG icons using local Chrome |
@@ -55,19 +57,16 @@ lockfile. TypeScript 6 fits the selected typescript-eslint peer range; Vitest 4 
 jsdom 27 accommodate the local Node runtime. Workbox 7.4.1 and vite-plugin-pwa
 2.0.0 provide the compiled worker; no third-party conversion library is needed.
 
-The `minimatch` override pins 11.0.1 for the ESLint dependency tree to address
+The `minimatch` override pins 11.0.17 for the ESLint dependency tree to address
 [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-It crosses the upstream major range. `glob` is pinned to 14.0.5 for
+It crosses the upstream major range. `glob` is pinned to 14.0.9 for
 [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4);
 the older glob dependency combined with minimatch 11 failed to discover shell
 files. The current build reports populated precache entries and the offline test
 verifies them. Retain lint and actual precache/offline checks when updating either
 override; remove overrides when upstream dependencies adopt compatible fixed ranges.
 
-The full audit retains four low-severity development-tree findings propagated from
-unpatched deepmerge 4.3.1 in Workbox's Rollup tooling
-([advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)). Build configuration
-is repository-controlled; the calendar does not pass downloaded data to this tool.
+`npm audit` (full tree) reported zero findings on 2026-12-18 after the override bump above; rerun it before relying on this.
 Production dependency audit has zero findings. This is a recorded limitation, not
 a claim that the complete dependency tree is vulnerability-free.
 

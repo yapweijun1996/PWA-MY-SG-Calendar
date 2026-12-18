@@ -51,6 +51,24 @@ self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
         return;
       }
       reply({ type: 'astro', id: request.id, day: engine.astro(request.jdn) });
+    } else if (request.type === 'astros') {
+      if (!engine) {
+        reply({ type: 'error', id: request.id, reason: 'not-ready' });
+        return;
+      }
+      if (
+        !Number.isInteger(request.startJdn) ||
+        !Number.isInteger(request.days) ||
+        request.days < 1 ||
+        request.days > MAX_DAYS
+      ) {
+        reply({ type: 'error', id: request.id, reason: 'bad-request' });
+        return;
+      }
+      const days = Array.from({ length: request.days }, (_, index) =>
+        engine!.astro(request.startJdn + index),
+      );
+      reply({ type: 'astros', id: request.id, days });
     }
   })();
 });

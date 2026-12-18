@@ -102,13 +102,13 @@ Ship no private credentials in browser bundles. Allow only public, license-clear
 data; record any third-party requests. Service-worker/cache cleanup must be scoped
 to this app even when other applications share the origin.
 
-## Proposed: Rust calendar engine (not implemented)
+## Rust calendar engine (astronomy only)
 
-Status: PROPOSED by the owner, 2026-12-17. Experimental, unwired `calendar-core` and
-`calendar-wasm` crates exist under `crates/`, with a worker, loader and adapter in
-`app/src/workers/` and `app/src/wasm/`. Nothing in the UI calls them; the TypeScript
-domain is still what the app uses. This
-section does not change the implemented boundaries above.
+Status: the `calendar-core` and `calendar-wasm` crates under `crates/`, with a worker,
+loader and adapter in `app/src/workers/` and `app/src/wasm/`, are wired for solar terms
+and moon phases only (`use-astro.ts`; one `astroRange` worker request per displayed
+grid). Lunar, Saka and Hijri in the UI still come from the TypeScript domain. The
+measurements below were taken when the engine was proposed and are historical.
 
 **Principle:** Rust owns computation; TypeScript owns browser integration (React,
 IndexedDB, service worker, fetch, notifications, localized formatting).

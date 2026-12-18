@@ -13,6 +13,8 @@ export interface CalendarAdapter {
   month(startDate: string, days: number): Promise<DayCells[]>;
   /** Solar term and moon phase of a civil date; `null` outside 1900-2100. Rejects if the worker fails. */
   astro(date: string): Promise<AstroDay | null>;
+  /** `astro` for `days` consecutive dates from `startDate` in one worker round trip (at most MAX_DAYS). */
+  astroRange(startDate: string, days: number): Promise<(AstroDay | null)[]>;
   dispose(): void;
 }
 export type AdapterResult =
@@ -103,6 +105,14 @@ export async function createCalendarAdapter(options: AdapterOptions): Promise<Ad
         const response = await call((id) => ({ type: 'astro', id, jdn: jdn(date) }));
         if (response.type !== 'astro') throw new Error('Calendar engine request failed');
         return response.day;
+      },
+      async astroRange(startDate, days) {
+        if (!Number.isInteger(days) || days < 1 || days > MAX_DAYS)
+          throw new RangeError('Invalid astronomy range');
+        const start = jdn(startDate);
+        const response = await call((id) => ({ type: 'astros', id, startJdn: start, days }));
+        if (response.type !== 'astros') throw new Error('Calendar engine request failed');
+        return response.days;
       },
       dispose() {
         worker.terminate();

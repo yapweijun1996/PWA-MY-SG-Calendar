@@ -27,6 +27,16 @@ function fakeWorker(behavior: Behavior): { worker: WorkerLike; terminated: () =>
 }
 const ok: Behavior = (request, send) => {
   if (request.type === 'init') send({ type: 'ready', id: request.id });
+  else if (request.type === 'astros')
+    send({
+      type: 'astros',
+      id: request.id,
+      days: Array.from({ length: request.days }, (_, i) =>
+        request.startJdn + i === 2_461_443
+          ? { solarTerm: null, moonPhase: { phase: 'new', uncertain: true } }
+          : null,
+      ),
+    });
   else if (request.type === 'astro')
     send({
       type: 'astro',
@@ -116,4 +126,20 @@ test('an unresponsive worker times out and a crashing worker is reported', async
       },
     }),
   ).toEqual({ status: 'unavailable', reason: 'worker-failed' });
+});
+
+test('astroRange answers a whole grid in one worker request', async () => {
+  let requests = 0;
+  const fake = fakeWorker((request, send) => {
+    if (request.type !== 'init') requests += 1;
+    ok(request, send);
+  });
+  const result = await createCalendarAdapter({ wasmUrl: 'x.wasm', workerFactory: () => fake.worker });
+  if (result.status !== 'ready') throw new Error('not ready');
+  const days = await result.adapter.astroRange('2027-02-05', 42);
+  expect(requests).toBe(1);
+  expect(days).toHaveLength(42);
+  expect(days[1]?.moonPhase?.phase).toBe('new'); // 2027-02-06
+  await expect(result.adapter.astroRange('2027-02-05', 63)).rejects.toThrow(RangeError);
+  result.adapter.dispose();
 });

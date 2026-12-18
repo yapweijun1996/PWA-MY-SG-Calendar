@@ -28,14 +28,16 @@ export function useAstro(month: string, weekStart: 0 | 1, selected: string): Sky
       .then(async (engine) => {
         if (!current) return;
         if (!engine) throw new Error('Unavailable');
-        const dates = new Set(monthDays(month + '-01', weekStart));
-        if (extra) dates.add(extra);
-        const rows = await Promise.all(
-          [...dates]
-            .filter((d) => d >= '1900-01-01' && d <= '2100-12-31')
-            .map(async (date) => [date, await engine.astro(date)] as const),
+        // The grid is 42 consecutive dates: one worker request instead of one per day. Dates outside
+        // the engine's 1900-2100 range stay absent, as before.
+        const inRange = (date: string) => date >= '1900-01-01' && date <= '2100-12-31';
+        const grid = monthDays(month + '-01', weekStart);
+        const answers = await engine.astroRange(grid[0]!, grid.length);
+        const days = new Map(
+          grid.flatMap((date, index) => (inRange(date) ? [[date, answers[index] ?? null] as const] : [])),
         );
-        if (current) setResult({ key, sky: { status: 'ready', days: new Map(rows) } });
+        if (extra && inRange(extra)) days.set(extra, await engine.astro(extra));
+        if (current) setResult({ key, sky: { status: 'ready', days } });
       })
       .catch(() => {
         if (current) setResult({ key, sky: { status: 'unavailable', days: new Map() } });

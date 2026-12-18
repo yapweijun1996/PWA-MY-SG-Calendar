@@ -18,11 +18,13 @@ Applies when interpreting scope or reporting implementation status.
 - The product is a Malaysia/Singapore multicultural calendar. Treat the
   [PRD](docs/PRD.md) as the requirement owner and the
   [architecture](docs/ARCHITECTURE.md) as a design proposal until implemented.
-- At this documentation baseline there is no application, package manifest,
-  automated test suite, or deployment configuration. Inspect the current tree
-  before relying on that baseline. Never invent runnable commands or completion.
-- React/TypeScript, Vite/Workbox, IndexedDB and GitHub Pages are planned choices;
-  Rust/WASM and PostgreSQL are optional future work, not bootstrap dependencies.
+- The repository contains a working React/TypeScript application in `app/`
+  (Vite/Workbox PWA, IndexedDB, seven layouts), data builders in `scripts/`, a
+  Rust/WASM astronomy engine in `crates/` used for solar terms and moon phases,
+  automated tests, and a GitHub Pages workflow. Run `docs/DEVELOPMENT.md`
+  commands to confirm status; never invent commands or completion.
+- PostgreSQL-backed services remain optional future work, not bootstrap
+  dependencies.
 
 ## DOMAIN_INTEGRITY
 

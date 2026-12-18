@@ -1,7 +1,9 @@
 # Verification and Release Readiness
 
 Status: local domain/storage/browser/PWA checks pass; full release acceptance is partial.
-Updated: 2026-11-24.
+Updated: 2026-12-18.
+
+Current local status (2026-12-18, Node 23.10, Chrome): `npm run check:app` 123 unit tests, `npm run test:browser` 66 cases (development and production preview), `npm run test:pwa` 8 scenarios, all PASS. The sections below are dated baselines and keep their original counts. NOT RUN: GitHub-hosted CI for the browser and PWA steps, physical devices, screen readers, independent ms/ta review.
 
 ## Calendar-first refinement (local, 2026-12-17)
 
@@ -70,7 +72,7 @@ documentation build and documentation check then passed in that environment.
 | Automated accessibility | PASS, axe WCAG A/AA rule tags on main/settings; keyboard focus and selection | No screen-reader or complete WCAG conformance claim |
 | Actual N-to-N+1 lifecycle | PASS, `npm run test:pwa`, builds `test-1794465784763-N` / `-N1`; `/calendar/` base | Local host only |
 | Offline/recovery | PASS, warm shell+Chinese+SG+MY packs, corrected Kedah birthday and incomplete notice after offline restart, missing pack after eviction, cold visit fails honestly, explicit defer/update, per-tab reload, worker fetch failure/retry, foreign cache preserved | Actual devices NOT RUN |
-| Production dependencies | PASS, `npm audit --omit=dev`: zero findings | Full audit has four low build-tool findings; see DEVELOPMENT |
+| Production dependencies | PASS, `npm audit --omit=dev`: zero findings | Full audit: zero findings on 2026-12-18; see DEVELOPMENT |
 | Clean install and reproducibility | PASS, `npm ci --engine-strict`; fixed-build-ID app builds have identical SHA-256 for all 14 output files; data rebuild preserves manifest identity | Same verified local toolchain, not cross-OS reproducibility |
 | Human language review, screen reader, installed Android/iPhone/iPad, live application | NOT RUN | Required remaining gates |
 
