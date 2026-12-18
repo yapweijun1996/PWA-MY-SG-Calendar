@@ -6,7 +6,8 @@ import { isHeritageStyle, migrateLayout, type HeritageStyleId, type LayoutId } f
 
 export const locales = ['en','zh-Hans','ms','ta'] as const;
 export type Locale = typeof locales[number];
-export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId }
+export type Density = 'comfortable' | 'dense';
+export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId; density?: Density }
 const DB_NAME = 'my-sg-calendar';
 const STORE = 'state';
 export class DataValidationError extends Error {}
@@ -73,9 +74,9 @@ function validPreferences(value:unknown):value is Preferences {
 }
 // Layout fields are optional and migrated or dropped individually, so an obsolete value never discards the other preferences.
 function normalizePreferences(value:Preferences):Preferences {
-  const {layout,heritageStyle,...rest}=value as Preferences & {layout?:unknown;heritageStyle?:unknown};
+  const {layout,heritageStyle,density,...rest}=value as Preferences & {layout?:unknown;heritageStyle?:unknown;density?:unknown};
   const migrated=migrateLayout(layout);
-  return {...rest,...(migrated?{layout:migrated}:{}),...(isHeritageStyle(heritageStyle)?{heritageStyle}:{})};
+  return {...rest,...(migrated?{layout:migrated}:{}),...(isHeritageStyle(heritageStyle)?{heritageStyle}:{}),...(density==='comfortable'||density==='dense'?{density}:{})};
 }
 export async function loadPreferences(): Promise<Preferences | null> {
   const value=await read('preferences');return validPreferences(value)?normalizePreferences(value):null;

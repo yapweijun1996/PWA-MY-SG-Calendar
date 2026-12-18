@@ -7,7 +7,8 @@ test('every registered layout has a fallback view and the default layout is avai
 });
 test('unavailable or unknown layouts fall back to the default', () => {
   expect(effectiveLayout(undefined)).toBe('classic');
-  expect(effectiveLayout('cultural')).toBe('classic');
+  expect(effectiveLayout('cultural')).toBe('cultural');
+  expect(effectiveLayout('nope' as never)).toBe('classic');
   expect(effectiveLayout('comparison')).toBe('comparison');
   expect(effectiveLayout('heritage')).toBe('heritage');
 });

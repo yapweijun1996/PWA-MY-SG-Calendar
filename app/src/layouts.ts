@@ -20,7 +20,7 @@ export const layouts: Record<LayoutId, LayoutDefinition> = {
   compact: { icon: 'menu', views: ['month', 'week', 'year'], available: true },
   comparison: { icon: 'globe', views: ['month', 'week'], available: true },
   planner: { icon: 'planner', views: ['month'], available: true },
-  cultural: { icon: 'sky', views: ['month'], available: false },
+  cultural: { icon: 'sky', views: ['month'], available: true },
   heritage: { icon: 'holidays', views: ['month', 'year'], available: true },
 };
 export const defaultLayout: LayoutId = 'classic';
@@ -37,7 +37,7 @@ export function migrateLayout(value: unknown): LayoutId | undefined {
 }
 /** A stored layout that is unknown or not yet implemented falls back to the default. */
 export function effectiveLayout(value: LayoutId | undefined): LayoutId {
-  return value && layouts[value].available ? value : defaultLayout;
+  return value && layouts[value]?.available ? value : defaultLayout;
 }
 /** The requested view is kept by the caller; this returns what the layout can actually show. */
 export function resolveView(layout: LayoutId, requested: View): View {

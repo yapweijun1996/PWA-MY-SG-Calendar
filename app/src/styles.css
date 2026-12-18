@@ -1669,24 +1669,23 @@ dialog::backdrop {
   }
 }
 
-/* Compact layout: icon rail plus a denser grid. Marker names stay in each cell's accessible label. */
-.workspace[data-layout='compact'] .day {
+/* Compact layout and the Dense density setting share one set of rules. Marker names stay in each cell's accessible label. */
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .day {
   gap: 2px;
   padding: 3px 4px;
 }
-.workspace[data-layout='compact'] .marker > span,
-.workspace[data-layout='compact'] .markers small > span {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) :is(.marker > span, .markers small > span) {
   display: none;
 }
-.workspace[data-layout='compact'] .markers {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .markers {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 4px;
 }
-.workspace[data-layout='compact'] .civil-day {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .civil-day {
   font-size: 15px;
 }
-.workspace[data-layout='compact'] .lunar-day {
+:is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .lunar-day {
   font-size: 11px;
 }
 
@@ -1694,4 +1693,16 @@ dialog::backdrop {
 .planner-pane {
   padding: 8px 16px 16px;
   border-top: 1px solid var(--line);
+}
+
+/* Cultural layout: Chinese lunar, Hijri estimate and Saka labels side by side. */
+.workspace[data-layout='cultural'] .cell-top {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.hijri-day,
+.saka-day {
+  font-size: 11px;
+  color: var(--subtle);
+  font-weight: 600;
 }

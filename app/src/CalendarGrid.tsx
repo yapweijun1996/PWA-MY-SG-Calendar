@@ -2,6 +2,7 @@ import { useRef, type KeyboardEvent } from 'react';
 import { addDays, addMonths, monthDays, weekday } from './domain/civil-date';
 import { chineseLookup, type ChinesePack } from './domain/chinese-calendar';
 import { hijriLookup } from './domain/hijri-calendar';
+import { sakaLookup } from './domain/saka-calendar';
 import { holidayQuery, type HolidayPack } from './domain/holidays';
 import type { Locale, Preferences } from './data/repository';
 import { catalogs, lunarLabel } from './messages/catalogs';
@@ -64,6 +65,7 @@ interface Props {
   regions: string[];
   today: string;
   hijri?: boolean;
+  saka?: boolean;
   view: View;
   anchor: string;
   title: string;
@@ -81,6 +83,7 @@ export function CalendarGrid({
   regions,
   today,
   hijri = false,
+  saka = false,
   view,
   anchor,
   title,
@@ -214,7 +217,8 @@ export function CalendarGrid({
                     isToday = date === today,
                     dow = weekday(date),
                     weekend = dow === 0 || dow === 6;
-                  const islamic = hijri ? hijriLookup(date) : null;
+                  const islamic = hijri ? hijriLookup(date) : null,
+                    indian = saka ? sakaLookup(date) : null;
                   const result = chineseLookup(date, pack);
                   const lunar =
                     result.status === 'available'
@@ -237,6 +241,8 @@ export function CalendarGrid({
                               : t.unavailable),
                           islamic?.status === 'available' &&
                             t.hijri + ' ' + islamic.day + '/' + islamic.month + '/' + islamic.year,
+                          indian?.status === 'available' &&
+                            t.saka + ' ' + indian.day + '/' + indian.month + '/' + indian.year,
                           description,
                         ]
                           .filter(Boolean)
@@ -263,6 +269,11 @@ export function CalendarGrid({
                           {islamic?.status === 'available' && (
                             <span className="hijri-day" aria-hidden="true" title={t.hijriEstimate}>
                               H{islamic.month}·{islamic.day}
+                            </span>
+                          )}
+                          {indian?.status === 'available' && (
+                            <span className="saka-day" aria-hidden="true" title={t.sakaNote}>
+                              S{indian.month}·{indian.day}
                             </span>
                           )}
                         </span>

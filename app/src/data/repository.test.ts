@@ -81,6 +81,8 @@ test('layout preferences round-trip, legacy presets migrate and unknown values a
   expect((await loadPreferences())?.layout).toBe('focus');
   await corrupt('preferences',{...base,layout:'full'});
   expect((await loadPreferences())?.layout).toBe('classic');
-  await corrupt('preferences',{...base,layout:'sidebar-left',heritageStyle:'neon'});
+  await corrupt('preferences',{...base,density:'dense'});
+  expect((await loadPreferences())?.density).toBe('dense');
+  await corrupt('preferences',{...base,layout:'sidebar-left',heritageStyle:'neon',density:'huge'});
   expect(await loadPreferences()).toEqual(base);
 });

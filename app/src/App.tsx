@@ -13,7 +13,7 @@ import {
   yearSymbol,
 } from './messages/presentation';
 import { words } from './messages/workspace';
-import { locales, type Locale } from './data/repository';
+import { locales, type Density, type Locale } from './data/repository';
 import { defaultHeritageStyle, effectiveLayout, layouts, resolveView } from './layouts';
 import { HeritageFrame } from './Heritage';
 import { LayoutSwitcher } from './LayoutSwitcher';
@@ -71,7 +71,7 @@ export function App() {
   const data = useCalendar(),
     pwa = usePwa(data.flushPreferences);
   const { preferences, pack, holidays, setPreferences } = data;
-  const { locale, selectedDate, region, weekStart, dark = false, heritageStyle = defaultHeritageStyle } = preferences;
+  const { locale, selectedDate, region, weekStart, dark = false, heritageStyle = defaultHeritageStyle, density = 'comfortable' } = preferences;
   const layout = effectiveLayout(preferences.layout);
   const t = catalogs[locale],
     w = words(locale),
@@ -339,6 +339,7 @@ export function App() {
       <div
         inert={pwa.status === 'updating'}
         data-layout={layout}
+        data-density={density}
         className={'workspace' + (rail ? ' compact' : '') + (hidden ? ' wide' : '')}
       >
         <a className="skip-link" href="#calendar-main">
@@ -529,7 +530,8 @@ export function App() {
                   layers,
                   regions: scope,
                   today,
-                  hijri: layout === 'heritage' && heritageStyle === 'kalendar-kuda',
+                  hijri: layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda'),
+                  saka: layout === 'cultural',
                   view,
                   anchor,
                   title,
@@ -695,6 +697,16 @@ export function App() {
                   >
                     <option value="1">{t.monday}</option>
                     <option value="0">{t.sunday}</option>
+                  </select>
+                </label>
+                <label>
+                  {w.density}
+                  <select
+                    value={density}
+                    onChange={(e) => setPreferences((p) => ({ ...p, density: e.target.value as Density }))}
+                  >
+                    <option value="comfortable">{w.densityComfortable}</option>
+                    <option value="dense">{w.densityDense}</option>
                   </select>
                 </label>
                 <label>
