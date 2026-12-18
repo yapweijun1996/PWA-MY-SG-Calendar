@@ -21,7 +21,7 @@ Applies when interpreting scope or reporting implementation status.
 - The repository contains a working React/TypeScript application in `app/`
   (Vite/Workbox PWA, IndexedDB, seven layouts), data builders in `scripts/`, a
   Rust/WASM astronomy engine in `crates/` used for solar terms and moon phases,
-  automated tests, and a GitHub Pages workflow. Run `docs/DEVELOPMENT.md`
+  automated tests, and a manual-only GitHub Pages workflow. Run `docs/DEVELOPMENT.md`
   commands to confirm status; never invent commands or completion.
 - PostgreSQL-backed services remain optional future work, not bootstrap
   dependencies.
@@ -79,3 +79,9 @@ Applies before claiming the affected deliverable is complete. Uses
 
 No nested AGENTS.md files are justified by the current documentation-only tree.
 Add one only after a real directory-specific mandatory boundary exists.
+
+## No GitHub Actions
+
+GitHub Actions is not used (owner decision, 2026-12-18, billing issues). Never push in a way that
+starts a run, dispatch the workflow, re-enable its triggers or wait on CI. Verify locally with
+`npm run verify`; state that hosted CI was not run. See `docs/DEPLOYMENT.md`.

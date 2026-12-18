@@ -1,10 +1,9 @@
 name: Deploy calendar and documentation to Pages
 
+# Manual only (2026-12-18): GitHub Actions is not used because of billing issues, so pushes and pull
+# requests must not start runs. Verify locally with `npm run verify`. Restore the push and pull_request
+# triggers here only when the owner says Actions can be used again.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

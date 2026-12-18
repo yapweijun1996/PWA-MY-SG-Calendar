@@ -33,13 +33,19 @@ are copied to the published directory.
 
 ## Workflow
 
-The build job also runs `npm run test:browser` and `npm run test:pwa`; a failure blocks deployment. These steps were added on 2026-12-18 and have not yet been observed running on GitHub-hosted runners.
+**GitHub Actions is not in use** (owner decision, 2026-12-18, billing issues). `.github/workflows/pages.yml`
+only has a manual `workflow_dispatch` trigger, so pushes and pull requests start no run and nothing is
+deployed automatically. Verification is local: `npm run verify` runs the documentation checks, `check:app`,
+the browser suites in installed Chrome and the PWA tests. Do not dispatch the workflow or re-enable its
+push and pull_request triggers unless the owner says Actions can be used again.
 
-`.github/workflows/pages.yml` runs a clean install, build and checks on main pushes
-and pull requests. Pull requests validate only; main pushes and explicit dispatches
-may deploy. The deploy job depends on the successful build and uses the
+The live preview therefore stays at the last build deployed before this decision (commit `2e2e830`,
+run 50235787004). Later commits are not published. When Actions is available again, the workflow
+below applies: it runs a clean install, build and checks, then `test:browser` and `test:pwa`; main pushes
+and explicit dispatches may deploy. The deploy job depends on the successful build and uses the
 `github-pages` environment with `pages: write` and `id-token: write`; the default
-workflow permission is `contents: read`.
+workflow permission is `contents: read`. Its browser and PWA steps passed on GitHub-hosted runners in
+4 of 5 runs of one commit; the failure was an unexplained 5 s timeout in the update check.
 
 The workflow follows [GitHub's custom Pages workflow contract](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 Do not enable a second branch-based publishing workflow for the same site.

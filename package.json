@@ -22,6 +22,7 @@
     "test:app": "vitest run --config vite.app.config.ts",
     "format": "prettier --write app scripts vite.app.config.ts playwright.config.ts eslint.config.mjs",
     "format:check": "prettier --check app scripts vite.app.config.ts playwright.config.ts eslint.config.mjs",
+    "verify": "npm run check && npm run check:app && npm run test:browser && npm run test:pwa",
     "check:app": "npm run typecheck:app && npm run lint:app && npm run format:check && npm run test:app",
     "build:app": "npm run typecheck:app && vite build --config vite.app.config.ts && node scripts/check-built-packs.mjs",
     "preview:app": "vite preview --config vite.app.config.ts",

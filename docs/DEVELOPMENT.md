@@ -16,14 +16,15 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run lint:app` | ESLint checks of app source and Vite configuration |
 | `npm run test:app` | Domain, pack, IndexedDB integration and entry tests |
 | `npm run format` / `npm run format:check` | Prettier (single quotes, width 110; `.prettierrc.json`) over `app`, `scripts` and the configs |
+| `npm run verify` | Everything a release needs, locally: site check, `check:app`, `test:browser`, `test:pwa`. This replaces CI, which is not in use |
 | `npm run check:app` | Typecheck, lint, format check and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
 | `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). The Pages workflow runs it; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
-| `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome (also run by the Pages workflow) |
-| `npm run test:pwa` | Offline, update and persistence scenarios (also run by the Pages workflow) |
+| `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
+| `npm run test:pwa` | Offline, update and persistence scenarios |
 | `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, planning, subpath updates, failure and multi-tab behavior |
 | `npm run data:build` | Reproduce Chinese and combined MY/SG holiday packs from pinned bytes and curated facts; no network |
 | `npm run icons:build` | Render the original SVG to PNG icons using local Chrome |

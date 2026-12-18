@@ -3,7 +3,7 @@
 Status: local domain/storage/browser/PWA checks pass; full release acceptance is partial.
 Updated: 2026-12-18.
 
-Current local status (2026-12-18, Node 23.10, Chrome): `npm run check:app` 123 unit tests, `npm run test:browser` 66 cases (development and production preview), `npm run test:pwa` 8 scenarios, all PASS. The sections below are dated baselines and keep their original counts. NOT RUN: GitHub-hosted CI for the browser and PWA steps, physical devices, screen readers, independent ms/ta review.
+Hosted CI is not used any more (billing, 2026-12-18); `npm run verify` is the local gate. Current local status (2026-12-18, Node 23.10, Chrome): `npm run check:app` 123 unit tests, `npm run test:browser` 66 cases (development and production preview), `npm run test:pwa` 8 scenarios, all PASS. The sections below are dated baselines and keep their original counts. NOT RUN: any further GitHub-hosted CI, physical devices, screen readers, independent ms/ta review.
 
 ## Calendar-first refinement (local, 2026-12-17)
 
@@ -141,7 +141,7 @@ keep T07, T12-T17 and T19-T21 partial or blocked as specified in task.md. T18 is
 complete for the revised owner-selected methods. Remaining gates are not converted
 to passes by desktop emulation, a successful build or an exception.
 
-## Notes for writing browser tests (learned on CI, 2026-12-18)
+## Notes for writing browser tests (learned on GitHub-hosted runners, 2026-12-18)
 
 - **Scripted touch swipes need a pause.** A CDP swipe that ends at speed makes Chrome start a fling; the next
   touch only stops it, so pointer and touch events fire but no `click` does. Reproduced in Linux Chrome (not
@@ -152,7 +152,7 @@ to passes by desktop emulation, a successful build or an exception.
 - **Reproduce runner-only failures in a Linux container** (`mcr.microsoft.com/playwright:v<version>-noble`)
   before adding waits or retries. It runs Chromium, not the installed Chrome the CI uses, so it can miss
   differences between them.
-- **`test:pwa` once failed on CI** at "A new app version is available." (5 s timeout) and passed on the next
+- **`test:pwa` once failed on a hosted runner** at "A new app version is available." (5 s timeout) and passed on the next
   run of the same code. The cause is unknown. The script now prints the service worker state when it fails;
   read that line before changing the timeout.
 
