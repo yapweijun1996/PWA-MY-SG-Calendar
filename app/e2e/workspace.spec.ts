@@ -106,6 +106,7 @@ test.describe('touch', () => {
       await expect(page.locator('.date-head h2')).toContainText('17');
     }
     await page.locator('[data-date="2026-02-18"]').tap();
+    await expect(page.locator('.date-head h2')).toContainText('18');
     await page.locator('.expand').tap();
     await expect(page.locator('dialog [data-solar-term="330"]')).toHaveAttribute('data-uncertain', 'true');
     await page.getByRole('button', { name: 'Close' }).tap();
