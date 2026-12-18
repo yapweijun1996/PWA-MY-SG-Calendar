@@ -6,9 +6,18 @@ export function distance(from: string, to: string) {
 }
 
 // Keep applicability, de-duplication and dispute handling in the authoritative query.
+const schedules = new WeakMap<HolidayPack, Map<string, ReturnType<typeof holidayQuery>['records']>>();
 export function schedule(pack: HolidayPack | null, region: string) {
-  const dates = new Set(pack?.records.map((r) => r.date));
-  return [...dates].sort().flatMap((date) => holidayQuery(date, region, pack).records);
+  if (!pack) return [];
+  let byRegion = schedules.get(pack);
+  if (!byRegion) schedules.set(pack, (byRegion = new Map()));
+  let rows = byRegion.get(region);
+  if (!rows) {
+    const dates = new Set(pack.records.map((r) => r.date));
+    rows = [...dates].sort().flatMap((date) => holidayQuery(date, region, pack).records);
+    byRegion.set(region, rows);
+  }
+  return rows;
 }
 
 export function breaks(holidays: Set<string>, weekendStart: number, today: string) {

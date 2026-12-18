@@ -60,11 +60,23 @@ export function validateHolidayPack(value:unknown):HolidayPack {
   return pack;
 }
 
+// Built once per pack object: the grid asks for every visible day in every region on each render.
+const indexes=new WeakMap<HolidayPack,{byDate:Map<string,CalendarEvent[]>;coverage:Map<string,Coverage['status']>}>();
+function indexOf(pack:HolidayPack) {
+  let index=indexes.get(pack);
+  if(!index){
+    index={byDate:new Map(),coverage:new Map(pack.coverage.map(c=>[`${c.region}:${c.year}:${c.category}`,c.status]))};
+    for(const record of pack.records){const rows=index.byDate.get(record.date);if(rows)rows.push(record);else index.byDate.set(record.date,[record]);}
+    indexes.set(pack,index);
+  }
+  return index;
+}
 export function holidayQuery(date:string,region:string,pack:HolidayPack|null,category:Coverage['category']='public-holiday') {
   const year=civilParts(date)?.year;
   if(!year||!isRegion(region)||!pack)return {coverage:'unknown' as const,records:[] as CalendarEvent[]};
-  const coverage=pack.coverage.find(c=>c.region===region&&c.year===year&&c.category===category)?.status??'unknown';
-  const matches=pack.records.filter(r=>r.date===date&&r.country===region.slice(0,2)&&(!r.subdivisionIds.length||r.subdivisionIds.includes(region))&&r.status!=='withdrawn'
+  const index=indexOf(pack);
+  const coverage=index.coverage.get(`${region}:${year}:${category}`)??'unknown';
+  const matches=(index.byDate.get(date)??[]).filter(r=>r.country===region.slice(0,2)&&(!r.subdivisionIds.length||r.subdivisionIds.includes(region))&&r.status!=='withdrawn'
     &&(category==='cultural-observance'?r.kind==='cultural-observance':r.kind!=='cultural-observance'));
   const merged=new Map<string,CalendarEvent>();
   for(const record of matches){

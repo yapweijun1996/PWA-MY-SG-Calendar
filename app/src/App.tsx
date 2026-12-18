@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { addDays, addMonths, civilInstant, civilParts, regionalToday } from './domain/civil-date';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { addDays, addMonths, civilInstant, regionalToday } from './domain/civil-date';
 import { chineseLookup } from './domain/chinese-calendar';
 import { holidayQuery } from './domain/holidays';
 import { regions } from './domain/regions';
@@ -13,7 +13,7 @@ import {
   yearSymbol,
 } from './messages/presentation';
 import { words } from './messages/workspace';
-import { locales, type Density, type Locale } from './data/repository';
+import { locales, type Locale } from './data/repository';
 import { allLayers, defaultHeritageStyle, effectiveLayout, layerIds, layouts, resolveView } from './layouts';
 import { HeritageFrame } from './Heritage';
 import { LayoutSwitcher } from './LayoutSwitcher';
@@ -23,9 +23,13 @@ import { useAstro } from './wasm/use-astro';
 import { eventName } from './messages/events';
 import { CalendarSources, RegionalDetails, RegionalSources, OtherCalendars } from './RegionalDetails';
 import { AstronomyDetails } from './AstronomyDetails';
-import { CalendarGrid, bounded, skyMarkers, weekOf, type View, type Layers } from './CalendarGrid';
+import { CalendarGrid, bounded, weekOf, type View, type Layers } from './CalendarGrid';
 import { Planner, Upcoming } from './Planner';
 import { Icon, Logo } from './Icons';
+import { Modal } from './Modal';
+import { ChineseSource } from './ChineseSource';
+import { SkyPanel } from './SkyPanel';
+import { SettingsPanel } from './SettingsPanel';
 
 const narrowDesktop = window.matchMedia?.('(min-width:961px) and (max-width:1359px)');
 // Used until the user picks a theme; the stored choice then wins.
@@ -36,39 +40,6 @@ function watchLayout(change: () => void) {
 }
 
 type Panel = 'settings' | 'holidays' | 'planner' | 'sky' | 'details' | 'layers' | 'layout';
-function Modal({
-  title,
-  close,
-  label,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  label: string;
-  children: ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = ref.current!,
-      opener = document.activeElement;
-    dialog.showModal();
-    return () => {
-      dialog.close();
-      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
-    };
-  }, []);
-  return (
-    <dialog ref={ref} aria-labelledby="dialog-heading" onCancel={close}>
-      <div className="dialog-heading">
-        <h2 id="dialog-heading">{title}</h2>
-        <button aria-label={label} title={label} className="plain" onClick={close}>
-          <Icon name="close" />
-        </button>
-      </div>
-      <div className="dialog-body">{children}</div>
-    </dialog>
-  );
-}
 export function App() {
   const data = useCalendar(),
     pwa = usePwa(data.flushPreferences);
@@ -89,7 +60,8 @@ export function App() {
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
-  const [now, setNow] = useState(() => Date.now());
+  // Holds the civil date, not a timestamp, so the minute tick re-renders only when the day changes.
+  const [today, setToday] = useState(() => regionalToday());
   const setView = (next: View) => setPreferences((p) => ({ ...p, view: next }));
   const view = resolveView(layout, requestedView);
   const [browsing, browse] = useState<string | null>(null);
@@ -104,13 +76,13 @@ export function App() {
   const [state, setState] = useState('MY-01');
   const compare = compareChoice || layout === 'comparison';
   const setLayers = (next: Layers) => setPreferences((p) => ({ ...p, layers: next }));
-  const [dateError, setDateError] = useState(false);
-  const today = regionalToday(() => new Date(now));
   const anchor = browsing ?? selectedDate;
   const month = anchor.slice(0, 7);
   const sky = useAstro(month, weekStart, selectedDate);
   const lunar = chineseLookup(selectedDate, pack);
-  const stale = [pack, holidays].some((p) => p && now - civilInstant(p.verifiedAt).getTime() > 90 * 86400000);
+  const stale = [pack, holidays].some(
+    (p) => p && civilInstant(today).getTime() - civilInstant(p.verifiedAt).getTime() > 90 * 86400000,
+  );
   const scope = compare ? ['SG', region === 'SG' ? state : region] : [region];
   const week = weekOf(anchor, weekStart);
   const monthTitle = format(anchor, { month: 'long', year: 'numeric' });
@@ -123,7 +95,7 @@ export function App() {
           ' – ' +
           format(addDays(week, 6), { day: 'numeric', month: 'short', year: 'numeric' });
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60000);
+    const timer = window.setInterval(() => setToday(regionalToday()), 60000);
     return () => window.clearInterval(timer);
   }, []);
   useEffect(() => {
@@ -311,34 +283,7 @@ export function App() {
       <AstronomyDetails date={selectedDate} locale={locale} astro={sky} />
       <details className="sources">
         <summary>{t.source}</summary>
-        <section>
-          <h3>{t.sourceName}</h3>
-          <p>{pack ? `${pack.start} – ${pack.end}` : t.range}</p>
-          {pack && (
-            <>
-              <p className="version">
-                {t.version}: {pack.version}
-              </p>
-              <details>
-                <summary>
-                  {t.verified}: {pack.verifiedAt}
-                </summary>
-                <p>{t.notHoliday}</p>
-                {pack.sources.map((source) => (
-                  <p key={source.url}>
-                    <a href={source.url} target="_blank" rel="noreferrer">
-                      {source.year} · {t.chinese} (CSV)
-                    </a>
-                  </p>
-                ))}
-                <p lang="en">{pack.sources[0]?.attribution}</p>
-                <a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noreferrer">
-                  {t.sourceTerms}
-                </a>
-              </details>
-            </>
-          )}
-        </section>
+        <ChineseSource pack={pack} locale={locale} />
         {scope.map((id) => (
           <RegionalSources key={id} date={selectedDate} region={id} locale={locale} pack={holidays} />
         ))}
@@ -699,83 +644,18 @@ export function App() {
                 <Planner {...plannerProps} planning={panel === 'planner'} />
               </>
             )}
-            {panel === 'sky' && (
-              <>
-                <h3>{monthTitle}</h3>
-                <p>{t.astronomyNote}</p>
-                {sky.status !== 'ready' ? (
-                  <p>{sky.status === 'loading' ? t.astroLoading : t.astroUnavailable}</p>
-                ) : (
-                  Array.from(sky.days.keys())
-                    .filter((d) => d.startsWith(month))
-                    .map((d) => {
-                      const labels = skyMarkers(sky, d, locale).map((item) => item.label);
-                      return (
-                        labels.length > 0 && (
-                          <button key={d} className="plan" onClick={() => pick(d)}>
-                            <strong>{format(d, { weekday: 'short', day: 'numeric', month: 'short' })}</strong>
-                            {labels.join(' · ')}
-                          </button>
-                        )
-                      );
-                    })
-                )}
-                <p>±1 · {t.astroUncertain}</p>
-              </>
-            )}
+            {panel === 'sky' && <SkyPanel {...{ sky, month, monthTitle, locale, pick }} />}
             {panel === 'settings' && (
-              <>
-                <label>
-                  {t.weekStart}
-                  <select
-                    value={weekStart}
-                    onChange={(e) =>
-                      setPreferences((p) => ({ ...p, weekStart: Number(e.target.value) as 0 | 1 }))
-                    }
-                  >
-                    <option value="1">{t.monday}</option>
-                    <option value="0">{t.sunday}</option>
-                  </select>
-                </label>
-                <label>
-                  {w.density}
-                  <select
-                    value={density}
-                    onChange={(e) => setPreferences((p) => ({ ...p, density: e.target.value as Density }))}
-                  >
-                    <option value="comfortable">{w.densityComfortable}</option>
-                    <option value="dense">{w.densityDense}</option>
-                  </select>
-                </label>
-                <label>
-                  {t.jump}
-                  <input
-                    type="date"
-                    min="1900-01-01"
-                    max="2100-12-31"
-                    value={selectedDate}
-                    onChange={(e) => {
-                      const date = e.target.value;
-                      const valid = Boolean(civilParts(date)) && bounded(date);
-                      setDateError(!valid);
-                      if (valid) {
-                        select(date);
-                        setView('month');
-                      }
-                    }}
-                    aria-invalid={dateError}
-                  />
-                </label>
-                {dateError && <p role="alert">{t.dateInvalid}</p>}
+              <SettingsPanel
+                {...{ preferences, setPreferences }}
+                jump={(date) => {
+                  select(date);
+                  setView('month');
+                }}
+              >
                 {filters}
                 {comparison}
-                <h3>{t.about}</h3>
-                <p>{t.license}</p>
-                <p>{t.translation}</p>
-                <p>{t.install}</p>
-                <p>{t.help}</p>
-                <p>{t.allData}</p>
-              </>
+              </SettingsPanel>
             )}
           </Modal>
         )}

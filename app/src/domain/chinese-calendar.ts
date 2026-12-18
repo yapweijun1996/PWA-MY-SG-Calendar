@@ -65,6 +65,9 @@ export function chineseLookup(date: string, pack: ChinesePack | null): CalendarR
   if (!civilParts(date)) return { status: 'unavailable', reason: 'invalid-date' };
   if (!pack) return { status: 'unavailable', reason: 'not-downloaded' };
   if (date < pack.start || date > pack.end) return { status: 'unavailable', reason: 'outside-range' };
-  const record = pack.records.find(row=>row.date === date);
+  // Validated packs hold one record per day from `start`, so the day offset is the index.
+  const offset = (civilInstant(date).getTime() - civilInstant(pack.start).getTime()) / 86400000;
+  const indexed = pack.records[offset];
+  const record = indexed?.date === date ? indexed : pack.records.find(row=>row.date === date);
   return record ? { status: 'available', method: pack.method, version: pack.version, record } : { status: 'unavailable', reason: 'not-downloaded' };
 }
