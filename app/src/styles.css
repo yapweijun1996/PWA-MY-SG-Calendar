@@ -1706,3 +1706,16 @@ dialog::backdrop {
   color: var(--subtle);
   font-weight: 600;
 }
+
+/* On phones Compact and Dense shrink the rows and drop the per-cell lunar label (still in the accessible label and day details). */
+@media (max-width: 640px) {
+  :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) :is(td, tbody:has(tr:nth-child(6)) td) {
+    height: 46px;
+  }
+  :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .lunar-day {
+    display: none;
+  }
+  :is(.workspace[data-layout='compact'], .workspace[data-density='dense']) .day {
+    justify-content: center;
+  }
+}

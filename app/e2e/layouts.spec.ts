@@ -165,3 +165,15 @@ test('Cultural shows lunar, Hijri and Saka labels and Dense density persists', a
   await page.reload();
   await expect(page.locator('.workspace')).toHaveAttribute('data-density', 'dense');
 });
+
+test('Compact on a phone has shorter rows than Classic and still meets the 44 px target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  const rowHeight = () => page.locator('button.day').first().evaluate((el) => el.getBoundingClientRect().height);
+  const classic = await rowHeight();
+  await choose(page, /Compact/);
+  const compact = await rowHeight();
+  expect(compact).toBeLessThan(classic);
+  expect(compact).toBeGreaterThanOrEqual(44);
+  await expect(page.locator('.lunar-day').first()).toBeHidden();
+});

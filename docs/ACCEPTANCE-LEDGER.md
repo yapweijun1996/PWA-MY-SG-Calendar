@@ -12,7 +12,7 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Registry | Layout/view compatibility with deterministic fallback | PASS | `resolveView` tests; e2e week/year fallbacks |
 | Registry | Unsupported combinations never shown as working | PASS | Heritage and Cultural hide Week; Comparison hides Year; Planner is Month only (e2e) |
 | Layouts | L01 Classic, L02 Focus | PASS | e2e `workspace`, `layouts` |
-| Layouts | L03 Compact | PARTIAL | Icon rail and dot markers on desktop. On phones it looks the same as Classic. |
+| Layouts | L03 Compact | PASS | Desktop: icon rail and dot markers. Phone: 46 px rows, lunar label hidden (still in accessible label); e2e checks rows are shorter than Classic and at least 44 px. |
 | Layouts | L04 Comparison | PARTIAL | SG plus one second region, Month and Week. Not a separate two-grid view. |
 | Layouts | L05 Planner | PARTIAL | Planner pane inline under the grid; reuses the existing planner. No new planning features. |
 | Layouts | L06 Cultural | PARTIAL | Lunar, Hijri estimate and Saka in cells. No festival-detail redesign. |
@@ -29,7 +29,8 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Accessibility | axe WCAG 2.1 AA, no violations | PASS | All seven layouts, 390 and 1440 px; Heritage in both themes (`layouts.spec.ts`) |
 | Accessibility | Screen reader and keyboard pass on real devices | NOT VERIFIED | Only automated checks run |
 | Responsive | No horizontal overflow | PASS | 390 and 1440 px for all layouts, plus existing 320-1920 px test for Classic |
-| Responsive | Full 320-1920 matrix for every new layout | NOT VERIFIED | Only 390 and 1440 px |
+| Responsive | Full 320-1920 matrix for every layout | PASS | `design/heritage/matrix.mjs`: 7 layouts x 9 widths (320, 375, 390, 430, 768, 1024, 1280, 1440, 1920), no overflow, all day targets at least 44 px, no console errors |
 | PWA | Offline and update behaviour unchanged | PASS | `npm run test:pwa`, 8 checks |
-| Performance | Layout switch cost, bundle size | NOT VERIFIED | Not measured |
+| Performance | Bundle size | PASS | Production build vs commit 0aea8d3 (before the layout work): JS 98.98 to 101.11 kB gzip (+2.1), CSS 5.66 to 6.96 kB gzip (+1.3) |
+| Performance | Layout switch cost | PARTIAL | About 330-380 ms per switch measured with Playwright, which includes its own waits and the dialog close; an upper bound, not a profiler trace |
 | Compliance | No proprietary branding; no gambling features | PASS | No brand names, logos or draw/number content added |
