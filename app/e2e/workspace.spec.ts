@@ -105,14 +105,15 @@ test.describe('touch', () => {
       await expect(page.locator('h1')).toHaveText(`${month} 2026`);
       await expect(page.locator('.date-head h2')).toContainText('17');
     }
-    // The cell is already on screen at the top of the page. Locator.tap() would scroll it by a layout-dependent
-    // amount first (on the CI runner it aligned the row to the viewport top and the touch missed), so tap its
-    // current position directly.
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-    const cell = await page.locator('[data-date="2026-02-18"]').boundingBox();
-    await page.touchscreen.tap(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2);
-    await expect(page.locator('.date-head h2')).toContainText('18');
+    // On the CI runner the first touch after the scripted swipe is consumed by Chrome's gesture state (the trace
+    // shows a tap at the right point that selects nothing), so retry the tap until the day is selected. The cell
+    // is already on screen, so tap its current position instead of letting Playwright scroll first.
+    await expect(async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const cell = await page.locator('[data-date="2026-02-18"]').boundingBox();
+      await page.touchscreen.tap(cell!.x + cell!.width / 2, cell!.y + cell!.height / 2);
+      await expect(page.locator('.date-head h2')).toContainText('18', { timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
     await page.locator('.expand').tap();
     await expect(page.locator('dialog [data-solar-term="330"]')).toHaveAttribute('data-uncertain', 'true');
     await page.getByRole('button', { name: 'Close' }).tap();
