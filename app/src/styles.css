@@ -1747,3 +1747,10 @@ dialog::backdrop {
 .compare-cols .civil-day {
   white-space: nowrap;
 }
+
+.fatal {
+  max-width: 480px;
+  margin: 15vh auto;
+  padding: 24px;
+  text-align: center;
+}

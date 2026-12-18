@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
@@ -15,6 +15,13 @@ export default defineConfig({
   base: './',
   define: { __APP_BUILD__: JSON.stringify(buildId) },
   plugins: [react(), {
+    // The engine is git-ignored and needs Rust to build; say so instead of failing silently in the UI.
+    name: 'calendar-wasm-hint',
+    configureServer() {
+      if (!existsSync(new URL('./app/public/wasm/calendar_wasm.wasm', import.meta.url)))
+        console.warn('\n[calendar] Astronomy engine not built: solar terms and moon phases will show as unavailable.\n[calendar] Run `npm run wasm:build` (needs Rust with the wasm32-unknown-unknown target).\n');
+    },
+  }, {
     name: 'calendar-launch-color',
     transformIndexHtml: html => html.replace('__LAUNCH_COLOR__', launchColor),
   }, VitePWA({
