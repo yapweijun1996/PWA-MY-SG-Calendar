@@ -145,7 +145,29 @@ try {
   await expect(other.getByText('Saved on this device', { exact: true })).toBeVisible();
   directory = join(temporary, 'N1');
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
-  await expect(page.getByText('A new app version is available.', { exact: true })).toBeVisible();
+  try {
+    await expect(page.getByText('A new app version is available.', { exact: true })).toBeVisible();
+  } catch (error) {
+    // Runner-only failure so far: report what the page and the registration looked like.
+    console.error(
+      'DIAGNOSTIC update check:',
+      JSON.stringify(
+        await page.evaluate(async () => {
+          const reg = await navigator.serviceWorker.getRegistration();
+          return {
+            installing: reg?.installing?.state ?? null,
+            waiting: reg?.waiting?.state ?? null,
+            active: reg?.active?.state ?? null,
+            status: [...document.querySelectorAll('[role="status"], [role="alert"]')].map(
+              (el) => el.textContent,
+            ),
+            build: document.querySelector('[data-build]')?.getAttribute('data-build'),
+          };
+        }),
+      ),
+    );
+    throw error;
+  }
   await page.getByRole('button', { name: 'Later', exact: true }).click();
   assert.equal(await page.locator('[data-build]').getAttribute('data-build'), builds[0]);
   assert.equal(
