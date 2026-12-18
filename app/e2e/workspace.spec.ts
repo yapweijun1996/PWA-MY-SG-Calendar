@@ -105,6 +105,10 @@ test.describe('touch', () => {
       await expect(page.locator('h1')).toHaveText(`${month} 2026`);
       await expect(page.locator('.date-head h2')).toContainText('17');
     }
+    // On the runner the page was still scrolling after the swipe (the trace shows an unstable target and a tap
+    // that only stopped the scroll). Stop it, then tap a cell that is on screen.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.locator('[data-date="2026-02-18"]').tap();
     await expect(page.locator('.date-head h2')).toContainText('18');
     await page.locator('.expand').tap();
