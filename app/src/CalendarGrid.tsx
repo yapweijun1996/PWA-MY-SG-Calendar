@@ -268,12 +268,14 @@ export function CalendarGrid({
                           {layers.lunar && <span className="lunar-day">{lunar}</span>}
                           {islamic?.status === 'available' && (
                             <span className="hijri-day" aria-hidden="true" title={t.hijriEstimate}>
-                              H{islamic.month}·{islamic.day}
+                              {w.hijriPrefix}
+                              {islamic.month}·{islamic.day}
                             </span>
                           )}
                           {indian?.status === 'available' && (
                             <span className="saka-day" aria-hidden="true" title={t.sakaNote}>
-                              S{indian.month}·{indian.day}
+                              {w.sakaPrefix}
+                              {indian.month}·{indian.day}
                             </span>
                           )}
                         </span>

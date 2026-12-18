@@ -177,3 +177,15 @@ test('Compact on a phone has shorter rows than Classic and still meets the 44 px
   expect(compact).toBeGreaterThanOrEqual(44);
   await expect(page.locator('.lunar-day').first()).toBeHidden();
 });
+
+test('Cultural cell prefixes follow the language', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  await choose(page, /文化|Cultural/);
+  const prefixes = { en: ['H', 'S'], 'zh-Hans': ['回', '萨'], ms: ['H', 'S'], ta: ['ஹி', 'ச'] };
+  for (const [locale, [hijri, saka]] of Object.entries(prefixes)) {
+    await page.locator('.language-label select').selectOption(locale);
+    await expect(page.locator('.hijri-day').first()).toHaveText(new RegExp(`^${hijri}\\d+·\\d+$`));
+    await expect(page.locator('.saka-day').first()).toHaveText(new RegExp(`^${saka}\\d+·\\d+$`));
+  }
+});

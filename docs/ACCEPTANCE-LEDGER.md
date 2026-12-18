@@ -25,7 +25,7 @@ screenshots: `node design/heritage/capture.mjs`, `node design/heritage/layouts-c
 | Preferences | Theme as a per-layout option | NOT IMPLEMENTED | Global light/dark only |
 | Data | Calendar algorithms unchanged, no fabricated data | PASS | Domain code untouched; Hijri stays labelled as an estimate; existing domain tests pass |
 | Data | Official holidays, observances and estimates stay distinct | PASS | Existing e2e "calculated Hijri never creates or moves an official holiday" passes |
-| i18n | en / zh-Hans / ms labels | PARTIAL | Present, but ms and ta strings have no independent review (app-wide caveat). Cell prefixes H / S / M are not localized. |
+| i18n | en / zh-Hans / ms labels | PARTIAL | Cell prefixes for Hijri and Saka follow the language (e2e, four locales). ms and ta strings have no independent review; the list to review is `docs/TRANSLATION-REVIEW.md`. |
 | Accessibility | axe WCAG 2.1 AA, no violations | PASS | All seven layouts, 390 and 1440 px; Heritage in both themes (`layouts.spec.ts`) |
 | Accessibility | Screen reader and keyboard pass on real devices | NOT VERIFIED | Only automated checks run |
 | Responsive | No horizontal overflow | PASS | 390 and 1440 px for all layouts, plus existing 320-1920 px test for Classic |

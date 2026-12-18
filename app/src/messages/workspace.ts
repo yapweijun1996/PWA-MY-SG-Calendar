@@ -53,6 +53,8 @@ const labels = {
   next: ['Next', '下一个', 'Seterusnya', 'அடுத்த'],
   malaysia: ['Malaysia', '马来西亚', 'Malaysia', 'மலேசியா'],
   singapore: ['Singapore', '新加坡', 'Singapura', 'சிங்கப்பூர்'],
+  hijriPrefix: ['H', '回', 'H', 'ஹி'],
+  sakaPrefix: ['S', '萨', 'S', 'ச'],
   density: ['Density', '密度', 'Kepadatan', 'அடர்த்தி'],
   densityComfortable: ['Comfortable', '舒适', 'Selesa', 'வசதியான'],
   densityDense: ['Dense', '紧凑', 'Padat', 'அடர்'],
