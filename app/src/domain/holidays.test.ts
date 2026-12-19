@@ -106,3 +106,29 @@ test('invalid identity, provenance, applicability and observed links are rejecte
     expect(() => validateHolidayPack(next)).toThrow();
   }
 });
+
+test('observed scope may narrow a national original but never widen a scoped original', () => {
+  const narrowed = structuredClone(raw);
+  narrowed.records.find((r: CalendarEvent) => r.id === 'my-thaipusam-2026-02-01')!.subdivisionIds = [];
+  expect(() => validateHolidayPack(narrowed)).not.toThrow();
+
+  const widened = structuredClone(raw);
+  widened.records.find((r: CalendarEvent) => r.id === 'my-thaipusam-2026-02-02-penang')!.subdivisionIds = [];
+  expect(() => validateHolidayPack(widened)).toThrow('Invalid observed linkage');
+});
+
+test('coverage sources must match the coverage country and year', () => {
+  const wrongCountry = structuredClone(raw);
+  wrongCountry.coverage.find(
+    (c: { region: string; year: number; category: string }) =>
+      c.region === 'SG' && c.year === 2026 && c.category === 'public-holiday',
+  )!.sourceRefs = ['my-bkpp-2026'];
+  expect(() => validateHolidayPack(wrongCountry)).toThrow('Coverage source does not cover region or year');
+
+  const wrongYear = structuredClone(raw);
+  wrongYear.coverage.find(
+    (c: { region: string; year: number; category: string }) =>
+      c.region === 'MY-01' && c.year === 2026 && c.category === 'public-holiday',
+  )!.sourceRefs = ['my-bkpp-2027'];
+  expect(() => validateHolidayPack(wrongYear)).toThrow('Coverage source does not cover region or year');
+});

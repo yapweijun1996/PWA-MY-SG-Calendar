@@ -1,4 +1,4 @@
-//! EXPERIMENTAL solar terms and moon phases (proposed requirement R07). Not used by the app.
+//! Solar terms and moon phases (requirement R07), served to the app through WASM and the worker.
 //!
 //! Dates are civil dates in Beijing time (UTC+8), the same zone as Malaysia and Singapore.
 //! Results whose instant moves to another day under a small time error are flagged

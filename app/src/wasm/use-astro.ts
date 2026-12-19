@@ -5,6 +5,21 @@ import { monthDays } from '../domain/civil-date';
 
 export type Sky = { status: 'loading' | 'ready' | 'unavailable'; days: Map<string, AstroDay | null> };
 const loading: Sky = { status: 'loading', days: new Map() };
+const RETRY_DELAY_MS = 500;
+const INIT_RETRIES = 1;
+const transient: Record<string, true> = { 'fetch-failed': true, 'worker-failed': true, timeout: true };
+
+async function connect(): Promise<CalendarAdapter | null> {
+  const wasmUrl = new URL('wasm/calendar_wasm.wasm', document.baseURI).href;
+  for (let attempt = 0; ; attempt++) {
+    const result = await createCalendarAdapter({ wasmUrl });
+    if (result.status === 'ready') return result.adapter;
+    if (attempt >= INIT_RETRIES || !transient[result.reason]) return null;
+    const { promise, resolve } = Promise.withResolvers<void>();
+    setTimeout(resolve, RETRY_DELAY_MS);
+    await promise;
+  }
+}
 
 // One worker for the grid, almanac and selected day. Never display a previous month's result.
 export function useAstro(month: string, weekStart: 0 | 1, selected: string): Sky {
@@ -21,13 +36,14 @@ export function useAstro(month: string, weekStart: 0 | 1, selected: string): Sky
   );
   useEffect(() => {
     let current = true;
-    adapter.current ??= createCalendarAdapter({
-      wasmUrl: new URL('wasm/calendar_wasm.wasm', document.baseURI).href,
-    }).then((result) => (result.status === 'ready' ? result.adapter : null));
-    void adapter.current
+    const connection = (adapter.current ??= connect());
+    void connection
       .then(async (engine) => {
+        if (!engine) {
+          if (adapter.current === connection) adapter.current = null;
+          throw new Error('Unavailable');
+        }
         if (!current) return;
-        if (!engine) throw new Error('Unavailable');
         // The grid is 42 consecutive dates: one worker request instead of one per day. Dates outside
         // the engine's 1900-2100 range stay absent, as before.
         const inRange = (date: string) => date >= '1900-01-01' && date <= '2100-12-31';
@@ -40,6 +56,7 @@ export function useAstro(month: string, weekStart: 0 | 1, selected: string): Sky
         if (current) setResult({ key, sky: { status: 'ready', days } });
       })
       .catch(() => {
+        if (adapter.current === connection) adapter.current = null;
         if (current) setResult({ key, sky: { status: 'unavailable', days: new Map() } });
       });
     return () => {

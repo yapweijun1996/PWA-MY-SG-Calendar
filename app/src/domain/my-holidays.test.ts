@@ -159,3 +159,10 @@ test('curation rejects missing evidence, sources, scope, correction targets and 
     expect(() => normalizeMyHolidays(next)).toThrow();
   }
 });
+
+test('MY coverage rejects a region-year with no source-backed records', () => {
+  const sparse = structuredClone(curation);
+  sparse.annualRecords = sparse.annualRecords.slice(0, 1);
+  sparse.changes = [];
+  expect(() => normalizeMyHolidays(sparse)).toThrow('has no source-backed records');
+});

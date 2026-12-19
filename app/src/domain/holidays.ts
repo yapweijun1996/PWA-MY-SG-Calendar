@@ -172,11 +172,24 @@ export function validateHolidayPack(value: unknown): HolidayPack {
       original.eventId !== record.eventId ||
       original.country !== record.country ||
       original.date >= record.date ||
-      record.subdivisionIds.some(
-        (id) => original.subdivisionIds.length > 0 && !original.subdivisionIds.includes(id),
-      )
+      (original.subdivisionIds.length > 0 &&
+        (record.subdivisionIds.length === 0 ||
+          record.subdivisionIds.some((id) => !original.subdivisionIds.includes(id))))
     )
       throw new Error('Invalid observed linkage');
+  }
+  for (const coverage of pack.coverage) {
+    const country = coverage.region === 'SG' ? 'SG' : 'MY';
+    if (
+      coverage.sourceRefs.some(
+        (id) =>
+          !pack.sources.some(
+            (source) =>
+              source.id === id && source.country === country && source.years.includes(coverage.year),
+          ),
+      )
+    )
+      throw new Error('Coverage source does not cover region or year');
   }
   return pack;
 }

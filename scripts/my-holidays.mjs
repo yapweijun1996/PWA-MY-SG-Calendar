@@ -72,12 +72,8 @@ export function normalizeMyHolidays(curation) {
   if (new Set(records.map((record) => record.id)).size !== records.length)
     throw new Error('Duplicate MY record');
   const coverage = jurisdictions.flatMap((region) =>
-    [2026, 2027].map((year) => ({
-      region,
-      year,
-      category: 'public-holiday',
-      status: 'incomplete',
-      sourceRefs: [
+    [2026, 2027].map((year) => {
+      const sourceRefs = [
         ...new Set(
           records
             .filter(
@@ -87,8 +83,11 @@ export function normalizeMyHolidays(curation) {
             )
             .flatMap((record) => record.sourceRefs),
         ),
-      ],
-    })),
+      ];
+      if (sourceRefs.length === 0)
+        throw new Error(`MY coverage ${region} ${year} has no source-backed records`);
+      return { region, year, category: 'public-holiday', status: 'incomplete', sourceRefs };
+    }),
   );
   return { records, sources: curation.sources, coverage };
 }
