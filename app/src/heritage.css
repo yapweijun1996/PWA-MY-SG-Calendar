@@ -1,0 +1,619 @@
+/* Original ornament and system fonts: both paper treatments are available offline. */
+.red-tear-off .swatch {
+  background: repeating-linear-gradient(#922624 0 4px, #fff1d7 4px 9px);
+}
+.workspace[data-tear-off] {
+  --detail: 0px;
+  --folio-width: clamp(26rem, 57dvh, 36rem);
+}
+.workspace[data-tear-off] .toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  width: min(100%, var(--folio-width));
+  margin-inline: auto;
+  flex-wrap: wrap;
+}
+.workspace[data-tear-off][data-calendar-size='scroll'] {
+  --folio-width: 44rem;
+}
+.workspace[data-tear-off] .toolbar .calendar-size {
+  flex: 1 1 7rem;
+  order: initial;
+}
+.workspace[data-tear-off] .calendar-size select {
+  width: 100%;
+  max-width: 100%;
+}
+.workspace[data-tear-off] .layer-button {
+  display: inline-flex;
+}
+.tear-off {
+  --red-ink: #b11919;
+  --paper: #fffaf0;
+  --paper-edge: #bc9f80;
+  --paper-ink: #241b17;
+  --paper-rule: #705d50;
+  --day-size: clamp(6rem, min(49cqw, 26dvh), 18rem);
+  container-type: inline-size;
+  width: min(100%, var(--folio-width));
+  margin-inline: auto;
+  padding-block: 23px 26px;
+  color: var(--paper-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+[data-calendar-size='scroll'] .tear-off {
+  --day-size: min(55cqw, 25rem);
+}
+:root[data-theme='dark'] .tear-off {
+  --red-ink: #ffa99b;
+  --paper: #2a201d;
+  --paper-edge: #765846;
+  --paper-ink: #fff1db;
+  --paper-rule: #a37466;
+}
+.tear-sheet {
+  position: relative;
+  margin-inline: 5px;
+  padding: 3cqw;
+  background:
+    repeating-linear-gradient(112deg, #80562b06 0 1px, transparent 1px 4px),
+    linear-gradient(#43240c42, transparent 15px),
+    radial-gradient(ellipse, var(--paper) 52%, color-mix(in srgb, var(--paper), var(--paper-edge) 24%));
+  box-shadow:
+    inset 0 0 5px #58351940,
+    1px 2px var(--paper-edge),
+    -1px 3px var(--paper),
+    -2px 5px var(--paper-edge),
+    2px 6px var(--paper),
+    3px 8px var(--paper-edge),
+    -3px 9px var(--paper-edge),
+    0 18px 20px -6px #321d104d;
+  border-radius: 0 0 4px 7px;
+}
+.tear-sheet::before {
+  content: '';
+  position: absolute;
+  inset: 100% -3px auto;
+  height: 15px;
+  border-radius: 0 0 10px 6px;
+  background:
+    linear-gradient(95deg, #5f311952, transparent 30%, #78431e24 80%),
+    repeating-linear-gradient(179.7deg, var(--paper-edge) 0 1px, var(--paper) 1px 3px);
+  box-shadow:
+    0 3px 0 -1px var(--paper-edge),
+    0 6px 0 -2px var(--paper),
+    0 8px 0 -3px var(--paper-edge);
+}
+.tear-masthead {
+  position: relative;
+  padding: 2cqw 3cqw 3cqw;
+  border-radius: 10px 10px 3px 3px;
+  color: #ffda82;
+  background:
+    radial-gradient(circle at 50% 7%, #391109 3px, #db9e51 4px, transparent 5px),
+    linear-gradient(105deg, #8a1016, #bd1c21 45%, #930b12);
+  box-shadow:
+    inset 0 -3px 4px #490e0c80,
+    0 2px 0 var(--paper-edge);
+}
+.tear-masthead::before {
+  content: '';
+  position: absolute;
+  top: -21px;
+  left: calc(50% - 6px);
+  width: 12px;
+  height: 28px;
+  border: 3px solid #98111b;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 12%, #3b2519 3px, transparent 4px);
+}
+.tear-masthead::after {
+  content: '';
+  position: absolute;
+  inset: auto 18% 1.3cqw;
+  height: 3px;
+  background:
+    linear-gradient(#f8e1bd, #635346) left / 14% 100% no-repeat,
+    linear-gradient(#f8e1bd, #635346) right / 14% 100% no-repeat;
+}
+.tear-masthead div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5cqw;
+  border: 3px double currentColor;
+  font:
+    bold 10cqw/1.15 'Songti SC',
+    serif;
+}
+.tear-masthead svg {
+  width: 21cqw;
+}
+.tear-masthead svg:last-child {
+  transform: scaleX(-1);
+}
+.tear-folio {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+}
+.tear-date,
+.tear-date time {
+  display: contents;
+}
+.tear-period {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1.5fr;
+  border: 1px solid var(--paper-rule);
+  font:
+    bold clamp(1rem, 4.6cqw, 2rem)/1.25 Georgia,
+    serif;
+}
+.tear-period span {
+  padding: 4px 2px;
+  margin-block: auto;
+}
+.tear-period span + span {
+  border-left: 1px solid var(--paper-rule);
+}
+.tear-period span:last-child {
+  color: var(--red-ink);
+}
+.tear-number {
+  grid-area: 2 / 2;
+  /* Reserve both 44px controls and the paper margins before sizing two digits. */
+  white-space: nowrap;
+  font:
+    1000 min(var(--day-size), calc(70cqw - 77px))/1 'Arial Black',
+    system-ui,
+    sans-serif;
+  color: var(--red-ink);
+  letter-spacing: -0.065em;
+  padding-right: 0.065em;
+  transform: scaleY(1.12);
+  pointer-events: none;
+}
+.tear-folio button {
+  background: transparent;
+  border: 1px solid var(--red-ink);
+  border-radius: 50%;
+  padding: 0;
+  color: var(--red-ink);
+}
+.tear-folio button:not(:disabled):hover {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper-rule);
+}
+.tear-prev {
+  grid-area: 2 / 1;
+}
+.tear-next {
+  grid-area: 2 / 3;
+}
+.tear-lunar {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.25fr;
+  border: 3px double var(--paper-rule);
+  line-height: 1.3;
+}
+.tear-lunar > * {
+  padding: 5px;
+  align-content: center;
+  font-size: 0.9rem;
+}
+.tear-lunar p {
+  grid-column-end: -1;
+  border-left: 1px solid var(--paper-rule);
+}
+.tear-lunar h2 + p {
+  grid-column-start: 2;
+}
+.tear-lunar strong {
+  font-size: clamp(1.1rem, 4.6cqw, 2rem);
+  color: var(--red-ink);
+  border-left: 1px solid var(--paper-rule);
+}
+.tear-lunar:lang(zh) strong {
+  font:
+    bold 7cqw/1.2 'Songti SC',
+    serif;
+}
+.tong-sheng {
+  margin-top: 4px;
+  border: 3px double var(--red-ink);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.tong-cycle {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1.25fr;
+}
+.tong-cycle > * {
+  padding: 4px;
+  align-content: center;
+}
+.tong-cycle h2 {
+  background: var(--red-ink);
+  color: var(--paper);
+  font:
+    bold 1rem/1.25 Georgia,
+    serif;
+}
+.tong-cycle h2:lang(zh) {
+  font-size: 1.4rem;
+}
+.tong-cycle > :last-child {
+  border-left: 1px solid var(--red-ink);
+}
+.tong-cycle strong {
+  font:
+    bold clamp(1.3rem, 5cqw, 2rem)/1.15 'Songti SC',
+    serif;
+  letter-spacing: 0.1em;
+  color: var(--red-ink);
+}
+.tong-advice,
+.tong-sheng details {
+  border-top: 1px solid var(--paper-rule);
+}
+.tong-advice {
+  padding: 5px;
+}
+.tong-advice b {
+  display: block;
+  color: var(--red-ink);
+}
+.tong-sheng summary {
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  color: var(--red-ink);
+}
+.tong-sheng details p,
+.tong-sheng cite {
+  display: block;
+  text-align: start;
+  padding: 0 8px 8px;
+}
+.tear-details {
+  margin-top: 4px;
+  text-align: left;
+  border: 1px solid var(--paper-rule);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.tear-region {
+  text-align: center;
+  font-weight: bold;
+  padding: 4px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+.tear-details .regional-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.tear-details .regional-details h3 {
+  grid-row: 1;
+  margin: 0;
+}
+.tear-details :is(.regional-details h3, .tear-region, .sources > summary) {
+  color: var(--red-ink);
+}
+.tear-details > section,
+.tear-details .sources section {
+  padding: 7px 10px;
+  border-block-end: 1px solid var(--paper-rule);
+}
+.tear-details h3 {
+  font-size: 1rem;
+}
+.tear-details .culture-note {
+  padding: 4px 10px;
+  border-color: var(--paper-rule);
+}
+.tear-details .event,
+.tear-details .astronomy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 0;
+}
+.tear-details .event .tag {
+  padding: 0;
+}
+.tear-details .sources > summary {
+  padding: 10px;
+  min-height: 44px;
+}
+.tear-details .limits summary {
+  padding: 4px 0;
+}
+.tear-details .regional-details h3:not(:first-child) {
+  margin: 0;
+}
+.tear-details .regional-details > :nth-child(n + 3) {
+  border-left: 1px solid var(--paper-rule);
+  padding-left: 8px;
+}
+[data-calendar-size='scroll'] .tear-number {
+  margin-block: 5cqw;
+  transform: scaleY(1.26);
+}
+[data-calendar-size='scroll'] .tear-details > section {
+  padding-block: 1rem;
+}
+@container (max-width: 25rem) {
+  .tear-lunar:lang(ta) {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tear-lunar:lang(ta) p {
+    grid-column: 1 / -1;
+    border: 0;
+    border-top: 1px solid var(--paper-rule);
+  }
+}
+.workspace[data-tear-off] .upcoming {
+  margin-block-start: 18px;
+}
+
+.heritage-frame[data-style='kalendar-kuda'] {
+  --h-pri: #a02830;
+  --h-head: #173462;
+  --h-th: #173462;
+  --h-canvas: #fffaeb;
+  --h-ink: #142e58;
+  --h-edge: #806f5e;
+  --h-holiday: #a02830;
+  --h-weekend: #a02830;
+  --h-sat: #28569a;
+  --h-wk: #f5ead4;
+  --h-sel: #f6dfbd;
+}
+:root[data-theme='dark'] .heritage-frame[data-style='kalendar-kuda'] {
+  --h-canvas: #1b2435;
+  --h-ink: #f6ecda;
+  --h-edge: #796c60;
+  --h-weekend: #ff9a99;
+  --h-sat: #9fc4ff;
+  --h-wk: #282c3d;
+  --h-sel: #40334a;
+}
+.kuda-month {
+  border-radius: 5px;
+}
+.kuda-masthead {
+  text-align: center;
+  background: var(--h-head);
+  color: var(--h-head-ink);
+  padding: 12px 8px 0;
+}
+.kuda-brand {
+  font:
+    700 clamp(1.45rem, 5cqw, 3.6rem) / 1.15 Georgia,
+    serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.045em;
+}
+.kuda-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+  color: #fcdfad;
+}
+.kuda-ornament::before,
+.kuda-ornament::after {
+  content: '';
+  width: min(20%, 130px);
+  border-block-start: 4px double currentColor;
+}
+.kuda-ornament svg {
+  width: 30px;
+  height: 30px;
+}
+.kuda-period {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: start;
+  gap: clamp(10px, 3cqw, 26px);
+  padding: 8px;
+  background: var(--h-canvas);
+  color: var(--h-ink);
+  overflow-wrap: anywhere;
+}
+.kuda-period h2 {
+  font:
+    700 clamp(1.15rem, 3.6cqw, 2.5rem) / 1.2 Georgia,
+    serif;
+}
+.kuda-period .heritage-month {
+  font:
+    700 clamp(2.5rem, 6cqw, 4.5rem) / 1 Georgia,
+    serif;
+  border-inline-end: 1px solid var(--h-edge);
+  padding-inline-end: clamp(10px, 3cqw, 26px);
+}
+.kuda-period p,
+.kuda-key {
+  font-size: 0.8125rem;
+}
+.kuda-key {
+  text-align: center;
+  padding: 6px 8px;
+  border-block-start: 1px solid var(--h-edge);
+}
+.kuda-month th[data-weekday='0'] {
+  background: var(--h-pri);
+}
+.kuda-month th span {
+  overflow-wrap: anywhere;
+}
+.kuda-month .day {
+  gap: 4px;
+  padding: 4px 1px 6px;
+  min-height: 44px;
+}
+.kuda-month .day .civil-day {
+  font:
+    700 clamp(1.3rem, calc(0.85rem + 2.25cqw), 2.9rem) / 1 Georgia,
+    serif;
+  padding-inline: 0;
+}
+.kuda-month .lunar-day,
+.kuda-month .hijri-day {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  text-align: center;
+  line-height: 1.25;
+  opacity: 1;
+}
+.kuda-month .day.sun:not(.today, .adjacent) .civil-day {
+  color: var(--h-weekend);
+}
+.kuda-month button.day:not(.today, .adjacent).holiday .civil-day {
+  color: var(--h-holiday);
+}
+.kuda-month .day.today .civil-day {
+  color: var(--h-pri-ink);
+}
+.kuda-month .marker.holidays i {
+  width: 9px;
+  height: 9px;
+  background: transparent;
+  border: 1.5px solid var(--h-holiday);
+  border-block-start-width: 3px;
+}
+.kuda-month .grid-wrap {
+  margin-inline: 0;
+}
+/* Fit uses measured space beneath the real heading, not a fixed viewport subtraction.
+   Scroll mode restores generous rows; small viewports retain a 44px floor and scroll. */
+.calendar-size {
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.calendar-size span {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.calendar-size select {
+  max-width: min(185px, 32vw);
+  padding: 6px 8px;
+  background: var(--surface);
+}
+.workspace[data-calendar-size='fit'] .grid-wrap.month td {
+  height: var(--fit-row, 88px);
+}
+.workspace[data-calendar-size='fit'] .heritage-head {
+  padding-block: 8px;
+}
+.workspace[data-calendar-size='fit'] .heritage-head .heritage-month {
+  font-size: clamp(42px, 6vw, 72px);
+}
+.workspace[data-calendar-size='fit'] .heritage-head .heritage-title strong {
+  font-size: clamp(20px, 2vw, 28px);
+}
+/* At fit density show compact markers, while the button's full accessible name
+   and the selected day's details retain the event names and coverage status. */
+.workspace[data-calendar-size='fit'] .grid-wrap.month .markers {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.workspace[data-calendar-size='fit'] .grid-wrap.month :is(.marker > span, .markers small > span) {
+  display: none;
+}
+.workspace[data-calendar-size='fit'][data-layout='cultural'] .cell-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-items: center;
+}
+.workspace[data-calendar-size='fit'][data-layout='cultural'] .cell-top :is(.civil-day, .lunar-day) {
+  grid-column: 1 / -1;
+}
+.workspace[data-calendar-size='fit'] .kuda-masthead {
+  padding-top: 6px;
+}
+.workspace[data-calendar-size='fit'] .kuda-brand {
+  font-size: clamp(1.45rem, 2.8cqw, 2rem);
+}
+.workspace[data-calendar-size='fit'] .kuda-ornament svg {
+  width: 14px;
+  height: 14px;
+}
+.workspace[data-calendar-size='fit'] .kuda-month .day {
+  gap: 1px;
+  padding-block: 2px;
+}
+.workspace[data-calendar-size='fit'] .kuda-month .civil-day {
+  font-size: clamp(1.25rem, 1.8cqw, 2rem);
+}
+.workspace[data-calendar-size='fit'] .kuda-period .heritage-month {
+  font-size: clamp(2rem, 4cqw, 3rem);
+}
+.workspace[data-calendar-size='fit'] .kuda-key {
+  padding-block: 3px;
+}
+.workspace[data-calendar-size='fit'] .kuda-ornament {
+  margin: 0;
+}
+.workspace[data-calendar-size='fit'] .kuda-period {
+  padding: 4px 8px;
+}
+.workspace[data-calendar-size='scroll'] .grid-wrap.month td {
+  height: 120px;
+}
+@media (min-width: 961px) {
+  .workspace main {
+    height: 100dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 960px) {
+  .workspace[data-calendar-size='scroll'] .grid-wrap.month td {
+    height: 100px;
+  }
+}
+@media (max-width: 640px) {
+  .workspace[data-calendar-size='fit'] .grid-wrap.month td {
+    height: min(var(--fit-row, 72px), 72px);
+  }
+  .workspace[data-calendar-size='fit']:is([data-layout='compact'], [data-density='dense'])
+    .grid-wrap.month
+    td {
+    height: min(var(--fit-row, 46px), 46px);
+  }
+  .calendar-size select {
+    max-width: 45vw;
+  }
+  .workspace .toolbar .calendar-size {
+    grid-column: 1 / 3;
+    grid-row: 3;
+  }
+  .workspace[data-calendar-size='scroll'] .grid-wrap.month td {
+    height: 88px;
+  }
+}
+@container (max-width: 420px) {
+  .kuda-month .markers {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+}

@@ -1,15 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 
-type Status = 'idle' | 'checking' | 'current' | 'available' | 'updating' | 'failed' | 'unsupported';
+export type PwaStatus = 'idle' | 'checking' | 'current' | 'available' | 'updating' | 'failed' | 'unsupported';
+export interface PwaState {
+  status: PwaStatus;
+  deferred: boolean;
+  check: () => Promise<void>;
+  update: () => Promise<void>;
+  defer: () => void;
+  build: string;
+}
+export interface PwaOptions {
+  /** Test seam; production reloads the current document. */
+  reload?: () => void;
+}
 
-export function usePwa(flush: () => Promise<void>) {
-  const [status, setStatus] = useState<Status>('idle');
+function clearTimer(timer: { current: number | undefined }) {
+  if (timer.current === undefined) return;
+  window.clearTimeout(timer.current);
+  timer.current = undefined;
+}
+
+function waitForPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let first = 0;
+    let second = 0;
+    let fallback = 0;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      if (first) globalThis.cancelAnimationFrame?.(first);
+      if (second) globalThis.cancelAnimationFrame?.(second);
+      window.clearTimeout(fallback);
+      resolve();
+    };
+    fallback = window.setTimeout(finish, 100);
+    if (typeof requestAnimationFrame === 'function') {
+      first = requestAnimationFrame(() => {
+        second = requestAnimationFrame(finish);
+      });
+    }
+  });
+}
+
+export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): PwaState {
+  const [status, setStatus] = useState<PwaStatus>('idle');
+  const reloadPage = useRef(options.reload ?? (() => location.reload()));
   const [deferred, setDeferred] = useState(false);
   const registration = useRef<ServiceWorkerRegistration | null>(null);
   const flushRef = useRef(flush);
   const busy = useRef(false);
   const reload = useRef(false);
   const timer = useRef<number | undefined>(undefined);
+  const attempt = useRef(0);
   useEffect(() => {
     flushRef.current = flush;
   }, [flush]);
@@ -18,7 +61,7 @@ export function usePwa(flush: () => Promise<void>) {
     let live = true;
     const watching = new Set<ServiceWorker>();
     function available() {
-      if (live) {
+      if (live && !busy.current) {
         setStatus('available');
         setDeferred(false);
       }
@@ -36,12 +79,23 @@ export function usePwa(flush: () => Promise<void>) {
     }
     function changed() {
       if (reload.current) {
+        const pendingAttempt = attempt.current;
         void flushRef
           .current()
-          .then(() => location.reload())
-          .catch(() => {
+          .then(() => {
+            if (attempt.current !== pendingAttempt || !reload.current) return;
             reload.current = false;
             busy.current = false;
+            attempt.current += 1;
+            clearTimer(timer);
+            reloadPage.current();
+          })
+          .catch(() => {
+            if (attempt.current !== pendingAttempt) return;
+            reload.current = false;
+            busy.current = false;
+            attempt.current += 1;
+            clearTimer(timer);
             setStatus('failed');
           });
       } else if (live && navigator.serviceWorker.controller) {
@@ -74,9 +128,12 @@ export function usePwa(flush: () => Promise<void>) {
       });
     return () => {
       live = false;
+      attempt.current += 1;
+      reload.current = false;
+      busy.current = false;
       navigator.serviceWorker.removeEventListener('controllerchange', controllerChanged);
       registration.current?.removeEventListener('updatefound', watch);
-      window.clearTimeout(timer.current);
+      clearTimer(timer);
     };
   }, []);
   async function check() {
@@ -101,29 +158,39 @@ export function usePwa(flush: () => Promise<void>) {
   async function update() {
     if (busy.current) return;
     busy.current = true;
+    const pendingAttempt = ++attempt.current;
+    clearTimer(timer);
+    reload.current = false;
     setStatus('updating');
     setDeferred(false);
     try {
-      // Let the immediate progress surface paint before a very fast activation.
-      await new Promise<void>((resolve) =>
-        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-      );
+      // Let the immediate progress surface paint, but stay bounded when rAF is paused or throttled.
+      await waitForPaint();
+      if (attempt.current !== pendingAttempt) return;
       await flushRef.current();
+      if (attempt.current !== pendingAttempt) return;
       const worker = registration.current?.waiting;
       if (!worker) {
-        location.reload();
+        attempt.current += 1;
+        reloadPage.current();
         return;
       }
       reload.current = true;
       timer.current = window.setTimeout(() => {
+        if (attempt.current !== pendingAttempt) return;
+        attempt.current += 1;
         reload.current = false;
         busy.current = false;
+        timer.current = undefined;
         setStatus('failed');
       }, 15000);
       worker.postMessage({ type: 'SKIP_WAITING' });
     } catch {
+      if (attempt.current !== pendingAttempt) return;
+      attempt.current += 1;
       reload.current = false;
       busy.current = false;
+      clearTimer(timer);
       setStatus('failed');
     }
   }

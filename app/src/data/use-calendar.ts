@@ -1,8 +1,30 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ChinesePack } from '../domain/chinese-calendar';
 import type { HolidayPack } from '../domain/holidays';
 import { regionalToday } from '../domain/civil-date';
-import { locales, DataValidationError, downloadPack, loadPack, loadPreferences, savePack, savePreferences, loadHolidays, saveHolidays, downloadHolidays, newerPack, newerHolidays, type Preferences } from './repository';
+import { locales, DataValidationError, downloadPack, loadPack, loadPreferences, savePack, preferencePatch, mergePreferencePatch, updatePreferences, loadHolidays, saveHolidays, downloadHolidays, newerPack, newerHolidays, type Preferences } from './repository';
+
+function enqueue<T>(queue: { current: Promise<void> }, task: () => Promise<T>): Promise<T> {
+  const next = queue.current.then(task, task);
+  queue.current = next.then(() => undefined, () => undefined);
+  return next;
+}
+
+export interface CalendarState {
+  pack: ChinesePack | null;
+  holidays: HolidayPack | null;
+  preferences: Preferences;
+  setPreferences: (update: Preferences | ((current: Preferences) => Preferences)) => void;
+  ready: boolean;
+  loaded: boolean;
+  busy: boolean;
+  persistent: boolean;
+  refreshFailed: boolean;
+  invalidData: boolean;
+  online: boolean;
+  refresh: () => Promise<void>;
+  flushPreferences: () => Promise<void>;
+}
 
 // First run only: a stored preference always wins over the device language.
 function deviceLocale() {
@@ -13,10 +35,10 @@ function deviceLocale() {
   }
   return 'en' as const;
 }
-export function useCalendar() {
+export function useCalendar(): CalendarState {
   const [pack,setPack]=useState<ChinesePack|null>(null);
   const [holidays,setHolidays]=useState<HolidayPack|null>(null);
-  const [preferences,setPreferences]=useState<Preferences>(()=>({locale:deviceLocale(),weekStart:1,selectedDate:regionalToday(),region:'SG'}));
+  const [preferences,setPreferencesState]=useState<Preferences>(()=>({locale:deviceLocale(),weekStart:1,selectedDate:regionalToday(),region:'SG'}));
   const [ready,setReady]=useState(false);
   // True once stored preferences were read (or found unreadable), so the first paint uses them.
   const [loaded,setLoaded]=useState(false);
@@ -28,8 +50,16 @@ export function useCalendar() {
   const saving=useRef(Promise.resolve());
   const refreshing=useRef(false);
   const preferenceFailed=useRef(false);
+  const preferencesRef=useRef(preferences);
+  const confirmed=useRef(preferences);
+  const channel=useRef<BroadcastChannel|null>(null);
+  const packQueue=useRef(Promise.resolve());
+  const generation=useRef(0);
+  const readyRef=useRef(false);
+  const backgroundAbort=useRef<AbortController|null>(null);
   useEffect(()=>{
     let active=true;
+    const attempt=++generation.current;
     const abort=new AbortController();
     void (async()=>{
       let current: ChinesePack|null=null;
@@ -40,7 +70,11 @@ export function useCalendar() {
         currentHolidays=events.status==='fulfilled'?events.value:null;
         if(active){
           setPack(current);setHolidays(currentHolidays);
-          if(settings.status==='fulfilled'&&settings.value)setPreferences(settings.value);
+          if(settings.status==='fulfilled'&&settings.value){
+            preferencesRef.current=settings.value;
+            confirmed.current=settings.value;
+            setPreferencesState(settings.value);
+          }
           if([stored,settings,events].some(result=>result.status==='rejected'))setPersistent(false);
         }
       } catch { if(active)setPersistent(false); }
@@ -63,43 +97,105 @@ export function useCalendar() {
           if(active)setHolidays(currentHolidays);
         }catch(error){if(active&&!abort.signal.aborted){setRefreshFailed(true);setInvalidData(error instanceof DataValidationError);}}
       }
-      if(active){setBusy(false);setReady(true);}
+      if(active){setBusy(false);setReady(true);readyRef.current=true;}
       if(!navigator.onLine)return;
-      // A failed check keeps the stored pack and stays silent; the manual refresh still reports errors.
-      try {
-        const next=storedPack&&await newerPack(import.meta.env.BASE_URL,storedPack.version,abort.signal);
-        if(next){try {await savePack(next);} catch {if(active)setPersistent(false);} if(active)setPack(next);}
-      } catch { /* keep the stored pack */ }
-      try {
-        const next=storedHolidays&&await newerHolidays(import.meta.env.BASE_URL,storedHolidays.version,abort.signal);
-        if(next){try {await saveHolidays(next);} catch {if(active)setPersistent(false);} if(active)setHolidays(next);}
-      } catch { /* keep the stored pack */ }
+      backgroundAbort.current=abort;
+      // Serialize background checks with manual refresh so an older check cannot regress a newer saved pack.
+      void enqueue(packQueue,async()=>{
+        if(!active||attempt!==generation.current)return;
+        // A failed check keeps the stored pack and stays silent; the manual refresh still reports errors.
+        try {
+          const next=storedPack&&await newerPack(import.meta.env.BASE_URL,storedPack.version,abort.signal);
+          if(active&&attempt===generation.current&&next){
+            try {await savePack(next);} catch {if(active&&attempt===generation.current)setPersistent(false);}
+            if(active&&attempt===generation.current)setPack(next);
+          }
+        } catch { /* keep the stored pack */ }
+        if(!active||attempt!==generation.current)return;
+        try {
+          const next=storedHolidays&&await newerHolidays(import.meta.env.BASE_URL,storedHolidays.version,abort.signal);
+          if(active&&attempt===generation.current&&next){
+            try {await saveHolidays(next);} catch {if(active&&attempt===generation.current)setPersistent(false);}
+            if(active&&attempt===generation.current)setHolidays(next);
+          }
+        } catch { /* keep the stored pack */ }
+      });
     })();
     const connectivity=()=>setOnline(navigator.onLine);
     window.addEventListener('online',connectivity);window.addEventListener('offline',connectivity);
-    return ()=>{active=false;abort.abort();window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);};
+    return ()=>{active=false;readyRef.current=false;if(backgroundAbort.current===abort)backgroundAbort.current=null;abort.abort();window.removeEventListener('online',connectivity);window.removeEventListener('offline',connectivity);};
   },[]);
-  // Queue the transaction before painting the new selection, not in a later passive effect.
-  useLayoutEffect(()=>{
-    if(!ready)return;
-    saving.current = saving.current
-      .then(() => savePreferences(preferences))
-      .then(() => { preferenceFailed.current = false; })
-      .catch(() => { preferenceFailed.current = true; setPersistent(false); });
-  },[preferences,ready]);
+  useEffect(()=>{
+    if(typeof BroadcastChannel!=='function')return;
+    const channelInstance=new BroadcastChannel('my-sg-calendar-preferences');
+    channel.current=channelInstance;
+    const receive=()=>{
+      if(!readyRef.current)return;
+      saving.current=saving.current
+        .then(async()=>{
+          const stored=await loadPreferences();
+          if(!stored)return;
+          const local=preferencesRef.current;
+          const pending=preferencePatch(confirmed.current,local);
+          const merged=mergePreferencePatch(stored,pending);
+          confirmed.current=stored;
+          if(JSON.stringify(merged)!==JSON.stringify(local)){
+            preferencesRef.current=merged;
+            setPreferencesState(merged);
+          }
+        })
+        .catch(()=>{});
+    };
+    channelInstance.addEventListener('message',receive);
+    return ()=>{channelInstance.removeEventListener('message',receive);channelInstance.close();if(channel.current===channelInstance)channel.current=null;};
+  },[]);
+  const setPreferences=useCallback((update: Preferences | ((current: Preferences) => Preferences))=>{
+    const previous=preferencesRef.current;
+    const next=typeof update==='function'?update(previous):update;
+    if(JSON.stringify(previous)===JSON.stringify(next))return;
+    preferencesRef.current=next;
+    setPreferencesState(next);
+    if(!readyRef.current)return;
+    const patch=preferencePatch(previous,next);
+    if(Object.keys(patch).length===0)return;
+    saving.current=saving.current
+      .then(async()=>{
+        const merged=await updatePreferences(next,patch);
+        confirmed.current=merged;
+        if(preferencesRef.current===next&&JSON.stringify(merged)!==JSON.stringify(next)){
+          preferencesRef.current=merged;
+          setPreferencesState(merged);
+        }
+        channel.current?.postMessage({type:'preferences-changed'});
+      })
+      .then(()=>{preferenceFailed.current=false;})
+      .catch(()=>{preferenceFailed.current=true;setPersistent(false);});
+  },[]);
   const refresh=useCallback(async()=>{
     if(refreshing.current)return;
-    refreshing.current=true;setBusy(true);setRefreshFailed(false);setInvalidData(false);
+    refreshing.current=true;
+    const attempt=++generation.current;
+    if(readyRef.current)backgroundAbort.current?.abort();
+    setBusy(true);setRefreshFailed(false);setInvalidData(false);
     try {
-      const next=await downloadPack(import.meta.env.BASE_URL);
-      const events=await downloadHolidays(import.meta.env.BASE_URL);
-      let durable=true;
-      try {await savePack(next);}catch{durable=false;}
-      try {await saveHolidays(events);}catch{durable=false;}
-      setPersistent(durable&&!preferenceFailed.current);
-      setPack(next);
-      setHolidays(events);
-    } catch(error) {setRefreshFailed(true);setInvalidData(error instanceof DataValidationError);} finally {refreshing.current=false;setBusy(false);}
+      await enqueue(packQueue,async()=>{
+        if(attempt!==generation.current)return;
+        const next=await downloadPack(import.meta.env.BASE_URL);
+        const events=await downloadHolidays(import.meta.env.BASE_URL);
+        if(attempt!==generation.current)return;
+        let durable=true;
+        try {await savePack(next);}catch{durable=false;}
+        try {await saveHolidays(events);}catch{durable=false;}
+        if(attempt!==generation.current)return;
+        setPersistent(durable&&!preferenceFailed.current);
+        setPack(next);
+        setHolidays(events);
+      });
+    } catch(error) {
+      if(attempt===generation.current){setRefreshFailed(true);setInvalidData(error instanceof DataValidationError);}
+    } finally {
+      if(attempt===generation.current){refreshing.current=false;setBusy(false);}
+    }
   },[]);
   return {pack,holidays,preferences,setPreferences,ready,loaded,busy,persistent,refreshFailed,invalidData,online,refresh,flushPreferences:async()=>{await saving.current;if(preferenceFailed.current)throw new Error('Preferences are not persisted');}};
 }

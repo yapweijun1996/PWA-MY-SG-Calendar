@@ -9,7 +9,7 @@ import { eventName } from './events';
 import { catalogs } from './catalogs';
 
 const pack = validateChinesePack(
-  JSON.parse(readFileSync(new URL('../../public/data/chinese-2026-2028.json', import.meta.url), 'utf8')),
+  JSON.parse(readFileSync(new URL('../../public/data/chinese-2026-2036.json', import.meta.url), 'utf8')),
 );
 test('names keep all official subdivisions distinct without exposing keys', () => {
   for (const locale of locales) {

@@ -19,14 +19,14 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run verify` | Everything a release needs, locally: site check, `check:app`, `test:browser`, `test:pwa`. This replaces CI, which is not in use |
 | `npm run check:app` | Typecheck, lint, format check and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
-| `npm run wasm:build` | Builds `calendar-wasm` and copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). Run it before `scripts/publish-gh-pages.sh`, which refuses to publish without the engine; without it the app still builds but the astronomy section shows "unavailable" |
+| `npm run wasm:build` | Builds `calendar-wasm`, smoke-tests ABI 5, D60, A2–A4 research and A5 daily-deity records, then copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). Run it before `scripts/publish-gh-pages.sh`, which refuses to publish without the engine; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
 | `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
 | `npm run test:pwa` | Offline, update and persistence scenarios |
-| `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, planning, subpath updates, failure and multi-tab behavior |
-| `npm run data:build` | Reproduce Chinese and combined MY/SG holiday packs from pinned bytes and curated facts; no network |
+| `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, D60 worker startup before and after update, planning, subpath updates, failure and multi-tab behavior |
+| `npm run data:build` | Reproduce Chinese and combined MY/SG holiday packs from pinned HKO bytes, committed computed 2029–2036 lunar rows and curated facts; no network |
 | `npm run icons:build` | Render the original SVG to PNG icons using local Chrome |
 | `npm run licenses:build` | Regenerate dependency inventory and distributed license notices |
 | `npm run build` | Existing documentation build into `dist/` |
@@ -37,8 +37,20 @@ produces an error rather than silently serving another URL. Stop a local server
 with Ctrl+C. `preview:app` is a local inspection server, not a production host.
 Browser tests require locally installed Google Chrome; they use a fresh automated
 profile and leave user profiles alone. Stop manual app servers before running the
-suite so its strict ports are free. Screenshots are generated in ignored
-`test-results/`; they are runtime evidence. Approved design anchors remain in `design/`.
+suite so its strict ports are free, or set `CALENDAR_E2E_DEV_PORT` and/or
+`CALENDAR_E2E_PREVIEW_PORT` to unused local ports for `npm run test:browser` or
+`npm run verify`. This does not change the normal manual server defaults.
+Screenshots are generated in ignored `test-results/`; they are runtime evidence.
+Approved design anchors remain in `design/`.
+
+Month views and Red tear-off default to **Fit screen**; the Calendar size control in the toolbar switches to
+**Scroll / larger calendar** and saves the choice with the other IndexedDB preferences.
+The grid measures the space below its rendered weekday heading (including any masthead,
+notices and wrapped toolbar) on resize. Rows have a 44px floor and can grow for text;
+on short or zoomed screens the page or central desktop pane scrolls instead of clipping.
+Desktop navigation and day details have their own scroll areas. Red tear-off sizes the
+page and numerals against viewport height and sheet width in fit mode, and uses a wider,
+more generously spaced page in scroll mode. Week and year do not use this control.
 
 The app entry is `app/index.html` -> `app/src/main.tsx` -> `App.tsx`.
 Pure domain modules own dates, Chinese lookup, Saka and Hijri arithmetic, jurisdiction
@@ -174,6 +186,45 @@ output tied to its source. Do not refactor unrelated code to satisfy a style pre
 Stages describe dependencies rather than fixed dates. The roadmap itself starts no
 worker or background scheduler. The documentation website's separate Actions/Pages
 authorization does not mark calendar implementation or PWA acceptance complete.
+
+### R01 extension: developing Tong Sheng (A1–A5 internal, B1–B3/C1 native pilots)
+
+Follow [T24](../task.md) and the [Option D work packages](TONG-SHENG-ENGINE-PLAN.md#delivery-sequence)
+separately from the core calendar milestones. Run `npm run wasm:build` before `npm run test:app -- src/wasm`
+so the real-module tests run. Use `node crates/calendar-wasm/bench.mjs` to check the
+full D60 range and lunar fixtures. These checks require no advice data. No annual supplier feed is needed
+for this work. The first slice adds no personal inputs or user-facing advice.
+
+For the [A2 solar pilot](TONG-SHENG-INTERFACES.md#a2-native-solar-contract), run
+`cargo test -p calendar-core --test solar_pillars` for the pinned reference and
+`cargo test -p calendar-core --lib tong_sheng::pillars` for missing context and
+synthetic midnight crossings. For the [A3 rotation](TONG-SHENG-INTERFACES.md#a3-native-officer-contract),
+run `cargo test -p calendar-core --lib tong_sheng` for branch combinations and error
+propagation, then `cargo test -p calendar-core --test officers` for dates and instants.
+For the [A4 clash pilot](TONG-SHENG-INTERFACES.md#a4-native-clash-contract), run
+`cargo test -p calendar-core --test clash` for all six opposing pairs, four direction
+groups and the complete pilot interval. For the [A5 daily deity pilot](TONG-SHENG-INTERFACES.md#a5-native-deity-contract),
+run `cargo test -p calendar-core --test deities` for the full rotation, both paths,
+all month/day branch pairs and jie transitions. For the [B1 marker engine](TONG-SHENG-INTERFACES.md#b1-native-marker-contract),
+run `cargo test -p calendar-core --lib tong_sheng::markers` for graph errors and
+`cargo test -p calendar-core --test markers` for all candidates, withdrawals and
+uncertain boundaries. For the [B2 monthly resolver](TONG-SHENG-INTERFACES.md#b2-native-marriage-contract),
+run `cargo test -p calendar-core --lib tong_sheng::marriage` and
+`cargo test -p calendar-core --test marriage`. For [B3](TONG-SHENG-INTERFACES.md#b3-native-activity-subset),
+run `cargo test -p calendar-core --test activities --test marriage --test markers`.
+For [C1 daily mansions](TONG-SHENG-INTERFACES.md#c1-native-mansion-contract), run
+`cargo test -p calendar-core --test mansions --test tong_sheng --test solar_pillars`.
+All run offline. B1–B3 and C1 have no WASM entry points; A5 is available through ABI 5.
+
+For [ABI 5](TONG-SHENG-INTERFACES.md#abi-5-daily-deity-record), run `cargo test -p calendar-wasm`,
+`npm run wasm:build`, `npm run test:app -- src/wasm` and `npm run test:pwa`. The latter
+starts the built worker offline before and after an accepted update. ABI 2/3/4 modules
+retain their existing capabilities, and the ABI 4 26-field record is unchanged. No
+production view requests research or deity results.
+
+After implementation, follow the [release checks](TONG-SHENG-ENGINE-PLAN.md#release-matrix-and-handover).
+Native/WASM agreement tests the integration; it cannot validate a tradition, grant
+redistribution rights or establish Malaysian or Singaporean coverage.
 
 ## Documentation ownership
 

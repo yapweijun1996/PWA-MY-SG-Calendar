@@ -964,7 +964,7 @@ dialog::backdrop {
   }
 }
 @media (max-width: 1150px) and (min-width: 961px) {
-  .workspace:not(.compact) {
+  .workspace:not(.compact):not(.wide) {
     --detail: 292px;
   }
   .sidebar {
@@ -1488,19 +1488,6 @@ dialog::backdrop {
   --h-wk: #fff4b8;
   --h-sel: #ffeea0;
 }
-.heritage-frame[data-style='kalendar-kuda'] {
-  --h-pri: #b72828;
-  --h-head: #b72828;
-  --h-th: #245291;
-  --h-canvas: #fffaf0;
-  --h-ink: #242424;
-  --h-edge: #d8ccb7;
-  --h-holiday: #b72828;
-  --h-weekend: #b72828;
-  --h-sat: #245291;
-  --h-wk: #f6efe0;
-  --h-sel: #fbe3c8;
-}
 :root[data-theme='dark'] .heritage-frame {
   --h-canvas: #241816;
   --h-ink: #f6ead9;
@@ -1526,15 +1513,6 @@ dialog::backdrop {
   --h-weekend: #f4ce35;
   --h-wk: #2c281a;
   --h-sel: #4a4220;
-}
-:root[data-theme='dark'] .heritage-frame[data-style='kalendar-kuda'] {
-  --h-canvas: #221a17;
-  --h-ink: #f3ebe0;
-  --h-edge: #54483b;
-  --h-weekend: #ff9b9b;
-  --h-sat: #8db8ff;
-  --h-wk: #2a211c;
-  --h-sel: #4a2a24;
 }
 .heritage-head {
   display: flex;

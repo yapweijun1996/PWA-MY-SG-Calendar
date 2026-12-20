@@ -20,7 +20,7 @@ status is recorded in TESTING; full launch acceptance remains incomplete.
 
 | ID | Requirement | Observable result |
 | --- | --- | --- |
-| R01 | Gregorian, Chinese lunar, arithmetic Hijri and Indian national Saka dates | Date detail identifies each supported method and its limits; unsupported methods are explicit |
+| R01 | Gregorian, Chinese lunar, arithmetic Hijri and Indian national Saka dates | Date detail identifies each visible method and its limits; unsupported methods are explicit. Hijri and Saka visibility is independently saved, initially on; hide Other calendars when neither is enabled |
 | R02 | Multicultural festivals | A festival is labelled as an observance unless separately verified as a public holiday |
 | R03 | Singapore plus all 13 Malaysian states and 3 federal territories | Country/subdivision selection changes applicability without leaking a prior region's results |
 | R04 | Four languages: en, zh-Hans, ms, ta | Locale switching preserves selected date/region and stable event identities |
@@ -36,14 +36,17 @@ order, not the long-term R01-R06 product goals.
 The engineering baseline targets 2026-01-01 through 2027-12-31, with Gregorian month
 navigation, Today, selected-day details and Chinese lunar month/day labels. Use
 versioned HKO open-data tables through a deterministic date-only lookup, as specified
-in [data sources and methods](DATA-SOURCES.md). The two source years have been
-pinned and normalized; the implemented adapter resolves all 1096 civil dates of 2026-2028
-(2028 was added later; holiday coverage is still 2026-2027).
+in [data sources and methods](DATA-SOURCES.md). HKO source years 2026-2028 are pinned
+and normalized; computed Meeus rows cover 2029-2036 after owner adoption on 2026-12-20,
+verified against HKO legacy conversion tables. The implemented adapter resolves all
+4018 civil dates of 2026-2036 (holiday coverage is still 2026-2027).
 The local UI supports month/day navigation, four locales and explicit range limits.
 
 Keep the four-language architecture and eventual platform/offline requirements.
 Chinese-first specifies calendar priority, not permission to remove other languages.
-Do not silently add almanac fortune-telling, auspicious hours or astrology.
+R01 extension: the red tear-off shows the [D60 v1 daily stem and branch](TONG-SHENG.md), its source, limits and unavailable fields. It works offline and has its own saved visibility setting. Traditional almanac advice, auspicious hours, personal BaZi and fortune readings are not implemented. Do not add them without verified sources and methods. For daily 宜忌, the preferred development path is our own [Rust/WASM Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). An annual commercial dataset or external API is not a prerequisite for research or implementation. Release still requires cleared inputs, independent validation and local review.
+
+**Selected roadmap: [Option D — full Tong Sheng and optional personal modules](TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap).** Build A through D incrementally in Rust/WASM. The general calendar must remain usable offline without a birth profile. Personal calculation, storage and cultural interpretation are separate opt-ins. Selection sets development scope, not approval of any method or release.
 
 Remaining data milestones add reviewed cultural observances and complete MY/SG
 public holidays. The owner selected Indian national Saka and later explicitly
@@ -64,6 +67,22 @@ The scope difference must remain visible in release notes and acceptance results
 - Change language without losing the current month, day or region.
 - Download supported data online, reopen offline, and identify missing coverage.
 - Defer an app update, continue browsing, then deliberately update with visible feedback.
+
+## Malaysia Heritage layouts
+
+The layout chooser offers two complementary experiences alongside the existing
+layouts: a red tear-off sheet that selects one civil day at a time, and Kalendar
+Kuda, a seven-column Malaysian wall-calendar-style month. Both use the same
+selected date, source-backed calendars, and regional coverage as other layouts.
+The tear-off shares the saved calendar size setting with month views. Fit screen
+prioritizes the civil day and lunar row; the larger scrolling option expands the
+page. Secondary information and zoomed content can scroll in either mode.
+The illustrations are design references only; race dates, lottery results and
+unverified school holidays are outside this layout scope. Almanac advice is not
+implemented; its proposed independent engine and release gates are described in
+the [Tong Sheng plan](TONG-SHENG-ENGINE-PLAN.md). See the
+[feature map](FEATURE-MAP.md#screen-map-where-each-task-happens) for controls and
+preference behavior.
 
 ## Decisions needed before related implementation
 

@@ -37,6 +37,13 @@ impl CivilDate {
         if parts.next().is_some() || y.len() != 4 || m.len() != 2 || d.len() != 2 {
             return None;
         }
+        // Integer parsing alone also accepts a leading '+', e.g. 2026-+2-04.
+        if ![y, m, d]
+            .iter()
+            .all(|part| part.bytes().all(|b| b.is_ascii_digit()))
+        {
+            return None;
+        }
         Self::new(y.parse().ok()?, m.parse().ok()?, d.parse().ok()?)
     }
 
@@ -92,7 +99,15 @@ mod tests {
         assert!(CivilDate::new(2027, 2, 29).is_none());
         assert!(CivilDate::new(2028, 2, 29).is_some());
         assert!(CivilDate::new(2100, 2, 29).is_none());
-        assert!(CivilDate::parse("2027-2-6").is_none());
+        for text in [
+            "2027-2-6",
+            "+026-02-04",
+            "2026-+2-04",
+            "2026-02-+4",
+            "2026-02-04T23:00",
+        ] {
+            assert!(CivilDate::parse(text).is_none(), "{text}");
+        }
         assert_eq!(CivilDate::parse("2027-02-06").unwrap().weekday(), 6);
     }
 

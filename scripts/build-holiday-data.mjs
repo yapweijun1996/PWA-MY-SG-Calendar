@@ -54,7 +54,7 @@ const records = rows.map((row) => {
 if (records.length !== 26) throw new Error('Annual coverage changed; review before generating');
 const rulesBytes = await readFile(new URL('../data/curated/chinese-observances.json', import.meta.url));
 const curation = JSON.parse(rulesBytes);
-const lunarBytes = await readFile(new URL('../app/public/data/chinese-2026-2028.json', import.meta.url));
+const lunarBytes = await readFile(new URL('../app/public/data/chinese-2026-2036.json', import.meta.url));
 const lunar = JSON.parse(lunarBytes);
 const culturalSources = curation.rules.map((rule) => ({
   id: `rule-${rule.id}`,

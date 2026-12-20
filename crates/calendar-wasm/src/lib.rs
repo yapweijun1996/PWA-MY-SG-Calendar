@@ -8,10 +8,12 @@
 //!   `term` is `longitude / 15 + 1` (0 = no solar term that day) and `phase` is 1 new moon,
 //!   2 first quarter, 3 full moon, 4 last quarter (0 = none); `-1` outside 1900-2100.
 //!
-//! Dates are Julian Day Numbers (civil dates, no time zone).
+//! Dates are civil Julian Day Numbers except for the explicit UT mode in `facts`.
+
+mod facts;
 
 use calendar_core::astro::{self, MoonEvent, MoonPhase, SolarTerm};
-use calendar_core::{hijri_date, saka_date, CivilDate, LunarTable};
+use calendar_core::{hijri_date, saka_date, tong_sheng, CivilDate, LunarTable};
 use std::cell::RefCell;
 use std::collections::hash_map::Entry;
 use std::collections::HashMap;
@@ -22,7 +24,32 @@ static TABLE: OnceLock<LunarTable> = OnceLock::new();
 /// ABI version; bump on any change to packed layouts or function signatures.
 #[no_mangle]
 pub extern "C" fn abi_version() -> i32 {
-    2
+    5
+}
+
+/// D60 v1: 1 (甲子) through 60 (癸亥), or -1 outside the supported civil range.
+/// Independent of lunar_build and the astronomy cache.
+#[no_mangle]
+pub extern "C" fn ts_day_position(jdn: i32) -> i32 {
+    let first = CivilDate::new(tong_sheng::FIRST_YEAR, 1, 1).unwrap();
+    let last = CivilDate::new(tong_sheng::LAST_YEAR, 12, 31).unwrap();
+    let day = i64::from(jdn);
+    if !(first.to_jdn()..=last.to_jdn()).contains(&day) {
+        return -1;
+    }
+    tong_sheng::day_facts(CivilDate::from_jdn(day)).map_or(-1, |facts| i32::from(facts.position))
+}
+
+#[test]
+fn d60_abi_handles_range_and_wraparound_without_initialization() {
+    assert_eq!(abi_version(), 5);
+    for jdn in [i32::MIN, 2_415_020, 2_488_435, i32::MAX] {
+        assert_eq!(ts_day_position(jdn), -1);
+    }
+    assert_eq!(ts_day_position(2_415_021), 11);
+    assert_eq!(ts_day_position(2_451_550), 60);
+    assert_eq!(ts_day_position(2_451_551), 1);
+    assert_eq!(ts_day_position(2_488_434), 44);
 }
 
 /// Builds the lunar table once. Returns the number of days, or a negative error code:

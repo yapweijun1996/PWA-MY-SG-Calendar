@@ -1,8 +1,10 @@
 import { addDays, civilInstant, civilParts } from './civil-date';
 
+export type LunarSourceKind = 'hko-csv' | 'meeus-computed';
 export interface Source {
   id: string;
   year: number;
+  kind?: LunarSourceKind;
   file: string;
   url: string;
   sha256: string;
@@ -19,10 +21,11 @@ export interface LunarRecord {
   zodiac: string;
   sourceId: string;
 }
+export type ChinesePackMethod = 'hko-table' | 'hko-table+meeus-computed';
 export interface ChinesePack {
   schemaVersion: 1;
   kind: 'chinese-calendar';
-  method: 'hko-table';
+  method: ChinesePackMethod;
   version: string;
   start: string;
   end: string;
@@ -31,7 +34,7 @@ export interface ChinesePack {
   records: LunarRecord[];
 }
 export type CalendarResult =
-  | { status: 'available'; method: 'hko-table'; version: string; record: LunarRecord }
+  | { status: 'available'; method: ChinesePackMethod; version: string; record: LunarRecord }
   | { status: 'unavailable'; reason: 'invalid-date' | 'not-downloaded' | 'outside-range' };
 
 // Any whole-year range inside the supported civil range is accepted, so a pack already saved on a
@@ -58,15 +61,17 @@ function object(value: unknown): value is Record<string, unknown> {
 export function validateChinesePack(value: unknown): ChinesePack {
   const match =
     object(value) && typeof value.version === 'string'
-      ? /^hko-(\d{4}-\d{4})-[a-f0-9]{12}$/.exec(value.version)
+      ? /^(hko|lunar)-(\d{4}-\d{4})-[a-f0-9]{12}$/.exec(value.version)
       : null;
-  const expected = match ? shape(match[1]) : undefined;
+  const expected = match ? shape(match[2]) : undefined;
+  const legacy = match?.[1] === 'hko';
+  const expectedMethod: ChinesePackMethod = legacy ? 'hko-table' : 'hko-table+meeus-computed';
   if (
     !object(value) ||
     !expected ||
     value.schemaVersion !== 1 ||
     value.kind !== 'chinese-calendar' ||
-    value.method !== 'hko-table' ||
+    value.method !== expectedMethod ||
     value.start !== expected.start ||
     value.end !== expected.end ||
     typeof value.verifiedAt !== 'string' ||
@@ -78,20 +83,40 @@ export function validateChinesePack(value: unknown): ChinesePack {
   )
     throw new Error('Invalid Chinese calendar pack');
   const sources = new Set<string>();
+  const years = new Set<number>();
+  const sourceByYear = new Map<number, { id: string; kind: LunarSourceKind }>();
   for (const source of value.sources) {
     if (
       !object(source) ||
       typeof source.year !== 'number' ||
       !expected.years.includes(source.year) ||
-      source.id !== `hko-${source.year}` ||
-      source.file !== `${source.year}.csv` ||
-      source.url !==
-        `https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_${source.year}.csv` ||
+      years.has(source.year)
+    )
+      throw new Error('Invalid source provenance');
+    const kind: LunarSourceKind | undefined =
+      source.kind === undefined
+        ? legacy
+          ? 'hko-csv'
+          : undefined
+        : source.kind === 'hko-csv' || source.kind === 'meeus-computed'
+          ? source.kind
+          : undefined;
+    if (!kind || (legacy && kind !== 'hko-csv')) throw new Error('Invalid source provenance');
+    const hko = kind === 'hko-csv';
+    if (
+      (hko && source.id !== `hko-${source.year}`) ||
+      (!hko && source.id !== `meeus-${source.year}`) ||
+      (hko && source.file !== `${source.year}.csv`) ||
+      (!hko && source.file !== `meeus-${source.year}.csv`) ||
+      (hko
+        ? source.url !==
+          `https://data.weather.gov.hk/weatherAPI/hko_data/calendar/nongli_calendar_${source.year}.csv`
+        : source.url !== 'https://www.hko.gov.hk/en/gts/time/conversion.htm') ||
       typeof source.sha256 !== 'string' ||
       !/^[a-f0-9]{64}$/.test(source.sha256) ||
       typeof source.retrievedAt !== 'string' ||
       !Number.isFinite(Date.parse(source.retrievedAt)) ||
-      source.terms !== 'https://data.gov.hk/en/terms-and-conditions' ||
+      source.terms !== (hko ? 'https://data.gov.hk/en/terms-and-conditions' : 'MIT') ||
       typeof source.attribution !== 'string' ||
       source.attribution.length < 20 ||
       source.attribution.length > 500 ||
@@ -99,13 +124,17 @@ export function validateChinesePack(value: unknown): ChinesePack {
     )
       throw new Error('Invalid source provenance');
     sources.add(String(source.id));
+    years.add(source.year);
+    sourceByYear.set(source.year, { id: String(source.id), kind });
   }
   for (let index = 0; index < value.records.length; index++) {
     const row: unknown = value.records[index];
+    const source = object(row) ? sourceByYear.get(Number(String(row.date).slice(0, 4))) : undefined;
     if (
       !object(row) ||
       row.date !== addDays(value.start, index) ||
-      row.sourceId !== `hko-${String(row.date).slice(0, 4)}` ||
+      !source ||
+      row.sourceId !== source.id ||
       typeof row.month !== 'number' ||
       !Number.isInteger(row.month) ||
       row.month < 1 ||

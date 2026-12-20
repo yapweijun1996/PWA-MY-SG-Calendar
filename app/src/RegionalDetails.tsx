@@ -16,45 +16,68 @@ interface RegionProps extends DayProps {
   pack: HolidayPack | null;
 }
 
-export function OtherCalendars({ date, locale }: DayProps) {
+interface CalendarProps {
+  locale: Locale;
+  showHijri: boolean;
+  showSaka: boolean;
+}
+
+export function OtherCalendars({ date, locale, showHijri, showSaka }: DayProps & CalendarProps) {
+  if (!showHijri && !showSaka) return null;
   const t = catalogs[locale],
-    saka = sakaLookup(date),
-    hijri = hijriLookup(date);
+    saka = showSaka && sakaLookup(date),
+    hijri = showHijri && hijriLookup(date);
   return (
     <section className="regional-details" aria-label={words(locale).dates}>
-      <h3>{t.saka}</h3>
-      {saka.status === 'available' ? (
-        <p data-saka={`${saka.year}-${saka.month}-${saka.day}`}>{calendarDate(saka, locale)}</p>
-      ) : (
-        <p>{t.unknownLabel}</p>
+      {saka && (
+        <>
+          <h3>{t.saka}</h3>
+          {saka.status === 'available' ? (
+            <p data-saka={`${saka.year}-${saka.month}-${saka.day}`}>{calendarDate(saka, locale)}</p>
+          ) : (
+            <p>{t.unknownLabel}</p>
+          )}
+        </>
       )}
-      <h3>{t.hijri}</h3>
-      {hijri.status === 'available' ? (
-        <p data-hijri={`${hijri.year}-${hijri.month}-${hijri.day}`}>{calendarDate(hijri, locale)}</p>
-      ) : (
-        <p>{t.unknownLabel}</p>
+      {hijri && (
+        <>
+          <h3>{t.hijri}</h3>
+          {hijri.status === 'available' ? (
+            <p data-hijri={`${hijri.year}-${hijri.month}-${hijri.day}`}>{calendarDate(hijri, locale)}</p>
+          ) : (
+            <p>{t.unknownLabel}</p>
+          )}
+        </>
       )}
     </section>
   );
 }
-export function CalendarSources({ locale }: { locale: Locale }) {
+export function CalendarSources({ locale, showHijri, showSaka }: CalendarProps) {
   const t = catalogs[locale];
   return (
     <section>
-      <h3>{t.saka}</h3>
-      <p>{t.sakaNote}</p>
-      <a href={sakaMethod.source} rel="noreferrer" target="_blank">
-        IMD · {t.source}
-      </a>
-      <h3>{t.hijri}</h3>
-      <p>{t.hijriEstimate}</p>
-      <p>{t.hijriDayBoundary}</p>
-      <p>
-        {hijriMethod.id} · {hijriMethod.version} · 1900–2100
-      </p>
-      <a href={hijriMethod.source} target="_blank" rel="noreferrer">
-        USNO · {t.source}
-      </a>
+      {showSaka && (
+        <>
+          <h3>{t.saka}</h3>
+          <p>{t.sakaNote}</p>
+          <a href={sakaMethod.source} rel="noreferrer" target="_blank">
+            IMD · {t.source}
+          </a>
+        </>
+      )}
+      {showHijri && (
+        <>
+          <h3>{t.hijri}</h3>
+          <p>{t.hijriEstimate}</p>
+          <p>{t.hijriDayBoundary}</p>
+          <p>
+            {hijriMethod.id} · {hijriMethod.version} · 1900–2100
+          </p>
+          <a href={hijriMethod.source} target="_blank" rel="noreferrer">
+            USNO · {t.source}
+          </a>
+        </>
+      )}
       <h3>{t.astronomy}</h3>
       <p>{t.astronomyNote}</p>
       <p>1900–2100 · UTC+8</p>

@@ -17,6 +17,12 @@ function readyAdapter(): CalendarAdapter {
     researchAtUt: async () => {
       throw new Error('unused');
     },
+    deityOnDate: async () => {
+      throw new Error('unused');
+    },
+    deityAtUt: async () => {
+      throw new Error('unused');
+    },
     month: async () => [],
     astro: async () => null,
     astroRange: async (_start, days) => Array.from({ length: days }, () => null),

@@ -4,8 +4,9 @@ An offline-capable Malaysia and Singapore multicultural calendar in preview.
 
 ## Status
 
-Local implementation, 2026-11-12: month/day navigation, HKO Chinese lunar dates
-for 2026-2028, Indian national Saka and estimated arithmetic Hijri dates for
+Local implementation, 2026-12-20: month/day navigation, Chinese lunar dates for
+2026-2036 (HKO CSVs 2026-2028; computed Meeus 2029-2036 verified against HKO legacy
+conversion tables), Indian national Saka and estimated arithmetic Hijri dates for
 1900-2100, four UI locales,
 17-region selection, Singapore public holidays, and Malaysian 2026-2027 annual
 schedules with selected verified amendments. IndexedDB storage,
@@ -20,8 +21,25 @@ is published from the `gh-pages` branch by `scripts/publish-gh-pages.sh` (no Git
 See [task status](task.md) and [evidence](docs/TESTING.md).
 
 The owner-selected first milestone is the Chinese calendar: Gregorian + Chinese
-lunar month/day views. The engineering target is 2026-2028 using HKO annual data (2028 added 2026-12-17; holidays remain 2026-2027);
-Saka and estimated Hijri are now implemented. Solar terms and moon phases (R07, 1900-2100, computed by the Rust/WASM engine, shown as dates with an uncertainty flag; live 2026-12-17) are astronomy, not holidays. Full regional public holidays remain pending.
+lunar month/day views. The engineering target is 2026-2036: HKO open-data CSVs for
+2026-2028 and computed Meeus rows for 2029-2036 verified against HKO legacy conversion
+tables on 2,922 days with zero differences or uncertain flags (holidays remain
+2026-2027). Saka and estimated Hijri are now implemented. Solar terms and moon phases
+(R07, 1900-2100, computed by the Rust/WASM engine, shown as dates with an uncertainty
+flag; live 2026-12-17) are astronomy, not holidays. Full regional public holidays remain
+pending.
+
+### Tong Sheng (通胜)
+
+The local red tear-off shows the selected civil day's stem and branch (D60 v1,
+1900–2100). It works without WASM. Daily 宜忌, 冲煞, 吉时 and personal BaZi are
+**not available in the UI**. The general calendar does not require a birth profile.
+
+The [Option D engine](docs/TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap) runs offline.
+A1–A5 are connected internally through Rust, WASM ABI 5 and a Web Worker.
+Monthly activity rules (B1–B3), C2 local hour intervals and daily mansions (C1)
+are native Rust research only. The 2026–2028 pilot is not approved local guidance.
+See the [engineering handoff](docs/TONG-SHENG-ENGINE-PLAN.md#engineering-handoff) for scope and verification.
 
 ## Product intent
 
@@ -38,10 +56,10 @@ proven through the acceptance matrix, not inferred from using web technology.
 | --- | --- |
 | UI | React + TypeScript |
 | Build and PWA | Vite + Workbox |
-| Calendar logic | Testable JavaScript/TypeScript adapters |
+| Calendar logic | Testable TypeScript adapters; Rust offline generator for computed 2029–2036 lunar rows |
 | Offline storage | IndexedDB |
 | Static hosting | GitHub Pages preview under `/PWA-MY-SG-Calendar/calendar/` |
-| Astronomy | Rust/WASM engine in a worker for solar terms and moon phases (see ARCHITECTURE); lunar, Saka and Hijri come from the TypeScript domain |
+| Astronomy | Rust/WASM engine in a worker for solar terms and moon phases (see ARCHITECTURE); lunar pack rows, Saka and Hijri are resolved in the TypeScript domain |
 | Optional future work | PostgreSQL-backed services |
 
 Dependencies are pinned in `package.json` and `package-lock.json`.
@@ -59,6 +77,9 @@ See DEVELOPMENT for executable commands.
 | [Architecture](docs/ARCHITECTURE.md) | Implemented boundaries, state ownership and remaining proposals |
 | [Data contract](docs/DATA-CONTRACT.md) | Date, holiday, source and coverage semantics |
 | [Data sources and methods](docs/DATA-SOURCES.md) | Chinese-first scope, selected method and source verification |
+| [Tong Sheng method](docs/TONG-SHENG.md) | Current D60 behavior, sources and limits |
+| [Option D implementation plan](docs/TONG-SHENG-ENGINE-PLAN.md) | 22 planned work packages, dependencies, privacy and release criteria |
+| [Daily 宜忌 source audit](docs/YI-JI-SOURCES.md) | Provenance, licensing questions, sample disagreements and independent validation |
 | [UI standard](docs/UI-STANDARD.md) | Calendar interaction, accessibility and PWA UX acceptance |
 | [Desktop and mobile layout guide](UIUXLAYOUT.md) | Screen diagrams, layout trade-offs and tasks for evaluating the design |
 | [Testing and release](docs/TESTING.md) | Requirement checks, evidence and release readiness |

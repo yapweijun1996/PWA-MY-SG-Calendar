@@ -10,6 +10,22 @@ GitHub Actions is no longer used (billing); the gate is `npm run verify` and the
 from `gh-pages` (`docs/DEPLOYMENT.md`). Still open: screen reader, installed devices and independent Malay
 and Tamil review (`docs/MANUAL-VERIFICATION.md`), and an unexplained one-off `test:pwa` timeout on a hosted runner.
 
+Update 2026-12-19: commit `6529da1` hardened observed-holiday and coverage source validation, added a
+build-time MY coverage guard, updated the R07 astronomy comment and added bounded astronomy-worker
+initialization retry. Local `npm run check:app` (164 tests), `npm run test:pwa` and two deterministic
+`npm run data:build` runs passed; the browser run matched 94/96 with two runner-level preview errors
+whose isolated rerun passed. Worker initialization recovery and its test remain uncommitted because
+they depend on pre-existing worker/ABI 5 edits in the same file. Open refresh, multi-tab and update races
+are tracked in T25 and [TESTING](docs/TESTING.md#holiday-validation-and-astronomy-recovery-2026-12-19).
+
+Update 2026-12-20: T25 multi-tab, refresh and PWA update races fixed with deterministic tests; C2
+local two-hour intervals and split 子 added as a native foundation with no hour stems or verdicts.
+Local Rust tests, app tests, Chrome cases and PWA checks passed; human/device/source gates remain
+open. A T16/T17 search found candidate official JTKSM and Sarawak links, but direct retrieval timed
+out and nothing was ingested. T22 legacy HKO conversion tables for 2029-2036 matched the computed
+Rust table on all 2,922 days with 0 differences and 0 uncertain flags; owner selected computed
+dates and the 4,018-day `lunar-2026-2036` pack replaced the 2026-2028 pack.
+
 ## Objective and baseline
 
 Deliver R01-R06 in the [PRD](docs/PRD.md), beginning with its Chinese-first
@@ -315,8 +331,8 @@ architecture and PWA/platform requirements remain in scope.
   cycle, disagreements and unavailable results; algorithm dates never generate
   or move an official holiday. Do not claim MUIS/JAKIM confirmation.
 
-- [ ] **T22 - Extend Chinese lunar coverage beyond 2027.**
-  Status: IN PROGRESS. 2028 is pinned and published (pack `hko-2026-2028-9ca4e404fa31`, 1096
+- [x] **T22 - Extend Chinese lunar coverage beyond 2027.**
+  Status: DONE (2026-12-20). 2028 was pinned and published (pack `hko-2026-2028-9ca4e404fa31`, 1096
   days). Published 2026-12-17: live `build.json` showed commit `1940289`, the data pack and
   service worker returned 200, and phone Chrome showed `2026-2028` and the new data version.
   Evidence: `check:app` 101 tests, 22 Chrome tests (including upgrade of a stored 2026-2027
@@ -334,12 +350,28 @@ architecture and PWA/platform requirements remain in scope.
   months) under `cargo test`, with a per-day `uncertain` flag.
   Source finding, 2026-12-17: HKO already publishes `nongli_calendar_YYYY.csv` for
   2023-2028; 2018-2022 and 2029-2036 returned HTTP 404. So 2028 can be pinned now with
-  the T02 importer; 2029+ must wait for HKO or use computed dates. Remaining before
-  any computed 2029+ use: independent source for the 2031/2033/2036 leap months and
-  flagged days, a higher-precision solar longitude or independent check for near-
-  midnight terms, and an owner decision to adopt computed dates.
-  Acceptance: new pack pinned with SHA-256, boundary fixtures checked, dates outside
-  coverage still show unavailable.
+  the T02 importer; 2029+ must wait for HKO or use computed dates.
+  Verification finding, 2026-12-20: the CSV endpoint still returns 404 for 2029, but
+  HKO's official legacy conversion text tables `T2029e.txt` through `T2036e.txt` are
+  reachable. A temporary Rust comparison of `LunarTable::build` (Meeus) matched all
+  2,922 days of 2029-2036 against those eight HKO tables with 0 differences and 0
+  uncertain flags; leap-month starts matched 2031-04-22 (3rd), 2033-12-22 (11th) and
+  2036-07-23 (6th). HKO's conversion page notes near-midnight ambiguity only for
+  specific dates from 2021 onward, none in 2029-2036. Raw legacy files were not
+  packaged because their reuse terms are not established.
+  Owner decision, 2026-12-20: selected computed dates for 2029-2036. Generated
+  `data/raw/computed/meeus-2029.csv`–`meeus-2036.csv` with
+  `cargo run -p calendar-core --example export_lunar -- 2029 2036 data/raw/computed`
+  (SHA-256 in `data/raw/computed/sources.json`, explicit `meeus-computed` source kind;
+  MIT; uncertain rows rejected). `npm run data:build` deterministically produced
+  `lunar-2026-2036-769610192c75`, 4,018 records, file `chinese-2026-2036.json`
+  (SHA-256 `3302de54...60bda`); legacy saved HKO packs remain valid; holiday coverage
+  stays 2026-2027.
+  Evidence: [T22 computed pack](docs/TESTING.md#t22-computed-20292036-lunar-pack--2026-12-20);
+  `chinese_golden` 7 tests, `check:app` 171 tests, 96 Chrome tests, 11 PWA scenarios PASS.
+  NOT RUN: hosted CI and installed devices.
+  Acceptance met: new pack pinned with SHA-256, boundary fixtures checked (2028/2031/
+  2033/2036 leap months and 2037 unavailable), dates outside coverage still show unavailable.
 
 - [ ] **T23 - Solar terms and moon phases (PRD R07, proposed).**
   Status: WIRED 2026-12-17 (ABI 2 `astro_day`, worker adapter, day detail, 4 languages). Not pushed.
@@ -347,11 +379,57 @@ architecture and PWA/platform requirements remain in scope.
   Evidence: `crates/calendar-core/src/astro.rs`; `cargo test` compares all 9,945 phases of
   1900-2100 within 1.97 minutes and all 804 equinoxes and solstices within 13.32 minutes
   with USNO, and 119 of 120 solar term dates with HKO yearly PDFs for five sample years.
-  All 4,824 terms also match NASA JPL within 14.65 min (differences flagged). Open: HKO
-  non-commercial use conditions could not be read, so no bulk HKO download was made and HKO
-  commercial use needs written authorisation; results near midnight must show the uncertainty
-  flag. The Rust build ran on hosted runners (2026-12-18, before Actions was dropped); installed-device offline check is still open.
+  All 4,824 terms also match NASA JPL within 14.65 min (differences flagged). HKO website
+  non-commercial conditions were read 2026-12-20 (`applink.htm`): reuse requires attribution,
+  IP notice/disclaimer and no sale; commercial use needs prior written authorisation. No bulk
+  HKO website download or redistribution was made; 2026–2028 CSVs remain under DATA.GOV.HK
+  terms. Results near midnight must show the uncertainty flag. The Rust build ran on hosted
+  runners (2026-12-18, before Actions was dropped); installed-device offline check is still open.
   Acceptance: PRD R07 and TESTING row.
+
+- [ ] **T24 - Develop the optional Tong Sheng engine (PRD R01, Option D).**
+  Status: A1–A5 INTERNAL THROUGH WORKER; C2 INTERVALS AND B1–B3/C1 PILOTS NATIVE ONLY; C2 VERDICTS AND C3–D4 PLANNED. The [existing D60 day name](docs/TONG-SHENG.md) is not evidence
+  of advice or personal-chart support. The [22 work packages](docs/TONG-SHENG-ENGINE-PLAN.md#delivery-sequence)
+  cover A–C general fields and D1–D4 optional personal modules. P0 is preparation,
+  not a completed package. No supplier contact, purchase or release is authorized.
+  - [x] P0 inventory: [test and performance baseline](docs/TONG-SHENG-P0.md), [source rights and unresolved conventions](docs/TONG-SHENG-RULE-RESEARCH.md) and [interface proposal](docs/TONG-SHENG-INTERFACES.md). Recording a failure or unknown is not clearance.
+  - [ ] Investigate the earlier intermittent entry-test timeout if it recurs. The A1 local verification rerun passed without changing timeouts; root cause unknown. Independent rule, rights and locality reviews remain open.
+  - [x] A1 native: [Rust day facts](crates/calendar-core/src/tong_sheng.rs) and [73,414 date checks](crates/calendar-core/tests/tong_sheng.rs), including the 1,096 research dates (2026–2028). See [cross-language evidence](docs/TESTING.md).
+  - [x] A1 transport: [ABI 3 and worker protocol 1](docs/TONG-SHENG-INTERFACES.md#abi-migration-and-worker-transport), ABI 2 compatibility, offline update and [tear-off without WASM](app/e2e/heritage.spec.ts). See [local evidence](docs/TESTING.md).
+  - [x] A2 native solar pilot: [Li Chun year and jie month](docs/TONG-SHENG-INTERFACES.md#a2-native-solar-contract), separate date and instant methods, uncertainty windows and [2026–2028 tests](crates/calendar-core/tests/solar_pillars.rs). No A2 UI.
+  - [x] A3 native pilot: [twelve officers](docs/TONG-SHENG-INTERFACES.md#a3-native-officer-contract) from A1 and A2 with [date and instant tests](crates/calendar-core/tests/officers.rs). No activity classification or UI.
+  - [x] A4 native pilot: [branch opposition, animal and daily sha hypothesis](docs/TONG-SHENG-INTERFACES.md#a4-native-clash-contract) with [2026–2028 tests](crates/calendar-core/tests/clash.rs). No opposing stem, personal judgment or UI. Direct daily source and local review remain open.
+  - [x] A2–A4 transport: [ABI 4 research record](docs/TONG-SHENG-INTERFACES.md#abi-4-research-record), date and UT queries through the worker, explicit field errors and ABI 2/3 compatibility. Internal research only.
+  - [x] A5 native pilot: [daily deity rotation and path](docs/TONG-SHENG-INTERFACES.md#a5-native-deity-contract) with [cycle and boundary tests](crates/calendar-core/tests/deities.rs). No hourly verdict, advice or UI. Local review and rights clearance remain open.
+  - [x] A5 transport: [ABI 5 daily deity record](docs/TONG-SHENG-INTERFACES.md#abi-5-daily-deity-record) through the worker, preserving ABI 4's 26-field record and older-module compatibility. [Local evidence](docs/TESTING.md#t24-a5-daily-deity-transport--2026-12-19). No UI, advice or hourly verdict.
+  - [x] B1 native pilot: [versioned marriage marker graph](docs/TONG-SHENG-INTERFACES.md#b1-native-marker-contract), [30 candidate conditions](docs/TONG-SHENG-RULE-RESEARCH.md#b1-candidate-register) and [trace tests](crates/calendar-core/tests/markers.rs). No B2 grade, advice, UI or WASM exposure. Independent review and distribution rights remain open.
+  - [x] B2 native monthly pilot: [six grades and wedding resolution](docs/TONG-SHENG-INTERFACES.md#b2-native-marriage-contract), [source interpretations](docs/TONG-SHENG-RULE-RESEARCH.md#b2-monthly-marriage-hypothesis) and [reversal tests](crates/calendar-core/tests/marriage.rs). Annual adjustments, independent validation, distribution approval and public advice remain open.
+  - [x] B3 native subset: [activity resolver](docs/TONG-SHENG-INTERFACES.md#b3-native-activity-subset), [ten candidate IDs and four-language drafts](docs/TONG-SHENG-RULE-RESEARCH.md#b3-activity-dictionary-and-evidence), [regression cases](crates/calendar-core/tests/activities.rs). Nine monthly mappings; 入宅 unavailable, not a synonym for 移徙. Independent review, annual overlays and publication remain open.
+  - [x] C1 native pilot: [daily mansion cycle and classification](docs/TONG-SHENG-INTERFACES.md#c1-native-mansion-contract), [seven-block phase hypothesis](docs/TONG-SHENG-RULE-RESEARCH.md#c1-daily-mansion-hypothesis) and [cycle and boundary tests](crates/calendar-core/tests/mansions.rs). No sky position, auspice or UI. Local review and release rights remain open.
+  - [ ] C2: [local +08:00 two-hour intervals and split 子](docs/TONG-SHENG-INTERFACES.md#c2-local-hour-interval-contract) implemented in [hours.rs](crates/calendar-core/src/tong_sheng/hours.rs); every minute, 23:00/midnight and ±1 minute boundaries tested. Hour stems, 吉时 verdicts, transport and source review remain open; see [local evidence](docs/TESTING.md#t24-c2-local-hour-intervals--2026-12-20).
+  - [ ] A2–C5: review general fields independently, beginning daily advice with one
+    fully explained activity. T23 daily astronomy markers are not exact term instants.
+  - [ ] D1–D4: validate personal calculations separately, including explicit consent,
+    time uncertainty, local storage and deletion. General views must not read profiles.
+
+  Acceptance: record [per-capability evidence](docs/TONG-SHENG-ENGINE-PLAN.md#release-matrix-and-handover)
+  including independent local review, rights, scope, four locales, offline updates and
+  applicable privacy checks. Keep unapproved results unavailable.
+
+- [x] **T25 - Harden refresh, multi-tab preferences and PWA update races.**
+  Status: DONE. Owner: primary agent. Verified: 2026-12-20.
+  Evidence: [Refresh, multi-tab and update hardening](docs/TESTING.md#t25-refresh-multi-tab-preferences-and-pwa-update-races--2026-12-20).
+  - **P1 multi-tab preferences:** fixed: per-field override entries merge only changed fields in one
+    IndexedDB transaction; BroadcastChannel refreshes peer tabs. Concurrent-tab repository and
+    two-hook tests cover date/region/locale preservation.
+  - **P2 refresh race:** fixed: startup background checks and manual refresh share a serialized queue;
+    manual refresh increments generation and aborts stale background fetches. Test covers an aborted
+    in-flight startup download without regression.
+  - **P2 update timer/flush race:** fixed: update attempts use generation tokens, all terminal paths
+    clear timers, and timeout/failure invalidates pending flush callbacks.
+  - **P3 background rAF stall:** fixed: the paint wait is bounded by a 100 ms timer fallback.
+  Acceptance met: deterministic tests cover concurrent tabs, refresh overlap and update retry; user
+  control, preferences and the last validated pack are preserved.
 
 - [ ] **T19 - Integrate full regional and multicultural flows.**
   Status: IMPLEMENTED / NOT VERIFIED. Owner: primary Codex agent.
@@ -394,7 +472,7 @@ architecture and PWA/platform requirements remain in scope.
 
 | Requirement | Chinese-first evidence | Remaining full-product work |
 | --- | --- | --- |
-| R01: calendar methods | T02-T05 and revised T18 methods verified locally | T20 final cross-platform regression |
+| R01: calendar methods | T02-T05 and revised T18 methods verified locally; [D60 checks](docs/TESTING.md); T24 A1–A5 internal worker, C2 interval foundation and [B1–B3/C1 native pilots](docs/TESTING.md#t24-native-checkpoint) | T20 final cross-platform regression; T24 C2 verdicts, C3–D4, local validation, rights and release approval pending |
 | R02: cultural festivals | T17: selected SG Dragon Boat/Mid-Autumn observances; incomplete coverage explicit | T16-T17 broader curation; T19-T20 |
 | R03: MY/SG coverage | T16-T19: 17-region selection, SG pack, MY annual schedules and selected corrections with incomplete coverage | T16-T17 remaining MY amendments/replacements; T20 |
 | R04: four languages | T06-T07, T12-T14 | T19 expanded catalogs/review; T20 |

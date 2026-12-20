@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { tongSheng } from './TongSheng';
 import { bounded } from './CalendarGrid';
 import type { Density, Preferences } from './data/repository';
 import { civilParts } from './domain/civil-date';
@@ -39,6 +40,30 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
           <option value="comfortable">{w.densityComfortable}</option>
           <option value="dense">{w.densityDense}</option>
         </select>
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={preferences.showHijri ?? true}
+          onChange={(e) => setPreferences((p) => ({ ...p, showHijri: e.target.checked }))}
+        />
+        {w.showHijri}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={preferences.showSaka ?? true}
+          onChange={(e) => setPreferences((p) => ({ ...p, showSaka: e.target.checked }))}
+        />
+        {w.showSaka}
+      </label>
+      <label>
+        <input
+          type="checkbox"
+          checked={preferences.showTongSheng ?? true}
+          onChange={(e) => setPreferences((p) => ({ ...p, showTongSheng: e.target.checked }))}
+        />
+        {tongSheng[locale].toggle}
       </label>
       <label>
         {t.jump}

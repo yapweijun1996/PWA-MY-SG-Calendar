@@ -48,7 +48,7 @@ test('unavailable date and failed refresh preserve prior data', async ({ page })
   await page.goto('/');
   await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
-  await page.getByLabel('Go to date').fill('2029-01-01');
+  await page.getByLabel('Go to date').fill('2037-01-01');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(
     page.getByText('Lunar information is unavailable for this date.', { exact: true }),
@@ -245,7 +245,7 @@ test('stored 2026-2027 pack keeps working while the server is unreachable, then 
   await page.unroute('**/data/manifest.json');
   await page.reload();
   await page.locator('.sources > summary').click();
-  await expect(page.locator('.version').filter({ hasText: 'hko-2026-2028' })).toBeVisible();
+  await expect(page.locator('.version').filter({ hasText: 'lunar-2026-2036' })).toBeVisible();
   await expect(page.locator('.lunar-detail')).toContainText('Month 5');
   await expect(page.locator('.lunar-detail')).toContainText('Leap');
   // The prior pack is kept as a validated recovery copy, and survives a reload.
@@ -266,11 +266,11 @@ test('stored 2026-2027 pack keeps working while the server is unreachable, then 
         };
       }),
   );
-  expect(stored.active).toMatch(/^hko-2026-2028-/);
+  expect(stored.active).toMatch(/^lunar-2026-2036-/);
   expect(stored.previous).toBe(oldPack.version);
   await page.reload();
   await page.locator('.sources > summary').click();
-  await expect(page.locator('.version').filter({ hasText: 'hko-2026-2028' })).toBeVisible();
+  await expect(page.locator('.version').filter({ hasText: 'lunar-2026-2036' })).toBeVisible();
 });
 
 async function goToDate(page: import('@playwright/test').Page, date: string) {
@@ -309,13 +309,23 @@ test('solar terms and moon phases show as computed facts, in four languages, wit
   ).toEqual([]);
 });
 
-test('when the astronomy engine cannot load the calendar still works and says so', async ({ page }) => {
-  await page.route('**/wasm/calendar_wasm.wasm', (route) => route.abort());
-  await page.goto('/');
-  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
-  await goToDate(page, '2026-12-22');
-  await expect(page.getByText('Astronomical details are not available on this device.')).toBeVisible();
-  await expect(page.locator('[data-solar-term]')).toHaveCount(0);
-  await goToDate(page, '2027-02-06');
-  await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
+test.describe('without the astronomy module', () => {
+  // Otherwise the production service worker can serve its precached copy before routing sees it.
+  test.use({ serviceWorkers: 'block' });
+
+  test('when the astronomy engine cannot load the calendar still works and says so', async ({ page }) => {
+    let intercepted = false;
+    await page.route('**/wasm/calendar_wasm.wasm', (route) => {
+      intercepted = true;
+      return route.abort();
+    });
+    await page.goto('/');
+    await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible();
+    await goToDate(page, '2026-12-22');
+    await expect(page.getByText('Astronomical details are not available on this device.')).toBeVisible();
+    expect(intercepted).toBe(true);
+    await expect(page.locator('[data-solar-term]')).toHaveCount(0);
+    await goToDate(page, '2027-02-06');
+    await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
+  });
 });

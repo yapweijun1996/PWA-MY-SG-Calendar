@@ -1,8 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const styles = ['Classic Red', 'Classic Blue', 'Classic Yellow', 'Kalendar Kuda'] as const;
-const styleIds = ['classic-red', 'classic-blue', 'classic-yellow', 'kalendar-kuda'] as const;
+const styles = [
+  'Classic Red',
+  'Classic Blue',
+  'Classic Yellow',
+  'Kalendar Kuda',
+  'Red tear-off calendar',
+] as const;
+const styleIds = ['classic-red', 'classic-blue', 'classic-yellow', 'kalendar-kuda', 'red-tear-off'] as const;
 
 async function start(page: Page) {
   await page.clock.setFixedTime(new Date('2026-02-12T05:00:00Z'));
@@ -62,7 +68,7 @@ test('Heritage has no week view and Classic restores it', async ({ page }) => {
 });
 
 test('every Heritage style passes layout and accessibility checks in both themes', async ({ page }) => {
-  test.setTimeout(120_000); // 16 axe passes: ~25s alone, slower under a full run
+  test.setTimeout(120_000); // 20 axe passes across the two sizes and themes
   await start(page);
   await openSwitcher(page);
   await page.getByRole('radio', { name: /Malaysia Heritage/ }).click();
@@ -77,7 +83,8 @@ test('every Heritage style passes layout and accessibility checks in both themes
         await openSwitcher(page);
         await page.getByRole('radio', { name: style }).click();
         await page.getByRole('button', { name: 'Close' }).click();
-        await expect(page.locator('.heritage-frame')).toHaveAttribute('data-style', styleIds[i]!);
+        if (style === 'Red tear-off calendar') await expect(page.locator('.tear-off')).toBeVisible();
+        else await expect(page.locator('.heritage-frame')).toHaveAttribute('data-style', styleIds[i]!);
         const label = `${style} ${theme} ${width}`;
         expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), label).toBe(
           false,

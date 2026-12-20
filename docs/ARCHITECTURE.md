@@ -42,6 +42,11 @@ or abstraction per row.
 Region + selected date -> coverage lookup -> applicable holiday/observance records
 + calendar adapter results -> localized view model -> month/day display.
 
+The Heritage variants do not add data owners. Kalendar Kuda renders the shared
+month grid inside a wall-calendar frame; Red tear-off renders the same selected
+civil date and detail components as a single sheet. The persisted `heritageStyle`
+selects the presentation; daily mode does not overwrite the requested grid view.
+
 Public pack -> schema/provenance validation -> staged storage transaction -> active
 pack version -> read-only domain queries. If staging fails, retain the previous
 validated pack and show its version/status. Do not mix partially updated records.
@@ -63,7 +68,9 @@ validated pack and show its version/status. Do not mix partially updated records
 IndexedDB database `my-sg-calendar`, version 1, owns the `state` object store.
 `active-chinese` / `previous-chinese` and `active-holidays` / `previous-holidays`
 are independently validated and atomically replaced per pack. Schema 1 has no
-cross-pack coupling. Preferences have one validated record and serialized writes.
+cross-pack coupling. Preferences retain one validated base record plus per-field
+override entries, so concurrent tabs commit only the fields they changed in one
+atomic transaction; a BroadcastChannel refreshes peers from the merged record.
 A newer incompatible database is rejected without deletion. Corrupt active packs
 fall back to the last validated previous pack. Future schema changes require an
 explicit migration and compatibility test; no destructive downgrade is implemented.
@@ -86,8 +93,12 @@ or storage deletion. `base: './'` supports the tested `/calendar/` subpath.
 The waiting worker activates only after an explicit action. The initiating tab
 flushes preferences, shows progress, prevents duplicate activation and reloads on
 controller change. Other open tabs keep their page and offer an explicit reload.
-A 15-second activation timeout exposes recovery. App build, data version and
-storage schema identities are independent; cold offline visits cannot load the app.
+A 15-second activation timeout exposes recovery; update attempts use generation
+tokens, clear timers on every terminal path and bound the paint wait when animation
+frames are throttled. Startup pack checks and manual refresh share a serialized
+queue with request generations and abort of stale background fetches. App build,
+data version and storage schema identities are independent; cold offline visits
+cannot load the app.
 
 ## Hosting and security
 
@@ -192,7 +203,7 @@ Beijing-date civil dates with an `uncertain` flag, using Meeus algorithms and Es
 delta-T. Results match USNO for every year 1900-2100 (moon phases, equinoxes and solstices) and HKO for
 five sample years, as recorded in the PRD and TESTING; lunar parity with the HKO tables is unchanged (3848 fixture rows, 0 mismatches). The
 WASM module grew from 43,841 to 46,176 bytes (20,777 gzip) because of the extra phase terms;
-`astro_day(jdn)` is exported (ABI 2, 60,614 bytes) and shown in the day detail through the worker adapter; the Pages workflow now builds the wasm with Rust. Delta-T values after 2005 are
+`astro_day(jdn)` was introduced in ABI 2 (60,614 bytes) and is shown in the day detail through the worker adapter. [ABI 3](TONG-SHENG-INTERFACES.md#abi-migration-and-worker-transport) preserves its packing, adds internal D60 lookup and defers lunar table construction to the first month request. [ABI 4](TONG-SHENG-INTERFACES.md#abi-4-research-record) adds internal A2–A4 research via bounded numeric reads. [ABI 5](TONG-SHENG-INTERFACES.md#abi-5-daily-deity-record) adds internal A5 daily-deity reads while keeping the 26-field ABI 4 record. Older modules retain their existing capabilities. Build locally with `npm run wasm:build`. Delta-T values after 2005 are
 predictions, so far-future results carry more time error than the 3-minute margin assumes.
 
 **Phone measurement (2026-12-17, Android001 Sony SOG02, Android 12, aarch64; Node v26.15
@@ -219,7 +230,9 @@ because the lab page passed a relative URL that the worker resolved under `/asse
 the adapter correctly returned `unavailable` instead of dates. Any future wiring must pass
 an absolute URL. The same session also exercised the real update flow on the phone: the
 old worker showed the new-version prompt and `Update now` activated the new one. NOT
-RUN: offline reload of the worker on the phone, installed-PWA mode, Safari/iPhone. PASS: `npm run check:app` (101 tests; the real-module tests skip
+RUN: offline reload of the worker on the phone, installed-PWA mode, Safari/iPhone.
+
+**Earlier pre-integration snapshot, not current production status.** The [P0 worker baseline](TONG-SHENG-P0.md) used ABI 2 for astronomy. The following results predate that integration. PASS: `npm run check:app` (101 tests; the real-module tests skip
 when the wasm file is absent), 20 Chrome journeys and `npm run test:pwa`. NOT RUN: the
 worker itself running offline (the adapter is not in the production bundle yet), any
 browser on the phone (no route from the phone to this PC, and publishing a preview was
@@ -228,15 +241,28 @@ and `.wasm` never mix (expected, not shown: both are revisioned in one precache
 manifest), Safari/Android/iPhone, and a production binding with typed errors and
 versioning (`abi_version` is a placeholder).
 
-**Needs owner/PRD approval before design work.** Leave Planner (conflicts with the
-current "no entitlement calculator or substitute-holiday engine" scope; must use the
-user's own working days and never infer substitutes), the page-turn view, and the
-MY/SG comparison view.
+**Historical proposal gate.** Leave Planner, a page-turn view and MY/SG comparison
+were future candidates at the time of this experiment. For the current local UI
+scope, see the [feature map](FEATURE-MAP.md). The tear-off steps between civil days;
+its [Tong Sheng](TONG-SHENG.md) panel derives a day name synchronously from that date, not the worker, lunar pack or event repository. Only the optional `showTongSheng` preference is persisted. No substitute-holiday rules or leave entitlement calculator are added.
+
+## Option D: proposed Tong Sheng isolation
+
+The [proposed Rust, WASM and worker interfaces](TONG-SHENG-INTERFACES.md)
+keep two paths separate. General date lookups (A–C) use the calendar worker and
+accept no birth data or profile ID. Personal calculations (D1–D4) start only on
+request, in a separate short-lived worker. Sharing Rust arithmetic does not require
+sharing worker state. Neither path may write advice to the regional event repository.
+
+The proposed default is an in-memory personal session. Saving would require separate
+consent and an app-owned store outside ordinary preferences. Closing or deleting a
+session must discard pending results. No new worker, profile store or advice API is
+implemented by this design.
 
 ## Future decision triggers
 
 - Add PostgreSQL only for an approved server-owned persistence need.
-- Add Rust/WASM only after measured algorithm/performance evidence justifies it.
+- Reuse the existing Rust/WASM pipeline for the proposed [in-house Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). Keep deterministic rules in [calendar-core](../crates/calendar-core/), with a thin [calendar-wasm](../crates/calendar-wasm/) adapter. Measure payload, startup and calculation cost before enabling it. Keep the current TypeScript D60 independent of WASM availability.
 - Add a public API only after source authority, availability, license, CORS and
   offline behavior have been investigated; an API response alone is not authority.
 - Add architectural decision records when an implementation materially changes

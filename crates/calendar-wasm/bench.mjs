@@ -14,6 +14,30 @@ console.log('compile', ms(t));
 t = performance.now();
 const { exports: x } = await WebAssembly.instantiate(module, {}).then((i) => i);
 console.log('instantiate', ms(t), 'abi', x.abi_version());
+if (x.abi_version() !== 5) throw new Error('Expected calendar WASM ABI 5');
+t = performance.now();
+const deityPaths = [0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 1];
+for (let jdn = 2461042; jdn <= 2462137; jdn++) {
+  const position = x.ts_day_position(jdn);
+  if (x.ts_facts(0, jdn) !== 26 || x.ts_fact(0) !== jdn || x.ts_fact(1) !== position)
+    throw new Error(`Research mismatch at ${jdn}`);
+  for (let i = 0; i < 26; i++) if (!Number.isFinite(x.ts_fact(i))) throw new Error(`Invalid field ${i}`);
+  if (x.ts_deity_facts(0, jdn) !== 15 || x.ts_deity_fact(0) !== jdn || x.ts_deity_fact(1) !== position)
+    throw new Error(`Deity mismatch at ${jdn}`);
+  for (let i = 0; i < 15; i++) if (!Number.isFinite(x.ts_deity_fact(i))) throw new Error(`Invalid deity field ${i}`);
+  const monthBranch = x.ts_deity_fact(3);
+  const anchor = (2 * monthBranch + 8) % 12;
+  const deity = ((position - 1) % 12 + 12 - anchor) % 12;
+  if (x.ts_deity_fact(12) !== anchor || x.ts_deity_fact(13) !== deity || x.ts_deity_fact(14) !== deityPaths[deity])
+    throw new Error(`Deity identity mismatch at ${jdn}`);
+}
+console.log('Research and daily deity records checked', 1096, ms(t), '(including solar initialization and indexed reads)');
+// Full D60 range before any lunar setup; RD 693596 = 1900-01-01.
+for (let i = 0; i < 73414; i++) {
+  if (x.ts_day_position(2415021 + i) !== ((693596 + i - 46) % 60) + 1)
+    throw new Error(`D60 mismatch at JDN ${2415021 + i}`);
+}
+console.log('D60 positions checked', 73414);
 t = performance.now();
 const days = x.lunar_build(2026, 2029);
 console.log('lunar_build(2026,2029) days', days, ms(t), '(one-off, includes 4 sensitivity passes)');

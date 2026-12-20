@@ -47,8 +47,8 @@ fn known_leap_months_2020_to_2036() {
     for d in table.days().iter().filter(|d| d.leap && d.day == 1) {
         leaps.push((d.date.year, d.month));
     }
-    // Leap months published for these years (checked from general knowledge; independent
-    // source verification is still pending, see task T22).
+    // Leap months published for these years; 2029-2036 were also checked on 2026-12-20
+    // against HKO legacy conversion text tables (not packaged; see docs/TESTING.md T22).
     let expected = [
         (2020, 4),
         (2023, 2),
@@ -84,7 +84,7 @@ const HKO_MORE: &str = include_str!("../../../tests/fixtures/chinese-hko-2023-20
 #[test]
 fn matches_independent_hko_years_including_three_leap_months() {
     // 2023 (leap 2), 2024, 2025 (leap 6) and 2028 (leap 5): published HKO tables that were
-    // not used to design the algorithm. 2028 is not covered by the app's pack yet.
+    // not used to design the algorithm.
     let table = LunarTable::build(2022, 2030).unwrap();
     let (mut checked, mut leap_days) = (0, 0);
     for line in HKO_MORE
@@ -109,4 +109,60 @@ fn matches_independent_hko_years_including_three_leap_months() {
     }
     assert_eq!(checked, 1462);
     assert_eq!(leap_days, 29 * 3);
+}
+
+#[test]
+fn committed_computed_rows_2029_2036_match_the_lunar_table() {
+    let table = LunarTable::build(2028, 2037).unwrap();
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/raw/computed");
+    let mut checked = 0usize;
+    let mut leap_starts = Vec::new();
+    for year in 2029..=2036 {
+        let text = std::fs::read_to_string(root.join(format!("meeus-{year}.csv"))).unwrap();
+        let mut lines = text.lines();
+        assert_eq!(
+            lines.next(),
+            Some("Date,Month,Day,LeapMonth,Uncertain,YearCycle,Zodiac")
+        );
+        let mut count = 0usize;
+        for line in lines {
+            let fields: Vec<&str> = line.split(',').collect();
+            assert_eq!(fields.len(), 7, "row shape for {year}");
+            let date = date(fields[0]);
+            assert_eq!(date.year, year);
+            let day = table.lookup(date).expect("covered computed date");
+            assert_eq!(
+                (day.month, day.day, day.leap, day.uncertain),
+                (
+                    fields[1].parse::<u8>().unwrap(),
+                    fields[2].parse::<u8>().unwrap(),
+                    fields[3] == "true",
+                    fields[4] == "true",
+                ),
+                "computed row mismatch on {date}"
+            );
+            assert!(!day.uncertain, "pack cannot ship uncertain day {date}");
+            assert!(
+                fields[5].ends_with('年') && fields[5].chars().count() == 3,
+                "year cycle shape on {date}"
+            );
+            assert_eq!(fields[6].chars().count(), 1, "zodiac shape on {date}");
+            if day.leap && day.day == 1 {
+                leap_starts.push((date.to_string(), day.month));
+            }
+            checked += 1;
+            count += 1;
+        }
+        let expected = if year % 4 == 0 { 366 } else { 365 };
+        assert_eq!(count, expected, "coverage for {year}");
+    }
+    assert_eq!(checked, 2922);
+    assert_eq!(
+        leap_starts,
+        vec![
+            ("2031-04-22".to_string(), 3),
+            ("2033-12-22".to_string(), 11),
+            ("2036-07-23".to_string(), 6),
+        ]
+    );
 }

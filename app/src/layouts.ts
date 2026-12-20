@@ -25,7 +25,13 @@ export const layoutIds = [
   'heritage',
 ] as const;
 export type LayoutId = (typeof layoutIds)[number];
-export const heritageStyleIds = ['classic-red', 'classic-blue', 'classic-yellow', 'kalendar-kuda'] as const;
+export const heritageStyleIds = [
+  'classic-red',
+  'classic-blue',
+  'classic-yellow',
+  'kalendar-kuda',
+  'red-tear-off',
+] as const;
 export type HeritageStyleId = (typeof heritageStyleIds)[number];
 
 export interface LayoutDefinition {

@@ -16,6 +16,7 @@ import { words } from './messages/workspace';
 import { locales, type Locale } from './data/repository';
 import { allLayers, defaultHeritageStyle, effectiveLayout, layerIds, layouts, resolveView } from './layouts';
 import { HeritageFrame } from './Heritage';
+import { TearOff } from './TearOff';
 import { LayoutSwitcher } from './LayoutSwitcher';
 import { useCalendar } from './data/use-calendar';
 import { usePwa } from './pwa/use-pwa';
@@ -52,11 +53,15 @@ export function App() {
     dark = systemDark,
     heritageStyle = defaultHeritageStyle,
     density = 'comfortable',
+    calendarSize = 'fit',
+    showHijri = true,
+    showSaka = true,
     view: requestedView = 'month',
     layers = allLayers,
     compare: compareChoice = false,
   } = preferences;
   const layout = effectiveLayout(preferences.layout);
+  const tearOff = layout === 'heritage' && heritageStyle === 'red-tear-off';
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
@@ -76,7 +81,7 @@ export function App() {
   const [state, setState] = useState('MY-01');
   const compare = compareChoice || layout === 'comparison';
   const setLayers = (next: Layers) => setPreferences((p) => ({ ...p, layers: next }));
-  const anchor = browsing ?? selectedDate;
+  const anchor = tearOff ? selectedDate : (browsing ?? selectedDate);
   const month = anchor.slice(0, 7);
   const sky = useAstro(month, weekStart, selectedDate);
   const lunar = chineseLookup(selectedDate, pack);
@@ -116,7 +121,7 @@ export function App() {
   }
   function pick(date: string) {
     select(date);
-    setView('month');
+    if (!tearOff) setView('month');
     open(null);
     window.scrollTo(0, 0);
   }
@@ -279,7 +284,7 @@ export function App() {
           {t.culturalIncomplete}
         </p>
       )}
-      <OtherCalendars date={selectedDate} locale={locale} />
+      <OtherCalendars date={selectedDate} {...{ locale, showHijri, showSaka }} />
       <AstronomyDetails date={selectedDate} locale={locale} astro={sky} />
       <details className="sources">
         <summary>{t.source}</summary>
@@ -287,7 +292,7 @@ export function App() {
         {scope.map((id) => (
           <RegionalSources key={id} date={selectedDate} region={id} locale={locale} pack={holidays} />
         ))}
-        <CalendarSources locale={locale} />
+        <CalendarSources {...{ locale, showHijri, showSaka }} />
       </details>
     </>
   );
@@ -305,6 +310,8 @@ export function App() {
         inert={pwa.status === 'updating'}
         data-layout={layout}
         data-density={density}
+        data-calendar-size={calendarSize}
+        data-tear-off={tearOff || undefined}
         className={'workspace' + (rail ? ' compact' : '') + (hidden ? ' wide' : '')}
       >
         <a className="skip-link" href="#calendar-main">
@@ -335,7 +342,7 @@ export function App() {
                 aria-current={key === (panel ?? 'calendar') ? 'page' : undefined}
                 onClick={() => {
                   if (key === 'calendar') {
-                    setView('month');
+                    if (!tearOff) setView('month');
                     browse(null);
                     window.scrollTo(0, 0);
                   } else if (key === 'planner' && layout === 'planner') {
@@ -426,43 +433,62 @@ export function App() {
           )}
           {stale && <p className="notice">{t.stale}</p>}
           <div className="toolbar">
-            <h1 aria-live="polite">{title}</h1>
-            <div className="arrows">
-              {[-1, 1].map((n) => (
-                <button
-                  className="plain"
-                  key={n}
-                  aria-label={directions[n < 0 ? 0 : 1]}
-                  title={directions[n < 0 ? 0 : 1]}
-                  disabled={!bounded(step(n))}
-                  onClick={() => move(n)}
+            {!tearOff && (
+              <>
+                <h1 aria-live="polite">{title}</h1>
+                <div className="arrows">
+                  {[-1, 1].map((n) => (
+                    <button
+                      className="plain"
+                      key={n}
+                      aria-label={directions[n < 0 ? 0 : 1]}
+                      title={directions[n < 0 ? 0 : 1]}
+                      disabled={!bounded(step(n))}
+                      onClick={() => move(n)}
+                    >
+                      <Icon name={n < 0 ? 'left' : 'right'} />
+                    </button>
+                  ))}
+                </div>
+                <button className="today-button" onClick={() => select(today)}>
+                  {t.today}
+                </button>
+                <div className="views">
+                  {views.map((v) => (
+                    <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
+                      {viewNames[v]}
+                    </button>
+                  ))}
+                </div>
+                <select
+                  className="view-select"
+                  aria-label={w.view}
+                  value={view}
+                  onChange={(e) => setView(e.target.value as View)}
                 >
-                  <Icon name={n < 0 ? 'left' : 'right'} />
-                </button>
-              ))}
-            </div>
-            <button className="today-button" onClick={() => select(today)}>
-              {t.today}
-            </button>
-            <div className="views">
-              {views.map((v) => (
-                <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
-                  {viewNames[v]}
-                </button>
-              ))}
-            </div>
-            <select
-              className="view-select"
-              aria-label={w.view}
-              value={view}
-              onChange={(e) => setView(e.target.value as View)}
-            >
-              {views.map((v) => (
-                <option key={v} value={v}>
-                  {viewNames[v]}
-                </option>
-              ))}
-            </select>
+                  {views.map((v) => (
+                    <option key={v} value={v}>
+                      {viewNames[v]}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+            {tearOff && <button onClick={() => select(today)}>{t.today}</button>}
+            {(tearOff || view === 'month') && (
+              <label className="calendar-size">
+                <span>{w.calendarSize}</span>
+                <select
+                  value={calendarSize}
+                  onChange={(e) =>
+                    setPreferences((p) => ({ ...p, calendarSize: e.target.value as 'fit' | 'scroll' }))
+                  }
+                >
+                  <option value="fit">{w.fitScreen}</option>
+                  <option value="scroll">{w.scrollCalendar}</option>
+                </select>
+              </label>
+            )}
             <button className="plain" aria-label={w.layout} title={w.layout} onClick={() => open('layout')}>
               <Icon name="layout" />
             </button>
@@ -474,101 +500,119 @@ export function App() {
             >
               <Icon name="layers" />
             </button>
-            <button
-              className="panel-toggle plain"
-              aria-label={hidden ? w.showDay : w.hideDay}
-              title={hidden ? w.showDay : w.hideDay}
-              aria-expanded={!hidden}
-              onClick={() => hide(!hidden)}
-            >
-              <Icon name="panel" />
-            </button>
-          </div>
-          {(compare || rail) && (
-            <p className={`comparison-label${compare ? '' : ' rail-context'}`}>{context}</p>
-          )}
-          {(() => {
-            const gridFor = (regions: string[], label = title) => (
-              <CalendarGrid
-                {...{
-                  preferences,
-                  pack,
-                  holidays,
-                  sky,
-                  layers,
-                  regions,
-                  today,
-                  hijri:
-                    layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda'),
-                  saka: layout === 'cultural',
-                  view,
-                  anchor,
-                  title: label,
-                  select,
-                  browse,
-                  move,
-                }}
-                openMonth={(date) => {
-                  browse(date);
-                  setView('month');
-                }}
-              />
-            );
-            const grid = gridFor(scope);
-            // Comparison shows one month grid per jurisdiction; Week keeps the single merged grid.
-            if (layout === 'comparison' && view === 'month')
-              return (
-                <div className="compare-grids">
-                  <div className="compare-cols">
-                    {scope.map((id) => (
-                      <section key={id} aria-label={regionName(id, locale)}>
-                        <h2 className="compare-region">{regionName(id, locale)}</h2>
-                        {gridFor([id], title + ' · ' + regionName(id, locale))}
-                      </section>
-                    ))}
-                  </div>
-                </div>
-              );
-            return layout === 'heritage' ? (
-              <HeritageFrame {...{ view, anchor, locale, pack, context }} style={heritageStyle}>
-                {grid}
-              </HeritageFrame>
-            ) : (
-              grid
-            );
-          })()}
-          <div className="legend">
-            {(Object.keys(names) as (keyof typeof names)[]).map(
-              (key) =>
-                (key === 'phase' || key === 'term' ? layers.sky && view !== 'year' : layers[key]) && (
-                  <span key={key} className={key}>
-                    <i />
-                    {names[key]}
-                  </span>
-                ),
+            {!tearOff && (
+              <button
+                className="panel-toggle plain"
+                aria-label={hidden ? w.showDay : w.hideDay}
+                title={hidden ? w.showDay : w.hideDay}
+                aria-expanded={!hidden}
+                onClick={() => hide(!hidden)}
+              >
+                <Icon name="panel" />
+              </button>
             )}
           </div>
-          <p id="keyboard-help" className="sr-only">
-            {t.help}
-          </p>
-          {data.ready && coverage.length > 0 && (
-            <div
-              className={
-                hidden || anchor.slice(0, 4) !== selectedDate.slice(0, 4) ? 'coverage' : 'coverage mobile'
-              }
-            >
-              {coverage.map((id) => (
-                <small key={id}>
-                  {regionName(id, locale)} · {anchor.slice(0, 4)} ·{' '}
-                  {holidayQuery(anchor, id, holidays).coverage === 'unknown' ? w.unknown : w.partial}
-                </small>
-              ))}
-            </div>
+          {!tearOff && (compare || rail) && (
+            <p className={`comparison-label${compare ? '' : ' rail-context'}`}>{context}</p>
           )}
-          <aside className="day-detail" aria-label={t.details}>
-            {dateHead(false)}
-            {panel !== 'details' && details}
-          </aside>
+          {tearOff ? (
+            <TearOff
+              showTongSheng={preferences.showTongSheng ?? true}
+              date={selectedDate}
+              lunar={lunar.status === 'available' ? lunar.record : null}
+              {...{ today, locale, context, select }}
+            >
+              {details}
+            </TearOff>
+          ) : (
+            (() => {
+              const gridFor = (regions: string[], label = title) => (
+                <CalendarGrid
+                  {...{
+                    preferences,
+                    pack,
+                    holidays,
+                    sky,
+                    layers,
+                    regions,
+                    today,
+                    hijri:
+                      showHijri &&
+                      (layout === 'cultural' || (layout === 'heritage' && heritageStyle === 'kalendar-kuda')),
+                    saka: showSaka && layout === 'cultural',
+                    view,
+                    anchor,
+                    title: label,
+                    select,
+                    browse,
+                    move,
+                  }}
+                  openMonth={(date) => {
+                    browse(date);
+                    setView('month');
+                  }}
+                />
+              );
+              const grid = gridFor(scope);
+              // Comparison shows one month grid per jurisdiction; Week keeps the single merged grid.
+              if (layout === 'comparison' && view === 'month')
+                return (
+                  <div className="compare-grids">
+                    <div className="compare-cols">
+                      {scope.map((id) => (
+                        <section key={id} aria-label={regionName(id, locale)}>
+                          <h2 className="compare-region">{regionName(id, locale)}</h2>
+                          {gridFor([id], title + ' · ' + regionName(id, locale))}
+                        </section>
+                      ))}
+                    </div>
+                  </div>
+                );
+              return layout === 'heritage' && heritageStyle !== 'red-tear-off' ? (
+                <HeritageFrame {...{ view, anchor, locale, pack, context, showHijri }} style={heritageStyle}>
+                  {grid}
+                </HeritageFrame>
+              ) : (
+                grid
+              );
+            })()
+          )}
+          {!tearOff && (
+            <>
+              <div className="legend">
+                {(Object.keys(names) as (keyof typeof names)[]).map(
+                  (key) =>
+                    (key === 'phase' || key === 'term' ? layers.sky && view !== 'year' : layers[key]) && (
+                      <span key={key} className={key}>
+                        <i />
+                        {names[key]}
+                      </span>
+                    ),
+                )}
+              </div>
+              <p id="keyboard-help" className="sr-only">
+                {t.help}
+              </p>
+              {data.ready && coverage.length > 0 && (
+                <div
+                  className={
+                    hidden || anchor.slice(0, 4) !== selectedDate.slice(0, 4) ? 'coverage' : 'coverage mobile'
+                  }
+                >
+                  {coverage.map((id) => (
+                    <small key={id}>
+                      {regionName(id, locale)} · {anchor.slice(0, 4)} ·{' '}
+                      {holidayQuery(anchor, id, holidays).coverage === 'unknown' ? w.unknown : w.partial}
+                    </small>
+                  ))}
+                </div>
+              )}
+              <aside className="day-detail" aria-label={t.details}>
+                {dateHead(false)}
+                {panel !== 'details' && details}
+              </aside>
+            </>
+          )}
           {layout === 'planner' ? (
             <section className="planner-pane" aria-label={titles.planner}>
               <Planner {...plannerProps} planning />
@@ -615,11 +659,15 @@ export function App() {
               <LayoutSwitcher
                 {...{ locale, layout, heritageStyle }}
                 onLayout={(id) => {
+                  if (id === 'heritage' && heritageStyle === 'red-tear-off') browse(null);
                   setPreferences((p) => ({ ...p, layout: id }));
                   setRail(null);
                   hide(null);
                 }}
-                onStyle={(id) => setPreferences((p) => ({ ...p, heritageStyle: id }))}
+                onStyle={(id) => {
+                  if (id === 'red-tear-off') browse(null);
+                  setPreferences((p) => ({ ...p, heritageStyle: id }));
+                }}
               />
             )}
             {panel === 'layers' && (
@@ -653,7 +701,7 @@ export function App() {
                 {...{ preferences, setPreferences }}
                 jump={(date) => {
                   select(date);
-                  setView('month');
+                  if (!tearOff) setView('month');
                 }}
               >
                 {filters}

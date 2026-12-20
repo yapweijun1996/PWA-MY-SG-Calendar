@@ -11,6 +11,13 @@ not replace host controls or current user instructions.
 - Do not import Globe3/ERP rules, agent identities, or another project's release
   permissions into this consumer calendar project.
 
+## RESPONSE_FORMAT
+
+- Reply to the user in Simplified Chinese. Keep technical artifacts in English.
+- End every final response with four concise, relevant next-step options labelled
+  A, B, C and D, one per line. Put the recommended option first and mark it
+  `A（推荐）`. Do not add text after D. Offering an option does not authorize it.
+
 ## PROJECT_CONTEXT
 
 Applies when interpreting scope or reporting implementation status.

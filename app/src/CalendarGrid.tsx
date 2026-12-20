@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from 'react';
+import { useLayoutEffect, useRef, type KeyboardEvent } from 'react';
 import { addDays, addMonths, monthDays, weekday } from './domain/civil-date';
 import { chineseLookup, type ChinesePack } from './domain/chinese-calendar';
 import { hijriLookup } from './domain/hijri-calendar';
@@ -93,6 +93,60 @@ export function CalendarGrid({
   openMonth,
 }: Props) {
   const table = useRef<HTMLTableElement>(null);
+  // Measure the actual space below the weekday heading: mastheads, notices, wrapped
+  // toolbars and browser zoom cannot be represented by a fixed vh subtraction.
+  useLayoutEffect(() => {
+    const grid = table.current;
+    if (!grid || view !== 'month' || preferences.calendarSize === 'scroll') return;
+    const wrap = grid.parentElement;
+    const heading = grid.tHead;
+    if (!wrap || !heading) return;
+    const measure = () => {
+      const rows = grid.tBodies[0]?.rows.length ?? 5;
+      const nav = document.querySelector<HTMLElement>('.sidebar nav');
+      const navTop =
+        nav && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none'
+          ? nav.getBoundingClientRect().top
+          : innerHeight;
+      const bottom = Math.min(innerHeight, navTop) - 10;
+      // The CSS minimum is a floor, not a clipping boundary. Table cells may grow
+      // with text, and the central pane then scrolls normally on genuinely short screens.
+      const height = Math.max(44, Math.min(144, (bottom - heading.getBoundingClientRect().bottom) / rows));
+      const value = `${height}px`;
+      if (wrap.style.getPropertyValue('--fit-row') !== value) wrap.style.setProperty('--fit-row', value);
+    };
+    let frame = 0;
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    // Older embedded browsers and DOM test environments lack ResizeObserver.
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
+    if (observer) {
+      for (const element of [
+        grid.closest('main'),
+        grid.closest('.heritage-frame')?.querySelector('.kuda-masthead, .heritage-head'),
+        document.querySelector('.toolbar'),
+        heading,
+      ]) {
+        if (element) observer.observe(element);
+      }
+    }
+    window.addEventListener('resize', schedule);
+    measure();
+    return () => {
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('resize', schedule);
+    };
+  }, [
+    view,
+    anchor,
+    preferences.calendarSize,
+    preferences.locale,
+    preferences.layout,
+    preferences.heritageStyle,
+  ]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { locale, weekStart, selectedDate } = preferences;
   const format = formatter(locale),
@@ -202,7 +256,12 @@ export function CalendarGrid({
           <thead>
             <tr>
               {labels.map((label, i) => (
-                <th key={i} scope="col" aria-label={format(days[i]!, { weekday: 'long' })}>
+                <th
+                  key={i}
+                  scope="col"
+                  data-weekday={weekday(days[i]!)}
+                  aria-label={format(days[i]!, { weekday: 'long' })}
+                >
                   <span>{label}</span>
                   <small>{format(days[i]!, { weekday: 'narrow' })}</small>
                 </th>

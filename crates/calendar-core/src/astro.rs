@@ -7,7 +7,7 @@
 use crate::chinese::{local_day, local_jd, phase_jde, sun_longitude};
 use crate::civil::CivilDate;
 
-const SUN_ERROR_MIN: f64 = 20.0; // low-precision solar longitude
+pub(crate) const SUN_ERROR_MIN: f64 = 20.0; // low-precision solar longitude
 const MOON_ERROR_MIN: f64 = 3.0;
 /// Years for which the algorithms and delta-T polynomials are defined (see `chinese::delta_t_seconds`).
 pub const FIRST_YEAR: i32 = 1900;

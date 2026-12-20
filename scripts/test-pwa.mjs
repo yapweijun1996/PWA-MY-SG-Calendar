@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { readFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { resolve, join, sep, extname } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
@@ -17,6 +17,103 @@ let failWorker = false;
 let server;
 let browser;
 const passed = [];
+
+// Exercise the actual built worker, not the always-available TypeScript tear-off.
+async function checkDayWorker(page, buildDir) {
+  const files = (await readdir(join(buildDir, 'assets'))).filter((f) => /^calendar\.worker-.*\.js$/.test(f));
+  assert.equal(files.length, 1);
+  await page.evaluate(async (file) => {
+    const worker = new Worker(new URL(`assets/${file}`, document.baseURI), { type: 'module' });
+    let id = 0;
+    const ask = (request) =>
+      new Promise((resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('Calendar worker timeout')), 5000);
+        worker.onerror = () => {
+          clearTimeout(timer);
+          reject(new Error('Calendar worker failed'));
+        };
+        worker.onmessage = ({ data }) => {
+          clearTimeout(timer);
+          if (data.id !== id) reject(new Error('Unexpected worker id'));
+          else resolve(data);
+        };
+        worker.postMessage({ ...request, id: ++id });
+      });
+    try {
+      const ready = await ask({
+        type: 'init',
+        wasmUrl: new URL('wasm/calendar_wasm.wasm', document.baseURI).href,
+      });
+      if (
+        ready.type !== 'ready' ||
+        ready.protocol !== 1 ||
+        ready.abi !== 5 ||
+        !ready.capabilities.includes('day-position-v1') ||
+        !ready.capabilities.includes('research-a2-a4-v1') ||
+        !ready.capabilities.includes('daily-deity-a5-v1')
+      )
+        throw new Error('Unexpected D60 handshake');
+      for (const jdn of [2415021, 2451550, 2451551, 2461089, 2488434]) {
+        const r = await ask({ type: 'day-position', jdn });
+        const expected = ((jdn - 1721425 - 46) % 60) + 1;
+        if (r.type !== 'day-position' || r.jdn !== jdn || r.position !== expected)
+          throw new Error(`Wrong D60 result at ${jdn}`);
+      }
+      const daily = { type: 'research', method: 'jie-date-v1', value: 2461076 };
+      for (const [request, expected] of [
+        [daily, [7, 2, 6, 6, 2]],
+        [{ type: 'research', method: 'jie-instant-v1', value: 2461075.334815 }, [-3, -3, 0, -3, 0]],
+        [{ type: 'research', method: 'jie-instant-v1', value: 2461075.25 }, [8, 1, 5, 5, 1]],
+      ]) {
+        const r = await ask(request);
+        if (
+          r.type !== 'research' ||
+          r.method !== request.method ||
+          r.value !== request.value ||
+          r.fields.length !== 26 ||
+          [0, 1, 2, 3, 4, 5, 6, 7, 16, 17].some(
+            (i, k) => r.fields[i] !== [2461076, 46, 3, 3, 1, ...expected][k],
+          )
+        )
+          throw new Error('Unexpected offline A2–A4 facts');
+      }
+      const dailyDeity = { type: 'deity', method: 'jie-date-v1', value: 2461076 };
+      for (const [request, expected] of [
+        [dailyDeity, [2461076, 46, 6, 2, 0, 9, 1]],
+        [{ type: 'deity', method: 'jie-instant-v1', value: 2461075.25 }, [2461076, 46, 5, 1, 10, 11, 1]],
+        [
+          { type: 'deity', method: 'jie-instant-v1', value: 2461075.334815 },
+          [2461076, 46, -3, 0, -3, -3, -3],
+        ],
+      ]) {
+        const r = await ask(request);
+        if (
+          r.type !== 'deity' ||
+          r.method !== request.method ||
+          r.value !== request.value ||
+          r.fields.length !== 15 ||
+          [0, 1, 2, 3, 12, 13, 14].some((i, k) => r.fields[i] !== expected[k]) ||
+          (request.value === 2461075.334815 && r.fields.slice(3, 12).some((value) => value !== 0))
+        )
+          throw new Error('Unexpected offline A5 deity facts');
+      }
+      if (
+        (await ask({ ...daily, profileId: 'synthetic' })).reason !== 'bad-request' ||
+        (await ask({ ...daily, value: 2461041 })).reason !== 'outside-range' ||
+        (await ask({ ...dailyDeity, profileId: 'synthetic' })).reason !== 'bad-request' ||
+        (await ask({ ...dailyDeity, value: 2461041 })).reason !== 'outside-range'
+      )
+        throw new Error('Invalid research or deity request accepted');
+      const gap = await ask({ type: 'day-position', jdn: 2488435 });
+      const extra = await ask({ type: 'day-position', jdn: 2461089, profileId: 'synthetic' });
+      if (gap.reason !== 'outside-range' || extra.reason !== 'bad-request')
+        throw new Error('D60 validation failed');
+    } finally {
+      worker.terminate();
+    }
+  }, files[0]);
+}
+
 try {
   for (const [index, name] of ['N', 'N1'].entries()) {
     const result = spawnSync(
@@ -139,6 +236,28 @@ try {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByLabel('Go to date').fill('2026-02-17');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
+  const chooseHeritage = async (name) => {
+    await page.getByRole('button', { name: 'Layout', exact: true }).click();
+    await page.getByRole('radio', { name: /Malaysia Heritage/ }).click();
+    await page.getByRole('radio', { name, exact: true }).click();
+    await page.getByRole('button', { name: 'Close', exact: true }).click();
+  };
+  await chooseHeritage('Kalendar Kuda');
+  await page.reload();
+  await expect(page.locator('.kuda-month .day.selected')).toHaveAccessibleName(/Chinese New Year/);
+  await expect(page.locator('.kuda-month th').first()).toHaveAccessibleName('Sunday');
+  await chooseHeritage('Red tear-off calendar');
+  await page.reload();
+  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
+  await expect(page.locator('.tong-cycle strong')).toHaveText('壬戌');
+  await expect(page.locator('.tear-details [data-event-id="sg-chinese-new-year-2026-02-17"]')).toBeVisible();
+  await page.getByRole('button', { name: 'Next day', exact: true }).click();
+  await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-18');
+  await expect(page.locator('.tong-cycle strong')).toHaveText('癸亥');
+  await page.getByRole('button', { name: 'Previous day', exact: true }).click();
+  passed.push('Both Heritage styles reload offline with cached dates, events and saved preferences');
+  await checkDayWorker(page, directory);
+  passed.push('Offline ABI 5 worker returns D60, A2–A4 and A5 facts and rejects invalid requests');
   await context.setOffline(false);
   const other = await context.newPage();
   await other.goto(origin + '/calendar/');
@@ -177,7 +296,8 @@ try {
   passed.push('Actual N+1 waits; defer keeps N and waiting worker');
   await page.getByRole('button', { name: 'Update now', exact: true }).click();
   await expect(page.locator('[data-build]')).toHaveAttribute('data-build', builds[1]);
-  await expect(page.locator('[aria-selected="true"] button')).toHaveAttribute('data-date', '2026-02-17');
+  await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-17');
+  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
   await expect(other.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
   await expect(other.getByText('A new app version is available.', { exact: true })).toBeVisible();
   await other.getByRole('button', { name: 'Update now', exact: true }).first().click();
@@ -189,10 +309,14 @@ try {
     'preserve me',
   );
   passed.push('Explicit activation, per-tab reload control, preferences and foreign cache preserved');
+  await context.setOffline(true);
+  await checkDayWorker(page, directory);
+  await context.setOffline(false);
+  passed.push('Fresh offline D60, A2–A4 and A5 worker starts after the accepted N+1 update');
   failWorker = true;
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Update could not complete');
-  await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
+  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
   failWorker = false;
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   await expect(page.getByText('No new app version found.', { exact: true })).toBeVisible();

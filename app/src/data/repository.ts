@@ -7,7 +7,26 @@ import { isHeritageStyle, isLayers, isView, migrateLayout, type HeritageStyleId,
 export const locales = ['en','zh-Hans','ms','ta'] as const;
 export type Locale = typeof locales[number];
 export type Density = 'comfortable' | 'dense';
-export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId; density?: Density; view?: View; layers?: Layers; compare?: boolean }
+export type CalendarSize = 'fit' | 'scroll';
+export interface Preferences { locale: Locale; weekStart: 0 | 1; selectedDate: string; region: string; dark?: boolean; layout?: LayoutId; heritageStyle?: HeritageStyleId; density?: Density; calendarSize?: CalendarSize; view?: View; layers?: Layers; compare?: boolean; showHijri?: boolean; showSaka?: boolean; showTongSheng?: boolean }
+export type PreferencePatch = Partial<{ [K in keyof Preferences]: Preferences[K] | undefined }>;
+const PREFERENCE_FIELDS = [
+  'locale',
+  'weekStart',
+  'selectedDate',
+  'region',
+  'dark',
+  'layout',
+  'heritageStyle',
+  'density',
+  'calendarSize',
+  'view',
+  'layers',
+  'compare',
+  'showHijri',
+  'showSaka',
+  'showTongSheng',
+] as const satisfies readonly (keyof Preferences)[];
 const DB_NAME = 'my-sg-calendar';
 const STORE = 'state';
 export class DataValidationError extends Error {}
@@ -74,22 +93,67 @@ function validPreferences(value:unknown):value is Preferences {
 }
 // Layout and view fields are optional and migrated or dropped individually, so an obsolete value never discards the other preferences.
 function normalizePreferences(value:Preferences):Preferences {
-  const {layout,heritageStyle,density,view,layers,compare,...rest}=value as Omit<Preferences,'layout'|'heritageStyle'|'density'|'view'|'layers'|'compare'> & Record<'layout'|'heritageStyle'|'density'|'view'|'layers'|'compare',unknown>;
+  const {layout,heritageStyle,density,calendarSize,view,layers,compare,showHijri,showSaka,showTongSheng,...rest}=value as Omit<Preferences,'layout'|'heritageStyle'|'density'|'calendarSize'|'view'|'layers'|'compare'|'showHijri'|'showSaka'> & Record<'layout'|'heritageStyle'|'density'|'calendarSize'|'view'|'layers'|'compare'|'showHijri'|'showSaka',unknown>;
   const migrated=migrateLayout(layout);
   return {...rest,...(migrated?{layout:migrated}:{}),...(isHeritageStyle(heritageStyle)?{heritageStyle}:{}),...(density==='comfortable'||density==='dense'?{density}:{}),
-    ...(isView(view)?{view}:{}),...(isLayers(layers)?{layers}:{}),...(typeof compare==='boolean'?{compare}:{})};
+    ...(calendarSize==='fit'||calendarSize==='scroll'?{calendarSize}:{}),...(isView(view)?{view}:{}),...(isLayers(layers)?{layers}:{}),...(typeof compare==='boolean'?{compare}:{}),...(typeof showHijri==='boolean'?{showHijri}:{}),...(typeof showSaka==='boolean'?{showSaka}:{}),...(typeof showTongSheng==='boolean'?{showTongSheng}:{})};
+}
+export function validatePreferences(value: unknown): Preferences | null {
+  return validPreferences(value) ? normalizePreferences(value) : null;
+}
+export function preferencePatch(previous: Preferences, next: Preferences): PreferencePatch {
+  const patch: PreferencePatch = {};
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<keyof Preferences>;
+  for (const key of keys) {
+    if (JSON.stringify(previous[key]) !== JSON.stringify(next[key]))
+      (patch as Record<keyof Preferences, unknown>)[key] = (next as unknown as Record<keyof Preferences, unknown>)[key];
+  }
+  return patch;
+}
+export function mergePreferencePatch(base: Preferences, patch: PreferencePatch): Preferences {
+  const merged: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined) delete merged[key];
+    else merged[key] = value;
+  }
+  return merged as unknown as Preferences;
 }
 export async function loadPreferences(): Promise<Preferences | null> {
-  const value=await read('preferences');return validPreferences(value)?normalizePreferences(value):null;
+  const db = await openDatabase();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const store = tx.objectStore(STORE);
+    const base = store.get('preferences');
+    const fields = PREFERENCE_FIELDS.map((key) => [key, store.get(`preference-field:${key}`)] as const);
+    tx.oncomplete = () => {
+      db.close();
+      const root = base.result;
+      const merged: unknown = root && typeof root === 'object' && !Array.isArray(root) ? { ...root } : root;
+      if (merged && typeof merged === 'object' && !Array.isArray(merged)) {
+        const record = merged as Record<string, unknown>;
+        for (const [key, request] of fields) {
+          const entry = request.result;
+          if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+          if ('deleted' in entry) delete record[key];
+          else if ('value' in entry) record[key] = entry.value;
+        }
+      }
+      resolve(validatePreferences(merged));
+    };
+    tx.onabort = tx.onerror = () => {
+      db.close();
+      reject(tx.error ?? new Error('Storage read failed'));
+    };
+  });
 }
 
 // Reuse the preference writer so a fast reload cannot interrupt a new open request.
 // Data pack transactions remain independent and still release their own connections.
 let writer: { factory: IDBFactory; db: IDBDatabase } | undefined;
-export async function savePreferences(preferences: Preferences): Promise<void> {
-  if(!validPreferences(preferences))throw new Error('Invalid preferences');
+async function preferenceDatabase(): Promise<IDBDatabase> {
   const factory = globalThis.indexedDB;
   if (!writer || writer.factory !== factory) {
+    if (writer) writer.db.close();
     const connection = await openDatabase();
     writer = { factory, db: connection };
     const release = () => {
@@ -99,12 +163,38 @@ export async function savePreferences(preferences: Preferences): Promise<void> {
     connection.onversionchange = release;
     connection.onclose = release;
   }
-  const { db } = writer;
+  return writer.db;
+}
+function currentPreferenceDatabase(): IDBDatabase | null {
+  return writer && writer.factory === globalThis.indexedDB ? writer.db : null;
+}
+export async function savePreferences(preferences: Preferences): Promise<void> {
+  if(!validPreferences(preferences))throw new Error('Invalid preferences');
+  const db = currentPreferenceDatabase() ?? (await preferenceDatabase());
   return new Promise((resolve,reject)=>{
     const tx=db.transaction(STORE,'readwrite');
-    tx.objectStore(STORE).put(preferences,'preferences');
+    const store=tx.objectStore(STORE);
+    store.put(preferences,'preferences');
+    for(const key of PREFERENCE_FIELDS)store.delete(`preference-field:${key}`);
     tx.oncomplete = () => resolve();
     tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Preference save failed'));
+    tx.commit?.();
+  });
+}
+
+/** Merge only the fields this tab changed into the latest stored preferences in one transaction. */
+export async function updatePreferences(next: Preferences, patch: PreferencePatch): Promise<Preferences> {
+  if(!validPreferences(next))throw new Error('Invalid preferences');
+  const db = currentPreferenceDatabase() ?? (await preferenceDatabase());
+  const normalized = normalizePreferences(next);
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,'readwrite');
+    const store=tx.objectStore(STORE);
+    store.put(normalized,'preferences');
+    for(const [key,value] of Object.entries(patch))
+      store.put(value===undefined?{deleted:true}:{value},`preference-field:${key}`);
+    tx.oncomplete=()=>resolve(normalized);
+    tx.onabort=tx.onerror=()=>reject(tx.error ?? new Error('Preference save failed'));
     tx.commit?.();
   });
 }

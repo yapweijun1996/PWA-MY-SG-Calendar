@@ -1,0 +1,90 @@
+[
+  {
+    "id": "meeus-2029",
+    "year": 2029,
+    "kind": "meeus-computed",
+    "file": "meeus-2029.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "5f34a29beb4d446bc53435210f6622bbfab2a2bc74742b2728a16762ac569ada",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2030",
+    "year": 2030,
+    "kind": "meeus-computed",
+    "file": "meeus-2030.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "40b9464afa0104b79fa603f8b9fde018939e67536a938d48514b621fcfaa7f62",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2031",
+    "year": 2031,
+    "kind": "meeus-computed",
+    "file": "meeus-2031.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "52d558047dd23439a389abff9e7e4a929ba51263d7eed51f16f13dd5cfc2e549",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2032",
+    "year": 2032,
+    "kind": "meeus-computed",
+    "file": "meeus-2032.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "368673a49f87170673fc735e2de5d54214885c6c5c255b5a60c93a705fb84eb6",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2033",
+    "year": 2033,
+    "kind": "meeus-computed",
+    "file": "meeus-2033.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "18d1067f3c515b09d504f12e5483a0878cfbb47efca48e386317cba5acde081d",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2034",
+    "year": 2034,
+    "kind": "meeus-computed",
+    "file": "meeus-2034.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "6c170a6c81c4128474cf0706aa26378163654844c4815cc4ab98bc48c7f03ba4",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2035",
+    "year": 2035,
+    "kind": "meeus-computed",
+    "file": "meeus-2035.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "f33f30c980671227975749d37af0e78081434ce2c59f2e134294460956d6851a",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  },
+  {
+    "id": "meeus-2036",
+    "year": 2036,
+    "kind": "meeus-computed",
+    "file": "meeus-2036.csv",
+    "url": "https://www.hko.gov.hk/en/gts/time/conversion.htm",
+    "sha256": "07151a92e7219c4871fe165044292f83be42eeca5da5fc434a4bd7c95e8649ff",
+    "retrievedAt": "2026-12-20T13:55:00.000Z",
+    "terms": "MIT",
+    "attribution": "Computed by the project Meeus LunarTable (meeus-astronomical-v0-experimental), validated against HKO legacy conversion text tables. No HKO legacy bytes are redistributed."
+  }
+]

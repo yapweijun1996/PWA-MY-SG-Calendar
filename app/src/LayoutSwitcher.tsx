@@ -19,6 +19,7 @@ const styleText = {
   'classic-blue': 'styleClassicBlue',
   'classic-yellow': 'styleClassicYellow',
   'kalendar-kuda': 'styleKalendarKuda',
+  'red-tear-off': 'styleRedTearOff',
 } as const satisfies Record<HeritageStyleId, keyof Words>;
 
 // Radio group keyboard pattern: arrows move and select, Tab reaches only the checked option.

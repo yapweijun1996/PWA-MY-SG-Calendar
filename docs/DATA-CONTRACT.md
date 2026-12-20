@@ -83,10 +83,13 @@ boundaries and known disagreement cases. Reference expected values independently
 from the implementation under test. Do not call a library-derived fixture proof
 of that same library's correctness.
 
-The Chinese adapter uses HKO annual lookup tables, with numeric month/day
-and an explicit leap-month flag after normalization. Preserve raw source values and
-provenance; never derive a numeric lunar year from the Gregorian year alone. Method
-identifier: `hko-table`; version comes from the pinned source snapshot/pack.
+The Chinese adapter uses HKO annual lookup tables for 2026-2028 and computed Meeus
+rows for 2029-2036, with numeric month/day and an explicit leap-month flag after
+normalization. Preserve raw source values and provenance; never derive a numeric lunar
+year from the Gregorian year alone. Legacy packs use method `hko-table`; the mixed
+2026-2036 pack uses `hko-table+meeus-computed`. Computed rows carry `kind: meeus-computed`
+source records and reject `uncertain: true`; the HKO legacy text files were verification
+references only and are not redistributed. Version comes from the pinned snapshot/pack.
 
 The Indian method is `indian-national-saka`, version `saka-gregorian-v1`, supported
 for 1900-2100 civil dates. The owner selected `islamic-civil`, version `tabular-friday-v1`, for 1900-2100.
@@ -95,6 +98,12 @@ regional official mapping is not implied. The civil date labels the daytime port
 not an instant-based sunset calculation. Do not present a generic method as a locally confirmed
 religious or official determination.
 Keep any future astronomy calculation separate from official announcements.
+
+### Tong Sheng (red tear-off)
+
+[D60 v1](TONG-SHENG.md) maps a valid civil date in 1900–2100 to Chinese name, Mandarin pinyin and one-based cycle position, otherwise null (unavailable). No birth input or event ID. Advice fields are unsupported, not empty sets. They must never affect holiday coverage, planning or lunar status.
+
+The [native Rust A1 contract](TONG-SHENG-INTERFACES.md#a1-native-contract) returns numeric `DayFacts` or `FactError::InvalidDate` / `FactError::OutsideRange`. It shares the D60 range. [ABI 3](TONG-SHENG-INTERFACES.md#abi-migration-and-worker-transport) exports the one-based position only (`-1` outside coverage). The worker rejects unsupported dates and capabilities, never treating them as positions. The tear-off stays on TypeScript. [ABI 4 research records](TONG-SHENG-INTERFACES.md#abi-4-research-record) add separate date and UT queries for A2–A4 in 2026–2028 only. An unavailable year or month carries a reason, the officer follows month availability, and independent opposition and sha fields do not imply advice or local verification. [ABI 5 daily deity records](TONG-SHENG-INTERFACES.md#abi-5-daily-deity-record) add the separate A5 query without changing the 26-field ABI 4 record; unavailable months carry the same reason and A1 day facts remain available. Neither implies hourly verdicts, advice or local verification. The [proposed advice engine](TONG-SHENG-ENGINE-PLAN.md) does not change the UI contract. A future advice contract must identify its method, versions, coverage, source rights and unavailable reasons; incomplete or unreviewed results must not be presented as an empty or complete list. It requires the plan's rights and independent validation gates before display.
 
 ## Localization and distribution
 

@@ -54,7 +54,10 @@ Script, per device:
    home indicator or gesture bar, tap targets are at least 44 px.
 5. Set system text size to the largest value (or browser zoom 200%). Expected: no clipped text, Tamil
    labels still readable, the grid is still usable.
-6. Layout check: open each of the seven layouts once, including Malaysia Heritage in all four styles.
+6. Layout check: open each of the seven layouts, including all five Malaysia Heritage styles. In
+   Red tear-off, use Previous day, Next day and Today, then switch to Kalendar Kuda and confirm
+   it retains the selected date. Check that the lunar unavailable and holiday coverage notices are
+   readable, and that an event marker on the wall calendar leads to the correct day details.
 7. Update: with the device online, publish a new build (or use a local N+1 build), tap "Check app
    update". Expected: "A new app version is available."; "Later" keeps the current build; "Update now"
    reloads into the new build and keeps the selected date and settings.

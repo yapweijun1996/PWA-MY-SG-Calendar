@@ -16,9 +16,34 @@ const build = spawnSync(
 if (build.status !== 0) throw new Error('cargo build failed (is Rust and the wasm32 target installed?)');
 const source = new URL('../target/wasm32-unknown-unknown/release/calendar_wasm.wasm', import.meta.url);
 const directory = new URL('../app/public/wasm/', import.meta.url);
+const bytes = await readFile(source);
+const { instance } = await WebAssembly.instantiate(bytes);
+const engine = instance.exports;
+if (
+  engine.abi_version() !== 5 ||
+  engine.ts_day_position(2451551) !== 1 ||
+  engine.ts_day_position(0) !== -1 ||
+  engine.ts_facts(0, 2461076) !== 26 ||
+  engine.ts_fact(5) !== 7 ||
+  engine.ts_fact(17) !== 2 ||
+  engine.ts_facts(1, 2461075.334815) !== 26 ||
+  engine.ts_fact(5) !== -3 ||
+  engine.ts_fact(2) !== 3 ||
+  engine.ts_facts(0, 0) !== -1 ||
+  !Number.isNaN(engine.ts_fact(0)) ||
+  engine.ts_deity_facts(0, 2461076) !== 15 ||
+  engine.ts_deity_fact(12) !== 0 ||
+  engine.ts_deity_fact(13) !== 9 ||
+  engine.ts_deity_fact(14) !== 1 ||
+  engine.ts_deity_facts(1, 2461075.334815) !== 15 ||
+  engine.ts_deity_fact(2) !== -3 ||
+  engine.ts_deity_fact(12) !== -3 ||
+  engine.ts_deity_facts(0, 0) !== -1 ||
+  !Number.isNaN(engine.ts_deity_fact(0))
+)
+  throw new Error('Invalid calendar ABI 5, D60 or research records');
 await mkdir(directory, { recursive: true });
 await copyFile(source, new URL('calendar_wasm.wasm', directory));
-const bytes = await readFile(source);
 console.log(
   `Copied calendar_wasm.wasm: ${bytes.length} bytes, sha256 ${createHash('sha256').update(bytes).digest('hex')}`,
 );
