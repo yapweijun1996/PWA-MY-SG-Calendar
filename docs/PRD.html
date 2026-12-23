@@ -1,0 +1,213 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Product Requirements · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Product Requirements</h1>
+<p>Status: active requirements; partial local implementation. Owner: project owner. Updated: 2026-11-12.</p>
+<h2>Problem and outcome</h2>
+<p>People planning across Malaysia and Singapore need to distinguish local public
+holidays from cultural observances while understanding multiple calendar dates.
+Success means the selected date, region and data status are clear, and previously
+downloaded supported data remains usable offline.</p>
+<p>This is a calendar-information product. Personal scheduling, accounts, cloud sync,
+notifications, subscriptions and generative AI are not confirmed requirements.
+The word &quot;smart&quot; does not by itself authorize an AI service or credential storage.</p>
+<h2>Confirmed product direction</h2>
+<p>The owner&#39;s brief establishes the following target requirements. Implementation
+status is recorded in TESTING; full launch acceptance remains incomplete.</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Requirement</th>
+<th>Observable result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R01</td>
+<td>Gregorian, Chinese lunar, arithmetic Hijri and Indian national Saka dates</td>
+<td>Date detail identifies each visible method and its limits; unsupported methods are explicit. Hijri and Saka visibility is independently saved, initially on; hide Other calendars when neither is enabled</td>
+</tr>
+<tr>
+<td>R02</td>
+<td>Multicultural festivals</td>
+<td>A festival is labelled as an observance unless separately verified as a public holiday</td>
+</tr>
+<tr>
+<td>R03</td>
+<td>Singapore plus all 13 Malaysian states and 3 federal territories</td>
+<td>Country/subdivision selection changes applicability without leaking a prior region&#39;s results</td>
+</tr>
+<tr>
+<td>R04</td>
+<td>Four languages: en, zh-Hans, ms, ta</td>
+<td>Locale switching preserves selected date/region and stable event identities</td>
+</tr>
+<tr>
+<td>R05</td>
+<td>Desktop, Android, iPhone and iPad access</td>
+<td>Primary journeys work on the tested browser and installed-device matrix</td>
+</tr>
+<tr>
+<td>R06</td>
+<td>Offline access to cached calendar/festival information</td>
+<td>Warm offline launch works; uncached years/regions show unavailable coverage</td>
+</tr>
+<tr>
+<td>R07 (proposed, added 2026-12-17 at the owner&#39;s request; no implementation or approval of scope yet)</td>
+<td>Chinese solar terms (24 jieqi) and moon phases for a selected day</td>
+<td>A day shows its solar term or moon phase as a computed astronomical fact with method, time zone (Beijing UTC+8) and supported range; it is never presented as a public holiday, observance or official almanac; outside the verified range it is unavailable, not guessed</td>
+</tr>
+</tbody></table>
+<h2>First milestone: Chinese calendar first</h2>
+<p>Owner direction: &quot;make chinese calendar first&quot; (2026-11-12). This changes delivery
+order, not the long-term R01-R06 product goals.</p>
+<p>The engineering baseline targets 2026-01-01 through 2027-12-31, with Gregorian month
+navigation, Today, selected-day details and Chinese lunar month/day labels. Use
+versioned HKO open-data tables through a deterministic date-only lookup, as specified
+in <a href="DATA-SOURCES.html">data sources and methods</a>. HKO source years 2026-2028 are pinned
+and normalized; computed Meeus rows cover 2029-2036 after owner adoption on 2026-12-20,
+verified against HKO legacy conversion tables. The implemented adapter resolves all
+4018 civil dates of 2026-2036 (holiday coverage is still 2026-2027).
+The local UI supports month/day navigation, four locales and explicit range limits.</p>
+<p>Keep the four-language architecture and eventual platform/offline requirements.
+Chinese-first specifies calendar priority, not permission to remove other languages.
+R01 extension: the red tear-off shows the D60 v1 daily stem and branch, its source, limits and unavailable fields. By the owner&#39;s decision of 2026-12-23 all sheet fields are published, 宜, 忌 and 吉时 included, marked as a traditional reference that nobody has reviewed and, for health topics, as not medical advice. It works offline and has its own saved visibility setting. Personal BaZi and fortune readings are not implemented. Do not add them without verified sources and methods. For daily 宜忌, the preferred development path is our own Rust/WASM Tong Sheng engine. An annual commercial dataset or external API is not a prerequisite for research or implementation. Removing the &quot;not reviewed&quot; note still requires independent validation and local review.</p>
+<p><strong>Selected roadmap: Option D — full Tong Sheng and optional personal modules.</strong> Build A through D incrementally in Rust/WASM. The general calendar must remain usable offline without a birth profile. Personal calculation, storage and cultural interpretation are separate opt-ins. Selection sets development scope, not approval of any method or release.</p>
+<p>Remaining data milestones add reviewed cultural observances and complete MY/SG
+public holidays. The owner selected Indian national Saka and later explicitly
+approved arithmetic Hijri estimates because MUIS redistribution permission is
+unavailable. This revises the earlier regional-mapping requirement: do not claim
+MUIS/JAKIM confirmation, and never derive official holidays from the algorithm.
+The first milestone must not claim full R01/R03 coverage. Complete PWA release
+acceptance remains required before calling this an installable offline product.</p>
+<p>Do not advertise full R01 if only Indian festival labels have been implemented.
+A full Indian-calendar date display needs an explicitly selected tradition/method.
+The scope difference must remain visible in release notes and acceptance results.</p>
+<h2>Primary journeys</h2>
+<ul>
+<li>Select Malaysia and Johor, inspect applicable records, then switch to Singapore.</li>
+<li>Select a day, compare calendar labels, and open source/status details for an event.</li>
+<li>Change language without losing the current month, day or region.</li>
+<li>Download supported data online, reopen offline, and identify missing coverage.</li>
+<li>Defer an app update, continue browsing, then deliberately update with visible feedback.</li>
+</ul>
+<h2>Malaysia Heritage layouts</h2>
+<p>The layout chooser offers two complementary experiences alongside the existing
+layouts: a red tear-off sheet that selects one civil day at a time, and Kalendar
+Kuda, a seven-column Malaysian wall-calendar-style month. Both use the same
+selected date, source-backed calendars, and regional coverage as other layouts.
+The tear-off shares the saved calendar size setting with month views. Fit screen
+prioritizes the civil day and lunar row; the larger scrolling option expands the
+page. Secondary information and zoomed content can scroll in either mode.
+The illustrations are design references only; race dates, lottery results and
+unverified school holidays are outside this layout scope. Almanac advice is
+published as not reviewed (fields); the proposed
+independent engine is described in the Tong Sheng plan. See the
+feature map for controls and
+preference behavior.</p>
+<h2>Decisions needed before related implementation</h2>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Why it matters</th>
+<th>Proposed approach</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>First supported year range</td>
+<td>Determines source review and fixtures</td>
+<td>Chinese and holiday baseline 2026-2027; Saka algorithm 1900-2100</td>
+</tr>
+<tr>
+<td>Official source per jurisdiction/year</td>
+<td>Determines holiday authority and corrections</td>
+<td>MOM SG pack implemented; MY annual/amendment verification incomplete</td>
+</tr>
+<tr>
+<td>Chinese lunar method</td>
+<td>Determines reproducibility</td>
+<td>HKO table lookup selected for first milestone; normalize and test before release</td>
+</tr>
+<tr>
+<td>Hijri methods and libraries</td>
+<td>Explicit owner revision, 2026-11-12</td>
+<td>Own <code>islamic-civil</code> arithmetic implementation; visibly estimated; official holidays independently verified. Regional official mappings are no longer a requirement for this method</td>
+</tr>
+<tr>
+<td>Indian calendar tradition and date scope</td>
+<td>Explicit owner choice</td>
+<td>Indian national Saka selected by owner; arithmetic method, not Tamil religious calendar</td>
+</tr>
+<tr>
+<td>Initial region, week start and theme</td>
+<td>Consequential interaction preferences</td>
+<td>Approved v1 light neutral/green, Monday configurable; visible SG initial region, persisted selection</td>
+</tr>
+<tr>
+<td>Data refresh policy and ownership</td>
+<td>Defines when cached information is trustworthy</td>
+<td>Project owner accepted maintenance responsibility; see DEVELOPMENT</td>
+</tr>
+<tr>
+<td>License and translation review</td>
+<td>Determines redistribution and language quality</td>
+<td>Owner selected MIT; data terms remain separate; independent four-language review pending</td>
+</tr>
+</tbody></table>
+<p>R07 owner decisions, 2026-12-17: supported range 1900-2100; verification reference HKO;
+four moon phases (new moon, first quarter, full moon, last quarter); show dates only, no
+clock times. R07 is the first requirement that needs astronomical calculation rather than
+a table lookup, so it is the intended first user of the experimental Rust engine described
+in <a href="ARCHITECTURE.html">architecture</a>. Existing sensitivity analysis flags results within
+minutes of midnight as uncertain; R07 must surface that flag instead of hiding it.</p>
+<p>Source research for R07, 2026-12-17 (candidates only; none is pinned, licensed for bulk
+reuse or reviewed yet):</p>
+<ul>
+<li>Solar terms: the HKO yearly calendar PDFs at
+<code>https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/&lt;year&gt;.pdf</code> were retrieved for 1901,
+1950, 2026 and 2100. Their text layer holds only day numbers, two per month, with term names
+drawn as graphics. The 2026 January to March numbers (5, 20, 4, 18, 5, 20) match the known
+dates of Xiaohan, Dahan, Lichun, Yushui, Jingzhe and Chunfen. The English path returned 404.
+Extraction would need a reviewed parser and the page&#39;s reuse terms checked, which differ from
+the DATA.GOV.HK terms that cover the annual lunar CSV files.</li>
+<li>Moon phases: the US Naval Observatory phase API
+(<code>https://aa.usno.navy.mil/api/moon/phases/year?year=&lt;year&gt;</code>) returned the four phases for
+1900 and 2100, with times in Universal Time. Whole-day dates for this calendar would be taken
+in UTC+8, so a phase close to midnight needs the existing uncertainty flag. The HKO moon-phase
+page states its data comes from the UK HM Nautical Almanac Office and the USNO.</li>
+</ul>
+<p>Measured with an experimental Rust implementation (not in the app):</p>
+<ul>
+<li>Moon phases: all 9,945 phases of every year 1900-2100 are within 1.97 minutes of the USNO
+times.</li>
+<li>Equinoxes and solstices (4 of the 24 terms): all 804 for 1900-2100 are within 13.32 minutes
+of the USNO times, inside the 20-minute margin used for the uncertainty flag.</li>
+<li>All 24 terms: only five sample years (1901, 1950, 2000, 2026, 2100) were compared with the
+HKO PDFs; 119 of 120 dates are equal and the one difference (1950-04-21 computed, 20 April
+in HKO) is flagged uncertain.</li>
+<li>All 24 terms, every year: all 4,824 compared with the NASA JPL DE440s ephemeris (via Skyfield,
+<code>scripts/make-solar-term-reference.py</code>); worst difference 14.65 minutes, none over 20. The
+15 dates that differ from JPL are all flagged uncertain (133 flagged in total). JPL is an
+independent ephemeris, not the HKO calendar; a full-range HKO comparison was not done.</li>
+<li>UI (2026-12-17): the day detail shows the solar term and moon phase of the selected date,
+computed by the Rust engine in a worker, labelled as computed and not a holiday, with the
+uncertainty note. If the engine cannot load the section says it is unavailable; there is no
+TypeScript fallback.</li>
+</ul>
+<p>A first full-range run exposed a defect in the new code (phases near the end of December were
+missing because the search window was too short); it was fixed and the checks rerun.</p>
+<p>Reuse terms, checked 2026-12-17: the USNO API documentation states no usage restriction and
+only encourages an optional user ID, and its output is a U.S. government work; the full-range
+USNO files were fetched once at about five requests a second. For HKO, the site notice says
+materials may be used for non-commercial purposes under a separate &quot;Conditions of the Use of
+Materials&quot; page, which could not be located or read, and that commercial use needs prior
+written authorisation. So HKO bulk download of all 200 yearly PDFs was not done, only the five
+sample years are stored, and nothing HKO-specific should be redistributed or used commercially
+until those conditions are read.</p>
+<p>Still open: read the HKO conditions, decide whether the HKO PDFs are an acceptable
+machine-read reference (or only a spot-check reference for a computed result), and compare
+all 24 terms for every year if that is allowed, or find another independent source for the
+20 terms the USNO seasons API does not list. R07 may be verified only for years a reviewed
+source covers; other years stay unavailable rather than computed-and-unchecked.</p>
+<p>No launch date, performance budget, uptime promise or complete official holiday
+dataset is established by this document. Testing owns acceptance evidence;
+<a href="DEVELOPMENT.html">development</a> owns the staged delivery plan.</p>
+</article></main><footer><a href="../">Project home</a><span>Build 627f3adc2349</span></footer></body></html>

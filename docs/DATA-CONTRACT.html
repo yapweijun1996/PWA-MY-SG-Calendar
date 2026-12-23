@@ -1,0 +1,169 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Calendar and Holiday Data Contract · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Calendar and Holiday Data Contract</h1>
+<p>Status: implemented Chinese/holiday runtime validators and Saka adapter; full observance/MY data remain incomplete. Owner-selected arithmetic Hijri is
+implemented with explicit estimate status. Updated: 2026-11-12.</p>
+<h2>Separate concepts</h2>
+<ol>
+<li>Civil date: a Gregorian date-only identifier, independent of an instant.</li>
+<li>Calendar conversion: a derived label from a named method/version/range.</li>
+<li>Cultural observance: an event whose cultural relevance does not confer leave.</li>
+<li>Official public holiday: a jurisdiction-specific, source-backed record.</li>
+<li>Observed/substitute holiday: an independently verified date linked to its event.</li>
+</ol>
+<p>Never turn a computed date or an unreviewed third-party API response into an
+official record. Do not apply one jurisdiction&#39;s substitution/weekend logic to
+another. This document defines product integrity, not legal advice or legal rules.</p>
+<h2>Record semantics</h2>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning and validation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>id</td>
+<td>Stable record ID, independent of translated title</td>
+</tr>
+<tr>
+<td>eventId</td>
+<td>Groups related occurrences without collapsing distinct records</td>
+</tr>
+<tr>
+<td>date</td>
+<td>Valid date-only YYYY-MM-DD; no timezone conversion of this value</td>
+</tr>
+<tr>
+<td>country</td>
+<td>MY or SG</td>
+</tr>
+<tr>
+<td>subdivisionIds</td>
+<td>Explicit applicability using a validated jurisdiction registry</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>cultural-observance, public-holiday, or observed-public-holiday</td>
+</tr>
+<tr>
+<td>observedFor</td>
+<td>Related original record when applicable; never guessed</td>
+</tr>
+<tr>
+<td>entitlement</td>
+<td>Optional audience when the official notice limits it: <code>public-servants</code> or <code>private-optional</code>. Shown beside the name and never counted in leave plans. Absent means that the source read states no limit, not that everyone is entitled</td>
+</tr>
+<tr>
+<td>nameKey</td>
+<td>Localization key with four-language completeness tracking</td>
+</tr>
+<tr>
+<td>status</td>
+<td>verified, provisional, disputed or withdrawn</td>
+</tr>
+<tr>
+<td>sourceRefs</td>
+<td>References to evidence supporting this occurrence and applicability</td>
+</tr>
+<tr>
+<td>datasetVersion</td>
+<td>Immutable release identity for the containing data pack</td>
+</tr>
+</tbody></table>
+<p>The registry includes SG and MY-01 through MY-16, checked against the
+<a href="https://sdk.myinvois.hasil.gov.my/codes/state-codes/">LHDN state-code list</a>.
+Empty subdivision applicability means national scope within the record&#39;s country.
+The registry validates all 13 states and 3 federal territories; available region
+selection does not imply verified holiday coverage.
+An applicability query may combine national and subdivision entries but must not
+duplicate the same occurrence.</p>
+<h2>Source register</h2>
+<p>Each source entry needs publisher, title, original URL, jurisdiction, covered year,
+publication/amendment date when available, retrieval date, verification date,
+reviewer/evidence, license/attribution and supersession relationships. Preserve a
+permitted evidence snapshot or content fingerprint where practical.</p>
+<p>The <a href="DATA-SOURCES.html">source register and method decision</a> records the current
+research and Chinese-first implementation baseline. Source discovery is not full
+holiday verification. Before importing holiday data, check the applicable authority
+and amendments. Where sources disagree, retain evidence and expose disputed
+status; do not select the newest retrieval timestamp as automatic truth.</p>
+<h2>School holidays</h2>
+<p>The pack is <code>app/src/data/school-holidays.local.json</code>, which Git ignores · validator and queries · tests with invented dates. A separate pack (<code>kind: school-holidays</code>, schema 1), because a school holiday is not a public holiday. It never enters holiday coverage or leave plans.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning and validation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>kind</td>
+<td><code>break</code> between terms, or <code>day-off</code> for extra days without lessons</td>
+</tr>
+<tr>
+<td>startDate, endDate</td>
+<td>Inclusive civil dates. Never extended to a weekend or a gap that the notice leaves open</td>
+</tr>
+<tr>
+<td>subdivisionIds</td>
+<td>Every state that the Malaysian notice covers; empty for Singapore only</td>
+</tr>
+<tr>
+<td>levels</td>
+<td><code>kindergarten</code>, <code>primary</code>, <code>secondary</code>, <code>jc1</code> (JC1, MI1-2). Absent means that the notice names no level</td>
+</tr>
+<tr>
+<td>sourceRefs</td>
+<td>Official KPM or MOE document, with URL, check date and SHA-256 for files</td>
+</tr>
+</tbody></table>
+<p>Not represented: the year-end break of JC2 and MI3, because MOE gives no start date, and any day that a notice leaves open. Release gate: the dates load only when <code>import.meta.env.DEV</code> is true and the local file exists, and the build check fails if a record ID reaches <code>dist-app</code>. The pack&#39;s <code>sources</code> live in school-sources.json, which published builds use to link to the official pages.</p>
+<h2>Coverage model</h2>
+<p>Track coverage by country/subdivision, year, dataset version and record category.
+An empty verified result means &quot;no applicable records in a covered interval.&quot;
+Missing, incomplete or unverified coverage means &quot;unknown/unavailable,&quot; not zero.
+The UI distinguishes <code>incomplete</code> (some source-backed records are available) from
+<code>unknown</code> (coverage has not been established). Neither permits a verified-empty
+message. Source disclosures are selected through the current region/year coverage
+references rather than all sources belonging to a country.</p>
+<p>MY curation keeps <code>annualRecords</code> and explicit <code>changes</code> in one owning input.
+<code>confirm</code> adds declaration evidence, <code>replace-date</code> withdraws the original while
+retaining its provenance and adds the corrected date, and <code>add</code> requires explicit
+subdivision scope. Observed dates require an original record link. There is no
+weekday-based fallback or automatic extension of a special holiday into later years.</p>
+<p>Keep source verification date separate from download time. A pack downloaded
+today can contain old or incomplete information. Make corrections versioned and
+traceable; validate a replacement before atomically promoting it.</p>
+<h2>Calendar adapter contract</h2>
+<p>Input: civil date + explicit method and applicable region settings.
+Output: calendar identifier, method/version, supported range, date components,
+display-label key and confidence/limitations or a typed unavailable result.</p>
+<p>Fixtures must cover leap days, leap lunar months where relevant, month/year
+boundaries and known disagreement cases. Reference expected values independently
+from the implementation under test. Do not call a library-derived fixture proof
+of that same library&#39;s correctness.</p>
+<p>The Chinese adapter uses HKO annual lookup tables for 2026-2028 and computed Meeus
+rows for 2029-2036, with numeric month/day and an explicit leap-month flag after
+normalization. Preserve raw source values and provenance; never derive a numeric lunar
+year from the Gregorian year alone. Legacy packs use method <code>hko-table</code>; the mixed
+2026-2036 pack uses <code>hko-table+meeus-computed</code>. Computed rows carry <code>kind: meeus-computed</code>
+source records and reject <code>uncertain: true</code>; the HKO legacy text files were verification
+references only and are not redistributed. Version comes from the pinned snapshot/pack.</p>
+<p>The Indian method is <code>indian-national-saka</code>, version <code>saka-gregorian-v1</code>, supported
+for 1900-2100 civil dates. The owner selected <code>islamic-civil</code>, version <code>tabular-friday-v1</code>, for 1900-2100.
+It returns <code>confidence: calculated-estimate</code> and <code>regionalVerification: unavailable</code>;
+regional official mapping is not implied. The civil date labels the daytime portion,
+not an instant-based sunset calculation. Do not present a generic method as a locally confirmed
+religious or official determination.
+Keep any future astronomy calculation separate from official announcements.</p>
+<h3>Tong Sheng (red tear-off)</h3>
+<p>D60 v1 maps a valid civil date in 1900–2100 to Chinese name, Mandarin pinyin and one-based cycle position, otherwise null (unavailable). No birth input or event ID. Advice fields are unsupported, not empty sets. They must never affect holiday coverage, planning or lunar status.</p>
+<p>The native Rust A1 contract returns numeric <code>DayFacts</code> or <code>FactError::InvalidDate</code> / <code>FactError::OutsideRange</code>. It shares the D60 range. ABI 3 exports the one-based position only (<code>-1</code> outside coverage). The worker rejects unsupported dates and capabilities, never treating them as positions. The published tear-off stays on TypeScript; local development also reads A2–A5. ABI 4 research records add separate date and UT queries for A2–A4 in 2026–2028 only. An unavailable year or month carries a reason, the officer follows month availability, and independent opposition and sha fields do not imply advice or local verification. ABI 5 daily deity records add the separate A5 query without changing the 26-field ABI 4 record; unavailable months carry the same reason and A1 day facts remain available. Neither implies hourly verdicts, advice or local verification. The proposed advice engine does not change the UI contract. A future advice contract must identify its method, versions, coverage, source rights and unavailable reasons; incomplete or unreviewed results must not be presented as an empty or complete list. It requires the plan&#39;s rights and independent validation gates before display.</p>
+<h2>Localization and distribution</h2>
+<p>Translations change labels, never IDs, applicability or dates. Record fallback and
+review state; do not advertise complete four-language coverage with hidden missing
+translations. Preserve proper names where required and test Tamil rendering with
+actual content. Confirm redistribution rights before packaging third-party data. Source
+<code>rightsKind</code> distinguishes a dataset license from a factual reference; for factual
+references, the rights URL points to the referenced page and does not assert an
+open-content license. No third-party article prose or artwork is packaged.</p>
+</article></main><footer><a href="../">Project home</a><span>Build 627f3adc2349</span></footer></body></html>

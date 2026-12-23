@@ -1,0 +1,267 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Application Architecture · MY/SG Calendar</title><link rel="stylesheet" href="../styles.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="topbar"><a class="brand" href="../">MY / SG <span>CALENDAR</span></a><a href="../#documents">All documents</a></header><main id="main" class="doc-main"><a class="breadcrumb" href="../#documents">← Project documents</a><p class="doc-notice">Project documentation · The calendar is a preview with incomplete coverage.</p><article><h1>Application Architecture</h1>
+<p>Status: implemented local boundaries with remaining source/platform gates, 2026-11-12.</p>
+<h2>Implemented foundation</h2>
+<p><code>app/</code> contains the React calendar UI, pure domain modules, IndexedDB repository,
+four message catalogs and the PWA lifecycle. Its Vite build
+uses <code>dist-app/</code>; the existing documentation generator continues to own <code>dist/</code>.
+Both use one root package and lockfile with separate commands. The Pages workflow
+assembles the calendar at <code>/calendar/</code> beneath the documentation site; its worker
+scope and storage belong to the calendar application.</p>
+<h2>Design direction</h2>
+<p>Start with a static browser application and versioned public data packs. Keep
+calendar calculation separate from holiday authority and presentation. No backend,
+account system, database service or WASM runtime is required by the initial design.</p>
+<p>For the first Chinese-calendar milestone, the adapter is a deterministic lookup
+over normalized, pinned HKO 2026-2027 tables. Fetch upstream data during controlled
+pack preparation, not on every page view. Keep runtime lookup independent of browser
+calendar support. See <a href="DATA-SOURCES.html">data sources and methods</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Implemented owner</th>
+<th>Responsibility</th>
+<th>Boundary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Calendar domain</td>
+<td>Date-only arithmetic and calendar adapters</td>
+<td>Pure inputs/outputs; no DOM, network or persistence</td>
+</tr>
+<tr>
+<td>Holiday catalog</td>
+<td>Applicability, provenance and record lookup</td>
+<td>No UI translations used as keys; no inferred official dates</td>
+</tr>
+<tr>
+<td>Data repository</td>
+<td>Load, validate and select dataset versions</td>
+<td>Public packs and IndexedDB; expose coverage and failure states</td>
+</tr>
+<tr>
+<td>Preferences</td>
+<td>Region, locale and display settings</td>
+<td>Persisted through one storage interface</td>
+</tr>
+<tr>
+<td>UI</td>
+<td>Calendar, detail, selectors and feedback</td>
+<td>Calls domain/repository contracts; owns transient selection state</td>
+</tr>
+<tr>
+<td>PWA lifecycle</td>
+<td>App-shell caching, install and update state</td>
+<td>Own namespace; does not own holiday verification</td>
+</tr>
+<tr>
+<td>Localization</td>
+<td>Message catalogs and formatting</td>
+<td>Stable message IDs; no duplicated business rules</td>
+</tr>
+</tbody></table>
+<p>Dependency direction: UI -&gt; domain/repository interfaces; persistence and network
+adapters implement those interfaces. Domain logic must not import the UI or service
+worker. These are responsibility boundaries, not a demand to create one package
+or abstraction per row.</p>
+<h2>Main data flow</h2>
+<p>Region + selected date -&gt; coverage lookup -&gt; applicable holiday/observance records</p>
+<ul>
+<li>calendar adapter results -&gt; localized view model -&gt; month/day display.</li>
+</ul>
+<p>The Heritage variants do not add data owners. Kalendar Kuda renders the shared
+month grid inside a wall-calendar frame; Red tear-off renders the same selected
+civil date, event and source components as a single printed sheet. The persisted <code>heritageStyle</code>
+selects the presentation; daily mode does not overwrite the requested grid view.</p>
+<p>Public pack -&gt; schema/provenance validation -&gt; staged storage transaction -&gt; active
+pack version -&gt; read-only domain queries. If staging fails, retain the previous
+validated pack and show its version/status. Do not mix partially updated records.</p>
+<h2>State ownership and recovery</h2>
+<ul>
+<li>Use date-only values for calendar selection; obtain &quot;today&quot; from an explicitly
+selected regional timezone policy. Inject the clock for boundary tests.</li>
+<li>Distinguish app build identity, dataset version and storage schema version.</li>
+<li>A storage failure may allow session-only browsing, but must not claim persistence
+or offline readiness. Browser storage is not a guaranteed durable backup.</li>
+<li>Keep the last validated dataset when a refresh fails. Explicitly show missing,
+stale, provisional or conflicting data instead of rendering apparent success.</li>
+<li>Handle IndexedDB migration failures without deleting user preferences as a
+generic recovery step. Define migration and rollback behavior when schemas exist.</li>
+<li>Coordinate waiting-worker activation across open tabs; preserve selected date,
+region and preferences across update/reload. Bound retries and show recovery.</li>
+</ul>
+<p>IndexedDB database <code>my-sg-calendar</code>, version 1, owns the <code>state</code> object store.
+<code>active-chinese</code> / <code>previous-chinese</code> and <code>active-holidays</code> / <code>previous-holidays</code>
+are independently validated and atomically replaced per pack. Schema 1 has no
+cross-pack coupling. Preferences retain one validated base record plus per-field
+override entries, so concurrent tabs commit only the fields they changed in one
+atomic transaction; a BroadcastChannel refreshes peers from the merged record.
+A newer incompatible database is rejected without deletion. Corrupt active packs
+fall back to the last validated previous pack. Future schema changes require an
+explicit migration and compatibility test; no destructive downgrade is implemented.</p>
+<h2>Offline and update boundary</h2>
+<p>Workbox precaches the shell, scripts, local icons and notices. Validated public
+packs live only in IndexedDB, not a second service-worker data cache. Avoid accidental reliance on remote fonts/scripts for core
+offline operation. A cold first visit without network cannot promise a downloaded
+application. A warm visit may only promise packs actually available locally.</p>
+<p>Use immutable assets and a separate freshness policy for HTML/worker discovery.
+Show a waiting update, accept an explicit user action, show an updating state,
+activate, and reload after the controller transition. See
+<a href="https://developer.chrome.com/docs/workbox/handling-service-worker-updates">Workbox update guidance</a>.
+<code>vite-plugin-pwa</code> uses injectManifest and a custom Workbox worker. Cache names
+include <code>my-sg-calendar</code> and the registration scope. There is no origin-wide cache
+or storage deletion. <code>base: &#39;./&#39;</code> supports the tested <code>/calendar/</code> subpath.</p>
+<p>The waiting worker activates only after an explicit action. The initiating tab
+flushes preferences, shows progress, prevents duplicate activation and reloads on
+controller change. Other open tabs keep their page and offer an explicit reload.
+A 15-second activation timeout exposes recovery; update attempts use generation
+tokens, clear timers on every terminal path and bound the paint wait when animation
+frames are throttled. Startup pack checks and manual refresh share a serialized
+queue with request generations and abort of stale background fetches. App build,
+data version and storage schema identities are independent; cold offline visits
+cannot load the app.</p>
+<h2>Hosting and security</h2>
+<p>GitHub Pages is the owner&#39;s planned static host. Verify the actual site URL and
+Vite base path before building; a project subpath affects assets, manifest scope,
+worker scope and direct navigation. See <a href="https://vite.dev/guide/static-deploy.html">Vite static deployment guidance</a>.
+The owner subsequently authorized Actions/Pages for the introduction/documentation
+website; see <a href="DEPLOYMENT.html">deployment</a>. This is distinct from calendar-app release.</p>
+<p>Treat imported source text and translated content as data, not executable HTML.
+Ship no private credentials in browser bundles. Allow only public, license-cleared
+data; record any third-party requests. Service-worker/cache cleanup must be scoped
+to this app even when other applications share the origin.</p>
+<h2>Rust calendar engine (astronomy only)</h2>
+<p>Status: the <code>calendar-core</code> and <code>calendar-wasm</code> crates under <code>crates/</code>, with a worker,
+loader and adapter in <code>app/src/workers/</code> and <code>app/src/wasm/</code>, are wired for solar terms
+and moon phases only (<code>use-astro.ts</code>; one <code>astroRange</code> worker request per displayed
+grid). Lunar, Saka and Hijri in the UI still come from the TypeScript domain. The
+measurements below were taken when the engine was proposed and are historical.</p>
+<p><strong>Principle:</strong> Rust owns computation; TypeScript owns browser integration (React,
+IndexedDB, service worker, fetch, notifications, localized formatting).</p>
+<p><strong>Evidence for the decision.</strong> A 2026-12-17 local measurement of the current
+TypeScript domain (Node v25.2.1 on the desktop, four lookups per day: Chinese,
+Hijri, Saka, holidays) gave P95 0.82 ms for a 42-day month and 4.98 ms for 365
+days. Performance is therefore not a reason to adopt WASM; a worker round trip may
+cost more than the lookup. The reasons are future astronomical calculation (T22 and
+beyond) and reuse of one core by other clients. Phone and Safari timings are NOT RUN.</p>
+<p><strong>Proposed crates.</strong> <code>calendar-core</code> (pure Rust, no browser dependency),
+<code>calendar-wasm</code> (bindings for TypeScript), <code>calendar-pack-builder</code> (offline build and
+validation, later phase). The core is testable with <code>cargo test</code> without a browser.</p>
+<p><strong>Phase 1 scope.</strong> Civil date, Chinese lunar (verified HKO annual lookup first; no
+custom astronomy engine), Hijri estimate and Saka, behind a worker and a thin
+TypeScript adapter. Deferred until evidence or approval: holiday applicability,
+festival rules, coverage, data-pack validation, pack builder, Leave Planner.</p>
+<p><strong>Data packs stay outside WASM.</strong> Versioned packs remain JSON in IndexedDB, are
+validated at the storage boundary, and are passed to the engine as input. Pack and
+engine versions are independent. Keep <code>data/curated/</code> as the human-curated authority;
+do not run two competing pack builders. Same-origin hosting is assumed; a third-party
+CDN needs its own request, offline and licence review.</p>
+<p><strong>Migration safety.</strong> Keep the TypeScript domain as the reference and fallback until
+Rust output is identical across language-neutral golden fixtures, including 2027-02-06
+to 2027-03-07 where browser Intl disagrees with HKO. Layers: Rust unit, golden
+fixture, property-based, differential (Rust vs TypeScript), WASM contract, browser,
+offline, N-to-N+1 update, device. The update test must prove JS glue and <code>.wasm</code> never
+mix versions after a worker update. Batch a month into one worker message. Do not use
+multithreading or SharedArrayBuffer.</p>
+<p><strong>Experiment results (2026-12-17, Rust 1.100.1, desktop).</strong> <code>calendar-core</code> derives
+Chinese lunar dates from Meeus new-moon and solar-longitude formulas in Beijing time.
+<code>cargo test</code> PASS: all 730 days of the pinned HKO pack match (including 2027-02-06 as
+lunar 1/1). A second, independent check against the published HKO tables for 2023,
+2024, 2025 and 2028 (1462 days, not used to design the algorithm) also matches
+exactly, including the leap months 2023 (2), 2025 (6) and 2028 (5). The expected
+leap months 2020 (4), 2031 (3), 2033 (11) and 2036 (6) match general knowledge only
+and have no independent source yet. Supported years are 2006-2049 only.
+Each day carries an <code>uncertain</code> flag, set when a plausible error (solar terms +/-20
+min, new moons +/-3 min) changes the result. Over 2006-2049 one 30-day month is
+flagged (from 2018-11-07, new moon within a minute of Beijing midnight); no result
+changes from a solar-term shift. The flag is bounded by those assumed error sizes, not
+proven. Before any 2028+ output is shown to users, flagged days need an independent
+source and unflagged days still need an independent check beyond HKO and the leap list.
+Browser Intl differs from this result on three 30-day months (2018-11-07, 2027-02-06,
+2030-02-02); only the 2027 case has an authoritative reference (HKO).</p>
+<p><strong>Saka and Hijri port (2026-12-17).</strong> <code>calendar-core</code> also contains Rust ports of the
+TypeScript Saka and arithmetic Hijri. Output for every civil day 1900-01-01 to
+2100-12-31 (73,414 days) was diffed against the shipped TypeScript: 0 mismatches. A
+3,118-row fixture generated from the TypeScript is committed and checked by
+<code>cargo test</code>. The TypeScript remains the reference and the app does not use the Rust.</p>
+<p><strong>WASM measurement (2026-12-17, Node/V8 on the desktop).</strong> <code>calendar-wasm</code> exposes a
+plain C ABI (no wasm-bindgen): 43,841 bytes raw, 19,600 gzip, 17,063 brotli (target
+300 KB; the first build was 42,484 bytes). Compile 0.78 ms, instantiate 0.12 ms, one-off lunar table build 10.1 ms. A
+42-day batch of lunar + Saka + Hijri took P95 0.013 ms. All 3,848 fixture rows (730
+HKO days and the 3,118-row Saka/Hijri fixture) match through the WASM boundary. This
+excludes holiday lookup, the worker round trip, real browsers and phones (NOT RUN),
+so it is not a like-for-like comparison with the TypeScript figure above.</p>
+<p><strong>Worker and adapter (2026-12-17).</strong> <code>app/src/wasm/engine.ts</code> loads the module and checks
+<code>abi_version</code>; <code>calendar.worker.ts</code> hosts it; <code>calendar-adapter.ts</code> returns
+<code>status: &#39;ready&#39;</code> or <code>status: &#39;unavailable&#39;</code> with a reason (ABI mismatch, fetch/compile
+failure, timeout, worker crash), so a caller keeps using the TypeScript domain instead of
+showing guessed dates. <code>npm run wasm:build</code> writes <code>app/public/wasm/calendar_wasm.wasm</code>
+(git-ignored); the Workbox glob now includes <code>.wasm</code>, adding one precache entry (+42 KiB). In desktop Chrome, after the service worker took
+control and the network was switched off, <code>fetch(&#39;./wasm/calendar_wasm.wasm&#39;)</code> returned
+200 with 43,841 bytes from the precache.
+Measured in desktop Chrome against the Vite dev server (unminified, headless): worker
+start including fetch, compile and table build 219 ms; 42-day batch round trip P50 0.5 ms,
+P95 1.0 ms, which already includes messaging overhead.</p>
+<p><strong>Solar terms and moon phases experiment (2026-12-17, requirement R07).</strong> The Rust
+core gained an <code>astro</code> module: all 24 solar terms and four moon phases for 1900-2100 as
+Beijing-date civil dates with an <code>uncertain</code> flag, using Meeus algorithms and Espenak-Meeus
+delta-T. Results match USNO for every year 1900-2100 (moon phases, equinoxes and solstices) and HKO for
+five sample years, as recorded in the PRD and TESTING; lunar parity with the HKO tables is unchanged (3848 fixture rows, 0 mismatches). The
+WASM module grew from 43,841 to 46,176 bytes (20,777 gzip) because of the extra phase terms;
+<code>astro_day(jdn)</code> was introduced in ABI 2 (60,614 bytes) and is shown in the day detail through the worker adapter. ABI 3 preserves its packing, adds internal D60 lookup and defers lunar table construction to the first month request. ABI 4 adds internal A2–A4 research via bounded numeric reads. ABI 5 adds internal A5 daily-deity reads while keeping the 26-field ABI 4 record. Older modules retain their existing capabilities. Build locally with <code>npm run wasm:build</code>. Delta-T values after 2005 are
+predictions, so far-future results carry more time error than the 3-minute margin assumes.</p>
+<p><strong>Phone measurement (2026-12-17, Android001 Sony SOG02, Android 12, aarch64; Node v26.15
+in Termux, so a CPU proxy, NOT a browser or installed PWA).</strong> The same module (SHA-256
+checked) and spot checks passed on the phone. Compile 5.6 ms, instantiate 0.5 ms, one-off
+lunar table build 90.5 ms with the first build (desktop 13.5 ms). That build was then
+trimmed: astronomy is computed once and shared by the five sensitivity passes, and a
+quadratic scan became a binary search. Desktop one-off build, 30 fresh instances: P50
+6.40 ms to 1.24 ms (about 5 times faster) with identical <code>cargo test</code> results; the phone
+was NOT re-measured, so its figure is expected, not shown, to fall proportionally. A 42-day WASM batch (lunar + Saka + Hijri) took P95 0.064 ms
+(desktop 0.014 ms); the shipped TypeScript Saka + Hijri alone for 42 days took P95 3.4 ms
+(desktop 0.40 ms), without lunar or holidays. So on a phone the Rust path computes these
+calendars about 50 times faster, mostly because the TypeScript allocates <code>Date</code> objects
+per day. That could be reduced in TypeScript, and both paths are far below the 10 ms
+budget, so speed alone is a weak reason to switch; the worker round trip on the phone is below.</p>
+<p><strong>Phone browser measurement (2026-12-17, same phone, Chrome 159 for Android, production
+build with the real service worker, over a temporary HTTPS tunnel, online).</strong> A temporary
+lab page (not committed) created the worker and adapter and ran 300 month requests of 42
+days: adapter startup 70.3 ms, round trip P50 2.1 ms, P95 3.3 ms, max 8.6 ms (desktop
+Chrome: P95 1.0 ms). The checks 2027-02-06 = lunar 1/1 and Saka 1948-11-17, and
+2028-06-23 = leap month 5, all passed in the browser. A first run reported <code>fetch-failed</code>
+because the lab page passed a relative URL that the worker resolved under <code>/assets/</code>;
+the adapter correctly returned <code>unavailable</code> instead of dates. Any future wiring must pass
+an absolute URL. The same session also exercised the real update flow on the phone: the
+old worker showed the new-version prompt and <code>Update now</code> activated the new one. NOT
+RUN: offline reload of the worker on the phone, installed-PWA mode, Safari/iPhone.</p>
+<p><strong>Earlier pre-integration snapshot, not current production status.</strong> The P0 worker baseline used ABI 2 for astronomy. The following results predate that integration. PASS: <code>npm run check:app</code> (101 tests; the real-module tests skip
+when the wasm file is absent), 20 Chrome journeys and <code>npm run test:pwa</code>. NOT RUN: the
+worker itself running offline (the adapter is not in the production bundle yet), any
+browser on the phone (no route from the phone to this PC, and publishing a preview was
+not authorized), an N-to-N+1 update proving JS
+and <code>.wasm</code> never mix (expected, not shown: both are revisioned in one precache
+manifest), Safari/Android/iPhone, and a production binding with typed errors and
+versioning (<code>abi_version</code> is a placeholder).</p>
+<p><strong>Historical proposal gate.</strong> Leave Planner, a page-turn view and MY/SG comparison
+were future candidates at the time of this experiment. For the current local UI
+scope, see the feature map. The tear-off steps between civil days;
+its Tong Sheng panel derives a day name synchronously from that date, not the worker, lunar pack or event repository. useAlmanac adds unreviewed A2–A5 results. It shares the one worker that <code>useEngine</code> in use-astro.ts owns. Only the optional <code>showTongSheng</code> preference is persisted. No substitute-holiday rules or leave entitlement calculator are added.</p>
+<h2>Option D: proposed Tong Sheng isolation</h2>
+<p>The proposed Rust, WASM and worker interfaces
+keep two paths separate. General date lookups (A–C) use the calendar worker and
+accept no birth data or profile ID. Personal calculations (D1–D4) start only on
+request, in a separate short-lived worker. Sharing Rust arithmetic does not require
+sharing worker state. Neither path may write advice to the regional event repository.</p>
+<p>The proposed default is an in-memory personal session. Saving would require separate
+consent and an app-owned store outside ordinary preferences. Closing or deleting a
+session must discard pending results. No new worker, profile store or advice API is
+implemented by this design.</p>
+<h2>Future decision triggers</h2>
+<ul>
+<li>Add PostgreSQL only for an approved server-owned persistence need.</li>
+<li>Reuse the existing Rust/WASM pipeline for the proposed in-house Tong Sheng engine. Keep deterministic rules in calendar-core, with a thin calendar-wasm adapter. Measure payload, startup and calculation cost before enabling it. Keep the current TypeScript D60 independent of WASM availability.</li>
+<li>Add a public API only after source authority, availability, license, CORS and
+offline behavior have been investigated; an API response alone is not authority.</li>
+<li>Add architectural decision records when an implementation materially changes
+ownership, external contracts or the proposed offline model.</li>
+</ul>
+</article></main><footer><a href="../">Project home</a><span>Build 627f3adc2349</span></footer></body></html>

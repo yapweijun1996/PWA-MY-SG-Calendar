@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "packs": [
+    {
+      "kind": "chinese-calendar",
+      "file": "chinese-2026-2036.json",
+      "version": "lunar-2026-2036-769610192c75",
+      "sha256": "3302de54b8e47e30be42b18432a1bd9ce0a0d893e0da34de1365202cce860bda"
+    },
+    {
+      "kind": "holidays",
+      "file": "holidays-2026-2027.json",
+      "version": "holidays-2026-2027-825850380553",
+      "sha256": "84f30b0f5f08bf3d51232dd9fa362426df651b406f7b0792173aca9b04814a8c"
+    }
+  ]
+}
