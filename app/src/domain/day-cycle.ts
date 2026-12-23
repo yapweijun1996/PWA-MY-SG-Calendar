@@ -15,8 +15,13 @@ export function dayCycle(date: string) {
   const stem = index % 10;
   const branch = index % 12;
   return {
+    ...cycleName(stem, branch),
+    position: index + 1,
+  };
+}
+export function cycleName(stem: number, branch: number) {
+  return {
     name: `${stems[stem]}${branches[branch]}`,
     pinyin: `${stemNames[stem]} ${branchNames[branch]}`,
-    position: index + 1,
   };
 }

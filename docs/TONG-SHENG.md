@@ -2,11 +2,23 @@
 
 ## Shipped in the local app: D60 v1
 
-Malaysia Heritage → Red tear-off, below the lunar row. Settings hides the whole section independently. The name and position belong to the selected Gregorian day, not the lunar year, animal, month, holiday jurisdiction, solar term or a person's chart. Chinese names are retained with Mandarin pinyin in the other three locales. Translation and Malaysian cultural review are outstanding. No image, web lookup, external runtime or additional pack is used.
+Malaysia Heritage → Red tear-off, in the lunar box and as 日柱 in the almanac block. Settings hides both independently. The name and position belong to the selected Gregorian day, not the lunar year, animal, month, holiday jurisdiction, solar term or a person's chart. Chinese names are printed with Mandarin pinyin in all four locales. Translation and Malaysian cultural review are outstanding. No image, web lookup, external runtime or additional pack is used.
 
 [HKO, Heavenly Stems and Earthly Branches](https://www.hko.gov.hk/en/gts/time/stemsandbranches.htm), table 2, describes the sequence, **not its date anchor**. For the latter see Reingold and Dershowitz, *Calendrical Calculations*, and [Calendrica 4.0](https://github.com/EdReingold/calendar-code2/blob/9afc1f3277b839db1a70c2350d6c708ac83df78f/calendar.l#L5558-L5567) (source header Apache-2.0). With Gregorian 0001-01-01 = fixed day 1, take fixed day minus 45 in a one-based cycle. Thus 2000-01-07 (730126) is position 1, 甲子. [Our implementation](../app/src/domain/day-cycle.ts) counts whole dates from that anchor, normalizes negative offsets modulo 60, and indexes 10 stems and 12 branches. Original arithmetic, not a port or copied table. Midnight changes the selected civil day; 23:00 does not. UTC arithmetic is not conversion of a birth instant. Range 1900-01-01 through 2100-12-31; malformed or unsupported dates return null. Lunar coverage can be unavailable independently.
 
 [Tests](../app/src/domain/day-cycle.test.ts) enumerate Gregorian month lengths and compare all 73,414 positions to the fixed-day rule. This is an algorithm cross-check, not 73,414 separately sourced observations. Independent daytime checkpoints: 2012-12-27 壬戌 (6tail `Lunar.test.js` test22), 2019-01-29 丙寅 (cnlunar `get_day8Char` anchor), 2022-03-12 甲子 (lunisolar `SB0_DATE`). These do not establish consensus at 23:00.
+
+## Sheet fields
+
+The sheet always lists the same 17 fields, so a gap is visible instead of missing.
+
+| Field | Published build | Local development (`import.meta.env.DEV`) |
+| --- | --- | --- |
+| 日柱 | D60 v1 | D60 v1 |
+| 年柱, 月柱, 冲煞, 建除十二神, 值神 | 待核实 | A2–A5 results by civil date, 2026–2028; 暂无资料 outside it |
+| 宜, 忌, 吉时, 五行, 纳音, 二十八星宿, 财神, 喜神, 福神, 胎神, 彭祖百忌 | 待核实 | 待核实 |
+
+待核实 (not verified yet) means no reviewed rule. 暂无资料 (unavailable) means the rule does not cover the date or the engine failed. The block always carries "传统参考，未经审核". The gate is `almanacPreview` in [use-almanac.ts](../app/src/wasm/use-almanac.ts); open it only after the review in the [engine plan](TONG-SHENG-ENGINE-PLAN.md). `heritage.spec.ts` checks both sides of the gate and `test-pwa.mjs` checks the built app.
 
 ## Native A1: internal arithmetic only
 

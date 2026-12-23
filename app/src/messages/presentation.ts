@@ -84,8 +84,19 @@ const cycles: Record<string, string> = {
   乙卯年: 'Yǐmǎo',
   丙辰年: 'Bǐngchén',
 };
+const localeIndex = { en: 0, 'zh-Hans': 1, ms: 2, ta: 3 } as const;
+/** Animal of a branch, 0 = 子 (Rat). */
+export function branchAnimal(branch: number, locale: Locale) {
+  return animals[[...'鼠牛虎兔龍蛇馬羊猴雞狗豬'][branch] ?? '']?.[localeIndex[locale]] ?? '';
+}
+export function yearParts(record: LunarRecord, locale: Locale) {
+  return {
+    cycle: locale === 'zh-Hans' ? record.yearCycle : (cycles[record.yearCycle] ?? ''),
+    animal: animals[record.zodiac]?.[localeIndex[locale]] ?? '',
+  };
+}
 export function yearSymbol(record: LunarRecord, locale: Locale) {
-  const animal = animals[record.zodiac]?.[{ en: 0, 'zh-Hans': 1, ms: 2, ta: 3 }[locale]];
+  const animal = animals[record.zodiac]?.[localeIndex[locale]];
   return locale === 'zh-Hans'
     ? `${record.yearCycle} · ${animal ?? record.zodiac}`
     : [cycles[record.yearCycle], animal ? `${catalogs[locale].zodiac}: ${animal}` : '']

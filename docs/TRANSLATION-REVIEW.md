@@ -36,6 +36,46 @@ These strings were added with the layout work. English and Simplified Chinese we
 | `hijriPrefix` | H | 回 | H | ஹி |
 | `sakaPrefix` | S | 萨 | S | ச |
 
+Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 2026-12-23:
+
+| Key | English | 简体中文 | Bahasa Melayu (review) | தமிழ் (review) |
+| --- | --- | --- | --- | --- |
+| `almanacFields.year` | Year | 年柱 | Tahun | ஆண்டு |
+| `almanacFields.month` | Month | 月柱 | Bulan | மாதம் |
+| `almanacFields.day` | Day | 日柱 | Hari | நாள் |
+| `almanacFields.favour` | Activities | 宜 | Digalakkan | செய்யலாம் |
+| `almanacFields.avoid` | Avoid | 忌 | Dielakkan | தவிர்க்கலாம் |
+| `almanacFields.clash` | Clash | 冲煞 | Pertembungan | முரண்பாடு |
+| `almanacFields.hours` | Auspicious hours | 吉时 | Waktu bertuah | நல்ல நேரம் |
+| `almanacFields.elements` | Five elements | 五行 | Lima unsur | ஐந்து தனிமங்கள் |
+| `almanacFields.nayin` | Na Yin | 纳音 | Na Yin | நா யின் |
+| `almanacFields.officer` | Day officer | 建除十二神 | Pegawai hari | நாள் அதிகாரி |
+| `almanacFields.mansion` | Lunar mansion | 二十八星宿 | Rumah bulan | சந்திர மாளிகை |
+| `almanacFields.deity` | Guardian | 值神 | Dewa penjaga | காவல் தெய்வம் |
+| `almanacFields.wealth` | Wealth deity | 财神方位 | Dewa kekayaan | செல்வ தெய்வம் |
+| `almanacFields.joy` | Happiness deity | 喜神方位 | Dewa kegembiraan | மகிழ்ச்சி தெய்வம் |
+| `almanacFields.fortune` | Fortune deity | 福神方位 | Dewa nasib baik | அதிர்ஷ்ட தெய்வம் |
+| `almanacFields.fetus` | Tai Shen | 胎神占方 | Tai Shen | தை ஷென் |
+| `almanacFields.pengzu` | Daily taboos | 彭祖百忌 | Pantang harian | அன்றாடத் தவிர்ப்புகள் |
+| `sheetLabels.year` | Year | 年 | Tahun | ஆண்டு |
+| `sheetLabels.lunar` | Lunar | 农历 | Lunar | சந்திர |
+| `sheetLabels.stemBranch` | Day stem-branch | 日干支 | Batang-cabang hari | நாளின் தண்டு-கிளை |
+| `sheetLabels.almanac` | Tong Sheng | 通胜 | Tong Sheng | தொங் ஷெங் |
+| `sheetLabels.culture` | Culture & holidays | 多元文化与假期 | Budaya & cuti | பண்பாடு & விடுமுறை |
+| `sheetLabels.hijri` | Hijri (est.) | 伊斯兰历 | Hijrah (anggaran) | ஹிஜ்ரி (மதிப்பீடு) |
+| `sheetLabels.tamil` | Tamil | 泰米尔历 | Tamil | தமிழ் |
+| `sheetLabels.saka` | Saka | 印度国定历 | Saka | சக |
+| `sheetLabels.term` | Solar term | 节气 | Istilah suria | சூரியப் பருவம் |
+| `sheetLabels.moon` | Moon phase | 月相 | Fasa bulan | நிலாக் கட்டம் |
+| `sheetLabels.pending` | Not verified yet | 待核实 | Belum disahkan | இன்னும் சரிபார்க்கப்படவில்லை |
+| `sheetLabels.missing` | Unavailable | 暂无资料 | Tidak tersedia | கிடைக்கவில்லை |
+| `sheetLabels.unreviewed` | Traditional reference, not reviewed | 传统参考，未经审核 | Rujukan tradisi, belum disemak | மரபுக் குறிப்பு, மதிப்பாய்வு இல்லை |
+| `sheetLabels.nextHoliday` | Next holiday | 下一个假期 | Cuti seterusnya | அடுத்த விடுமுறை |
+| `directions.north` | north | 北 | utara | வடக்கு |
+| `directions.east` | east | 东 | timur | கிழக்கு |
+| `directions.south` | south | 南 | selatan | தெற்கு |
+| `directions.west` | west | 西 | barat | மேற்கு |
+
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).
 - `styleKalendarKuda` names a printed-calendar tradition, not a brand. Check that the localized form is recognizable and does not suggest the app provides race schedules.

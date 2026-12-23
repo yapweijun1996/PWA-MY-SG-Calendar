@@ -1,7 +1,8 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { addDays, addMonths, civilInstant, regionalToday } from './domain/civil-date';
 import { chineseLookup } from './domain/chinese-calendar';
 import { holidayQuery } from './domain/holidays';
+import { schedule } from './domain/planning';
 import { regions } from './domain/regions';
 import { catalogs } from './messages/catalogs';
 import {
@@ -17,10 +18,12 @@ import { locales, type Locale } from './data/repository';
 import { allLayers, defaultHeritageStyle, effectiveLayout, layerIds, layouts, resolveView } from './layouts';
 import { HeritageFrame } from './Heritage';
 import { TearOff } from './TearOff';
+import { TongShengMethod } from './TongSheng';
 import { LayoutSwitcher } from './LayoutSwitcher';
 import { useCalendar } from './data/use-calendar';
 import { usePwa } from './pwa/use-pwa';
-import { useAstro } from './wasm/use-astro';
+import { useAlmanac } from './wasm/use-almanac';
+import { useAstro, useEngine } from './wasm/use-astro';
 import { eventName } from './messages/events';
 import { CalendarSources, RegionalDetails, RegionalSources, OtherCalendars } from './RegionalDetails';
 import { AstronomyDetails } from './AstronomyDetails';
@@ -78,6 +81,7 @@ export function App() {
   const view = resolveView(layout, requestedView);
   const [browsing, browse] = useState<string | null>(null);
   const [panel, open] = useState<Panel | null>(null);
+  const datePicker = useRef<HTMLInputElement>(null);
   const autoRail = useSyncExternalStore(watchLayout, () => narrowDesktop?.matches ?? false);
   const [railChoice, setRail] = useState<boolean | null>(null);
   // The Focus layout sets the default; the two header buttons are temporary overrides of it.
@@ -90,7 +94,10 @@ export function App() {
   const setLayers = (next: Layers) => setPreferences((p) => ({ ...p, layers: next }));
   const anchor = tearOff ? selectedDate : (browsing ?? selectedDate);
   const month = anchor.slice(0, 7);
-  const sky = useAstro(month, weekStart, selectedDate);
+  const engine = useEngine();
+  const sky = useAstro(engine, month, weekStart, selectedDate);
+  const showTongSheng = preferences.showTongSheng ?? true;
+  const almanac = useAlmanac(engine, selectedDate, tearOff && showTongSheng);
   const lunar = chineseLookup(selectedDate, pack);
   const stale = [pack, holidays].some(
     (p) => p && civilInstant(today).getTime() - civilInstant(p.verifiedAt).getTime() > 90 * 86400000,
@@ -272,7 +279,7 @@ export function App() {
         (id) => holidayQuery(selectedDate, id, holidays, 'cultural-observance').coverage !== 'verified',
       )
     : [];
-  const details = (
+  const events = (
     <>
       {scope.map((id) => (
         <RegionalDetails
@@ -291,17 +298,42 @@ export function App() {
           {t.culturalIncomplete}
         </p>
       )}
+    </>
+  );
+  const sources = (
+    <details className="sources">
+      <summary>{t.source}</summary>
+      <ChineseSource pack={pack} locale={locale} />
+      {scope.map((id) => (
+        <RegionalSources key={id} date={selectedDate} region={id} locale={locale} pack={holidays} />
+      ))}
+      <CalendarSources {...{ locale, showHijri, showSaka }} />
+      {tearOff && showTongSheng && <TongShengMethod locale={locale} />}
+    </details>
+  );
+  const details = (
+    <>
+      {events}
       <OtherCalendars date={selectedDate} {...{ locale, showHijri, showSaka }} />
       <AstronomyDetails date={selectedDate} locale={locale} astro={sky} />
-      <details className="sources">
-        <summary>{t.source}</summary>
-        <ChineseSource pack={pack} locale={locale} />
-        {scope.map((id) => (
-          <RegionalSources key={id} date={selectedDate} region={id} locale={locale} pack={holidays} />
-        ))}
-        <CalendarSources {...{ locale, showHijri, showSaka }} />
-      </details>
+      {sources}
     </>
+  );
+  const nextHoliday = scope
+    .flatMap((id) => schedule(holidays, id))
+    .filter((event) => event.date > selectedDate)
+    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const sizeControl = (
+    <label className="calendar-size">
+      <span>{w.calendarSize}</span>
+      <select
+        value={calendarSize}
+        onChange={(e) => setPreferences((p) => ({ ...p, calendarSize: e.target.value as 'fit' | 'scroll' }))}
+      >
+        <option value="fit">{w.fitScreen}</option>
+        <option value="scroll">{w.scrollCalendar}</option>
+      </select>
+    </label>
   );
   const coverage = scope.filter((id) => holidayQuery(anchor, id, holidays).coverage !== 'verified');
   // Wait for stored preferences so the first paint is not the default language, theme and layout.
@@ -481,21 +513,56 @@ export function App() {
                 </select>
               </>
             )}
-            {tearOff && <button onClick={() => select(today)}>{t.today}</button>}
-            {(tearOff || view === 'month') && (
-              <label className="calendar-size">
-                <span>{w.calendarSize}</span>
-                <select
-                  value={calendarSize}
-                  onChange={(e) =>
-                    setPreferences((p) => ({ ...p, calendarSize: e.target.value as 'fit' | 'scroll' }))
-                  }
-                >
-                  <option value="fit">{w.fitScreen}</option>
-                  <option value="scroll">{w.scrollCalendar}</option>
-                </select>
-              </label>
+            {tearOff && (
+              <>
+                <div className="tear-month">
+                  <button
+                    className="plain"
+                    aria-label={t.previous}
+                    disabled={!bounded(addMonths(selectedDate, -1))}
+                    onClick={() => select(addMonths(selectedDate, -1))}
+                  >
+                    <Icon name="left" />
+                  </button>
+                  <button
+                    className="plain"
+                    title={t.jump}
+                    onClick={() => {
+                      // The native picker needs browser support; Settings always has the same field.
+                      try {
+                        datePicker.current!.showPicker();
+                      } catch {
+                        open('settings');
+                      }
+                    }}
+                  >
+                    {format(selectedDate, { month: 'short', year: 'numeric' })}
+                  </button>
+                  <input
+                    ref={datePicker}
+                    type="date"
+                    aria-hidden="true"
+                    tabIndex={-1}
+                    min="1900-01-01"
+                    max="2100-12-31"
+                    value={selectedDate}
+                    onChange={(e) => e.target.value && select(e.target.value)}
+                  />
+                  <button
+                    className="plain"
+                    aria-label={t.next}
+                    disabled={!bounded(addMonths(selectedDate, 1))}
+                    onClick={() => select(addMonths(selectedDate, 1))}
+                  >
+                    <Icon name="right" />
+                  </button>
+                </div>
+                <button className="today-button" onClick={() => select(today)}>
+                  {t.today}
+                </button>
+              </>
             )}
+            {!tearOff && view === 'month' && sizeControl}
             <button className="plain" aria-label={w.layout} title={w.layout} onClick={() => open('layout')}>
               <Icon name="layout" />
             </button>
@@ -524,12 +591,12 @@ export function App() {
           )}
           {tearOff ? (
             <TearOff
-              showTongSheng={preferences.showTongSheng ?? true}
               date={selectedDate}
               lunar={lunar.status === 'available' ? lunar.record : null}
-              {...{ today, locale, context, select }}
+              {...{ today, locale, context, select, sky, almanac, nextHoliday, sources }}
+              {...{ showTongSheng, showHijri, showSaka }}
             >
-              {details}
+              {events}
             </TearOff>
           ) : (
             (() => {
@@ -625,7 +692,8 @@ export function App() {
               <Planner {...plannerProps} planning />
             </section>
           ) : (
-            <Upcoming {...plannerProps} open={() => open('holidays')} />
+            // The sheet prints its own next holiday.
+            !tearOff && <Upcoming {...plannerProps} open={() => open('holidays')} />
           )}
           <footer>
             <span>{data.ready && pack ? (data.persistent ? t.cached : t.session) : t.missing}</span>
@@ -665,19 +733,22 @@ export function App() {
               </>
             )}
             {panel === 'layout' && (
-              <LayoutSwitcher
-                {...{ locale, layout, heritageStyle }}
-                onLayout={(id) => {
-                  if (id === 'heritage' && heritageStyle === 'red-tear-off') browse(null);
-                  setPreferences((p) => ({ ...p, layout: id }));
-                  setRail(null);
-                  hide(null);
-                }}
-                onStyle={(id) => {
-                  if (id === 'red-tear-off') browse(null);
-                  setPreferences((p) => ({ ...p, heritageStyle: id }));
-                }}
-              />
+              <>
+                {tearOff && sizeControl}
+                <LayoutSwitcher
+                  {...{ locale, layout, heritageStyle }}
+                  onLayout={(id) => {
+                    if (id === 'heritage' && heritageStyle === 'red-tear-off') browse(null);
+                    setPreferences((p) => ({ ...p, layout: id }));
+                    setRail(null);
+                    hide(null);
+                  }}
+                  onStyle={(id) => {
+                    if (id === 'red-tear-off') browse(null);
+                    setPreferences((p) => ({ ...p, heritageStyle: id }));
+                  }}
+                />
+              </>
             )}
             {panel === 'layers' && (
               <>

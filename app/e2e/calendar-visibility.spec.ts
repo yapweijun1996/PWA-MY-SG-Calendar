@@ -23,8 +23,8 @@ for (const locale of ['en', 'zh-Hans', 'ms', 'ta'] as const) {
       const details = page.locator('.tear-details');
       await expect(details).toBeVisible();
       await expect(details.getByRole('region', { name: w.dates, exact: true })).toHaveCount(Number(h || s));
-      await expect(details.locator('[data-hijri]')).toHaveCount(Number(h));
-      await expect(details.locator('[data-saka]')).toHaveCount(Number(s));
+      await expect(details.locator('[data-field="hijri"]')).toHaveCount(Number(h));
+      await expect(details.locator('[data-field="saka"]')).toHaveCount(Number(s));
       const sources = details.locator('.sources');
       const summary = sources.locator(':scope > summary');
       await summary.click();

@@ -3,7 +3,7 @@ import { act, useEffect } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type { AdapterResult, CalendarAdapter } from './calendar-adapter';
-import { useAstro, type Sky } from './use-astro';
+import { useAstro, useEngine, type Sky } from './use-astro';
 
 const createCalendarAdapter = vi.hoisted(() => vi.fn());
 vi.mock('./calendar-adapter', () => ({ createCalendarAdapter }));
@@ -36,7 +36,7 @@ function ready(): AdapterResult {
 
 let latest: Sky = { status: 'loading', days: new Map() };
 function Harness({ month, selected }: { month: string; selected: string }) {
-  const sky = useAstro(month, 1, selected);
+  const sky = useAstro(useEngine(), month, 1, selected);
   useEffect(() => {
     latest = sky;
   }, [sky]);

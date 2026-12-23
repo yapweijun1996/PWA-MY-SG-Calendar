@@ -483,17 +483,26 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   `test:pwa` PASS after a tenth fix: the footer button changed from "Check app update" to "Update now"
   when the browser found a new version by itself, so a check could install it without consent. The two
   actions are now separate buttons.
-  FAIL, and the same on unchanged commit `a6c885f`: four cases in `calendar-first.spec.ts` and
-  `viewport-fit.spec.ts` (Tamil lunar labels at 360px; Cultural six-week month at 1024x768).
-  Acceptance: those failures are explained and fixed, then `npm run verify` passes.
+  Four cases that also failed on unchanged commit `a6c885f` are fixed: Tamil lunar labels were 2px
+  wider than a 360px-screen cell, and Hijri and Saka labels broke over two lines at 1024px.
+  With the T28 sheet in place, 176 unit tests, all 104 browser cases, the documentation check and
+  `test:pwa` PASS. They ran in groups because the computer was short of memory; one
+  `npm run verify` command, hosted CI and real devices NOT RUN.
+  Acceptance: `npm run verify` passes as one command.
 
 - [ ] **T27 - Agree the design system and tear-off sample.**
-  Status: IN PROGRESS. Samples: [tear-off v2](design/tear-off-v2/README.md).
+  Status: IN PROGRESS. The owner approved the [tear-off v2 sheet](design/tear-off-v2/README.md) on
+  2026-12-23, with 待核实 for unsourced fields and Chinese plus the chosen language. The rest of the
+  design system has no approved sample yet.
   Dependencies: owner approval before app UI changes ([UI standard](docs/UI-STANDARD.md)).
   Scope: typography tokens, one select and button style, one navigation model, weekend versus
   holiday shown by more than colour.
 
 - [ ] **T28 - Apply the approved layout.**
+  Status: IN PROGRESS. Done locally: the tear-off sheet in four languages and both themes, month
+  arrows, date picker from the month name, and calendar size moved into the Layout panel. At
+  1440x900 the English sheet fits without page scroll; Tamil needs about 90px more. Viewed at 1440,
+  768, 390 and 320. The other layouts below are not started.
   Dependencies: T27.
   Phone: compact top bar and toolbar, Fit screen inside view settings, labelled Layout and Layers,
   compact legend, smaller tear-off number, date picker opened from the date.
@@ -513,6 +522,10 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   除夕. The Tamil calendar needs a selected method and source first.
 
 - [ ] **T30 - Calculate the almanac fields.**
+  Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
+  [table fields](docs/TONG-SHENG-TABLE-FIELDS.md) record methods, sources, variants and owner
+  decisions. Local development shows 年柱, 月柱, 冲煞, 建除 and 值神 for 2026-2028; published builds
+  show 待核实 ([release gate](docs/TONG-SHENG.md#sheet-fields)).
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
   Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
@@ -521,6 +534,8 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   presenting either as wrong. A field without a checked rule shows 待核实, never a guess.
 
 - [ ] **T31 - Extend holiday data.**
+  Status: RESEARCHED, nothing imported.
+  [2026-2027 holiday research](docs/HOLIDAY-RESEARCH-2026-2027.md) lists owner decisions first.
   Dependencies: T16, T17 and permitted sources.
   Malaysian state holidays and replacement days first, then school holidays for both countries,
   which are not in the data contract yet. Long weekends and SG/MY comparison exist and must use the

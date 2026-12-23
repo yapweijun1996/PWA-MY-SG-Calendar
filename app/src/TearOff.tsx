@@ -2,69 +2,152 @@ import type { ReactNode } from 'react';
 import type { Locale } from './data/repository';
 import { addDays } from './domain/civil-date';
 import type { LunarRecord } from './domain/chinese-calendar';
+import { dayCycle } from './domain/day-cycle';
+import type { CalendarEvent } from './domain/holidays';
+import { hijriLookup } from './domain/hijri-calendar';
+import { sakaLookup } from './domain/saka-calendar';
+import { phaseKey } from './AstronomyDetails';
 import { bounded } from './CalendarGrid';
-import { TongSheng } from './TongSheng';
+import { SheetRow, TongSheng, type SheetValue } from './TongSheng';
 import { Icon } from './Icons';
+import { second, secondLocale, sheetLabels } from './messages/almanac';
 import { catalogs } from './messages/catalogs';
-import { formatter, lunarDate, yearSymbol } from './messages/presentation';
+import { eventName } from './messages/events';
+import { calendarDate, formatter, lunarDate, yearParts } from './messages/presentation';
+import { solarTermName } from './messages/solar-terms';
 import { words } from './messages/workspace';
+import type { AstroDay } from './wasm/engine';
+import type { Almanac } from './wasm/use-almanac';
+import type { Sky } from './wasm/use-astro';
 
-// Original mirrored carp ornament, drawn locally so the binding works offline.
+// Original ornaments, drawn locally so the sheet works offline.
 function Carp() {
   return (
-    <svg viewBox="0 0 120 64" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-      <path d="M9 51q12-10 25 0t25 0 25 0 27 0M25 58q10-6 20 0t20 0 20 0" />
-      <path d="M32 43Q46 2 87 19l9 9-8 1 4 4Q55 26 40 46L23 29l12 4-2-14 10 6M46 21l5-13 24 7M73 16q-9 7-3 16M64 34l-11 9 1-7" />
-      <circle cx="82" cy="23" r="2" fill="currentColor" />
-      <path d="M43 30q6 2 6-5 6 2 6-5 6 3 7-4M47 35q6 1 6-5 6 1 6-5 6 1 6-5M93 29q17 9 15-3" />
+    <svg className="tear-carp" viewBox="0 0 92 48">
+      <path d="M22 24C34 6 62 4 84 23 64 44 36 42 22 24ZM22 24 6 9q0 9 6 15-6 6-6 15ZM66 9q-9 14 0 31M40 11q8-8 18-6M44 38q6 6 14 4" />
+      <path d="M34 18q6 3 0 7m8-12q7 4 0 9 7 5 0 10m9-22q7 5 0 10 7 5 0 11M34 25q6 3 0 6" />
+      <circle cx="74" cy="20" r="2" />
+    </svg>
+  );
+}
+function Fret() {
+  return (
+    <svg className="tear-fret" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M1 19V1h18M5 19V5h14M5 12h7V5M9 19v-3h7V9h3" />
     </svg>
   );
 }
 
 interface Props {
   showTongSheng: boolean;
+  showHijri: boolean;
+  showSaka: boolean;
   date: string;
   today: string;
   locale: Locale;
   lunar: LunarRecord | null;
+  almanac: Almanac;
+  sky: Sky;
+  nextHoliday: CalendarEvent | undefined;
   context: string;
   select: (date: string) => void;
+  sources: ReactNode;
   children: ReactNode;
 }
 
-export function TearOff({ showTongSheng, date, today, locale, lunar, context, select, children }: Props) {
+/** The event on this date, or the nearest one in the loaded days: later first, then earlier. */
+function nearest<T>(sky: Sky, date: string, pick: (day: AstroDay) => T | null | undefined) {
+  const found = [...sky.days]
+    .flatMap(([on, day]) => {
+      const value = day && pick(day);
+      return value ? [{ on, value }] : [];
+    })
+    .sort((a, b) => a.on.localeCompare(b.on));
+  return found.find((f) => f.on >= date) ?? found.at(-1);
+}
+
+export function TearOff({
+  showTongSheng,
+  showHijri,
+  showSaka,
+  date,
+  today,
+  locale,
+  lunar,
+  almanac,
+  sky,
+  nextHoliday,
+  context,
+  select,
+  sources,
+  children,
+}: Props) {
   const t = catalogs[locale],
     w = words(locale),
-    format = formatter(locale);
+    format = formatter(locale),
+    chinese = formatter('zh-Hans');
+  const other = secondLocale(locale),
+    formatOther = formatter(other);
   const previous = addDays(date, -1),
     next = addDays(date, 1);
+  const cycle = showTongSheng ? dayCycle(date) : null;
+  const parts = lunar && { zh: yearParts(lunar, 'zh-Hans'), other: yearParts(lunar, other) };
+  const calendar = (result: ReturnType<typeof hijriLookup> | ReturnType<typeof sakaLookup>): SheetValue =>
+    result.status === 'available'
+      ? { zh: `${result.month}月${result.day}日`, other: calendarDate(result, other) }
+      : 'missing';
+  const hijri = showHijri && hijriLookup(date),
+    saka = showSaka && sakaLookup(date);
+  const astro = <T,>(
+    pick: (day: AstroDay) => T | null | undefined,
+    name: (value: T, locale: Locale) => string,
+  ): SheetValue => {
+    if (sky.status !== 'ready') return sky.status === 'loading' ? 'loading' : 'missing';
+    const found = nearest(sky, date, pick);
+    if (!found) return 'missing';
+    const short = { month: 'short', day: 'numeric' } as const;
+    const same = found.on === date;
+    return {
+      zh: name(found.value, 'zh-Hans') + (same ? '' : ' ' + chinese(found.on, short)),
+      other: name(found.value, other) + (same ? '' : ' · ' + formatOther(found.on, short)),
+    };
+  };
   return (
     <article className="tear-off" aria-labelledby="tear-off-title">
       <h1 id="tear-off-title" className="sr-only">
         {w.styleRedTearOff}
       </h1>
       <div className="tear-masthead" aria-hidden="true">
-        <div>
-          <Carp />
-          <span lang="zh-Hans">福</span>
-          <Carp />
-        </div>
+        <Carp />
+        <span lang="zh-Hans">福</span>
+        <Carp />
       </div>
       <div className="tear-sheet">
-        <div className="tear-folio">
-          <div className="tear-date" aria-live="polite" aria-atomic="true">
-            <time dateTime={date} aria-current={date === today ? 'date' : undefined}>
-              <span className="sr-only">{format(date, { dateStyle: 'full' })}</span>
-              <span className="tear-period" aria-hidden="true">
-                <span>{format(date, { year: 'numeric' })}</span>
-                <span>{format(date, { month: 'long' })}</span>
-                <span>{format(date, { weekday: 'long' })}</span>
+        <div className="tear-date" aria-live="polite" aria-atomic="true">
+          <time dateTime={date} aria-current={date === today ? 'date' : undefined}>
+            <span className="sr-only">{format(date, { dateStyle: 'full' })}</span>
+            <span className="tear-period" aria-hidden="true">
+              <Fret />
+              <span>
+                <b lang="zh-Hans">{chinese(date, { year: 'numeric' })}</b>
+                <small lang={other}>
+                  {second(sheetLabels.year, locale)} {date.slice(0, 4)}
+                </small>
               </span>
-              <span className="tear-number" aria-hidden="true">
-                {Number(date.slice(-2))}
+              <span>
+                <b lang="zh-Hans">{chinese(date, { month: 'long' })}</b>
+                <small lang={other}>{formatOther(date, { month: 'long' })}</small>
               </span>
-            </time>
-          </div>
+              <span>
+                <b lang="zh-Hans">{chinese(date, { weekday: 'long' })}</b>
+                <small lang={other}>{formatOther(date, { weekday: 'long' })}</small>
+              </span>
+              <Fret />
+            </span>
+            <span className="tear-number" aria-hidden="true">
+              {Number(date.slice(-2))}
+            </span>
+          </time>
           <button
             className="tear-prev"
             aria-label={w.previousDay}
@@ -85,22 +168,107 @@ export function TearOff({ showTongSheng, date, today, locale, lunar, context, se
           </button>
         </div>
         <div className="tear-lunar">
-          <h2>{t.chinese}</h2>
-          {lunar ? (
+          <h2>
+            <b lang="zh-Hans">{sheetLabels.lunar[0]}</b>{' '}
+            <small lang={other}>{second(sheetLabels.lunar, locale)}</small>
+          </h2>
+          {lunar && parts ? (
             <>
-              <strong>{lunarDate(lunar, locale)}</strong>
-              <p>{yearSymbol(lunar, locale)}</p>
+              <p data-field="lunar-date">
+                <b lang="zh-Hans">{lunarDate(lunar, 'zh-Hans')}</b>{' '}
+                <small lang={other}>{lunarDate(lunar, other)}</small>
+              </p>
+              <p>
+                <b lang="zh-Hans">{parts.zh.cycle}</b> <small lang={other}>{parts.other.cycle}</small>
+              </p>
+              <p>
+                <b lang="zh-Hans">生肖{parts.zh.animal}</b> <small lang={other}>{parts.other.animal}</small>
+              </p>
             </>
           ) : (
-            <p>{t.unavailable}</p>
+            <p className="tear-missing">{t.unavailable}</p>
+          )}
+          {cycle && (
+            <div className="tear-cycle">
+              <p>
+                <b lang="zh-Hans">{sheetLabels.stemBranch[0]}</b>{' '}
+                <small lang={other}>{second(sheetLabels.stemBranch, locale)}</small>
+              </p>
+              <strong lang="zh-Hans">{cycle.name}</strong> <span lang="zh-Latn">{cycle.pinyin}</span>
+            </div>
           )}
         </div>
-        {showTongSheng && <TongSheng date={date} locale={locale} />}
+        {showTongSheng && <TongSheng date={date} locale={locale} almanac={almanac} />}
         <div className="tear-details">
-          <p className="tear-region">{context}</p>
-          {children}
+          <section className="tear-block tear-culture" aria-labelledby="culture-title">
+            <h2 id="culture-title">
+              <span lang="zh-Hans">{sheetLabels.culture[0]}</span>{' '}
+              <small lang={other}>{second(sheetLabels.culture, locale)}</small>
+            </h2>
+            <div className="tear-columns">
+              <div className="tear-events">
+                <p className="tear-region">{context}</p>
+                {children}
+                {nextHoliday && (
+                  <p className="tear-upcoming">
+                    <span>
+                      {sheetLabels.nextHoliday[locale === 'zh-Hans' ? 0 : { en: 1, ms: 2, ta: 3 }[locale]]}
+                    </span>{' '}
+                    <b>{eventName(nextHoliday.nameKey, locale)}</b> ·{' '}
+                    {format(nextHoliday.date, {
+                      month: 'short',
+                      day: 'numeric',
+                      ...(nextHoliday.date.slice(0, 4) !== date.slice(0, 4) && { year: 'numeric' }),
+                    })}
+                  </p>
+                )}
+              </div>
+              <div>
+                {(hijri || saka) && (
+                  <section aria-label={w.dates}>
+                    <dl>
+                      {hijri && (
+                        <SheetRow
+                          id="hijri"
+                          label={sheetLabels.hijri}
+                          value={calendar(hijri)}
+                          locale={locale}
+                        />
+                      )}
+                      {saka && (
+                        <SheetRow id="saka" label={sheetLabels.saka} value={calendar(saka)} locale={locale} />
+                      )}
+                    </dl>
+                  </section>
+                )}
+                <dl>
+                  <SheetRow id="tamil" label={sheetLabels.tamil} value="pending" locale={locale} />
+                  <SheetRow
+                    id="term"
+                    label={sheetLabels.term}
+                    value={astro(
+                      (day) => day.solarTerm,
+                      (term, lang) => solarTermName(term.longitude, lang),
+                    )}
+                    locale={locale}
+                  />
+                  <SheetRow
+                    id="moon"
+                    label={sheetLabels.moon}
+                    value={astro(
+                      (day) => day.moonPhase,
+                      (moon, lang) => catalogs[lang][phaseKey[moon.phase]],
+                    )}
+                    locale={locale}
+                  />
+                </dl>
+              </div>
+            </div>
+          </section>
+          {sources}
         </div>
       </div>
+      <div className="tear-pages" aria-hidden="true" />
     </article>
   );
 }

@@ -248,12 +248,14 @@ try {
   await expect(page.locator('.kuda-month th').first()).toHaveAccessibleName('Sunday');
   await chooseHeritage('Red tear-off calendar');
   await page.reload();
-  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
-  await expect(page.locator('.tong-cycle strong')).toHaveText('壬戌');
+  await expect(page.locator('.tear-lunar [data-field="lunar-date"] small')).toHaveText('Month 1 · Day 1');
+  await expect(page.locator('.tear-cycle strong')).toHaveText('壬戌');
+  // Rules without independent review must stay out of the published build.
+  await expect(page.locator('.tong-sheng [data-field="officer"]')).toHaveAttribute('data-state', 'pending');
   await expect(page.locator('.tear-details [data-event-id="sg-chinese-new-year-2026-02-17"]')).toBeVisible();
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
   await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-18');
-  await expect(page.locator('.tong-cycle strong')).toHaveText('癸亥');
+  await expect(page.locator('.tear-cycle strong')).toHaveText('癸亥');
   await page.getByRole('button', { name: 'Previous day', exact: true }).click();
   passed.push('Both Heritage styles reload offline with cached dates, events and saved preferences');
   await checkDayWorker(page, directory);
@@ -300,7 +302,7 @@ try {
   await page.getByRole('button', { name: 'Update now', exact: true }).click();
   await expect(page.locator('[data-build]')).toHaveAttribute('data-build', builds[1]);
   await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-17');
-  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
+  await expect(page.locator('.tear-lunar [data-field="lunar-date"] small')).toHaveText('Month 1 · Day 1');
   await expect(other.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
   await expect(other.getByText('A new app version is available.', { exact: true })).toBeVisible();
   await other.getByRole('button', { name: 'Update now', exact: true }).first().click();
@@ -319,7 +321,7 @@ try {
   failWorker = true;
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Update could not complete');
-  await expect(page.locator('.tear-lunar strong')).toHaveText('Month 1 · Day 1');
+  await expect(page.locator('.tear-lunar [data-field="lunar-date"] small')).toHaveText('Month 1 · Day 1');
   failWorker = false;
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   await expect(page.getByText('No new app version found.', { exact: true })).toBeVisible();

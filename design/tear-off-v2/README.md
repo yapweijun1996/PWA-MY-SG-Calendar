@@ -1,12 +1,13 @@
 # Tear-off v2 design samples
 
-Status: design samples, 2026-12-23. Awaiting the owner's approval; the app has not been changed.
+Status: `sheet.html` was approved by the owner on 2026-12-23 and is implemented in the local app
+([fields and release gate](../../docs/TONG-SHENG.md#sheet-fields)). The files here stay as the record.
 Open the HTML files directly in a browser. Controls are drawn only and do nothing.
 
 | File | Direction |
 | --- | --- |
-| `sheet.html`, `sheet-desktop-1440.png`, `sheet-phone-390.png` | One printed sheet, after the owner's reference images of 2026-12-23. Current proposal. |
-| `index.html`, `desktop-1440.png`, `phone-390.png` | Earlier proposal: sheet on the left, information cards on the right. |
+| `sheet.html`, `sheet-desktop-1440.png`, `sheet-phone-390.png` | One printed sheet, after the owner's reference images of 2026-12-23. Approved. |
+| `index.html`, `desktop-1440.png`, `phone-390.png` | Not chosen: sheet on the left, information cards on the right. |
 
 ## Data shown
 

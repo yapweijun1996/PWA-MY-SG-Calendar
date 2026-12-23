@@ -4,361 +4,473 @@
 }
 .workspace[data-tear-off] {
   --detail: 0px;
-  --folio-width: clamp(26rem, 57dvh, 36rem);
+  --sheet-width: 45rem;
+}
+.workspace[data-tear-off][data-calendar-size='scroll'] {
+  --sheet-width: 56rem;
 }
 .workspace[data-tear-off] .toolbar {
   display: flex;
-  justify-content: flex-end;
   gap: 6px;
-  width: min(100%, var(--folio-width));
-  margin-inline: auto;
-  flex-wrap: wrap;
 }
-.workspace[data-tear-off][data-calendar-size='scroll'] {
-  --folio-width: 44rem;
-}
-.workspace[data-tear-off] .toolbar .calendar-size {
-  flex: 1 1 7rem;
-  order: initial;
-}
-.workspace[data-tear-off] .calendar-size select {
-  width: 100%;
-  max-width: 100%;
+.workspace[data-tear-off] .toolbar > :is(button, .today-button) {
+  flex: none;
 }
 .workspace[data-tear-off] .layer-button {
   display: inline-flex;
 }
+.tear-month {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin-inline-end: auto;
+}
+.tear-month button {
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding-inline: 4px;
+}
+/* Only an anchor for the browser's date picker. */
+.tear-month input {
+  position: absolute;
+  inset: auto auto 0 44px;
+  width: 1px;
+  min-height: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* One printed sheet. Sample and approval: design/tear-off-v2/README.md */
 .tear-off {
-  --red-ink: #b11919;
-  --paper: #fffaf0;
-  --paper-edge: #bc9f80;
-  --paper-ink: #241b17;
-  --paper-rule: #705d50;
-  --day-size: clamp(6rem, min(49cqw, 26dvh), 18rem);
+  --band: #bd120d;
+  --band-ink: #fff3dd;
+  --red-ink: #bd120d;
+  --paper: #fbf0df;
+  --paper-edge: #b08a5b;
+  --paper-ink: #211612;
+  --paper-soft: #654f42;
+  --paper-rule: color-mix(in srgb, var(--red-ink), transparent 45%);
+  --print: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, 'Times New Roman', serif;
+  --row: 24px;
+  --cell: 0.875rem;
   container-type: inline-size;
-  width: min(100%, var(--folio-width));
+  width: min(100%, var(--sheet-width));
   margin-inline: auto;
-  padding-block: 23px 26px;
+  padding-block: 24px 14px;
+  position: relative;
   color: var(--paper-ink);
-  text-align: center;
+  font-family: var(--print);
   overflow-wrap: anywhere;
 }
 [data-calendar-size='scroll'] .tear-off {
-  --day-size: min(55cqw, 25rem);
+  --row: 40px;
+  --cell: 1.05rem;
 }
 :root[data-theme='dark'] .tear-off {
+  --band: #8f1510;
   --red-ink: #ffa99b;
   --paper: #2a201d;
   --paper-edge: #765846;
   --paper-ink: #fff1db;
-  --paper-rule: #a37466;
+  --paper-soft: #d3bfad;
 }
-.tear-sheet {
-  position: relative;
-  margin-inline: 5px;
-  padding: 3cqw;
-  background:
-    repeating-linear-gradient(112deg, #80562b06 0 1px, transparent 1px 4px),
-    linear-gradient(#43240c42, transparent 15px),
-    radial-gradient(ellipse, var(--paper) 52%, color-mix(in srgb, var(--paper), var(--paper-edge) 24%));
-  box-shadow:
-    inset 0 0 5px #58351940,
-    1px 2px var(--paper-edge),
-    -1px 3px var(--paper),
-    -2px 5px var(--paper-edge),
-    2px 6px var(--paper),
-    3px 8px var(--paper-edge),
-    -3px 9px var(--paper-edge),
-    0 18px 20px -6px #321d104d;
-  border-radius: 0 0 4px 7px;
+.tear-off :is(h2, h3, p, dl, dd) {
+  margin: 0;
 }
-.tear-sheet::before {
+.tear-off small {
+  color: inherit;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+.tear-off::before {
   content: '';
   position: absolute;
-  inset: 100% -3px auto;
-  height: 15px;
-  border-radius: 0 0 10px 6px;
-  background:
-    linear-gradient(95deg, #5f311952, transparent 30%, #78431e24 80%),
-    repeating-linear-gradient(179.7deg, var(--paper-edge) 0 1px, var(--paper) 1px 3px);
-  box-shadow:
-    0 3px 0 -1px var(--paper-edge),
-    0 6px 0 -2px var(--paper),
-    0 8px 0 -3px var(--paper-edge);
+  top: 2px;
+  left: calc(50% - 17px);
+  width: 34px;
+  height: 34px;
+  border: 9px solid var(--band);
+  border-radius: 50%;
 }
 .tear-masthead {
   position: relative;
-  padding: 2cqw 3cqw 3cqw;
-  border-radius: 10px 10px 3px 3px;
-  color: #ffda82;
-  background:
-    radial-gradient(circle at 50% 7%, #391109 3px, #db9e51 4px, transparent 5px),
-    linear-gradient(105deg, #8a1016, #bd1c21 45%, #930b12);
-  box-shadow:
-    inset 0 -3px 4px #490e0c80,
-    0 2px 0 var(--paper-edge);
-}
-.tear-masthead::before {
-  content: '';
-  position: absolute;
-  top: -21px;
-  left: calc(50% - 6px);
-  width: 12px;
-  height: 28px;
-  border: 3px solid #98111b;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 12%, #3b2519 3px, transparent 4px);
-}
-.tear-masthead::after {
-  content: '';
-  position: absolute;
-  inset: auto 18% 1.3cqw;
-  height: 3px;
-  background:
-    linear-gradient(#f8e1bd, #635346) left / 14% 100% no-repeat,
-    linear-gradient(#f8e1bd, #635346) right / 14% 100% no-repeat;
-}
-.tear-masthead div {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5cqw;
-  border: 3px double currentColor;
-  font:
-    bold 10cqw/1.15 'Songti SC',
-    serif;
+  gap: 5%;
+  height: 52px;
+  border-radius: 7px 7px 3px 3px;
+  color: #ffd77c;
+  background: linear-gradient(#cb1b14, #ad110c 80%, #8f0d09);
+  font: 900 2.2rem/1 var(--print);
 }
-.tear-masthead svg {
-  width: 21cqw;
+:is(.tear-carp, .tear-fret) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
 }
-.tear-masthead svg:last-child {
+.tear-carp {
+  width: 60px;
+}
+.tear-carp:last-child {
   transform: scaleX(-1);
 }
-.tear-folio {
+.tear-carp circle {
+  fill: currentColor;
+  stroke: none;
+}
+/* The two staples. */
+.tear-masthead::after {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 2px) 6% auto;
+  height: 5px;
+  background:
+    linear-gradient(#fff, #a89c94 60%, #5f4a42) left / 48px 100% no-repeat,
+    linear-gradient(#fff, #a89c94 60%, #5f4a42) right / 48px 100% no-repeat;
+}
+.tear-sheet {
+  margin-inline: 3px;
+  padding: 10px clamp(8px, 3cqw, 20px) 6px;
+  background:
+    linear-gradient(#43240c40, transparent 9px),
+    linear-gradient(90deg, #d9b98a40, transparent 12px calc(100% - 12px), #d9b98a40), var(--paper);
+}
+.tear-pages {
+  height: 20px;
+  margin-inline: 3px;
+  background:
+    linear-gradient(90deg, #8a5f3459, transparent 6% 94%, #8a5f3459),
+    repeating-linear-gradient(
+      180.25deg,
+      var(--paper) 0 3px,
+      var(--paper-edge) 3px 4px,
+      color-mix(in srgb, var(--paper), var(--paper-edge) 25%) 4px 6px,
+      var(--paper-edge) 6px 7px
+    );
+  clip-path: polygon(0 0, 100% 0, 99.6% 40%, 99.8% 60%, 98.8% 100%, 1.2% 100%, 0.3% 60%, 0.6% 35%);
+}
+
+.tear-date {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 1fr 46px minmax(0, 6fr) 46px 1fr;
   align-items: center;
 }
-.tear-date,
 .tear-date time {
   display: contents;
 }
 .tear-period {
   grid-column: 1 / -1;
+  position: relative;
   display: grid;
-  grid-template-columns: 1fr 1.5fr 1.5fr;
-  border: 1px solid var(--paper-rule);
-  font:
-    bold clamp(1rem, 4.6cqw, 2rem)/1.25 Georgia,
-    serif;
-}
-.tear-period span {
-  padding: 4px 2px;
-  margin-block: auto;
-}
-.tear-period span + span {
-  border-left: 1px solid var(--paper-rule);
-}
-.tear-period span:last-child {
+  grid-template-columns: 1.1fr 1fr 1.1fr;
+  padding: 2px 20px 3px;
+  border: 2px solid var(--red-ink);
   color: var(--red-ink);
+  text-align: center;
+}
+.tear-period > span {
+  padding-inline: 2px;
+}
+.tear-period > span + span {
+  border-inline-start: 2px solid var(--red-ink);
+}
+.tear-period b,
+.tear-lunar b {
+  display: block;
+  font-weight: 900;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+.tear-period small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.tear-fret {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  stroke-width: 1.7;
+}
+.tear-fret:last-child {
+  left: auto;
+  right: 2px;
+  transform: scaleX(-1);
 }
 .tear-number {
-  grid-area: 2 / 2;
-  /* Reserve both 44px controls and the paper margins before sizing two digits. */
+  grid-area: 2 / 3;
+  justify-self: center;
   white-space: nowrap;
-  font:
-    1000 min(var(--day-size), calc(70cqw - 77px))/1 'Arial Black',
-    system-ui,
-    sans-serif;
+  font: 900 min(7.5rem, 37cqw) / 0.72 var(--print);
+  padding-block: 0.13em 0.12em;
+  letter-spacing: -0.02em;
   color: var(--red-ink);
-  letter-spacing: -0.065em;
-  padding-right: 0.065em;
-  transform: scaleY(1.12);
+  -webkit-text-stroke: 0.028em var(--red-ink);
+  transform: scaleX(1.16);
   pointer-events: none;
 }
-.tear-folio button {
-  background: transparent;
-  border: 1px solid var(--red-ink);
-  border-radius: 50%;
+[data-calendar-size='scroll'] .tear-number {
+  font-size: min(13rem, 40cqw);
+}
+.tear-date button {
+  width: 46px;
+  min-height: 46px;
   padding: 0;
+  border: 2px solid var(--red-ink);
+  border-radius: 50%;
+  background: transparent;
   color: var(--red-ink);
 }
-.tear-folio button:not(:disabled):hover {
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--paper-rule);
+.tear-date button:not(:disabled):hover {
+  background: color-mix(in srgb, var(--red-ink), transparent 88%);
 }
 .tear-prev {
-  grid-area: 2 / 1;
+  grid-area: 2 / 2;
 }
 .tear-next {
-  grid-area: 2 / 3;
+  grid-area: 2 / 4;
 }
+
 .tear-lunar {
   display: grid;
-  grid-template-columns: 1fr 2fr 1.25fr;
-  border: 3px double var(--paper-rule);
-  line-height: 1.3;
-}
-.tear-lunar > * {
-  padding: 5px;
-  align-content: center;
-  font-size: 0.9rem;
-}
-.tear-lunar p {
-  grid-column-end: -1;
-  border-left: 1px solid var(--paper-rule);
-}
-.tear-lunar h2 + p {
-  grid-column-start: 2;
-}
-.tear-lunar strong {
-  font-size: clamp(1.1rem, 4.6cqw, 2rem);
-  color: var(--red-ink);
-  border-left: 1px solid var(--paper-rule);
-}
-.tear-lunar:lang(zh) strong {
-  font:
-    bold 7cqw/1.2 'Songti SC',
-    serif;
-}
-.tong-sheng {
-  margin-top: 4px;
-  border: 3px double var(--red-ink);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-.tong-cycle {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1.25fr;
-}
-.tong-cycle > * {
-  padding: 4px;
-  align-content: center;
-}
-.tong-cycle h2 {
-  background: var(--red-ink);
-  color: var(--paper);
-  font:
-    bold 1rem/1.25 Georgia,
-    serif;
-}
-.tong-cycle h2:lang(zh) {
-  font-size: 1.4rem;
-}
-.tong-cycle > :last-child {
-  border-left: 1px solid var(--red-ink);
-}
-.tong-cycle strong {
-  font:
-    bold clamp(1.3rem, 5cqw, 2rem)/1.15 'Songti SC',
-    serif;
-  letter-spacing: 0.1em;
-  color: var(--red-ink);
-}
-.tong-advice,
-.tong-sheng details {
-  border-top: 1px solid var(--paper-rule);
-}
-.tong-advice {
-  padding: 5px;
-}
-.tong-advice b {
-  display: block;
-  color: var(--red-ink);
-}
-.tong-sheng summary {
-  cursor: pointer;
-  min-height: 44px;
-  align-content: center;
-  color: var(--red-ink);
-}
-.tong-sheng details p,
-.tong-sheng cite {
-  display: block;
-  text-align: start;
-  padding: 0 8px 8px;
-}
-.tear-details {
-  margin-top: 4px;
-  text-align: left;
-  border: 1px solid var(--paper-rule);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-.tear-region {
+  grid-template-columns: 0.75fr 1.5fr 1.1fr 1fr;
+  border: 2px solid var(--red-ink);
   text-align: center;
-  font-weight: bold;
-  padding: 4px;
-  border-bottom: 1px solid var(--paper-rule);
 }
-.tear-details .regional-details {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+.tear-lunar > :is(h2, p) {
+  padding: 2px;
 }
-.tear-details .regional-details h3 {
-  grid-row: 1;
-  margin: 0;
+.tear-lunar > * + p {
+  border-inline-start: 2px solid var(--red-ink);
 }
-.tear-details :is(.regional-details h3, .tear-region, .sources > summary) {
+.tear-lunar b {
+  color: var(--red-ink);
+  font-size: 1.05rem;
+}
+.tear-lunar small {
+  display: block;
+  font-weight: 600;
+}
+.tear-lunar .tear-missing {
+  grid-column: 2 / -1;
+  align-content: center;
+  font-size: 0.9rem;
+}
+.tear-cycle {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
+  padding-block: 1px 3px;
+  border-block-start: 1px solid var(--red-ink);
+}
+.tear-cycle b {
+  font-size: 0.95rem;
+}
+.tear-cycle strong {
+  font-weight: 900;
+  font-size: 1.5rem;
+  line-height: 1.2;
   color: var(--red-ink);
 }
-.tear-details > section,
-.tear-details .sources section {
-  padding: 7px 10px;
+.tear-cycle > span {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.tear-block {
+  margin-block-start: 7px;
+  border: 2px solid var(--red-ink);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.tear-block > h2 {
+  padding: 1px 8px 3px;
+  background: var(--band);
+  color: var(--band-ink);
+  text-align: center;
+  font: 900 1.2rem/1.25 var(--print);
+}
+.tear-block > h2 small {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-inline-start: 6px;
+}
+.tear-off dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40%;
+  align-items: center;
+  column-gap: 8px;
+  min-height: max(var(--row), 32px);
+  padding: 2px 10px 3px;
   border-block-end: 1px solid var(--paper-rule);
 }
-.tear-details h3 {
-  font-size: 1rem;
-}
-.tear-details .culture-note {
-  padding: 4px 10px;
-  border-color: var(--paper-rule);
-}
-.tear-details .event,
-.tear-details .astronomy {
+.tear-off dt,
+.tear-off dd {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 3px 8px;
-  margin: 0;
+  gap: 0 8px;
+  font-size: max(var(--cell), 0.95rem);
+  line-height: 1.3;
 }
-.tear-details .event .tag {
+.tear-off dt b {
+  min-width: 2.6em;
+  font-weight: 900;
+  color: var(--red-ink);
+}
+.tong-sheng .tear-columns > :last-child dt b {
+  min-width: 5.2em;
+}
+.tear-off dd b {
+  font-weight: 800;
+}
+.tear-off dl small,
+.tear-off [data-state]:not([data-state='ready']) dd {
+  color: var(--paper-soft);
+}
+.tear-off [data-state]:not([data-state='ready']) dd {
+  font-family: var(--font);
+  font-size: 0.8125rem;
+}
+.tear-key {
+  padding: 3px 10px;
+  text-align: end;
+  font: 500 0.75rem/1.4 var(--font);
+  color: var(--paper-soft);
+}
+.tear-culture .tear-columns > :last-child dl > div {
+  grid-template-columns: minmax(0, 1fr) 52%;
+}
+.tear-events {
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  border-block-end: 1px solid var(--red-ink);
+}
+.tear-region {
+  font-weight: 900;
+  font-size: 0.95rem;
+  color: var(--red-ink);
+}
+.tear-events h3 {
+  font-size: 0.85rem;
+  color: var(--red-ink);
+}
+.tear-events .event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  margin: 0;
+  padding-block: 2px;
+}
+.tear-events .event h3 {
+  color: inherit;
+  font-size: 0.95rem;
+}
+.tear-events .event .tag {
   padding: 0;
 }
+.tear-events .limits summary {
+  padding-block: 2px;
+}
+.tear-events .small {
+  font-size: 0.75rem;
+  color: var(--paper-soft);
+}
+.tear-details .sources {
+  margin-block-start: 6px;
+  font-family: var(--font);
+  font-size: 0.9rem;
+}
 .tear-details .sources > summary {
-  padding: 10px;
   min-height: 44px;
+  align-content: center;
+  text-align: center;
+  font-weight: 700;
+  color: var(--red-ink);
 }
-.tear-details .limits summary {
-  padding: 4px 0;
+.tear-details .sources section {
+  padding: 7px 10px;
+  border-block-start: 1px solid var(--paper-rule);
 }
-.tear-details .regional-details h3:not(:first-child) {
-  margin: 0;
+@container (min-width: 38rem) {
+  .tear-columns {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .tear-culture .tear-columns {
+    grid-template-columns: 1fr 1.4fr;
+  }
+  .tear-columns > :last-child {
+    border-inline-start: 2px solid var(--red-ink);
+  }
+  .tear-events {
+    border-block-end: 0;
+  }
+  .tear-off dl > div {
+    min-height: var(--row);
+    padding-block: 0 1px;
+    grid-template-columns: minmax(0, 1fr) 42%;
+  }
+  .tong-sheng .tear-columns > :last-child dl > div {
+    grid-template-columns: minmax(0, 1fr) 34%;
+  }
+  .tear-culture .tear-columns > :last-child dl > div {
+    grid-template-columns: minmax(0, 1fr) 62%;
+  }
+  .tear-off :is(dt, dd) {
+    font-size: var(--cell);
+  }
+  .tear-columns > :first-child dl > :last-child,
+  .tear-culture .tear-columns > :last-child > dl > :last-child {
+    border-block-end: 0;
+  }
+  .tear-cycle p {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .tear-details .sources > summary {
+    min-height: 44px;
+  }
 }
-.tear-details .regional-details > :nth-child(n + 3) {
-  border-left: 1px solid var(--paper-rule);
-  padding-left: 8px;
+@container (max-width: 21rem) {
+  .tear-number {
+    font-size: 31cqw;
+  }
+  .tear-masthead::after {
+    background-size: 24px 100%;
+  }
 }
-[data-calendar-size='scroll'] .tear-number {
-  margin-block: 5cqw;
-  transform: scaleY(1.26);
-}
-[data-calendar-size='scroll'] .tear-details > section {
-  padding-block: 1rem;
+@media (max-width: 359px) {
+  /* The month name still opens the date picker. */
+  .tear-month button:not([title]) {
+    display: none;
+  }
+  .tear-month input {
+    left: 0;
+  }
 }
 @container (max-width: 25rem) {
   .tear-lunar:lang(ta) {
     grid-template-columns: 1fr 1fr;
   }
-  .tear-lunar:lang(ta) p {
-    grid-column: 1 / -1;
-    border: 0;
-    border-top: 1px solid var(--paper-rule);
+  .tear-lunar:lang(ta) > p:nth-of-type(n + 2) {
+    border-block-start: 1px solid var(--red-ink);
   }
-}
-.workspace[data-tear-off] .upcoming {
-  margin-block-start: 18px;
+  .tear-lunar:lang(ta) > p:nth-of-type(2) {
+    border-inline-start: 0;
+  }
 }
 
 .heritage-frame[data-style='kalendar-kuda'] {
@@ -511,6 +623,19 @@
   overflow: hidden;
   white-space: nowrap;
 }
+.dialog-body .calendar-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 12px;
+  font-size: 1rem;
+}
+.dialog-body .calendar-size span {
+  position: static;
+  clip-path: none;
+  width: auto;
+  height: auto;
+}
 .calendar-size select {
   max-width: min(185px, 32vw);
   padding: 6px 8px;
@@ -545,6 +670,18 @@
 }
 .workspace[data-calendar-size='fit'][data-layout='cultural'] .cell-top :is(.civil-day, .lunar-day) {
   grid-column: 1 / -1;
+}
+@media (min-width: 641px) {
+  /* A label broken over two lines would push a six-week month below the screen. */
+  .workspace[data-calendar-size='fit'][data-layout='cultural'] .cell-top :is(.hijri-day, .saka-day) {
+    white-space: nowrap;
+  }
+}
+@media (min-width: 641px) and (max-width: 1199px) {
+  .workspace[data-calendar-size='fit'][data-layout='cultural'] .cell-top :is(.hijri-day, .saka-day) {
+    font-size: 10px;
+    letter-spacing: -0.35px;
+  }
 }
 .workspace[data-calendar-size='fit'] .kuda-masthead {
   padding-top: 6px;

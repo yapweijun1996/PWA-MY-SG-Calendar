@@ -43,9 +43,9 @@ test.describe('without the astronomy module', () => {
     await expect(page.getByText('Astronomical details are not available on this device.')).toBeVisible();
     expect(intercepted).toBe(true);
     await heritage(page, 'Red tear-off calendar');
-    await expect(page.locator('.tong-cycle strong')).toHaveText('壬戌');
+    await expect(page.locator('.tear-cycle strong')).toHaveText('壬戌');
     await page.getByRole('button', { name: 'Next day', exact: true }).click();
-    await expect(page.locator('.tong-cycle strong')).toHaveText('癸亥');
+    await expect(page.locator('.tear-cycle strong')).toHaveText('癸亥');
   });
 });
 
@@ -91,20 +91,61 @@ test('tear-off follows the selected civil day, crosses leap/year boundaries and 
   await expect(day(page, '2026-02-19').locator('..')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('Tong Sheng explains gaps, follows the civil date and can be hidden independently', async ({ page }) => {
+test('Tong Sheng explains gaps, follows the civil date and can be hidden independently', async ({
+  page,
+}, info) => {
   await start(page, 390);
   await heritage(page, 'Red tear-off calendar');
-  const panel = page.getByRole('region', { name: 'Tong Sheng', exact: true });
-  await expect(panel.locator('strong')).toHaveText('甲子');
-  await expect(panel).toContainText('Unavailable');
-  await panel.locator('summary').press('Enter');
-  await expect(panel.getByText(/D60 v1/)).toBeVisible();
+  const panel = page.getByRole('region', { name: '通胜 Tong Sheng', exact: true });
+  const field = (id: string) => panel.locator(`[data-field="${id}"]`);
+  const method = page.locator('.sources').getByText(/D60 v1/);
+  const cycle = page.locator('.tear-cycle');
+  await expect(field('day')).toContainText('甲子');
+  await expect(cycle.locator('strong')).toHaveText('甲子');
+  // Fields without a reviewed rule say so in Chinese and in the reader's language.
+  for (const id of [
+    'favour',
+    'avoid',
+    'hours',
+    'elements',
+    'nayin',
+    'mansion',
+    'wealth',
+    'fetus',
+    'pengzu',
+  ]) {
+    await expect(field(id)).toHaveAttribute('data-state', 'pending');
+    await expect(field(id)).toContainText('待核实');
+    await expect(field(id)).toContainText('Not verified yet');
+  }
+  await expect(panel).toContainText('Traditional reference, not reviewed');
+  // Unreviewed engine results may only appear in local development, never in a published build.
+  const pilot = [
+    ['year', '丙午'],
+    ['month', '庚寅'],
+    ['clash', '冲马 煞南'],
+    ['officer', '开'],
+    ['deity', '青龙'],
+  ] as const;
+  for (const [id, value] of pilot)
+    await expect(field(id).locator('dd')).toContainText(
+      info.project.name === 'development' ? value : '待核实',
+    );
+  await page.locator('.sources > summary').press('Enter');
+  await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
-  await expect(panel.locator('strong')).toHaveText('戊戌');
+  await expect(field('day')).toContainText('戊戌');
+  for (const [id] of pilot)
+    await expect(field(id)).toHaveAttribute(
+      'data-state',
+      info.project.name === 'development' ? 'missing' : 'pending',
+    );
   await settings(page);
   await page.getByLabel('Show Tong Sheng').press('Space');
   await close(page);
   await expect(panel).toHaveCount(0);
+  await expect(cycle).toHaveCount(0);
+  await expect(method).toHaveCount(0);
   await page.reload();
   await expect(tearDate(page)).toHaveAttribute('datetime', '2024-02-04');
   await expect(panel).toHaveCount(0);
@@ -112,7 +153,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(page.getByLabel('Show Tong Sheng')).not.toBeChecked();
   await page.getByLabel('Show Tong Sheng').check();
   await close(page);
-  await expect(panel.locator('strong')).toHaveText('戊戌');
+  await expect(field('day')).toContainText('戊戌');
 });
 
 test('both heritage experiences share regional scope, lunar data and sources without merging holiday claims', async ({
@@ -166,7 +207,9 @@ test('daily sheet fits through the lunar row and remembers the larger scrolling 
   await start(page);
   await heritage(page, 'Red tear-off calendar');
   const size = page.getByRole('combobox', { name: 'Calendar size' });
+  await layout(page).click();
   await expect(size).toHaveValue('fit');
+  await close(page);
   for (const [width, height] of [
     [1280, 720],
     [768, 900],
@@ -181,10 +224,12 @@ test('daily sheet fits through the lunar row and remembers the larger scrolling 
   }
   const height = async () => (await page.locator('.tear-sheet').boundingBox())!.height;
   const fit = await height();
+  await layout(page).click();
   await size.selectOption('scroll');
+  await close(page);
   expect(await height()).toBeGreaterThan(fit);
   await page.reload();
-  await expect(size).toHaveValue('scroll');
+  await expect(page.locator('.workspace')).toHaveAttribute('data-calendar-size', 'scroll');
   await expect(tearDate(page)).toHaveAttribute('datetime', '2026-02-19');
   await page.setViewportSize({ width: 320, height: 568 });
   await page.locator('.language-label select').selectOption('ta');
@@ -200,8 +245,9 @@ test('daily sheet fits through the lunar row and remembers the larger scrolling 
   await page.locator('.tear-details summary').last().scrollIntoViewIfNeeded();
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await page.locator('.language-label select').selectOption('en');
+  await layout(page).click();
   await size.selectOption('fit');
-  await expect(size).toHaveValue('fit');
+  await expect(page.locator('.workspace')).toHaveAttribute('data-calendar-size', 'fit');
 });
 
 test('Kalendar Kuda releases the tablet detail gutter when collapsed and restores it when expanded', async ({
@@ -265,7 +311,7 @@ test('heritage reflows in four locales and both themes, with desktop and phone c
         expect((await component.locator('.day.selected').boundingBox())!.height).toBeGreaterThanOrEqual(44);
       } else {
         await expect(tearDate(page)).toHaveAttribute('datetime', '2026-02-17');
-        for (const button of await component.locator('.tear-folio button').all()) {
+        for (const button of await component.locator('.tear-date button, .tear-month button:visible').all()) {
           const bounds = (await button.boundingBox())!;
           expect(Math.min(bounds.width, bounds.height)).toBeGreaterThanOrEqual(44);
         }

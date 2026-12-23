@@ -32,7 +32,8 @@ pending.
 ### Tong Sheng (通胜)
 
 The local red tear-off shows the selected civil day's stem and branch (D60 v1,
-1900–2100). It works without WASM. Daily 宜忌, 冲煞, 吉时 and personal BaZi are
+1900–2100). It works without WASM. Every other almanac field is printed as 待核实
+(not verified yet) in published builds. Daily 宜忌, 吉时 and personal BaZi are
 **not available in the UI**. The general calendar does not require a birth profile.
 
 The [Option D engine](docs/TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap) runs offline.

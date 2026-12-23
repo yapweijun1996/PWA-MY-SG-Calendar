@@ -21,7 +21,7 @@
 
 **Calendar visibility (R01):** Settings saves Hijri and Saka independently on this device. Both default to on, including for older preferences without these fields. Day details (including Red tear-off) and Cultural cells show the enabled conversions. Kalendar Kuda cells and their key support Hijri only. Hidden conversions also lose their cell announcements and method/source notes. With both off, Other calendars disappears; astronomy, Chinese lunar data, holidays and observances are unaffected.
 
-**Tong Sheng:** The red tear-off has a [daily stem and branch](TONG-SHENG.md) with source disclosure and explicit advice gaps. Hide it in Settings (default on).
+**Tong Sheng:** The red tear-off has a [daily stem and branch](TONG-SHENG.md) with source disclosure. It lists 17 almanac fields; those without a reviewed rule show 待核实. See [sheet fields](TONG-SHENG.md#sheet-fields). Hide it in Settings (default on).
 
 **Not implemented:** Traditional almanac guidance, personal BaZi and fortune readings have no verified sources and methods here. The Almanac view only lists computed astronomy. The [Option D roadmap](TONG-SHENG-ENGINE-PLAN.md#delivery-sequence) separates planned general tear-off fields (A–C) from optional, local-only personal features (D1–D4).
 
@@ -29,7 +29,7 @@
 
 - **Classic Red, Blue and Yellow** retain their month grids and year pickers.
 - **Kalendar Kuda** retains its saved style ID and year picker. Its month is a ruled wall-calendar poster with large dates, Chinese lunar labels when available (the lunar layer controls labels), an arithmetic Hijri key when enabled and regional event markers. At narrow widths, select a marked date to read the full event names and statuses. The horse in the masthead is decorative and does not denote race days. Week start, keyboard focus, month paging and selection use the shared grid; paging does not select a new date.
-- **Red tear-off calendar** opens on the selected date, not a month browsed without selecting a day. It uses a single paper sheet with Previous day, Next day and Today; these **select** a civil date. The sheet includes lunar information, regional events, and source and coverage details inline. The date controls stop at the app’s 1900–2100 civil bounds; data coverage is narrower. No grid or period selector is shown, and the prior requested grid view is kept for use when leaving the style.
+- **Red tear-off calendar** opens on the selected date, not a month browsed without selecting a day. It uses a single paper sheet with Previous day, Next day and Today; these **select** a civil date. The arrows beside the month move the selected date by a month and the month name opens the date picker (below 360px only the name is shown). The sheet prints Chinese with the chosen language beside it (English beside Chinese), then lunar information, the almanac block, regional events with the next holiday, other calendars, the nearest solar term and moon phase, and source and coverage details. The Tamil calendar row shows 待核实: no method is selected. The date controls stop at the app’s 1900–2100 civil bounds; data coverage is narrower. No grid or period selector is shown, and the prior requested grid view is kept for use when leaving the style.
 
 ## Decision map: how a day becomes an answer
 
