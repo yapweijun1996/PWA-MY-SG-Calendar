@@ -578,7 +578,7 @@
 .workspace[data-calendar-size='scroll'] .grid-wrap.month td {
   height: 120px;
 }
-@media (min-width: 961px) {
+@media screen and (min-width: 961px) {
   .workspace main {
     height: 100dvh;
     overflow-y: auto;

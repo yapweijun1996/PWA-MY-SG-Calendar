@@ -61,12 +61,28 @@ const animals: Record<string, [string, string, string, string]> = {
   馬: ['Horse', '马', 'Kuda', 'குதிரை'],
   羊: ['Goat', '羊', 'Kambing', 'ஆடு'],
   猴: ['Monkey', '猴', 'Monyet', 'குரங்கு'],
+  雞: ['Rooster', '鸡', 'Ayam', 'சேவல்'],
+  狗: ['Dog', '狗', 'Anjing', 'நாய்'],
+  豬: ['Pig', '猪', 'Khinzir', 'பன்றி'],
+  鼠: ['Rat', '鼠', 'Tikus', 'எலி'],
+  牛: ['Ox', '牛', 'Lembu', 'எருது'],
+  虎: ['Tiger', '虎', 'Harimau', 'புலி'],
+  兔: ['Rabbit', '兔', 'Arnab', 'முயல்'],
+  龍: ['Dragon', '龙', 'Naga', 'டிராகன்'],
 };
 const cycles: Record<string, string> = {
   乙巳年: 'Yǐsì',
   丙午年: 'Bǐngwǔ',
   丁未年: 'Dīngwèi',
   戊申年: 'Wùshēn',
+  己酉年: 'Jǐyǒu',
+  庚戌年: 'Gēngxū',
+  辛亥年: 'Xīnhài',
+  壬子年: 'Rénzǐ',
+  癸丑年: 'Guǐchǒu',
+  甲寅年: 'Jiǎyín',
+  乙卯年: 'Yǐmǎo',
+  丙辰年: 'Bǐngchén',
 };
 export function yearSymbol(record: LunarRecord, locale: Locale) {
   const animal = animals[record.zodiac]?.[{ en: 0, 'zh-Hans': 1, ms: 2, ta: 3 }[locale]];

@@ -39,5 +39,6 @@ These strings were added with the layout work. English and Simplified Chinese we
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).
 - `styleKalendarKuda` names a printed-calendar tradition, not a brand. Check that the localized form is recognizable and does not suggest the app provides race schedules.
+- Zodiac animals in `app/src/messages/presentation.ts` cover all twelve years. Malay and Tamil need review, particularly `Khinzir` (or `Babi`), `Lembu` (or `Kerbau`) and `டிராகன்`.
 
 Review status: Malay NOT REVIEWED. Tamil NOT REVIEWED. Procedure and result table: `docs/MANUAL-VERIFICATION.md`, section 3.

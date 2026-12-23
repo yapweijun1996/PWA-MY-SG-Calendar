@@ -101,6 +101,9 @@ export function CalendarGrid({
     const wrap = grid.parentElement;
     const heading = grid.tHead;
     if (!wrap || !heading) return;
+    // Comparison grids all measure from the first heading, so stacked grids get the same rows.
+    const reference = grid.closest('.compare-cols')?.querySelector('thead') ?? heading;
+    const main = grid.closest('main');
     const measure = () => {
       const rows = grid.tBodies[0]?.rows.length ?? 5;
       const nav = document.querySelector<HTMLElement>('.sidebar nav');
@@ -109,9 +112,11 @@ export function CalendarGrid({
           ? nav.getBoundingClientRect().top
           : innerHeight;
       const bottom = Math.min(innerHeight, navTop) - 10;
+      // Add back both scroll offsets (desktop pane, small-screen window) so rows stay put.
+      const top = reference.getBoundingClientRect().bottom + (main?.scrollTop ?? 0) + window.scrollY;
       // The CSS minimum is a floor, not a clipping boundary. Table cells may grow
       // with text, and the central pane then scrolls normally on genuinely short screens.
-      const height = Math.max(44, Math.min(144, (bottom - heading.getBoundingClientRect().bottom) / rows));
+      const height = Math.max(44, Math.min(144, (bottom - top) / rows));
       const value = `${height}px`;
       if (wrap.style.getPropertyValue('--fit-row') !== value) wrap.style.setProperty('--fit-row', value);
     };
@@ -124,10 +129,10 @@ export function CalendarGrid({
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     if (observer) {
       for (const element of [
-        grid.closest('main'),
+        main,
         grid.closest('.heritage-frame')?.querySelector('.kuda-masthead, .heritage-head'),
         document.querySelector('.toolbar'),
-        heading,
+        reference,
       ]) {
         if (element) observer.observe(element);
       }

@@ -155,3 +155,105 @@ test('zoom and four translations preserve usable targets and scrolling fallback'
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: testInfo.outputPath('kuda-zoom-1024.png') });
 });
+
+const mainScroll = (page: Page) =>
+  page.evaluate(() => [document.querySelector('main')!.scrollTop, window.scrollY]);
+const settle = (page: Page) =>
+  page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+const scrollDown = (page: Page, top: number) =>
+  page.evaluate((top) => {
+    document.querySelector('main')!.scrollTop = top;
+    window.scrollTo(0, top);
+  }, top);
+const rowHeights = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('.grid-wrap.month')].map((grid) =>
+      Math.round(grid.querySelector('tbody td')!.getBoundingClientRect().height),
+    ),
+  );
+
+test('calendar navigation and picking a holiday return to the top on desktop and phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await start(page);
+  await layout(page, /Planner/);
+  for (const [width, height] of [
+    [1280, 720],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const trigger of ['.sidebar .nav-calendar', '.planner-pane .plan']) {
+      await scrollDown(page, 600);
+      expect(Math.max(...(await mainScroll(page))), `${width} ${trigger}`).toBeGreaterThan(0);
+      // A DOM click does not scroll the target into view first, unlike locator.click().
+      await page
+        .locator(trigger)
+        .first()
+        .evaluate((button: HTMLElement) => button.click());
+      await expect.poll(() => mainScroll(page), { message: `${width} ${trigger}` }).toEqual([0, 0]);
+    }
+  }
+});
+
+test('fit row height does not depend on the scroll position', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await start(page);
+  const fitRow = () =>
+    page
+      .locator('.grid-wrap.month')
+      .evaluate((grid: HTMLElement) => grid.style.getPropertyValue('--fit-row'));
+  for (const [width, height] of [
+    [1280, 720],
+    [768, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await scrollDown(page, 0);
+    // Measure again first: content above the grid can finish loading after the initial measurement.
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await settle(page);
+    const before = await fitRow();
+    await scrollDown(page, 201);
+    expect(Math.max(...(await mainScroll(page))), `${width}`).toBeGreaterThan(0);
+    await page.locator('[data-date="2026-02-17"]').evaluate((button: HTMLElement) => button.click());
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await settle(page);
+    expect(await fitRow(), `${width}`).toBe(before);
+  }
+});
+
+test('comparison grids share one row height, stacked and side by side', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await layout(page, /Comparison/);
+  for (const [width, height] of [
+    [390, 844],
+    [768, 800],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(async () => {
+      const [first, second] = await rowHeights(page);
+      expect(second, `${width}: ${first} / ${second}`).toBe(first);
+    }).toPass({ timeout: 3000 });
+    test.info().annotations.push({ type: 'rows', description: `${width}: ${await rowHeights(page)}` });
+  }
+});
+
+test('print does not clip the calendar pane to one viewport on wide paper', async ({ page }) => {
+  await page.setViewportSize({ width: 1123, height: 794 }); // A4 landscape in CSS pixels
+  await start(page);
+  await layout(page, /Planner/);
+  await page.emulateMedia({ media: 'print' });
+  const clipped = await page.evaluate(() => {
+    const problems: string[] = [];
+    for (let el: Element | null = document.querySelector('main'); el; el = el.parentElement) {
+      const overflow = getComputedStyle(el).overflowY;
+      if (overflow !== 'visible' || el.scrollHeight > el.clientHeight + 1)
+        if (el !== document.documentElement) problems.push(`${el.tagName} ${overflow}`);
+    }
+    return problems;
+  });
+  expect(clipped).toEqual([]);
+  expect((await page.locator('main').boundingBox())!.height).toBeGreaterThan(794);
+});

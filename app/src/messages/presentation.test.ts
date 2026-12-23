@@ -47,3 +47,18 @@ test('lunar month, leap day and year boundary use the existing table', () => {
   expect(catalogs.en.phaseFull).toBe('Full Moon');
   expect(catalogs['zh-Hans'].phaseFull).toBe('满月');
 });
+test('every lunar year in the shipped pack has a complete year name in every locale', () => {
+  const years = new Map(pack.records.map((record) => [record.yearCycle, record]));
+  expect(years.size).toBe(12);
+  for (const locale of locales) {
+    const labels = [...years.values()].map((record) => yearSymbol(record, locale));
+    expect(new Set(labels).size).toBe(12);
+    for (const label of labels) {
+      if (locale === 'zh-Hans') expect(label).toMatch(/^..年 · [鼠牛虎兔龙蛇马羊猴鸡狗猪]$/u);
+      else {
+        expect(label).toMatch(/^\p{L}+ · .+: .+$/u);
+        expect(label).not.toMatch(/\p{Script=Han}/u);
+      }
+    }
+  }
+});

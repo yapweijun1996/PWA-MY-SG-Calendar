@@ -40,6 +40,13 @@ function watchLayout(change: () => void) {
   return () => narrowDesktop?.removeEventListener('change', change);
 }
 
+// On desktop the central pane scrolls; on smaller screens the window does.
+function scrollToTop() {
+  const main = document.getElementById('calendar-main');
+  if (main) main.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
 type Panel = 'settings' | 'holidays' | 'planner' | 'sky' | 'details' | 'layers' | 'layout';
 export function App() {
   const data = useCalendar(),
@@ -123,7 +130,7 @@ export function App() {
     select(date);
     if (!tearOff) setView('month');
     open(null);
-    window.scrollTo(0, 0);
+    scrollToTop();
   }
   function step(n: number) {
     const next = view === 'week' ? addDays(anchor, n * 7) : addMonths(anchor, n * (view === 'year' ? 12 : 1));
@@ -344,7 +351,7 @@ export function App() {
                   if (key === 'calendar') {
                     if (!tearOff) setView('month');
                     browse(null);
-                    window.scrollTo(0, 0);
+                    scrollToTop();
                   } else if (key === 'planner' && layout === 'planner') {
                     // The Planner layout already shows the planner on the page.
                     document.querySelector('.planner-pane')?.scrollIntoView();

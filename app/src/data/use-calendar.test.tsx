@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { IDBFactory } from 'fake-indexeddb';
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { validateChinesePack } from '../domain/chinese-calendar';
 import { validateHolidayPack } from '../domain/holidays';
@@ -13,6 +13,7 @@ import {
   saveHolidays,
   savePack,
   savePreferences,
+  updatePreferences,
   type Preferences,
 } from './repository';
 import { useCalendar, type CalendarState } from './use-calendar';
@@ -32,6 +33,21 @@ const base: Preferences = {
   selectedDate: '2026-02-17',
   region: 'SG',
 };
+
+// Holds a finished preference read back from the hook until the test releases it.
+const reads = vi.hoisted(() => ({ hold: null as Promise<void> | null }));
+vi.mock('./repository', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./repository')>();
+  return {
+    ...actual,
+    loadPreferences: async () => {
+      const hold = reads.hold;
+      const stored = await actual.loadPreferences();
+      await hold;
+      return stored;
+    },
+  };
+});
 
 class FakeBroadcastChannel {
   static all = new Map<string, Set<FakeBroadcastChannel>>();
@@ -82,7 +98,10 @@ async function until(check: () => boolean) {
   throw new Error('Timed out waiting for hook state');
 }
 
-async function mountHarness(initial: Preferences) {
+async function mountHarness(
+  initial: Preferences,
+  mounted = (data: CalendarState) => data.ready && data.loaded,
+) {
   await savePreferences(initial);
   let latest: CalendarState | null = null;
   const container = document.createElement('div');
@@ -91,7 +110,7 @@ async function mountHarness(initial: Preferences) {
   await act(async () => {
     root.render(<Harness assign={(data) => (latest = data)} />);
   });
-  await until(() => Boolean(latest?.ready && latest.loaded));
+  await until(() => latest !== null && mounted(latest));
   return {
     get data() {
       if (!latest) throw new Error('Hook not mounted');
@@ -113,6 +132,7 @@ function jsonResponse(value: string) {
 }
 
 beforeEach(() => {
+  reads.hold = null;
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal('indexedDB', new IDBFactory());
   vi.stubGlobal('BroadcastChannel', FakeBroadcastChannel);
@@ -237,6 +257,143 @@ test('manual refresh aborts an in-flight startup check without regressing the sa
     await settle();
     expect((await loadPack())?.version).toBe('lunar-2026-2036-cccccccccccc');
     expect(tab.data.pack?.version).toBe('lunar-2026-2036-cccccccccccc');
+  } finally {
+    await tab.unmount();
+  }
+});
+
+// Online with no stored packs, so the hook stays busy downloading until it is unmounted.
+function stallDownloads() {
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(
+      (_input: RequestInfo | URL, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          );
+        }),
+    ),
+  );
+}
+
+function failPreferenceReads() {
+  const get = IDBObjectStore.prototype.get;
+  return vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(function (
+    this: IDBObjectStore,
+    ...args: Parameters<typeof get>
+  ) {
+    if (args[0] === 'preferences') throw new Error('Read failed');
+    return get.apply(this, args);
+  });
+}
+
+test('a change made while the first packs are downloading is persisted', async () => {
+  stallDownloads();
+  const tab = await mountHarness(base, (data) => data.loaded && data.busy);
+  await act(async () => {
+    tab.data.setPreferences((current) => ({ ...current, locale: 'zh-Hans' }));
+  });
+  expect(tab.data.ready).toBe(false);
+  await act(async () => {
+    await tab.data.flushPreferences();
+  });
+  await tab.unmount();
+  expect(await loadPreferences()).toEqual({ ...base, locale: 'zh-Hans' });
+});
+
+test('a failed preference load never overwrites the stored preferences', async () => {
+  const stored: Preferences = { ...base, locale: 'ms', region: 'MY-01' };
+  const failing = failPreferenceReads();
+  const tab = await mountHarness(stored);
+  try {
+    expect(tab.data.persistent).toBe(false);
+    // Still unreadable: nothing may be written, and the change is reported as not persisted.
+    await act(async () => {
+      tab.data.setPreferences((current) => ({ ...current, dark: true }));
+    });
+    await act(async () => {
+      await expect(tab.data.flushPreferences()).rejects.toThrow('not persisted');
+    });
+    failing.mockRestore();
+    expect(await loadPreferences()).toEqual(stored);
+    // Readable again: the unsaved edits are merged into what was stored.
+    await act(async () => {
+      tab.data.setPreferences((current) => ({ ...current, weekStart: 0 }));
+    });
+    await act(async () => {
+      await tab.data.flushPreferences();
+    });
+    expect(await loadPreferences()).toEqual({ ...stored, dark: true, weekStart: 0 });
+    expect(tab.data.preferences).toEqual({ ...stored, dark: true, weekStart: 0 });
+  } finally {
+    failing.mockRestore();
+    await tab.unmount();
+  }
+});
+
+test('a later successful save includes fields from an earlier failed save', async () => {
+  const tab = await mountHarness(base);
+  const change = async (patch: Partial<Preferences>) => {
+    await act(async () => {
+      tab.data.setPreferences((current) => ({ ...current, ...patch }));
+    });
+  };
+  const flush = async () => {
+    await act(async () => {
+      await tab.data.flushPreferences();
+    });
+  };
+  try {
+    await change({ locale: 'zh-Hans' });
+    await flush();
+    const put = IDBObjectStore.prototype.put;
+    const failing = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+      this: IDBObjectStore,
+      ...args: Parameters<typeof put>
+    ) {
+      const result = put.apply(this, args);
+      this.transaction.abort();
+      return result;
+    });
+    await change({ locale: 'ms' });
+    await expect(flush()).rejects.toThrow('not persisted');
+    failing.mockRestore();
+    await change({ region: 'MY-01' });
+    await flush();
+    expect(await loadPreferences()).toEqual({ ...base, locale: 'ms', region: 'MY-01' });
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('a change made during a remote sync does not block later remote changes', async () => {
+  const tab = await mountHarness(base);
+  const peer = new FakeBroadcastChannel('my-sg-calendar-preferences');
+  const remote = async (region: string) => {
+    await updatePreferences({ ...base, region }, { region });
+    await act(async () => {
+      peer.postMessage({ type: 'preferences-changed' });
+    });
+    await settle();
+  };
+  try {
+    let release = () => {};
+    reads.hold = new Promise<void>((resolve) => (release = resolve));
+    await remote('MY-01');
+    await act(async () => {
+      tab.data.setPreferences((current) => ({ ...current, dark: true }));
+    });
+    reads.hold = null;
+    await act(async () => {
+      release();
+      await tab.data.flushPreferences();
+    });
+    expect(tab.data.preferences).toEqual({ ...base, region: 'MY-01', dark: true });
+    await remote('MY-02');
+    await until(() => tab.data.preferences.region === 'MY-02');
+    expect(await loadPreferences()).toEqual({ ...base, region: 'MY-02', dark: true });
   } finally {
     await tab.unmount();
   }
