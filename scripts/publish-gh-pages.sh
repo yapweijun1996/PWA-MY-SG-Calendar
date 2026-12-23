@@ -14,7 +14,8 @@ mkdir -p dist/calendar
 cp -a dist-app/. dist/calendar/
 test -f dist/calendar/index.html && test -f dist/calendar/sw.js && test -f dist/calendar/data/manifest.json
 work=$(mktemp -d)
-trap 'git worktree remove --force "$work" 2>/dev/null || true' EXIT
+# The next publish starts a new gh-pages branch, so the local one must not stay behind.
+trap 'git worktree remove --force "$work" 2>/dev/null || true; git branch -qD gh-pages 2>/dev/null || true' EXIT
 git worktree add -q --detach "$work" HEAD
 (
   cd "$work"
@@ -26,5 +27,8 @@ git worktree add -q --detach "$work" HEAD
   git commit -q -m "Publish build ${sha:0:7} (calendar and documentation preview)"
   git push --force origin gh-pages
 )
-gh api -X POST "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pages/builds" >/dev/null
+# The push already starts a Pages build; the GitHub CLI, where installed, only asks for it again.
+if command -v gh >/dev/null; then
+  gh api -X POST "repos/$(gh repo view --json nameWithOwner -q .nameWithOwner)/pages/builds" >/dev/null
+fi
 echo "Published ${sha:0:7}. Check build.json and the bundle for the build ID once Pages has built it."

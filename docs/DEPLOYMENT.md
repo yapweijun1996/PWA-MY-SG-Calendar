@@ -40,13 +40,14 @@ re-enable its push and pull_request triggers unless the owner says Actions can b
 **Publishing now** (owner-approved 2026-12-18): Pages serves the `gh-pages` branch (root), not a workflow
 (Settings, Pages, Source: Deploy from a branch). `scripts/publish-gh-pages.sh` builds the documentation site
 and the app with `CALENDAR_BUILD_ID` set to the commit, assembles `dist/` with the app at `/calendar/`, and
-force-pushes it as one commit to `gh-pages`, then requests a Pages build. `gh-pages` holds only build
+force-pushes it as one commit to `gh-pages`, which starts a Pages build. With the GitHub CLI installed it also requests one. `gh-pages` holds only build
 output and is replaced on every publish; never edit it by hand. Run `npm run verify` first, publish only from a
 clean `main`, and publish only when the owner asks. GitHub itself still runs its built-in
 `pages-build-deployment` job for a branch source; that is not a workflow in this repository.
 
 First publish: commit `b67f952`, 2026-12-18; `build.json` and the app bundle on the live site carry that
-commit, and the data manifest, service worker and WASM files answered HTTP 200. To go back to workflow
+commit, and the data manifest, service worker and WASM files answered HTTP 200. Latest publish: commit
+`0e19247`, 2026-12-23 (new tear-off sheet), from a local `main` whose source is not pushed to GitHub. To go back to workflow
 deployment, set the Pages source to "GitHub Actions" and re-enable the workflow triggers.
 
 Local gate: `npm run verify` runs the documentation checks, `check:app`, the browser suites in installed Chrome
