@@ -468,6 +468,66 @@ architecture and PWA/platform requirements remain in scope.
   flow and maintenance handoff. If publication is pending, report a local release
   candidate rather than a completed live release.
 
+## Milestone 5: tear-off almanac and design system
+
+Direction from the owner, 2026-12-23. It merges four owner lists: a 30-point UI review, the
+traditional almanac fields, the required tear-off content and the practical features. Every item is
+open unless a task records evidence. Almanac work stays local until its rules are reviewed.
+
+- [ ] **T26 - Fix the nine code-review findings.**
+  Status: IN PROGRESS. Settings lost during first load, failed saves returning later, stale values
+  between tabs, missing zodiac names for 2029-2036, CSV line endings, scroll to top, row-height
+  jumps, uneven Comparison rows and clipped print.
+  Evidence, 2026-12-23, Windows with Chrome: 176 unit tests, typecheck, lint, format, documentation
+  check and 80 of 80 foundation, workspace, heritage, layout and visibility browser cases PASS.
+  FAIL, and the same on unchanged commit `a6c885f`: four cases in `calendar-first.spec.ts` and
+  `viewport-fit.spec.ts`, and `test:pwa`, where the page moved to the new build after "Check app
+  update" without showing the update notice. Causes not investigated.
+  Acceptance: those failures are explained and fixed, then `npm run verify` passes.
+
+- [ ] **T27 - Agree the design system and tear-off sample.**
+  Status: IN PROGRESS. Samples: [tear-off v2](design/tear-off-v2/README.md).
+  Dependencies: owner approval before app UI changes ([UI standard](docs/UI-STANDARD.md)).
+  Scope: typography tokens, one select and button style, one navigation model, weekend versus
+  holiday shown by more than colour.
+
+- [ ] **T28 - Apply the approved layout.**
+  Dependencies: T27.
+  Phone: compact top bar and toolbar, Fit screen inside view settings, labelled Layout and Layers,
+  compact legend, smaller tear-off number, date picker opened from the date.
+  Desktop: tear-off without page scroll, fewer nested scroll areas, larger dates, holiday, term and
+  moon names in cells, one month title in Heritage Red, clearer detail panel with upcoming holidays,
+  larger sidebar toggle, reset for layers.
+  Text: lunar labels per language, less repeated SG/Singapore, clickable terms and moon phases,
+  source notes moved to Source & Coverage with a short incomplete notice kept beside results.
+  Already present, needing a check only: distinct Today and Selected styles, bottom safe area.
+  Acceptance: 1440, 768 and 390 screenshots viewed, four languages including Tamil, browser tests.
+
+- [ ] **T29 - Complete the day content.**
+  Required: Gregorian date, weekday, lunar date, zodiac, stems and branches, public holidays,
+  cultural festivals, solar terms. Recommended: moon phase, Hijri with month names, Tamil calendar.
+  Optional: Saka.
+  Festivals that follow from verified lunar or solar-term data: 元宵, 清明, 七夕, 中元, 重阳, 冬至,
+  除夕. The Tamil calendar needs a selected method and source first.
+
+- [ ] **T30 - Calculate the almanac fields.**
+  Dependencies: T24 and its source, rights and review gates.
+  First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
+  Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
+  Last, only after expert review: 宜, 忌, 吉时.
+  The 年柱 changes at 立春 while the lunar year name changes at 正月初一; show both without
+  presenting either as wrong. A field without a checked rule shows 待核实, never a guess.
+
+- [ ] **T31 - Extend holiday data.**
+  Dependencies: T16, T17 and permitted sources.
+  Malaysian state holidays and replacement days first, then school holidays for both countries,
+  which are not in the data contract yet. Long weekends and SG/MY comparison exist and must use the
+  corrected data.
+
+The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
+no restructuring is planned. T30's 吉时 remains excluded by the last section of this file until the
+PRD changes.
+
 ## Requirement traceability
 
 | Requirement | Chinese-first evidence | Remaining full-product work |

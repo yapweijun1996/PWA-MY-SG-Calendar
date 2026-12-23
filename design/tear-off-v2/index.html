@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tear-off v2 design sample</title>
+<style>
+/* Design sample only. App tokens come from app/src/tokens.css; paper tokens from app/src/heritage.css. */
+:root{
+  --bg:#f8faf9;--surface:#fff;--edge:#dce5e0;--ink:#17212b;--muted:#52616b;--accent:#126d39;--mint:#eaf5ee;
+  --red-ink:#b11919;--paper:#fffaf0;--paper-shade:#f6ead6;--paper-edge:#bc9f80;--paper-ink:#241b17;--paper-soft:#6a574a;--rule:#d8c4a8;
+  /* Proposed type scale: five sizes plus the day numeral. */
+  --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:20px;--t-xl:28px;
+  --sans:Inter,'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+  --serif:'Noto Serif SC','Source Han Serif SC','Songti SC',STSong,SimSun,serif;
+}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:var(--t-sm)/1.45 var(--sans)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* App shell */
+.top{display:flex;align-items:center;gap:8px;height:56px;padding:0 12px;background:var(--surface);border-bottom:1px solid var(--edge)}
+.logo{width:32px;height:32px;border-radius:8px;background:#15803d;color:#fff;display:grid;place-items:center;flex:none}
+.region{display:flex;align-items:center;gap:6px;min-height:44px;font-weight:600;font-size:var(--t-md);padding:0 6px}
+.region .i{width:16px;height:16px}
+.tools{margin-left:auto;display:flex;gap:2px}
+.tools button{min-width:44px;min-height:44px;padding:4px 6px;display:grid;justify-items:center;gap:1px;font-size:var(--t-xs);color:var(--muted)}
+.tools .today{align-content:center;color:var(--accent);font-weight:600;font-size:var(--t-sm)}
+.nav{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:var(--t-xs);color:var(--muted)}
+.nav [aria-current]{color:var(--accent);font-weight:600}
+.side{display:none}
+
+.bar{display:none}
+main{padding:12px 12px calc(76px + env(safe-area-inset-bottom))}
+
+/* Hanging calendar */
+.leaf{color:var(--paper-ink);text-align:center}
+.head{position:relative;display:flex;align-items:center;justify-content:center;gap:20px;height:60px;border-radius:8px 8px 2px 2px;color:#ffda82;background:linear-gradient(105deg,#8a1016,#bd1c21 45%,#930b12);box-shadow:inset 0 -3px 4px #490e0c80}
+.head svg{width:66px}.head svg:last-child{transform:scaleX(-1)}
+.head b{font:700 34px/1 var(--serif)}
+.sheet{margin-inline:4px;padding:8px 14px 14px;background:linear-gradient(#43240c2e,transparent 12px),var(--paper);box-shadow:1px 2px var(--paper-edge),-1px 3px var(--paper),2px 5px var(--paper-edge),0 14px 18px -8px #321d1040;border-radius:0 0 4px 6px}
+.period{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.period button{height:44px;display:grid;place-items:center;color:var(--red-ink)}
+.period .jump{min-height:44px;display:flex;color:var(--paper-ink);white-space:nowrap;align-items:center;justify-content:center;gap:12px;font-weight:600;font-size:var(--t-lg)}
+.jump em{font-style:normal;color:var(--red-ink)}
+.jump .i{width:16px;height:16px;color:var(--paper-soft);margin-left:-6px}
+.hero{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-block:1px solid var(--rule);padding:10px 2px}
+.num{font:900 clamp(116px,37vw,160px)/.9 'Arial Black',system-ui,sans-serif;letter-spacing:-.07em;padding-right:.07em;color:var(--red-ink)}
+.col{writing-mode:vertical-rl;justify-self:center;font:700 var(--t-lg)/1.5 var(--serif);letter-spacing:.14em;text-align:start;white-space:nowrap}
+.col small{font:var(--t-sm)/1.6 var(--sans);letter-spacing:.08em;color:var(--paper-soft)}
+.fest{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 2px 0}
+.fest b{font:700 var(--t-xl)/1.1 var(--serif);color:var(--red-ink);white-space:nowrap}
+.fest span{color:var(--paper-soft)}
+.fest span strong{display:block;color:var(--paper-ink)}
+
+/* Information sections: same paper, flat */
+.info{margin-top:14px;display:grid;gap:12px;color:var(--paper-ink)}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:12px 14px}
+h2{font:700 var(--t-md)/1.3 var(--serif);color:var(--red-ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 small{font:var(--t-xs)/1.3 var(--sans);color:var(--paper-soft)}
+.next{display:flex;align-items:center;gap:12px;margin-top:10px}
+.date{flex:none;width:52px;text-align:center;border-radius:6px;background:var(--red-ink);color:#fff;padding:4px 0 5px;font-size:var(--t-xs);line-height:1.25}
+.date b{display:block;font-size:var(--t-lg);line-height:1.1}
+.next strong{font-size:var(--t-md)}
+.next p,.note{color:var(--paper-soft)}
+.note{font-size:var(--t-xs);margin-top:8px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
+.three>*{padding:0 10px;border-left:1px solid var(--rule)}
+.three>:first-child{padding-left:0;border:0}
+dt{font-size:var(--t-xs);color:var(--paper-soft)}
+dd{margin:0;font-weight:600}
+dd small{display:block;font-weight:400;font-size:var(--t-xs);color:var(--paper-soft)}
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;text-align:center;background:var(--paper-shade);border-radius:4px;padding:10px 0}
+.pillars>*+*{border-left:1px solid var(--rule)}
+.pillars dd{font:700 24px/1.3 var(--serif);letter-spacing:.06em}
+.pillars dd small{font:var(--t-xs)/1.4 var(--sans);letter-spacing:0}
+.pillars .day dd{color:var(--red-ink)}
+.more{display:none}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:12px;text-align:center}
+.facts>*+*{border-left:1px solid var(--rule)}
+.facts dd{font:700 var(--t-md)/1.4 var(--serif)}
+.facts dd small{font-family:var(--sans)}
+.wait{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);color:var(--paper-soft)}
+.wait b{color:var(--paper-ink);font-family:var(--serif)}
+.src{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;padding:0 14px;color:var(--paper-soft);border:1px solid var(--rule);border-radius:6px;background:var(--paper)}
+.src .i{width:16px;height:16px}
+
+@media (min-width:961px){
+  .top,.nav{display:none}
+  body{display:grid;grid-template-columns:200px 1fr;min-height:100dvh}
+  .side{display:flex;flex-direction:column;gap:4px;padding:16px 12px;background:var(--surface);border-right:1px solid var(--edge)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;padding-bottom:12px}
+  .side button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:8px;color:var(--muted);font-size:var(--t-sm)}
+  .side .region{border:1px solid var(--edge);color:var(--ink);justify-content:space-between;margin-bottom:8px}
+  .side [aria-current]{background:var(--mint);color:var(--accent);font-weight:600}
+  main{padding:0 32px 24px}
+  .bar{display:flex;justify-content:flex-end;gap:4px;height:64px;align-items:center;max-width:1120px;margin-inline:auto}
+  .bar button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:8px;color:var(--muted)}
+  .bar .today{border:1px solid var(--edge);background:var(--surface);color:var(--ink);font-weight:600}
+  .spread{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:32px;max-width:1120px;margin-inline:auto}
+  .leaf{display:flex;flex-direction:column}
+  .sheet{flex:1;display:flex;flex-direction:column}
+  .hero{flex:1}
+  .info{align-content:start}
+  .head{height:92px;gap:36px}.head svg{width:104px}.head b{font-size:56px}
+  .sheet{padding:14px 22px 26px}
+  .jump{font-size:24px}
+  .num{font-size:212px;transform:scaleY(1.42)}
+  .hero{padding:26px 0 30px}
+  .col{font-size:24px}.col small{font-size:var(--t-md)}
+  .fest{padding-top:20px}.fest b{font-size:40px}.fest span{font-size:var(--t-md)}
+  .info{margin-top:0;gap:14px}
+  .card{padding:16px 20px}
+  h2{font-size:var(--t-lg)}
+  .pillars dd{font-size:var(--t-xl)}
+  .upcoming{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .more{display:flex}
+  .facts dd{font-size:var(--t-lg)}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="carp" viewBox="0 0 120 64"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M9 51q12-10 25 0t25 0 25 0 27 0M25 58q10-6 20 0t20 0 20 0"/><path d="M32 43Q46 2 87 19l9 9-8 1 4 4Q55 26 40 46L23 29l12 4-2-14 10 6M46 21l5-13 24 7M73 16q-9 7-3 16M64 34l-11 9 1-7"/><path d="M43 30q6 2 6-5 6 2 6-5 6 3 7-4M47 35q6 1 6-5 6 1 6-5 6 1 6-5M93 29q17 9 15-3"/></g><circle cx="82" cy="23" r="2" fill="currentColor"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4c5-3 9 3 14 0v10c-5 3-9-3-14 0"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.500 6.500 0 0 0 10 10z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></symbol>
+  <symbol id="lay" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></symbol>
+  <symbol id="stack" viewBox="0 0 24 24"><path d="M12 4l9 5-9 5-9-5zM3 14l9 5 9-5"/></symbol>
+  <symbol id="bag" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3"/></symbol>
+  <symbol id="l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="d" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+</svg>
+
+<header class="top">
+  <span class="logo"><svg class="i"><use href="#cal"/></svg></span>
+  <button class="region">柔佛 <svg class="i"><use href="#d"/></svg></button>
+  <div class="tools">
+    <button class="today">今天</button>
+    <button><svg class="i"><use href="#lay"/></svg>布局</button>
+    <button><svg class="i"><use href="#stack"/></svg>图层</button>
+  </div>
+</header>
+
+<aside class="side">
+  <div class="brand"><span class="logo"><svg class="i"><use href="#cal"/></svg></span>新马日历</div>
+  <button class="region">柔佛 <svg class="i"><use href="#d"/></svg></button>
+  <button aria-current="page"><svg class="i"><use href="#cal"/></svg>日历</button>
+  <button><svg class="i"><use href="#flag"/></svg>假期</button>
+  <button><svg class="i"><use href="#bag"/></svg>长周末</button>
+  <button><svg class="i"><use href="#moon"/></svg>天文</button>
+  <button><svg class="i"><use href="#gear"/></svg>设置</button>
+</aside>
+
+<main>
+  <div class="bar"><button class="today">今天</button><button><svg class="i"><use href="#lay"/></svg>布局</button><button><svg class="i"><use href="#stack"/></svg>图层</button></div>
+  <div class="spread">
+    <article class="leaf" aria-label="2026年12月22日">
+      <div class="head" aria-hidden="true"><svg viewBox="0 0 120 64"><use href="#carp"/></svg><b>福</b><svg viewBox="0 0 120 64"><use href="#carp"/></svg></div>
+      <div class="sheet">
+        <div class="period">
+          <button aria-label="上一天"><svg class="i"><use href="#l"/></svg></button>
+          <button class="jump" aria-label="选择日期">2026年12月 <em>星期二</em><svg class="i"><use href="#d"/></svg></button>
+          <button aria-label="下一天"><svg class="i"><use href="#r"/></svg></button>
+        </div>
+        <div class="hero">
+          <div class="col">丙午年<br><small>生肖马</small></div>
+          <div class="num">22</div>
+          <div class="col">十一月十四<br><small>农历</small></div>
+        </div>
+        <div class="fest"><b>冬至</b><span><strong>今天是节气，也是华人传统节日</strong>下一个节气：小寒，1月5日</span></div>
+      </div>
+    </article>
+
+    <div class="info">
+      <section class="card">
+        <h2>公共假期 <small>柔佛</small></h2>
+        <div class="upcoming">
+          <div class="next"><div class="date">12月<b>25</b></div><div><strong>圣诞节</strong><p>星期五，还有3天</p></div></div>
+          <div class="next more"><div class="date">1月<b>22</b></div><div><strong>大宝森节</strong><p>星期五</p></div></div>
+          <div class="next more"><div class="date">2月<b>6</b></div><div><strong>农历新年</strong><p>星期六</p></div></div>
+        </div>
+        <p class="note">今天没有列出公共假期。柔佛资料还不完整。</p>
+      </section>
+      <section class="card">
+        <h2>月相与其他历法</h2>
+        <dl class="three">
+          <div><dt>月相</dt><dd>后天满月<small>12月24日</small></dd></div>
+          <div><dt>回历（估算）</dt><dd>7月12日<small>Rajab 1448</small></dd></div>
+          <div><dt>印度国定历</dt><dd>10月1日<small>Pausha 1948</small></dd></div>
+        </dl>
+      </section>
+      <section class="card">
+        <h2>通胜 <small>传统参考，未经审核</small></h2>
+        <dl class="pillars">
+          <div><dt>年柱</dt><dd>丙午<small>纳音 天河水</small></dd></div>
+          <div><dt>月柱</dt><dd>庚子<small>纳音 壁上土</small></dd></div>
+          <div class="day"><dt>日柱</dt><dd>庚午<small>纳音 路旁土</small></dd></div>
+        </dl>
+        <dl class="facts">
+          <div><dt>冲煞</dt><dd>冲鼠<small>煞北</small></dd></div>
+          <div><dt>建除</dt><dd>破日<small>十二神</small></dd></div>
+          <div><dt>值神</dt><dd>司命<small>黄道</small></dd></div>
+          <div><dt>星宿</dt><dd>室宿<small>二十八宿</small></dd></div>
+        </dl>
+        <p class="wait"><b>宜 · 忌 · 吉时</b> 审核后才显示</p>
+      </section>
+      <button class="src">来源与覆盖范围 <svg class="i"><use href="#r"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<nav class="nav" aria-label="导航">
+  <button aria-current="page"><svg class="i"><use href="#cal"/></svg>日历</button>
+  <button><svg class="i"><use href="#flag"/></svg>假期</button>
+  <button><svg class="i"><use href="#moon"/></svg>天文</button>
+  <button><svg class="i"><use href="#gear"/></svg>设置</button>
+</nav>
+</body>
+</html>
