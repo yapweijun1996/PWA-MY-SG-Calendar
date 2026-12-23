@@ -150,7 +150,8 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       await reg.update();
       setStatus(reg.waiting ? 'available' : reg.installing ? 'checking' : 'current');
     } catch {
-      setStatus('failed');
+      // A version that is already downloaded can still be installed.
+      setStatus(reg.waiting ? 'available' : 'failed');
     } finally {
       busy.current = false;
     }

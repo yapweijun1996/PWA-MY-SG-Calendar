@@ -480,9 +480,11 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   jumps, uneven Comparison rows and clipped print.
   Evidence, 2026-12-23, Windows with Chrome: 176 unit tests, typecheck, lint, format, documentation
   check and 80 of 80 foundation, workspace, heritage, layout and visibility browser cases PASS.
+  `test:pwa` PASS after a tenth fix: the footer button changed from "Check app update" to "Update now"
+  when the browser found a new version by itself, so a check could install it without consent. The two
+  actions are now separate buttons.
   FAIL, and the same on unchanged commit `a6c885f`: four cases in `calendar-first.spec.ts` and
-  `viewport-fit.spec.ts`, and `test:pwa`, where the page moved to the new build after "Check app
-  update" without showing the update notice. Causes not investigated.
+  `viewport-fit.spec.ts` (Tamil lunar labels at 360px; Cultural six-week month at 1024x768).
   Acceptance: those failures are explained and fixed, then `npm run verify` passes.
 
 - [ ] **T27 - Agree the design system and tear-off sample.**

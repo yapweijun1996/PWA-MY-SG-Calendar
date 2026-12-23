@@ -287,6 +287,9 @@ try {
     );
     throw error;
   }
+  // The browser may have found N+1 by itself, so checking again must still not install it.
+  await page.getByRole('button', { name: 'Check app update', exact: true }).click();
+  await expect(page.getByText('A new app version is available.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Later', exact: true }).click();
   assert.equal(await page.locator('[data-build]').getAttribute('data-build'), builds[0]);
   assert.equal(

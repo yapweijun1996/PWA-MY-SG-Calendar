@@ -639,14 +639,16 @@ export function App() {
             <button
               className="plain"
               disabled={pwa.status === 'checking' || pwa.status === 'updating'}
-              onClick={() => void (pwa.status === 'available' ? pwa.update() : pwa.check())}
+              onClick={() => void pwa.check()}
             >
-              {pwa.status === 'available'
-                ? t.update
-                : pwa.status === 'checking'
-                  ? t.updateChecking
-                  : t.checkUpdate}
+              {pwa.status === 'checking' ? t.updateChecking : t.checkUpdate}
             </button>
+            {/* Its own button: a check must never turn into an update under the pointer. */}
+            {pwa.status === 'available' && (
+              <button className="plain" onClick={() => void pwa.update()}>
+                {t.update}
+              </button>
+            )}
             {pwa.status === 'current' && <p role="status">{t.noUpdate}</p>}
             {pwa.status === 'unsupported' && <p role="status">{t.notSupported}</p>}
             <small className="version" data-build={pwa.build}>
