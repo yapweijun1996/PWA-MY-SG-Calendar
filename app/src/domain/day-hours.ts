@@ -1,7 +1,7 @@
 import { dayCycle } from './day-cycle';
 
 // Unreviewed traditional rules. Sources and variants: docs/TONG-SHENG-RULE-FIELDS.md, section 6
-// (hours) and docs/TONG-SHENG-TABLE-FIELDS.md (fortune direction).
+// (hours).
 // The civil day changes at midnight, so 23:00-24:00 stays with the same day's 子 hour.
 export type HourMark =
   | 'day-hour'
@@ -101,14 +101,4 @@ export function hourTimes(branches: number[]) {
     else joined.push([from, to]);
   }
   return joined.map(([from, to]) => `${clock(from)}–${clock(to)}`).join(', ');
-}
-
-export type Direction =
-  'north' | 'northeast' | 'east' | 'southeast' | 'south' | 'southwest' | 'west' | 'northwest';
-// Owner decision 2026-12-23: the scheme common in modern calendar software. No classical source was
-// found, and 玉匣记 differs for nine of the ten stems.
-const fortune: Direction[] = ['north', 'southwest', 'northwest', 'southeast', 'northeast'];
-export function fortuneDirection(date: string): Direction | null {
-  const cycle = dayCycle(date);
-  return cycle ? (fortune[(cycle.position - 1) % 5] ?? null) : null;
 }

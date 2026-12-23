@@ -103,7 +103,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(field('day')).toContainText('甲子');
   await expect(cycle.locator('strong')).toHaveText('甲子');
   // Fields without a reviewed rule say so in Chinese and in the reader's language.
-  for (const id of ['favour', 'avoid', 'joy', 'elements', 'nayin', 'mansion', 'wealth', 'fetus', 'pengzu']) {
+  for (const id of ['favour', 'avoid', 'elements', 'wealth', 'fetus', 'pengzu']) {
     await expect(field(id)).toHaveAttribute('data-state', 'pending');
     await expect(field(id)).toContainText('待核实');
     await expect(field(id)).toContainText('Not verified yet');
@@ -118,6 +118,9 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     ['deity', '青龙'],
     ['hours', '子丑卯午申酉（午日破）'],
     ['fortune', '北'],
+    ['joy', '东北'],
+    ['nayin', '海中金'],
+    ['mansion', '奎木狼'],
   ] as const;
   for (const [id, value] of pilot)
     await expect(field(id).locator('dd')).toContainText(
@@ -141,13 +144,13 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
   await expect(field('day')).toContainText('戊戌');
-  // The engine rules end in 2028 and start in 2026; hours and the fortune direction need the day only.
+  // The engine rules end in 2028 and start in 2026; hours, directions and 纳音 need the day only.
   for (const [id] of pilot)
     await expect(field(id)).toHaveAttribute(
       'data-state',
       info.project.name !== 'development'
         ? 'pending'
-        : ['hours', 'fortune'].includes(id)
+        : ['hours', 'fortune', 'joy', 'nayin'].includes(id)
           ? 'ready'
           : 'missing',
     );

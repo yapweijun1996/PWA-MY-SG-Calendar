@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { addDays } from './civil-date';
 import { branches } from './day-cycle';
-import { dayHours, fortuneDirection, hourTimes } from './day-hours';
+import { dayHours, hourTimes } from './day-hours';
 import { almanacNames } from '../messages/almanac';
 import { deities } from '../wasm/research';
 
@@ -61,9 +61,6 @@ it('joins neighbouring hours and splits 子 at midnight', () => {
   expect(hourTimes([0, 1, 11])).toBe('00–03, 21–24');
 });
 
-it('gives the chosen fortune direction and nothing outside the supported range', () => {
-  expect(fortuneDirection('2026-12-22')).toBe('southwest');
-  expect(fortuneDirection('2026-12-23')).toBe('northwest');
-  expect(fortuneDirection('2101-01-01')).toBeNull();
+it('has no hours for an impossible date', () => {
   expect(dayHours('2026-02-30')).toBeNull();
 });

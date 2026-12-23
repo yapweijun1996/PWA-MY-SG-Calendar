@@ -1,7 +1,14 @@
 import type { Locale } from './data/repository';
 import type { LunarRecord } from './domain/chinese-calendar';
 import { branches, branchNames, cycleName, dayCycle } from './domain/day-cycle';
-import { dayHours, fortuneDirection, hourTime, hourTimes } from './domain/day-hours';
+import { dayHours, hourTime, hourTimes } from './domain/day-hours';
+import {
+  fortuneDirection,
+  joyDirection,
+  mansionIndex,
+  nayinIndex,
+  type Direction,
+} from './domain/day-lookups';
 import {
   almanacFields,
   almanacNames,
@@ -88,10 +95,18 @@ type Values = Partial<Record<AlmanacField, SheetValue>>;
 // These follow from the day alone, so they do not wait for the engine.
 function dayValues(date: string, locale: Locale): Values {
   const hours = dayHours(date)?.filter((hour) => hour.yellow),
-    fortune = fortuneDirection(date);
-  if (!hours || !fortune) return { hours: 'missing', fortune: 'missing' };
+    fortune = fortuneDirection(date),
+    joy = joyDirection(date),
+    nayin = nayinIndex(date),
+    mansion = mansionIndex(date);
+  if (!hours || !fortune || !joy || nayin === null)
+    return { hours: 'missing', fortune: 'missing', joy: 'missing', nayin: 'missing', mansion: 'missing' };
   const broken = hours.find((hour) => hour.marks.includes('day-break'));
-  const name = almanacNames.directions[fortune];
+  const direction = (id: Direction): SheetValue => ({
+    zh: almanacNames.directions[id][0],
+    other: second(almanacNames.directions[id], locale),
+  });
+  const pinyin = ([zh, other]: readonly [string, string]): SheetValue => ({ zh, other });
   return {
     hours: {
       wide: true,
@@ -102,7 +117,10 @@ function dayValues(date: string, locale: Locale): Values {
         hourTimes(hours.map((hour) => hour.branch)) +
         (broken ? ` (${hourTime(broken.branch)}: ${second(almanacFields.clash, locale)})` : ''),
     },
-    fortune: { zh: name[0], other: second(name, locale) },
+    fortune: direction(fortune),
+    joy: direction(joy),
+    nayin: pinyin(almanacNames.nayin[nayin]!),
+    mansion: mansion === null ? 'missing' : pinyin(almanacNames.mansions[mansion]!),
   };
 }
 
