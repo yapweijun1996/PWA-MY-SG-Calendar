@@ -18,6 +18,7 @@ curated observances, independent language review,
 screen-reader testing and installed-device acceptance remain incomplete. Incomplete
 and unknown coverage are shown explicitly. The [calendar preview](https://yapweijun1996.github.io/PWA-MY-SG-Calendar/calendar/)
 is published from the `gh-pages` branch by `scripts/publish-gh-pages.sh` (no GitHub Actions).
+Since 2026-12-23 it includes the red tear-off sheet: Layout, Malaysia Heritage, Red tear-off calendar.
 See [task status](task.md) and [evidence](docs/TESTING.md).
 
 The owner-selected first milestone is the Chinese calendar: Gregorian + Chinese
@@ -31,7 +32,7 @@ pending.
 
 ### Tong Sheng (通胜)
 
-The local red tear-off shows the selected civil day's stem and branch (D60 v1,
+The red tear-off sheet shows the selected civil day's stem and branch (D60 v1,
 1900–2100). It works without WASM. The other almanac fields, daily 宜忌 and 吉时
 included, are shown as a traditional reference that **no expert has reviewed**; some
 cover 2026–2028 only ([fields](docs/TONG-SHENG.md#sheet-fields)). Personal BaZi is

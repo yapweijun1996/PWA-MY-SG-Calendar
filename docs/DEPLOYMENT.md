@@ -42,13 +42,17 @@ re-enable its push and pull_request triggers unless the owner says Actions can b
 and the app with `CALENDAR_BUILD_ID` set to the commit, assembles `dist/` with the app at `/calendar/`, and
 force-pushes it as one commit to `gh-pages`, which starts a Pages build. With the GitHub CLI installed it also requests one. `gh-pages` holds only build
 output and is replaced on every publish; never edit it by hand. Run `npm run verify` first, publish only from a
-clean `main`, and publish only when the owner asks. GitHub itself still runs its built-in
+clean `main`, and publish only when the owner asks. Afterwards delete `dist/calendar`, or `npm run check` fails
+on the extra folder. GitHub itself still runs its built-in
 `pages-build-deployment` job for a branch source; that is not a workflow in this repository.
 
 First publish: commit `b67f952`, 2026-12-18; `build.json` and the app bundle on the live site carry that
-commit, and the data manifest, service worker and WASM files answered HTTP 200. Since
-2026-12-23 the site has the new tear-off sheet; `build.json` on the live site names the published commit, which
-is on `main`. To go back to workflow
+commit, and the data manifest, service worker and WASM files answered HTTP 200. Later
+publish: `627f3ad`, 2026-12-23, the tear-off sheet ([checks](TESTING.md)).
+`build.json` on the live site always names the current one.
+
+This repository is public. Before a push, check what the new commits reveal, earlier versions included: files
+without a licence, keys and private data. School holiday dates stay in files that Git ignores. To go back to workflow
 deployment, set the Pages source to "GitHub Actions" and re-enable the workflow triggers.
 
 Local gate: `npm run verify` runs the documentation checks, `check:app`, the browser suites in installed Chrome

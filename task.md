@@ -26,6 +26,15 @@ out and nothing was ingested. T22 legacy HKO conversion tables for 2029-2036 mat
 Rust table on all 2,922 days with 0 differences and 0 uncertain flags; owner selected computed
 dates and the 4,018-day `lunar-2026-2036` pack replaced the 2026-2028 pack.
 
+Update 2026-12-23: the red tear-off sheet is live with every Tong Sheng field, both Tamil calendar
+methods, tithi and nakshatra, sky times and nine Chinese festivals, by the owner's decision and marked
+as not reviewed. `main` and the live build are commit `627f3ad`; [checks](docs/TESTING.md#tear-off-sheet-release-2026-12-23).
+School holiday dates have no open licence, so they stay out of this public repository; the app links
+to the official pages. Three files that Git ignores hold them on the owner's computer and have no other
+backup ([contract](docs/DATA-CONTRACT.md#school-holidays)).
+Next, in the owner's hands: a check on a real Android phone, opening the tear-off sheet for new users,
+and review of the almanac, Malay and Tamil texts by people who know them.
+
 ## Objective and baseline
 
 Deliver R01-R06 in the [PRD](docs/PRD.md), beginning with its Chinese-first
@@ -273,8 +282,8 @@ architecture and PWA/platform requirements remain in scope.
   and a known previous artifact thereafter. No destructive schema downgrade.
 
 - [ ] **T15 - Publish and verify the authorized milestone release.**
-  Status: IN PROGRESS. Owner: project owner / deployment owner. A GitHub Pages
-  preview is authorized; workflow deployment and live verification are required.
+  Status: IN PROGRESS. Owner: project owner / deployment owner. The preview was published
+  from `gh-pages` on 2026-12-18 and 2026-12-23 and [checked live](docs/TESTING.md#tear-off-sheet-release-2026-12-23).
   T14's release gates remain incomplete, so the preview is not a qualified release.
   Evidence: [Local implementation verification](docs/TESTING.md#local-implementation-verification).
   Dependencies: T14, D06 and applicable release gates.
@@ -472,7 +481,8 @@ architecture and PWA/platform requirements remain in scope.
 
 Direction from the owner, 2026-12-23. It merges four owner lists: a 30-point UI review, the
 traditional almanac fields, the required tear-off content and the practical features. Every item is
-open unless a task records evidence. Almanac work stays local until its rules are reviewed.
+open unless a task records evidence. Almanac work was to stay local until reviewed; on 2026-12-23 the
+owner chose to publish it as not reviewed (T30).
 
 - [ ] **T26 - Fix the nine code-review findings.**
   Status: IN PROGRESS. Settings lost during first load, failed saves returning later, stale values
@@ -492,18 +502,18 @@ open unless a task records evidence. Almanac work stays local until its rules ar
 
 - [ ] **T27 - Agree the design system and tear-off sample.**
   Status: IN PROGRESS. The owner approved the [tear-off v2 sheet](design/tear-off-v2/README.md) on
-  2026-12-23, with 待核实 for unsourced fields and Chinese plus the chosen language. The rest of the
+  2026-12-23, with Chinese plus the chosen language. The rest of the
   design system has no approved sample yet.
   Dependencies: owner approval before app UI changes ([UI standard](docs/UI-STANDARD.md)).
   Scope: typography tokens, one select and button style, one navigation model, weekend versus
   holiday shown by more than colour.
 
 - [ ] **T28 - Apply the approved layout.**
-  Status: IN PROGRESS. Done locally: the tear-off sheet in four languages and both themes, month
+  Status: IN PROGRESS. Done and live: the tear-off sheet in four languages and both themes, month
   arrows, date picker from the month name, and calendar size moved into the Layout panel. At
   1440x900 the English sheet and its footer links fit; since the 五行, 财神, 胎神 and 彭祖百忌 rows were
   added, the paper edge runs about 25px below the screen. Tamil needs more. Viewed at 1440,
-  768, 390 and 320. The other layouts below are not started.
+  768, 390 and 320. On phones a long 宜 or 忌 list opens with six to nine everyday names. The other layouts below are not started.
   Dependencies: T27.
   Phone: compact top bar and toolbar, Fit screen inside view settings, labelled Layout and Layers,
   compact legend, smaller tear-off number, date picker opened from the date.
@@ -545,7 +555,7 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
   Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
-  Last, only after expert review: 宜, 忌, 吉时.
+  宜, 忌 and 吉时 were planned for after expert review; the owner published them before it.
   The 年柱 changes at 立春 while the lunar year name changes at 正月初一; show both without
   presenting either as wrong. A date outside a rule shows 暂无资料, never a guess.
 
@@ -586,5 +596,5 @@ release, and T21 full multicultural delivery. Preserve this distinction in repor
 Do not invent a completion percentage or launch date.
 
 Accounts, personal scheduling, cloud sync, notifications, generative AI,
-PostgreSQL, Rust/WASM, astrology and published auspicious-hour features remain outside
+PostgreSQL and personal astrology (BaZi) remain outside
 this backlog unless the PRD changes through a separately scoped decision.

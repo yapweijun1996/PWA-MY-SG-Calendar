@@ -1,5 +1,21 @@
 # Verification and Release Readiness
 
+## Tear-off sheet release 2026-12-23
+
+Windows 11, Node 25.2.1, installed Chrome, commit `627f3ad` (`main`, `gh-pages` and live build ID agree).
+
+- PASS: typecheck, lint, format, documentation check, 284 unit tests, 55 of 55 browser cases in each of the
+  development and production-preview groups, and all `test:pwa` scenarios. The groups ran one at a time
+  because the computer was short of memory, not as one `npm run verify` command.
+- A fresh clone has no school dates: typecheck PASS, 261 unit tests PASS and 9 skipped.
+- Live site at 390 and 1440 px: build ID, no console or network errors, Tong Sheng and tithi fields ready,
+  忌 opens from 9 to 46 names on the phone width, the sheet reloads offline, and the holiday panel shows
+  official school links without dates.
+- Every file version in the 22 pushed commits was scanned for school dates, keys and private paths before
+  the push: none found.
+- Phone layouts viewed by eye at 390 and 320 px, wide layouts at 768 and 1440 px.
+- NOT RUN: real phone, screen reader, independent almanac, Malay or Tamil review, hosted CI.
+
 ## T25 refresh, multi-tab preferences and PWA update races — 2026-12-20
 
 - Preference writes now keep the validated base record plus per-field override entries. `updatePreferences` commits only changed fields in one IndexedDB transaction without a read-before-write; `BroadcastChannel` reloads the merged record in peer tabs. Concurrent-tab tests in `repository.test.ts` prove date, region and locale patches do not overwrite each other; `use-calendar.test.tsx` mounts two hooks and verifies both tabs converge on the merged state.
