@@ -521,12 +521,13 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   sixty-day position. The two 纳音 and 阴阳 show in local development only.
   Also done: solar-term time, sunrise, sunset, moonrise, moonset and lunar illumination for the
   capital of the selected region, and nine Chinese festivals for SG and MY. Need a rule or source
-  first: both 贵神 directions, the Tamil calendar, tithi, tides and daily quotes. Not planned
+  first: both 贵神 directions, tithi, tides and daily quotes. Not planned
   without a checkable rule: daily zodiac rating.
   Required: Gregorian date, weekday, lunar date, zodiac, stems and branches, public holidays,
   cultural festivals, solar terms. Recommended: moon phase, Hijri with month names, Tamil calendar.
   Optional: Saka.
-  The Tamil calendar needs a selected method and source first.
+  The Tamil calendar is [researched](docs/TAMIL-CALENDAR.md): the traditional Vakya method matches 24 of 24
+  published Malaysian dates. It waits for the owner's choice of method.
 
 - [ ] **T30 - Calculate the almanac fields.**
   Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
