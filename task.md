@@ -28,7 +28,7 @@ dates and the 4,018-day `lunar-2026-2036` pack replaced the 2026-2028 pack.
 
 Update 2026-12-23: the red tear-off sheet is live with every Tong Sheng field, both Tamil calendar
 methods, tithi and nakshatra, sky times and nine Chinese festivals, by the owner's decision and marked
-as not reviewed. `main` and the live build are commit `627f3ad`; [checks](docs/TESTING.md#tear-off-sheet-release-2026-12-23).
+as not reviewed. The live build is commit `627f3ad`; later commits on `main` only change documents; [checks](docs/TESTING.md#tear-off-sheet-release-2026-12-23).
 School holiday dates have no open licence, so they stay out of this public repository; the app links
 to the official pages. Three files that Git ignores hold them on the owner's computer and have no other
 backup ([contract](docs/DATA-CONTRACT.md#school-holidays)).
