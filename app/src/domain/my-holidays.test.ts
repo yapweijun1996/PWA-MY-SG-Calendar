@@ -136,7 +136,9 @@ test('a source read from an archive says so', () => {
 });
 
 test('annual coverage is explicitly incomplete and all record names exist in four locales', () => {
-  expect(pack.records.filter((row) => row.country === 'MY')).toHaveLength(117);
+  const mine = pack.records.filter((row) => row.country === 'MY');
+  expect(mine.filter((row) => row.kind !== 'cultural-observance')).toHaveLength(117);
+  expect(mine.filter((row) => row.kind === 'cultural-observance')).toHaveLength(18);
   const coverage = pack.coverage.filter(
     (row) => row.region.startsWith('MY-') && row.category === 'public-holiday',
   );

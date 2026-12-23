@@ -1,11 +1,22 @@
 {
-  "verifiedAt": "2026-11-12",
-  "reviewer": "Codex: source rule review and HKO PDF date comparison",
-  "country": "SG",
-  "scope": "Selected Chinese observances only; not exhaustive cultural coverage",
-  "rights": "Only factual festival names and month/day rules are encoded. No publisher prose, images or page layout is redistributed. Computed dates use separately licensed HKO data.",
+  "verifiedAt": "2026-12-23",
+  "reviewer": "Claude: rule pages opened and dates compared with HKO and JPL data; 2026-11-12 rules by Codex",
+  "countries": [
+    "SG",
+    "MY"
+  ],
+  "scope": "Nine Chinese festivals; not exhaustive cultural coverage. Observances, not public holidays.",
+  "malaysia": "The dates follow the same Chinese calendar in both countries. The rule pages are Singaporean: no Malaysian official page with the date rules was found.",
+  "rights": "Only factual festival names and date rules are encoded. No publisher prose, images or page layout is redistributed. Computed dates use separately licensed HKO data and public-domain JPL data.",
   "rules": [
+    {"id": "chinese-new-year-eve", "daysBefore": 1, "month": 1, "day": 1, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/festivals/the-chinese-new-year-in-singapore/"},
+    {"id": "lantern-festival", "month": 1, "day": 15, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/festivals/the-chinese-new-year-in-singapore/"},
+    {"id": "qing-ming", "solarTerm": 15, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/festivals/the-qing-ming-festival-in-singapore/"},
     {"id": "dragon-boat", "month": 5, "day": 5, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/festivals/the-dragon-boat-festival-in-singapore/"},
-    {"id": "mid-autumn", "month": 8, "day": 15, "url": "https://festivefever.singaporeccc.org.sg/mid-autumn/archival/2023/about/"}
+    {"id": "qixi", "month": 7, "day": 7, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/traditional-arts-crafts/qixi-festival-in-singapore/"},
+    {"id": "zhong-yuan", "month": 7, "day": 15, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/zhong-yuan-festival-hungry-ghost-festival/"},
+    {"id": "mid-autumn", "month": 8, "day": 15, "url": "https://festivefever.singaporeccc.org.sg/mid-autumn/archival/2023/about/"},
+    {"id": "chong-yang", "month": 9, "day": 9, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/festivals/the-qing-ming-festival-in-singapore/"},
+    {"id": "winter-solstice", "solarTerm": 270, "url": "https://culturepaedia.singaporeccc.org.sg/social-practices/winter-solstice-festival/"}
   ]
 }

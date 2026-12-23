@@ -17,7 +17,7 @@ test('17 jurisdictions distinguish incomplete, unknown and verified empty covera
       expect(result.records).toMatchObject([{ country: 'MY', nameKey: 'chinese-new-year' }]);
     }
     expect(holidayQuery('2028-01-01', region.id, pack).coverage).toBe('unknown');
-    expect(holidayQuery('2026-02-17', region.id, pack, 'cultural-observance').coverage).toBe('unknown');
+    expect(holidayQuery('2026-02-17', region.id, pack, 'cultural-observance').coverage).toBe('incomplete');
   }
   expect(holidayQuery('2028-01-01', 'SG', pack).coverage).toBe('unknown');
   expect(holidayQuery('2026-02-17', 'SG', null).coverage).toBe('unknown');
@@ -45,9 +45,27 @@ test.each([
   ['2027-06-09', 'dragon-boat'],
   ['2026-09-25', 'mid-autumn'],
   ['2027-09-15', 'mid-autumn'],
+  ['2026-02-16', 'chinese-new-year-eve'],
+  ['2027-02-05', 'chinese-new-year-eve'],
+  ['2026-03-03', 'lantern-festival'],
+  ['2027-02-20', 'lantern-festival'],
+  ['2026-04-05', 'qing-ming'],
+  ['2027-04-05', 'qing-ming'],
+  ['2026-08-19', 'qixi'],
+  ['2027-08-08', 'qixi'],
+  ['2026-08-27', 'zhong-yuan'],
+  ['2027-08-16', 'zhong-yuan'],
+  ['2026-10-18', 'chong-yang'],
+  ['2027-10-08', 'chong-yang'],
+  ['2026-12-22', 'winter-solstice'],
+  ['2027-12-22', 'winter-solstice'],
 ])('selected cultural fixture %s remains separate from official holidays', (date, key) => {
-  expect(holidayQuery(date, 'SG', pack, 'cultural-observance').records[0]?.nameKey).toBe(key);
-  expect(holidayQuery(date, 'SG', pack).records).toEqual([]);
+  for (const region of ['SG', 'MY-01', 'MY-13']) {
+    expect(holidayQuery(date, region, pack, 'cultural-observance').records.map((r) => r.nameKey)).toEqual([
+      key,
+    ]);
+    expect(holidayQuery(date, region, pack).records.map((r) => r.nameKey)).not.toContain(key);
+  }
 });
 test('national/local merge, provisional/conflict status and withdrawal are separate', () => {
   const synthetic = structuredClone(pack);

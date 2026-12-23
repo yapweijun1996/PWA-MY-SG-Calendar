@@ -139,9 +139,10 @@ export function RegionalSources({ date, region, locale, pack }: RegionProps) {
     ...holidayQuery(date, region, pack).records,
     ...holidayQuery(date, region, pack, 'cultural-observance').records,
   ];
+  // Festival sources belong to their own days; listing all of them every day would bury the rest.
   const refs = new Set(
     pack.coverage
-      .filter((row) => row.region === region && row.year === year)
+      .filter((row) => row.region === region && row.year === year && row.category === 'public-holiday')
       .flatMap((row) => row.sourceRefs),
   );
   for (const event of events) for (const id of event.sourceRefs) refs.add(id);
