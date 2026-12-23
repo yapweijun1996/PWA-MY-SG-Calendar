@@ -1,0 +1,54 @@
+[
+  {
+    "id": "kpm-2025",
+    "country": "MY",
+    "publisher": "Ministry of Education Malaysia (KPM)",
+    "title": "Academic calendar, session 2025/2026 (amended)",
+    "url": "https://www.kabinet.gov.my/storage/2025/04/tp25-pindaan.pdf",
+    "verifiedAt": "2026-12-23",
+    "sha256": "fcde1048401955c9a01830f4f4a299ca98d185c0dd56a7d2393b0461701f1fc6"
+  },
+  {
+    "id": "kpm-2026",
+    "country": "MY",
+    "publisher": "Ministry of Education Malaysia (KPM)",
+    "title": "Academic calendar 2026, annexes A-C",
+    "url": "https://www.kabinet.gov.my/storage/2025/10/SS-KPM-Bil.-3-2025-Kalendar-Akademik-2026-1.pdf",
+    "verifiedAt": "2026-12-23",
+    "sha256": "8c74bd61b97b2ef585cb1703fa9844c87c48a144852e9b1da2312603082d63a3"
+  },
+  {
+    "id": "kpm-2026-raya",
+    "country": "MY",
+    "publisher": "Ministry of Education Malaysia (KPM)",
+    "title": "Additional school holiday on 18 March 2026",
+    "url": "https://www.moe.gov.my/storage/files/shares/Kenyataan%20Media/KM2026/KM%20KPM%20Berhubung%20Cuti%20Tambahan%20Bersempena%20Hari%20Raya%20Aidilfitri.pdf",
+    "verifiedAt": "2026-12-23",
+    "sha256": "e72ea03b06f789a181261d94f0d65b2aa089da5230101458cef62bce3d7f1d22"
+  },
+  {
+    "id": "kpm-2027",
+    "country": "MY",
+    "publisher": "Ministry of Education Malaysia (KPM)",
+    "title": "Academic calendar 2027, Surat Siaran Bil. 1/2026",
+    "url": "https://www.moe.gov.my/storage/files/shares/pekeliling_dan_garis_panduan/surat_siaran/SS%20KPM%20Bil.%201%20Tahun%202026%20-%20Kalendar%20Akademik%20Tahun%202027.pdf",
+    "verifiedAt": "2026-12-23",
+    "sha256": "f1d465bfed4c2bd43f5060ef9bde8f4bbfd9e2d7a6e1dbf0c9233eeb4e1d3ffb"
+  },
+  {
+    "id": "moe-2026",
+    "country": "SG",
+    "publisher": "Ministry of Education Singapore (MOE)",
+    "title": "School terms and holidays for 2026",
+    "url": "https://www.moe.gov.sg/news/press-releases/20250730-school-terms-and-holidays-for-2026",
+    "verifiedAt": "2026-12-23"
+  },
+  {
+    "id": "moe-2027",
+    "country": "SG",
+    "publisher": "Ministry of Education Singapore (MOE)",
+    "title": "School terms and holidays for 2027",
+    "url": "https://www.moe.gov.sg/news/press-releases/20260714-school-terms-and-holidays-for-2027",
+    "verifiedAt": "2026-12-23"
+  }
+]

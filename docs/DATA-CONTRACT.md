@@ -53,6 +53,20 @@ holiday verification. Before importing holiday data, check the applicable author
 and amendments. Where sources disagree, retain evidence and expose disputed
 status; do not select the newest retrieval timestamp as automatic truth.
 
+## School holidays
+
+[Pack](../app/src/data/school-holidays.json) · [validator and queries](../app/src/domain/school-holidays.ts) · [tests](../app/src/domain/school-holidays.test.ts). A separate pack (`kind: school-holidays`, schema 1), because a school holiday is not a public holiday. It never enters holiday coverage or leave plans.
+
+| Field | Meaning and validation |
+| --- | --- |
+| kind | `break` between terms, or `day-off` for extra days without lessons |
+| startDate, endDate | Inclusive civil dates. Never extended to a weekend or a gap that the notice leaves open |
+| subdivisionIds | Every state that the Malaysian notice covers; empty for Singapore only |
+| levels | `kindergarten`, `primary`, `secondary`, `jc1` (JC1, MI1-2). Absent means that the notice names no level |
+| sourceRefs | Official KPM or MOE document, with URL, check date and SHA-256 for files |
+
+Not represented: the year-end break of JC2 and MI3, because MOE gives no start date, and any day that a notice leaves open. Release gate: the pack loads only when `import.meta.env.DEV` is true, and the build check fails if school data reaches `dist-app`.
+
 ## Coverage model
 
 Track coverage by country/subdivision, year, dataset version and record category.

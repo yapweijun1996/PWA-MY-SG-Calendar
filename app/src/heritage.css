@@ -402,6 +402,9 @@
 .tear-foot > details[open] {
   flex-basis: 100%;
 }
+.tear-foot .school-day :is(b, small) {
+  color: inherit;
+}
 .hour-notes table {
   width: 100%;
   table-layout: auto;

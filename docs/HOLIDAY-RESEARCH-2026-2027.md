@@ -2,7 +2,7 @@
 
 Status: research of 2026-12-23. C1-C9 were ingested the same day after the documents were read again
 and their SHA-256 matched; see [the register](DATA-SOURCES.md#my-annual-schedules-and-selected-amendments).
-Everything else here stays outside the data, including school holidays.
+School holidays are in a separate pack for local development only. Everything else stays outside the data.
 "Confirmed" means the official page or document was opened and read. It does not mean it has
 passed a second review.
 
@@ -183,6 +183,8 @@ School-holiday coverage, if added: MY public schools and SG MOE schools can be `
 tables above for 2026 and 2027, subject to the rights decision and later circulars.
 
 ## Fit with the data contract
+
+Implemented on 2026-12-23 as a [separate pack](DATA-CONTRACT.md). The original notes follow.
 
 School holidays need a new record kind and coverage category, preferably a separate pack.
 

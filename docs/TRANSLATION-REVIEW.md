@@ -91,6 +91,28 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `events.selangor-sukma` | Selangor special holiday (SUKMA champions) | 雪兰莪特别假期（马运会总冠军） | Cuti Peristiwa Selangor (Juara SUKMA) | சிலாங்கூர் சிறப்பு விடுமுறை (சுக்மா வெற்றி) |
 | `entitlement.public-servants` | Notice covers public servants only | 公告只针对公务员 | Notis untuk penjawat awam sahaja | அரசு ஊழியர்களுக்கான அறிவிப்பு மட்டும் |
 | `entitlement.private-optional` | Optional for private employers | 私人公司可选择不放 | Pilihan bagi majikan swasta | தனியார் நிறுவனங்களின் விருப்பம் |
+| `school.title` | School holidays | 学校假期 | Cuti sekolah | பள்ளி விடுமுறைகள் |
+| `school.none` | No more school holidays in the 2026–2027 data. | 2026–2027 年资料内没有更多学校假期。 | Tiada lagi cuti sekolah dalam data 2026–2027. | 2026–2027 தரவில் மேலும் பள்ளி விடுமுறைகள் இல்லை. |
+| `school.noteMY` | Government and government-aided schools (KPM). Not public holidays. Your school may differ. | 适用于政府及政府资助学校（KPM），不是公共假期。请以学校通知为准。 | Sekolah kerajaan dan bantuan kerajaan (KPM). Bukan cuti umum. Sekolah anda mungkin berbeza. | அரசு மற்றும் அரசு உதவி பெறும் பள்ளிகள் (KPM). பொது விடுமுறை அல்ல. உங்கள் பள்ளி மாறுபடலாம். |
+| `school.noteSG` | MOE schools. Not public holidays. For JC2 and MI3, the year-end break starts after the A-Level examinations. | 适用于教育部（MOE）学校，不是公共假期。JC2 和 MI3 的年底假期从 A-Level 考试结束后开始。 | Sekolah MOE. Bukan cuti umum. Bagi JC2 dan MI3, cuti akhir tahun bermula selepas peperiksaan A-Level. | MOE பள்ளிகள். பொது விடுமுறை அல்ல. JC2, MI3 ஆண்டு இறுதி விடுமுறை A-Level தேர்வுக்குப் பின் தொடங்கும். |
+| `school.preview` | Local preview, not published | 仅本地预览，未发布 | Pratonton setempat, belum diterbitkan | உள்ளக முன்னோட்டம், வெளியிடப்படவில்லை |
+| `school.checked` | Checked | 核对日期 | Disemak | சரிபார்த்தது |
+| `school.dayOff` | Extra day off | 额外放假 | Cuti tambahan | கூடுதல் விடுமுறை |
+| `school.names.term-1` | Term 1 break | 第一学段假期 | Cuti Penggal 1 | முதல் பருவ விடுமுறை |
+| `school.names.term-2` | Term 2 break | 第二学段假期 | Cuti Penggal 2 | இரண்டாம் பருவ விடுமுறை |
+| `school.names.mid-year` | Mid-year break | 年中假期 | Cuti Pertengahan Tahun | ஆண்டு நடு விடுமுறை |
+| `school.names.year-end` | Year-end break | 年底假期 | Cuti Akhir Persekolahan | ஆண்டு இறுதி விடுமுறை |
+| `school.names.march` | March break | 三月假期 | Cuti Mac | மார்ச் விடுமுறை |
+| `school.names.june` | June break | 六月假期 | Cuti Jun | ஜூன் விடுமுறை |
+| `school.names.september` | September break | 九月假期 | Cuti September | செப்டம்பர் விடுமுறை |
+| `school.names.youth-day` | Youth Day | 青年节 | Hari Belia | இளையர் தினம் |
+| `school.names.teachers-day` | Teachers' Day | 教师节 | Hari Guru | ஆசிரியர் தினம் |
+| `school.names.childrens-day` | Children's Day | 儿童节 | Hari Kanak-Kanak | குழந்தைகள் தினம் |
+| `school.names.after-national-day` | Day after National Day | 国庆日翌日 | Sehari selepas Hari Kebangsaan | தேசிய தினத்திற்கு அடுத்த நாள் |
+| `school.levels.kindergarten` | Kindergarten | 幼儿园 | Tadika | பாலர் பள்ளி |
+| `school.levels.primary` | Primary | 小学 | Sekolah rendah | தொடக்கப்பள்ளி |
+| `school.levels.secondary` | Secondary | 中学 | Sekolah menengah | உயர்நிலைப்பள்ளி |
+| `school.levels.jc1` | JC1, MI1–2 | JC1、MI1–2 | JC1, MI1–2 | JC1, MI1–2 |
 
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).

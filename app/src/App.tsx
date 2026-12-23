@@ -30,6 +30,8 @@ import { CalendarSources, RegionalDetails, RegionalSources, OtherCalendars } fro
 import { AstronomyDetails } from './AstronomyDetails';
 import { CalendarGrid, bounded, weekOf, type View, type Layers } from './CalendarGrid';
 import { Planner, Upcoming } from './Planner';
+import { SchoolDay, SchoolList } from './School';
+import { useSchoolHolidays } from './data/use-school-holidays';
 import { Icon, Logo } from './Icons';
 import { Modal } from './Modal';
 import { ChineseSource } from './ChineseSource';
@@ -95,6 +97,7 @@ export function App() {
   const setLayers = (next: Layers) => setPreferences((p) => ({ ...p, layers: next }));
   const anchor = tearOff ? selectedDate : (browsing ?? selectedDate);
   const month = anchor.slice(0, 7);
+  const school = useSchoolHolidays();
   const engine = useEngine();
   const sky = useAstro(engine, month, weekStart, selectedDate);
   const showTongSheng = preferences.showTongSheng ?? true;
@@ -282,6 +285,9 @@ export function App() {
         (id) => holidayQuery(selectedDate, id, holidays, 'cultural-observance').coverage !== 'verified',
       )
     : [];
+  const schoolDay = scope.map((id) => (
+    <SchoolDay key={id} pack={school} region={id} locale={locale} date={selectedDate} folded={tearOff} />
+  ));
   const events = (
     <>
       {scope.map((id) => (
@@ -294,6 +300,7 @@ export function App() {
           pack={holidays}
         />
       ))}
+      {!tearOff && schoolDay}
       {partialCulture.length > 0 && (
         <p className="small culture-note">
           {partialCulture.length < scope.length &&
@@ -596,7 +603,13 @@ export function App() {
             <TearOff
               date={selectedDate}
               lunar={lunar.status === 'available' ? lunar.record : null}
-              {...{ today, locale, context, select, sky, almanac, nextHoliday, sources }}
+              {...{ today, locale, context, select, sky, almanac, nextHoliday }}
+              sources={
+                <>
+                  {schoolDay}
+                  {sources}
+                </>
+              }
               {...{ showTongSheng, showHijri, showSaka }}
             >
               {events}
@@ -776,6 +789,10 @@ export function App() {
                   </button>
                 )}
                 <Planner {...plannerProps} planning={panel === 'planner'} />
+                {panel === 'holidays' &&
+                  scope.map((id) => (
+                    <SchoolList key={id} pack={school} region={id} locale={locale} today={today} />
+                  ))}
               </>
             )}
             {panel === 'sky' && <SkyPanel {...{ sky, month, monthTitle, locale, pick }} />}

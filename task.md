@@ -538,12 +538,12 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Status: PARTIAL. The nine confirmed 2026 Malaysian additions are imported. Owner decisions on
   2026-12-23: archived copies of official files are acceptable when labelled; holidays that not
   everyone gets are shown with their audience and left out of long-weekend plans. School holidays
-  wait for a record kind; the owner suggested that an agent checks the official pages periodically,
-  and rights remain open. [Research and remaining leads](docs/HOLIDAY-RESEARCH-2026-2027.md).
+  have their own [pack](docs/DATA-CONTRACT.md#school-holidays), shown in local development only while
+  reuse rights are open. The owner suggested that an agent checks the official pages periodically;
+  nothing is scheduled. [Research and remaining leads](docs/HOLIDAY-RESEARCH-2026-2027.md).
   Dependencies: T16, T17 and permitted sources.
-  Malaysian state holidays and replacement days first, then school holidays for both countries,
-  which are not in the data contract yet. Long weekends and SG/MY comparison exist and must use the
-  corrected data.
+  Malaysian state holidays and replacement days first, then school holidays for both
+  countries. Long weekends and SG/MY comparison exist and must use the corrected data.
 
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
 no restructuring is planned. T30's 吉时 is allowed in local development only; publishing it still

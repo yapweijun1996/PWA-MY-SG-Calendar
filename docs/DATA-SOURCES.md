@@ -292,6 +292,14 @@ government pages carry the project's MIT license.
 | Federal Territory Day replacement, 2026-02-02 | [JPA statement](https://dmedia.penerangan.gov.my/upload/sm/08012026.614533537.pdf); MY-14 to MY-16, **public servants only**. The separate private-sector statement was not read |
 | Special holidays: Johor [2026-05-25](https://web.archive.org/web/20261014204829/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2025%20Mei%202026%20-%20JDT%20FC%20Juara%20Piala%20Malaysia%2020252026.pdf) and [2026-07-13](https://web.archive.org/web/20261014213947/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2013%20Julai%202026%20-%20Cuti%20Peristiwa%20Negeri%20Johor.pdf), Negeri Sembilan [2026-08-03](https://web.archive.org/web/20261015040805/https://jtksm.gov.my/sites/default/files/2026-08/Cuti%20Peristiwa%20Negeroi%20Sembilan.pdf), Selangor [2026-09-01](https://web.archive.org/web/20261014221619/https://jtksm.gov.my/sites/default/files/2026-09/CUTI%20PERISTIWA%20NEGERI%20SELANGOR%20PADA%201%20SEPTEMBER%202026.pdf) | JTKSM statements, read as Internet Archive copies; optional for private employers |
 
+### School holidays (local development only)
+
+KPM and MOE dates for 2026-2027 were read again from the official documents on 2026-12-23 and
+transcribed as dates, names and applicability; the register is in the
+[holiday research](HOLIDAY-RESEARCH-2026-2027.md). MOE reserves all rights and KPM
+states no open licence, so the owner keeps these dates out of published builds until that is
+settled. The [contract](DATA-CONTRACT.md) describes the format and the gate.
+
 ### MY remaining evidence gaps
 
 Annual transcription is complete for the stated snapshots. A complete independent

@@ -25,4 +25,14 @@ for (const { file, sha256, version } of manifest.packs) {
   );
   assert.equal(JSON.parse(bytes).version, version, `Built pack version mismatch: ${file}`);
 }
+// School holidays have no open licence: they stay in local development (docs/DATA-SOURCES.md).
+const dist = new URL('../dist-app/', import.meta.url);
+for (const file of await readdir(dist, { recursive: true })) {
+  if (!/\.(js|json|html)$/.test(file)) continue;
+  const text = await readFile(new URL(file.replaceAll('\\', '/'), dist), 'utf8');
+  assert.ok(
+    !/kpm-2026|moe-2026|school-terms-and-holidays/.test(text),
+    `School holidays in the build: ${file}`,
+  );
+}
 console.log(`Verified ${files.length} built calendar packs against dist-app/data/manifest.json`);

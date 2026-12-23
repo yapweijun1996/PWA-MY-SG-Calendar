@@ -675,6 +675,29 @@ dialog[open] {
   font-weight: 600;
   color: var(--ink);
 }
+.school-day small,
+.school-list li small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+}
+.school-day b {
+  color: var(--ink);
+}
+.school-list {
+  margin-top: var(--md);
+  padding-top: var(--sm);
+  border-top: 1px solid var(--edge);
+}
+.school-list ul {
+  margin: var(--sm) 0;
+  padding: 0;
+  list-style: none;
+}
+.school-list li {
+  padding-block: 8px;
+  border-bottom: 1px solid var(--edge);
+}
 .culture-note {
   padding: var(--sm) var(--lg);
   border-bottom: 1px solid var(--edge);
