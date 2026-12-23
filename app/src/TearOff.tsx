@@ -8,6 +8,7 @@ import type { CalendarEvent } from './domain/holidays';
 import { hijriLookup } from './domain/hijri-calendar';
 import { sakaLookup } from './domain/saka-calendar';
 import { clock, skyTimes, termMinute } from './domain/sky-times';
+import { tamilDate } from './domain/tamil-calendar';
 import { phaseKey } from './AstronomyDetails';
 import { bounded } from './CalendarGrid';
 import { HourNotes, SheetRow, TongSheng, type SheetValue } from './TongSheng';
@@ -17,9 +18,10 @@ import { catalogs } from './messages/catalogs';
 import { eventName } from './messages/events';
 import { calendarDate, entitlementName, formatter, lunarDate, yearParts } from './messages/presentation';
 import { solarTermName } from './messages/solar-terms';
+import { tamilDateText } from './messages/tamil';
 import { words } from './messages/workspace';
 import type { AstroDay } from './wasm/engine';
-import type { Almanac } from './wasm/use-almanac';
+import { almanacPreview, type Almanac } from './wasm/use-almanac';
 import type { Sky } from './wasm/use-astro';
 
 // Original ornaments, drawn locally so the sheet works offline.
@@ -136,6 +138,18 @@ export function TearOff({
   };
   const place = capitals[region]!;
   const times = skyTimes(date, place);
+  // Both methods, on one line when they agree.
+  const vakya = almanacPreview ? tamilDate(date, place, 'vakya') : null,
+    modern = almanacPreview ? tamilDate(date, place, 'modern') : null;
+  const tamil = (result: typeof vakya): SheetValue => {
+    if (!result) return almanacPreview ? 'missing' : 'pending';
+    const note = result.uncertain ? sheetLabels.oneDay : null;
+    return {
+      zh: `${result.month}月${result.day}日` + (note ? `（${note[0]}）` : ''),
+      other: tamilDateText(result, other === 'ta') + (note ? ` (${second(note, locale)})` : ''),
+    };
+  };
+  const tamilAgrees = vakya?.month === modern?.month && vakya?.day === modern?.day;
   const at = (minute: number | null | undefined): SheetValue =>
     minute === undefined
       ? 'missing'
@@ -304,7 +318,20 @@ export function TearOff({
                   </section>
                 )}
                 <dl>
-                  <SheetRow id="tamil" label={sheetLabels.tamil} value="pending" locale={locale} />
+                  <SheetRow
+                    id="tamil"
+                    label={sheetLabels[tamilAgrees ? 'tamil' : 'tamilVakya']}
+                    value={tamil(vakya)}
+                    locale={locale}
+                  />
+                  {!tamilAgrees && (
+                    <SheetRow
+                      id="tamil-modern"
+                      label={sheetLabels.tamilModern}
+                      value={tamil(modern)}
+                      locale={locale}
+                    />
+                  )}
                 </dl>
               </div>
             </div>
@@ -338,6 +365,16 @@ export function TearOff({
           </section>
           <div className="tear-foot">
             {showTongSheng && almanac.status !== 'unreviewed' && <HourNotes date={date} locale={locale} />}
+            {vakya && (
+              <details className="tamil-method">
+                <summary>
+                  <b lang="zh-Hans">{sheetLabels.tamilMethod[0]}</b>{' '}
+                  <small lang={other}>{second(sheetLabels.tamilMethod, locale)}</small>
+                </summary>
+                <p lang="zh-Hans">{sheetLabels.tamilNote[0]}</p>
+                <p lang={other}>{second(sheetLabels.tamilNote, locale)}</p>
+              </details>
+            )}
             {sources}
           </div>
         </div>

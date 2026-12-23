@@ -64,6 +64,12 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `sheetLabels.culture` | Culture & holidays | 多元文化与假期 | Budaya & cuti | பண்பாடு & விடுமுறை |
 | `sheetLabels.hijri` | Hijri (est.) | 伊斯兰历 | Hijrah (anggaran) | ஹிஜ்ரி (மதிப்பீடு) |
 | `sheetLabels.tamil` | Tamil | 泰米尔历 | Tamil | தமிழ் |
+| `sheetLabels.tamilVakya` | Tamil, Vakya | 泰米尔历·传统 | Tamil, Vakya | தமிழ், வாக்கியம் |
+| `sheetLabels.tamilModern` | Tamil, modern | 泰米尔历·现代 | Tamil, moden | தமிழ், திருக்கணிதம் |
+| `sheetLabels.oneDay` | may be one day off | 或差一天 | mungkin beza sehari | ஒரு நாள் மாறலாம் |
+| `sheetLabels.tamilMethod` | Tamil calendar method | 泰米尔历算法 | Kaedah kalendar Tamil | தமிழ் நாட்காட்டி முறை |
+| `sheetLabels.tamilNote` | Calculated here, not copied from a printed almanac. Vakya uses fixed month lengths; the modern method uses the real position of the Sun. A month starts on the day the Sun changes sign before sunset in the capital of the region. When both agree, one line shows. Follow official notices for festivals. | 自行计算，不是印刷历书。传统（Vakya）用固定的月长；现代用太阳的真实位置。太阳在所选地区首府日落前换宫，当天就是初一。两种结果相同时只列一行。节日请以官方公告为准。 | Dikira di sini, bukan disalin daripada almanak bercetak. Vakya menggunakan panjang bulan tetap; kaedah moden menggunakan kedudukan sebenar Matahari. Bulan bermula pada hari Matahari bertukar rasi sebelum matahari terbenam di ibu negeri. Jika kedua-duanya sama, satu baris dipaparkan. Ikut notis rasmi untuk perayaan. | இங்கே கணிக்கப்பட்டது; அச்சிட்ட பஞ்சாங்கத்திலிருந்து எடுக்கப்படவில்லை. வாக்கியம் நிலையான மாத நீளங்களையும், திருக்கணிதம் சூரியனின் உண்மை நிலையையும் பயன்படுத்துகின்றன. தலைநகரில் சூரியன் மறைவதற்கு முன் ராசி மாறினால் அன்றே மாதம் தொடங்கும். இரண்டும் ஒன்றானால் ஒரு வரி மட்டும். விழாக்களுக்கு அதிகாரபூர்வ அறிவிப்பைப் பின்பற்றவும். |
+| `messages/tamil.ts` | 12 month names, 60 year names | (numbers) | Same Latin names | Tamil script, all 72 names |
 | `sheetLabels.saka` | Saka | 印度国定历 | Saka | சக |
 | `sheetLabels.term` | Solar term | 节气 | Istilah suria | சூரியப் பருவம் |
 | `sheetLabels.moon` | Moon phase | 月相 | Fasa bulan | நிலாக் கட்டம் |

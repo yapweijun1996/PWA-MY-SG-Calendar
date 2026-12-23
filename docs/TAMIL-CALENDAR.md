@@ -1,8 +1,8 @@
 # Tamil calendar: method and sources
 
-Research of 2026-12-23 for [T29](../task.md). **Status: researched, not implemented.** The sheet still shows 待核实 for Tamil until the owner picks a tradition.
+Research of 2026-12-23 for [T29](../task.md). **Status: implemented in local development only.** By the owner's choice the tear-off sheet shows both methods: one line when they agree, two when they differ. Published builds show 待核实.
 
-**Recommendation:** use the traditional Vakya reckoning, with sunset at the capital of the selected region. The Malaysia Hindu Sangam (MHS) says that it follows the Vakya almanac, and this method reproduces its published dates. The modern method does not.
+**Main value:** the traditional Vakya reckoning, with sunset at the capital of the selected region. The Malaysia Hindu Sangam (MHS) says that it follows the Vakya almanac, and this method reproduces its published dates. The modern method does not.
 
 ## The rule
 
@@ -29,7 +29,7 @@ Vakya month lengths in days, ghatikas (24 minutes) and vinadis (24 seconds), Chi
 
 ## Checks
 
-A scratch script, not part of the app, reused the Sun and sunrise functions of the [sky times module](../app/src/domain/sky-times.ts).
+[tamil-calendar.test.ts](../app/src/domain/tamil-calendar.test.ts) repeats the 24 dates and the published times, the modern ones to 1.5 minutes and the Vakya ones to 7. Sun and sunrise come from the [sky times module](../app/src/domain/sky-times.ts).
 
 | Check | Vakya | Modern |
 | --- | --- | --- |
@@ -65,11 +65,11 @@ Calculated, not copied from an almanac. prohithar.com also prints Aavani 1 as 20
 
 - Over 2,388 months from April 1900, the two methods differ on 516 first days (22%).
 - Sunset in Malaysia instead of India changes 154 (6%). MHS says its calendar is "calculated according to Malaysia Time", which supports local sunset, but none of its dates found here tests the choice.
-- In 63 months (3%) the sankranti is within 10 minutes of sunset. Since the method is good to about 6 minutes, such a day needs a printed almanac. The app should mark it, not hide it.
-- Thaipusam, Deepavali and Karthigai Deepam depend on the Moon as well. This method does not date them. Official holidays keep their own records.
+- In 63 months (3%) the sankranti is within 10 minutes of sunset. Since the method is good to about 6 minutes, such a day needs a printed almanac. The sheet marks such a month 或差一天 (may be one day off); for the modern method the limit is 2 minutes.
+- Thaipusam, Deepavali and Karthigai Deepam depend on the Moon as well. This method does not date them; see [tithi and nakshatra](TITHI-NAKSHATRA.md). Official holidays keep their own records.
 
-## Proposed implementation
+## Implementation
 
-One small TypeScript module with the constants above, both sources in the method note, the sunset of the selected region from the existing sky module, and the label "Vakya, calculated". Tests: the 24 MHS dates, the seven times and the days near sunset. Show the Tamil month, day and year name. It is arithmetic from public-domain books, so no licence is needed. Publishing stays an owner decision.
+[tamil-calendar.ts](../app/src/domain/tamil-calendar.ts) holds the constants above and covers mid-January 1900 to 2100. Sunset is taken at the capital of the selected region. The names are in [tamil.ts](../app/src/messages/tamil.ts); the sixty year names follow the Wikipedia articles [Samvatsara](https://en.wikipedia.org/wiki/Samvatsara) and [Tamil calendar](https://en.wikipedia.org/wiki/Tamil_calendar) and have had no independent review. The method is arithmetic from public-domain books, so no licence is needed. Publishing stays an owner decision.
 
 Useful evidence still missing: one printed Malaysian or Singaporean Tamil calendar for 2026 or 2027.

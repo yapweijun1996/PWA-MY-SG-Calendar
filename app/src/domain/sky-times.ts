@@ -227,14 +227,21 @@ function crossings(height: (minute: number) => number): RiseSet {
 }
 
 const REFRACTION = 34 / 60;
-export function skyTimes(date: string, place: Place): SkyTimes | null {
+/** Sunrise and sunset only. */
+export function sunTimes(date: string, place: Place): RiseSet | null {
   if (!inRange(date)) return null;
   const start = midnight(date),
     offset = deltaT(Number(date.slice(0, 4)));
-  const sun = crossings((minute) => {
+  return crossings((minute) => {
     const jd = start + minute / 1440;
     return altitude(jd, sunLongitude(jd + offset), 0, place) + REFRACTION + 16 / 60;
   });
+}
+export function skyTimes(date: string, place: Place): SkyTimes | null {
+  const sun = sunTimes(date, place);
+  if (!sun) return null;
+  const start = midnight(date),
+    offset = deltaT(Number(date.slice(0, 4)));
   const moon = crossings((minute) => {
     const jd = start + minute / 1440,
       { longitude, latitude, kilometres } = moonPosition(jd + offset);
@@ -252,6 +259,23 @@ export function termInstant(date: string, longitude: number): number {
   const offset = deltaT(Number(date.slice(0, 4)));
   let jde = midnight(date) + 0.5;
   for (let pass = 0; pass < 8; pass += 1) jde += half(longitude - sunLongitude(jde)) / 0.98564736;
+  return jde - offset;
+}
+/**
+ * Mean Lahiri ayanamsa in degrees: 23°15'00.658" with nutation at 1956-03-21 0h TT, carried by the
+ * IAU 2006 general precession. Subtract it, and nutation, from an apparent longitude.
+ */
+const precession = (t: number) => (5028.796195 * t + 1.1054348 * t * t) / 3600;
+const LAHIRI = (2435553.5 - J2000) / 36525;
+const ayanamsa = (t: number) => 23.25 + 0.658 / 3600 - nutation(LAHIRI) + precession(t) - precession(LAHIRI);
+/** Instant (Julian Day, UT) at which the Sun reaches a sidereal `longitude`, searched around `date`. */
+export function siderealInstant(date: string, longitude: number): number {
+  const offset = deltaT(Number(date.slice(0, 4)));
+  let jde = midnight(date) + 0.5;
+  for (let pass = 0; pass < 8; pass += 1) {
+    const t = (jde - J2000) / 36525;
+    jde += half(longitude + ayanamsa(t) + nutation(t) - sunLongitude(jde)) / 0.98564736;
+  }
   return jde - offset;
 }
 /** Minutes after local midnight of a solar term, or null if it does not fall on this civil day. */

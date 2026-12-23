@@ -209,7 +209,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
 
 test('the sheet gives clock times for the capital of the chosen region and lists the festivals', async ({
   page,
-}) => {
+}, info) => {
   await start(page, 390);
   await heritage(page, 'Red tear-off calendar');
   const region = page.getByRole('combobox', { name: 'Region', exact: true });
@@ -228,6 +228,19 @@ test('the sheet gives clock times for the capital of the chosen region and lists
     ['moonlight', '99%'],
   ] as const)
     await expect(value(id)).toHaveText(time);
+  // Tamil: one line when both methods agree, two when they differ, local development only.
+  if (info.project.name === 'development') {
+    await expect(value('tamil')).toHaveText('9月8日（或差一天） Margazhi 8 · Parabhava (may be one day off)');
+    await expect(value('tamil-modern')).toHaveCount(0);
+    await jump(page, '2026-08-17');
+    await expect(value('tamil')).toHaveText('4月32日 Aadi 32 · Parabhava');
+    await expect(value('tamil-modern')).toHaveText('5月1日 Aavani 1 · Parabhava');
+    await page.locator('.tamil-method > summary').press('Enter');
+    await expect(page.locator('.tamil-method')).toContainText('not copied from a printed almanac');
+  } else {
+    await expect(value('tamil')).toContainText('待核实');
+    await expect(page.locator('.tamil-method')).toHaveCount(0);
+  }
   await jump(page, '2027-01-15');
   await expect(value('moonset')).toHaveText('当天没有 Not on this day');
   await region.selectOption('MY-12');

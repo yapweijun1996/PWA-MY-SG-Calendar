@@ -691,7 +691,7 @@
   }
   .tear-off dl > div {
     min-height: var(--row);
-    padding-block: 0 1px;
+    padding-block: 2px;
     grid-template-columns: minmax(0, 1fr) 42%;
   }
   .tear-culture .tear-columns > :last-child dl > div {
