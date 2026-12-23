@@ -20,7 +20,8 @@ The sheet always lists the same 17 fields, so a gap is visible instead of missin
 | 福神方位 | 待核实 | Direction by day stem, 1900–2100 |
 | 喜神方位, 纳音 | 待核实 | Tables by day stem and by day pair, 1900–2100 |
 | 二十八星宿 | 待核实 | Daily lodge, luminary and animal, 2026–2028 |
-| 宜, 忌, 五行, 财神, 胎神, 彭祖百忌 | 待核实 | 待核实 |
+| 五行, 财神方位, 胎神占方, 彭祖百忌 | 待核实 | Tables by day stem, branch or sixty-day position, 1900–2100 |
+| 宜, 忌 | 待核实 | 待核实 |
 
 Owner decisions of 2026-12-23. They choose a convention; they are not the independent review that opens the gate.
 
@@ -28,10 +29,16 @@ Owner decisions of 2026-12-23. They choose a convention; they are not the indepe
 - **Day change:** midnight. 23:00–24:00 keeps the same day's 子 hour and stem.
 - **吉时:** the six yellow hours of the day branch, plus all marks printed in 協紀 volume 32. There is no combined score. A yellow hour that is also 日破 is named beside the list. Rules: [research, section 6](TONG-SHENG-RULE-FIELDS.md#6-吉时-hourly).
 - **福神:** the scheme common in modern calendar software. No classical source was found, and 玉匣記 differs for nine of ten stems: [comparison](TONG-SHENG-TABLE-FIELDS.md#福神方位).
+- **五行:** all three elements of the day, each named: 干, 支 and 纳音.
+- **财神:** the only complete scheme found. One classical-style source, 玉匣記; two libraries agree: [comparison](TONG-SHENG-TABLE-FIELDS.md#財神方位).
+- **胎神:** place and direction as in modern tables. Texts support the places; the directions come from passages about 日遊神 and 鶴神: [research](TONG-SHENG-TABLE-FIELDS.md#胎神占方).
+- **彭祖百忌:** the two short lines of 協紀 volume 35 with a plain description in the reader's language, Chinese included. No second clauses.
+
+胎神 and 彭祖百忌 touch on pregnancy and medicine. Wherever they show, the block also prints "非医疗建议" (not medical advice), and the descriptions never tell the reader to do or skip anything.
 
 喜神, 纳音 and 二十八星宿 need no choice of tradition; 纳音 uses one spelling set (路旁土, 井泉水, 沙中金). On 2026-12-23 all 1,096 days of 2026–2028 matched the [native C1 lodge](TONG-SHENG-INTERFACES.md#c1-native-mansion-contract). lunar-javascript also agreed, apart from its animal characters for 壁 and 胃 and its 纳音 spelling 泉中水.
 
-[Hours](../app/src/domain/day-hours.ts), [lookups](../app/src/domain/day-lookups.ts) and tests: [hours](../app/src/domain/day-hours.test.ts), [lookups](../app/src/domain/day-lookups.test.ts). The tests hold the printed cells of 2026-12-22 to 24 and part of 12-16 and 12-17. On 2026-12-23 a one-off comparison of 120 days with lunar-javascript 1.7.9 found no difference in hour stem, deity, path, 旬空 or 福神. That is a regression check, not proof of the tradition.
+[Hours](../app/src/domain/day-hours.ts), [lookups](../app/src/domain/day-lookups.ts) and tests: [hours](../app/src/domain/day-hours.test.ts), [lookups](../app/src/domain/day-lookups.test.ts). The lookup test holds all sixty 胎神 cells and the worked days of the table research. The tests hold the printed cells of 2026-12-22 to 24 and part of 12-16 and 12-17. On 2026-12-23 a one-off comparison of 120 days with lunar-javascript 1.7.9 found no difference in hour stem, deity, path, 旬空 or 福神. That is a regression check, not proof of the tradition.
 
 待核实 (not verified yet) means no reviewed rule. 暂无资料 (unavailable) means the rule does not cover the date or the engine failed. The block always carries "传统参考，未经审核". The gate is `almanacPreview` in [use-almanac.ts](../app/src/wasm/use-almanac.ts); open it only after the review in the [engine plan](TONG-SHENG-ENGINE-PLAN.md). `heritage.spec.ts` checks both sides of the gate and `test-pwa.mjs` checks the built app.
 

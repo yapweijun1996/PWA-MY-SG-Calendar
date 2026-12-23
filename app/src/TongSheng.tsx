@@ -3,15 +3,21 @@ import type { LunarRecord } from './domain/chinese-calendar';
 import { branches, branchNames, cycleName, dayCycle } from './domain/day-cycle';
 import { dayHours, hourTime, hourTimes } from './domain/day-hours';
 import {
+  dayElements,
+  dayStemBranch,
+  fetusPlace,
   fortuneDirection,
   joyDirection,
   mansionIndex,
   nayinIndex,
+  wealthDirection,
   type Direction,
 } from './domain/day-lookups';
 import {
   almanacFields,
   almanacNames,
+  fetusName,
+  pengzuText,
   second,
   secondLocale,
   sheetLabels,
@@ -48,7 +54,8 @@ export const tongSheng = {
 };
 
 /** Chinese text with its reading or translation, or the reason there is none. */
-export type SheetValue = { zh: string; other: string; wide?: true } | 'pending' | 'missing' | 'loading';
+export type SheetValue =
+  { zh: string; other: string; wide?: true; lang?: Locale } | 'pending' | 'missing' | 'loading';
 
 export function SheetRow({
   id,
@@ -83,7 +90,7 @@ export function SheetRow({
           </>
         ) : (
           <>
-            <b lang="zh-Hans">{value.zh}</b> <small lang={lang}>{value.other}</small>
+            <b lang="zh-Hans">{value.zh}</b> <small lang={value.lang ?? lang}>{value.other}</small>
           </>
         )}
       </dd>
@@ -92,22 +99,63 @@ export function SheetRow({
 }
 
 type Values = Partial<Record<AlmanacField, SheetValue>>;
+const dayFields = [
+  'hours',
+  'elements',
+  'nayin',
+  'mansion',
+  'wealth',
+  'joy',
+  'fortune',
+  'fetus',
+  'pengzu',
+] as const satisfies AlmanacField[];
 // These follow from the day alone, so they do not wait for the engine.
 function dayValues(date: string, locale: Locale): Values {
   const hours = dayHours(date)?.filter((hour) => hour.yellow),
     fortune = fortuneDirection(date),
     joy = joyDirection(date),
     nayin = nayinIndex(date),
-    mansion = mansionIndex(date);
-  if (!hours || !fortune || !joy || nayin === null)
-    return { hours: 'missing', fortune: 'missing', joy: 'missing', nayin: 'missing', mansion: 'missing' };
+    mansion = mansionIndex(date),
+    wealth = wealthDirection(date),
+    element = dayElements(date),
+    fetus = fetusPlace(date),
+    key = dayStemBranch(date);
+  if (!hours || !fortune || !joy || nayin === null || !wealth || !element || !fetus || !key)
+    return Object.fromEntries(dayFields.map((id) => [id, 'missing']));
   const broken = hours.find((hour) => hour.marks.includes('day-break'));
+  // Printed directions write 正 before the four cardinal points.
+  const compass = (id: Direction) => almanacNames.directions[id][0].replace(/^.$/, '正$&');
   const direction = (id: Direction): SheetValue => ({
-    zh: almanacNames.directions[id][0],
+    zh: compass(id),
     other: second(almanacNames.directions[id], locale),
   });
   const pinyin = ([zh, other]: readonly [string, string]): SheetValue => ({ zh, other });
+  const { elements, fetusAreas, directions } = almanacNames;
+  const nayinName = almanacNames.nayin[nayin]!;
+  const parts = [
+    [sheetLabels.stem, elements[element.stem]!],
+    [sheetLabels.branch, elements[element.branch]!],
+    [almanacFields.nayin, elements.find(([zh]) => nayinName[0].endsWith(zh))!],
+  ] as const;
+  const [place, placeOther] = fetusName(fetus.stem, fetus.branch, locale);
+  const area = fetusAreas[fetus.inside ? 'inside' : 'outside'];
+  const side = fetus.direction === 'centre' ? fetusAreas.centre : directions[fetus.direction];
+  const [taboo, tabooOther] = pengzuText(key.stem, key.branch, locale);
   return {
+    elements: {
+      wide: true,
+      zh: parts.map(([label, element]) => label[0] + element[0]).join(' '),
+      other: parts.map((part) => part.map((label) => second(label, locale)).join(' ')).join(', '),
+    },
+    wealth: direction(wealth),
+    fetus: {
+      wide: true,
+      // Inside the room the tables print 北 or 中, outside 正北.
+      zh: `${place} ${area[0]}${fetus.inside || fetus.direction === 'centre' ? side[0] : compass(fetus.direction)}`,
+      other: `${placeOther}; ${second(area, locale)}, ${second(side, locale)}`,
+    },
+    pengzu: { wide: true, zh: taboo, other: tabooOther, lang: locale },
     hours: {
       wide: true,
       zh:
@@ -119,7 +167,7 @@ function dayValues(date: string, locale: Locale): Values {
     },
     fortune: direction(fortune),
     joy: direction(joy),
-    nayin: pinyin(almanacNames.nayin[nayin]!),
+    nayin: pinyin(nayinName),
     mansion: mansion === null ? 'missing' : pinyin(almanacNames.mansions[mansion]!),
   };
 }
@@ -175,9 +223,11 @@ function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarReco
 }
 
 const columns: AlmanacField[][] = [
-  ['year', 'month', 'day', 'favour', 'avoid', 'clash', 'hours', 'elements', 'nayin'],
-  ['officer', 'mansion', 'deity', 'wealth', 'joy', 'fortune', 'fetus', 'pengzu'],
+  ['year', 'month', 'day', 'favour', 'avoid', 'clash', 'nayin'],
+  ['officer', 'mansion', 'deity', 'wealth', 'joy', 'fortune'],
 ];
+// Two parts and a translation: too long for half a sheet.
+const long: AlmanacField[] = ['hours', 'elements', 'fetus', 'pengzu'];
 
 export function TongSheng({
   date,
@@ -192,6 +242,16 @@ export function TongSheng({
 }) {
   const known = values(date, locale, almanac, lunar);
   const lang = secondLocale(locale);
+  const rows = (fields: AlmanacField[]) =>
+    fields.map((id) => (
+      <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'pending'} locale={locale} />
+    ));
+  const note = (id: 'unreviewed' | 'notMedical') => (
+    <p className="tear-key">
+      <span lang="zh-Hans">{sheetLabels[id][0]}</span> /{' '}
+      <span lang={lang}>{second(sheetLabels[id], locale)}</span>
+    </p>
+  );
   return (
     <section className="tear-block tong-sheng" aria-labelledby="tong-title">
       <h2 id="tong-title">
@@ -201,26 +261,13 @@ export function TongSheng({
       <div className="tear-columns">
         {columns.map((fields, index) => (
           <div key={index}>
-            <dl>
-              {fields.map((id) => (
-                <SheetRow
-                  key={id}
-                  id={id}
-                  label={almanacFields[id]}
-                  value={known[id] ?? 'pending'}
-                  locale={locale}
-                />
-              ))}
-            </dl>
-            {index === 1 && (
-              <p className="tear-key">
-                <span lang="zh-Hans">{sheetLabels.unreviewed[0]}</span> /{' '}
-                <span lang={lang}>{second(sheetLabels.unreviewed, locale)}</span>
-              </p>
-            )}
+            <dl>{rows(fields)}</dl>
           </div>
         ))}
       </div>
+      <dl className="tear-long">{rows(long)}</dl>
+      {note('unreviewed')}
+      {typeof known.pengzu === 'object' && note('notMedical')}
     </section>
   );
 }

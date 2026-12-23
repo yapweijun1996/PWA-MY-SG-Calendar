@@ -103,7 +103,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(field('day')).toContainText('甲子');
   await expect(cycle.locator('strong')).toHaveText('甲子');
   // Fields without a reviewed rule say so in Chinese and in the reader's language.
-  for (const id of ['favour', 'avoid', 'elements', 'wealth', 'fetus', 'pengzu']) {
+  for (const id of ['favour', 'avoid']) {
     await expect(field(id)).toHaveAttribute('data-state', 'pending');
     await expect(field(id)).toContainText('待核实');
     await expect(field(id)).toContainText('Not verified yet');
@@ -121,11 +121,19 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     ['joy', '东北'],
     ['nayin', '海中金'],
     ['mansion', '奎木狼'],
+    ['elements', '干木 支水 纳音金'],
+    ['wealth', '东北'],
+    ['fetus', '占门碓 外东南'],
+    ['pengzu', '甲不开仓 子不问卜'],
   ] as const;
   for (const [id, value] of pilot)
     await expect(field(id).locator('dd')).toContainText(
       info.project.name === 'development' ? value : '待核实',
     );
+  // 胎神 and 彭祖百忌 touch on health, so the note stands wherever they are shown.
+  await expect(panel.getByText('Not medical advice')).toHaveCount(
+    info.project.name === 'development' ? 1 : 0,
+  );
   // Between 立春 and 正月初一 both year names are printed; the hour notes carry the traditional marks.
   const notes = page.locator('.hour-notes');
   if (info.project.name === 'development') {
@@ -144,15 +152,15 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
   await expect(field('day')).toContainText('戊戌');
-  // The engine rules end in 2028 and start in 2026; hours, directions and 纳音 need the day only.
+  // The engine rules end in 2028 and start in 2026; hours, directions, 纳音 and the day tables need the day only.
   for (const [id] of pilot)
     await expect(field(id)).toHaveAttribute(
       'data-state',
       info.project.name !== 'development'
         ? 'pending'
-        : ['hours', 'fortune', 'joy', 'nayin'].includes(id)
-          ? 'ready'
-          : 'missing',
+        : ['year', 'month', 'clash', 'officer', 'deity', 'mansion'].includes(id)
+          ? 'missing'
+          : 'ready',
     );
   await settings(page);
   await page.getByLabel('Show Tong Sheng').press('Space');

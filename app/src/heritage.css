@@ -54,7 +54,7 @@
   --paper-soft: #654f42;
   --paper-rule: color-mix(in srgb, var(--red-ink), transparent 45%);
   --print: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, 'Times New Roman', serif;
-  --row: 24px;
+  --row: 23px;
   --cell: 0.875rem;
   container-type: inline-size;
   width: min(100%, var(--sheet-width));
@@ -207,7 +207,7 @@
   grid-area: 2 / 3;
   justify-self: center;
   white-space: nowrap;
-  font: 900 min(7.5rem, 37cqw) / 0.72 var(--print);
+  font: 900 min(6.75rem, 37cqw) / 0.72 var(--print);
   padding-block: 0.13em 0.12em;
   letter-spacing: -0.02em;
   color: var(--red-ink);
@@ -330,7 +330,7 @@
   font-weight: 900;
   color: var(--red-ink);
 }
-.tong-sheng .tear-columns > :last-child dt b {
+:is(.tong-sheng .tear-columns > :last-child, .tear-long) dt b {
   min-width: 5.2em;
 }
 .tear-off dd b {
@@ -395,7 +395,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 32px;
-  margin-block-start: 6px;
   font-family: var(--font);
   font-size: 0.9rem;
 }
@@ -485,6 +484,36 @@
   }
   .tong-sheng .tear-columns > :last-child dl > div {
     grid-template-columns: minmax(0, 1fr) 34%;
+  }
+  .tong-sheng {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+  }
+  .tong-sheng > .tear-columns {
+    display: contents;
+  }
+  .tong-sheng > .tear-columns > :first-child {
+    grid-area: 2 / 1;
+  }
+  .tong-sheng > .tear-columns > :last-child {
+    grid-area: 2 / 2;
+  }
+  .tong-sheng > :is(h2, .tear-long, .tear-key) {
+    grid-column: 1 / -1;
+  }
+  .tear-long {
+    border-block-start: 1px solid var(--red-ink);
+  }
+  .tear-off .tong-sheng .tear-long > div {
+    grid-template-columns: 28% minmax(0, 1fr);
+  }
+  .tong-sheng > .tear-key {
+    padding-block: 2px;
+  }
+  /* The right column is one row shorter: the first note closes it. */
+  .tong-sheng > .tear-long + .tear-key {
+    grid-area: 2 / 2;
+    align-self: end;
   }
   .tear-culture .tear-columns > :last-child dl > div {
     grid-template-columns: minmax(0, 1fr) 62%;

@@ -10,7 +10,7 @@
 
 | Boundary | State at close |
 | --- | --- |
-| User-facing calendar | The published tear-off uses synchronous TypeScript D60 (1900–2100). Since 2026-12-23 [local development](TONG-SHENG.md#sheet-fields) also shows A2–A5, 吉时, 福神, 喜神, 纳音 and 二十八星宿 as unreviewed. No advice or personal inputs were enabled. |
+| User-facing calendar | The published tear-off uses synchronous TypeScript D60 (1900–2100). Since 2026-12-23 [local development](TONG-SHENG.md#sheet-fields) also shows A2–A5, 吉时, 二十八星宿 and the day tables from 五行 to 彭祖百忌 as unreviewed. No advice or personal inputs were enabled. |
 | Internal A1–A4 | [ABI 4](TONG-SHENG-INTERFACES.md#abi-4-research-record) retains A1 and adds A2 solar pillars, A3 officers and A4 opposition, animal and candidate sha direction. The 1,096 civil dates in 2026–2028 matched native Rust through the worker. Date and instant methods remain distinct. |
 | Internal A5 | [Daily deity and path](TONG-SHENG-INTERFACES.md#a5-native-deity-contract) are available through [ABI 5](TONG-SHENG-INTERFACES.md#abi-5-daily-deity-record) and the worker; ABI 4 keeps its 26-field record. No hourly method, advice or UI. |
 | Native B1 | [Marriage marker graph](TONG-SHENG-INTERFACES.md#b1-native-marker-contract) added after the A1–A4 verification above. No advice or worker capability. |

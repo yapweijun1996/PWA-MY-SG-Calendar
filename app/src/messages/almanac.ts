@@ -42,6 +42,9 @@ export const sheetLabels = {
     'Rujukan tradisi, belum disemak',
     'மரபுக் குறிப்பு, மதிப்பாய்வு இல்லை',
   ],
+  notMedical: ['非医疗建议', 'Not medical advice', 'Bukan nasihat perubatan', 'மருத்துவ ஆலோசனை அல்ல'],
+  stem: ['干', 'Stem', 'Batang', 'தண்டு'],
+  branch: ['支', 'Branch', 'Cabang', 'கிளை'],
   hourNotes: ['吉时注记', 'Hour notes', 'Nota waktu', 'நேரக் குறிப்புகள்'],
   hour: ['时辰', 'Hour', 'Waktu', 'நேரம்'],
   path: ['黄黑道', 'Path', 'Laluan', 'பாதை'],
@@ -174,4 +177,78 @@ const mansions: readonly (readonly [string, string])[] = [
   ['翼火蛇', 'Yì'],
   ['轸水蚓', 'Zhěn'],
 ];
-export const almanacNames = { officers, deities, directions, marks, nayin, mansions };
+const elements: readonly Label[] = [
+  ['木', 'Wood', 'Kayu', 'மரம்'],
+  ['火', 'Fire', 'Api', 'நெருப்பு'],
+  ['土', 'Earth', 'Tanah', 'மண்'],
+  ['金', 'Metal', 'Logam', 'உலோகம்'],
+  ['水', 'Water', 'Air', 'நீர்'],
+];
+// 胎神 places for the stem pairs from 甲己 and the branch pairs from 子午.
+const fetusStems: readonly Label[] = [
+  ['门', 'door', 'pintu', 'கதவு'],
+  ['碓磨', 'mortar and mill', 'lesung dan kisaran', 'உரல், ஆட்டுக்கல்'],
+  ['厨灶', 'kitchen stove', 'dapur', 'சமையல் அடுப்பு'],
+  ['仓库', 'storehouse', 'gudang', 'களஞ்சியம்'],
+  ['房床', 'bedroom bed', 'katil bilik tidur', 'படுக்கையறைக் கட்டில்'],
+];
+const fetusBranches: readonly Label[] = [
+  ['碓', 'mortar', 'lesung', 'உரல்'],
+  ['厕', 'toilet', 'tandas', 'கழிப்பறை'],
+  ['炉', 'furnace', 'relau', 'உலை'],
+  ['门', 'door', 'pintu', 'கதவு'],
+  ['栖', 'roost', 'reban', 'கோழிக்கூடு'],
+  ['床', 'bed', 'katil', 'கட்டில்'],
+];
+const fetusAreas = {
+  outside: ['外', 'outside', 'luar', 'வெளியே'],
+  inside: ['房内', 'inside the room', 'dalam bilik', 'அறைக்குள்'],
+  centre: ['中', 'centre', 'tengah', 'நடு'],
+} as const satisfies Record<string, Label>;
+/** Chinese as modern tables print it: a repeated place is named once and marked with 占. */
+export function fetusName(stem: number, branch: number, locale: Locale): [zh: string, other: string] {
+  const a = fetusStems[stem]!,
+    b = fetusBranches[branch]!;
+  const other = second(a, locale);
+  if (a[0].includes(b[0])) return [a[0] === '门' ? '占大门' : `占${a[0]}`, other];
+  return [`${a[0] === '门' ? '占' : ''}${a[0]}${b[0]}`, `${other}, ${second(b, locale)}`];
+}
+// 彭祖百忌: the short lines of 協紀 volume 35, then what each says to avoid, in our own words
+// (zh-Hans, en, ms, ta). A record of the tradition, never advice.
+type Taboo = readonly [line: string, zh: string, en: string, ms: string, ta: string];
+const pengzuStems: readonly Taboo[] = [
+  ['甲不开仓', '开仓', 'opening the storehouse', 'membuka gudang', 'களஞ்சியம் திறத்தல்'],
+  ['乙不栽植', '栽种', 'planting', 'menanam', 'நடவு'],
+  ['丙不修灶', '修灶', 'repairing the stove', 'membaiki dapur', 'அடுப்பு பழுதுபார்த்தல்'],
+  ['丁不剃头', '剃头', 'shaving the head', 'mencukur kepala', 'தலை மழித்தல்'],
+  ['戊不受田', '接收田地', 'taking over land', 'menerima tanah', 'நிலம் பெறுதல்'],
+  ['己不破券', '毁约', 'cancelling contracts', 'membatalkan perjanjian', 'ஒப்பந்தம் முறித்தல்'],
+  ['庚不经络', '上机织布', 'setting up weaving', 'memulakan tenunan', 'நெசவு தொடங்குதல்'],
+  ['辛不合酱', '制酱', 'making fermented sauce', 'membuat sos peram', 'புளித்த சாறு தயாரித்தல்'],
+  ['壬不决水', '放水', 'releasing water', 'melepaskan air', 'நீர் திறந்துவிடுதல்'],
+  ['癸不词讼', '打官司', 'lawsuits', 'urusan saman', 'வழக்கு'],
+];
+const pengzuBranches: readonly Taboo[] = [
+  ['子不问卜', '占卜', 'divination', 'menilik nasib', 'குறி கேட்டல்'],
+  ['丑不冠带', '行冠礼', 'capping ceremonies', 'upacara pemakaian topi', 'தலைப்பாகைச் சடங்கு'],
+  ['寅不祭祀', '祭祀', 'offering sacrifices', 'upacara persembahan', 'படையல்'],
+  ['卯不穿井', '挖井', 'digging wells', 'menggali perigi', 'கிணறு தோண்டுதல்'],
+  ['辰不哭泣', '哭丧', 'weeping in mourning', 'meratap', 'துக்க அழுகை'],
+  ['巳不远行', '出远门', 'long journeys', 'perjalanan jauh', 'நீண்ட பயணம்'],
+  ['午不苫盖', '盖屋顶', 'roofing', 'memasang atap', 'கூரை வேய்தல்'],
+  ['未不服药', '服药', 'taking medicine', 'mengambil ubat', 'மருந்து உட்கொள்ளுதல்'],
+  ['申不安床', '安床', 'installing a bed', 'memasang katil', 'கட்டில் அமைத்தல்'],
+  ['酉不会客', '会客', 'receiving guests', 'menerima tetamu', 'விருந்தினரை வரவேற்றல்'],
+  ['戌不乞狗', '讨狗来养', 'acquiring a dog', 'mengambil anjing', 'நாய் வாங்குதல்'],
+  ['亥不嫁娶', '嫁娶', 'weddings', 'majlis perkahwinan', 'திருமணம்'],
+];
+/** Unlike the other fields, Chinese readers get plain Chinese: the old wording is hard to read. */
+export function pengzuText(stem: number, branch: number, locale: Locale): [zh: string, other: string] {
+  const lines = [pengzuStems[stem]!, pengzuBranches[branch]!];
+  const plain = lines.map((line) => line[{ 'zh-Hans': 1, en: 2, ms: 3, ta: 4 }[locale]]!);
+  return [
+    lines.map((line) => line[0]).join(' '),
+    locale === 'zh-Hans' ? `忌${plain.join('、')}` : plain.join(', '),
+  ];
+}
+export const almanacNames = { officers, deities, directions, marks, nayin, mansions, elements, fetusAreas };

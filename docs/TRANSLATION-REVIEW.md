@@ -113,10 +113,55 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `school.levels.primary` | Primary | 小学 | Sekolah rendah | தொடக்கப்பள்ளி |
 | `school.levels.secondary` | Secondary | 中学 | Sekolah menengah | உயர்நிலைப்பள்ளி |
 | `school.levels.jc1` | JC1, MI1–2 | JC1、MI1–2 | JC1, MI1–2 | JC1, MI1–2 |
+| `sheetLabels.notMedical` | Not medical advice | 非医疗建议 | Bukan nasihat perubatan | மருத்துவ ஆலோசனை அல்ல |
+| `sheetLabels.stem` | Stem | 干 | Batang | தண்டு |
+| `sheetLabels.branch` | Branch | 支 | Cabang | கிளை |
+| `elements.0` | Wood | 木 | Kayu | மரம் |
+| `elements.1` | Fire | 火 | Api | நெருப்பு |
+| `elements.2` | Earth | 土 | Tanah | மண் |
+| `elements.3` | Metal | 金 | Logam | உலோகம் |
+| `elements.4` | Water | 水 | Air | நீர் |
+| `fetusStems.0` | door | 门 | pintu | கதவு |
+| `fetusStems.1` | mortar and mill | 碓磨 | lesung dan kisaran | உரல், ஆட்டுக்கல் |
+| `fetusStems.2` | kitchen stove | 厨灶 | dapur | சமையல் அடுப்பு |
+| `fetusStems.3` | storehouse | 仓库 | gudang | களஞ்சியம் |
+| `fetusStems.4` | bedroom bed | 房床 | katil bilik tidur | படுக்கையறைக் கட்டில் |
+| `fetusBranches.0` | mortar | 碓 | lesung | உரல் |
+| `fetusBranches.1` | toilet | 厕 | tandas | கழிப்பறை |
+| `fetusBranches.2` | furnace | 炉 | relau | உலை |
+| `fetusBranches.3` | door | 门 | pintu | கதவு |
+| `fetusBranches.4` | roost | 栖 | reban | கோழிக்கூடு |
+| `fetusBranches.5` | bed | 床 | katil | கட்டில் |
+| `fetusAreas.0` | outside | 外 | luar | வெளியே |
+| `fetusAreas.1` | inside the room | 房内 | dalam bilik | அறைக்குள் |
+| `fetusAreas.2` | centre | 中 | tengah | நடு |
+| `pengzuStems.甲不开仓` | opening the storehouse | 开仓 | membuka gudang | களஞ்சியம் திறத்தல் |
+| `pengzuStems.乙不栽植` | planting | 栽种 | menanam | நடவு |
+| `pengzuStems.丙不修灶` | repairing the stove | 修灶 | membaiki dapur | அடுப்பு பழுதுபார்த்தல் |
+| `pengzuStems.丁不剃头` | shaving the head | 剃头 | mencukur kepala | தலை மழித்தல் |
+| `pengzuStems.戊不受田` | taking over land | 接收田地 | menerima tanah | நிலம் பெறுதல் |
+| `pengzuStems.己不破券` | cancelling contracts | 毁约 | membatalkan perjanjian | ஒப்பந்தம் முறித்தல் |
+| `pengzuStems.庚不经络` | setting up weaving | 上机织布 | memulakan tenunan | நெசவு தொடங்குதல் |
+| `pengzuStems.辛不合酱` | making fermented sauce | 制酱 | membuat sos peram | புளித்த சாறு தயாரித்தல் |
+| `pengzuStems.壬不决水` | releasing water | 放水 | melepaskan air | நீர் திறந்துவிடுதல் |
+| `pengzuStems.癸不词讼` | lawsuits | 打官司 | urusan saman | வழக்கு |
+| `pengzuBranches.子不问卜` | divination | 占卜 | menilik nasib | குறி கேட்டல் |
+| `pengzuBranches.丑不冠带` | capping ceremonies | 行冠礼 | upacara pemakaian topi | தலைப்பாகைச் சடங்கு |
+| `pengzuBranches.寅不祭祀` | offering sacrifices | 祭祀 | upacara persembahan | படையல் |
+| `pengzuBranches.卯不穿井` | digging wells | 挖井 | menggali perigi | கிணறு தோண்டுதல் |
+| `pengzuBranches.辰不哭泣` | weeping in mourning | 哭丧 | meratap | துக்க அழுகை |
+| `pengzuBranches.巳不远行` | long journeys | 出远门 | perjalanan jauh | நீண்ட பயணம் |
+| `pengzuBranches.午不苫盖` | roofing | 盖屋顶 | memasang atap | கூரை வேய்தல் |
+| `pengzuBranches.未不服药` | taking medicine | 服药 | mengambil ubat | மருந்து உட்கொள்ளுதல் |
+| `pengzuBranches.申不安床` | installing a bed | 安床 | memasang katil | கட்டில் அமைத்தல் |
+| `pengzuBranches.酉不会客` | receiving guests | 会客 | menerima tetamu | விருந்தினரை வரவேற்றல் |
+| `pengzuBranches.戌不乞狗` | acquiring a dog | 讨狗来养 | mengambil anjing | நாய் வாங்குதல் |
+| `pengzuBranches.亥不嫁娶` | weddings | 嫁娶 | majlis perkahwinan | திருமணம் |
 
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).
 - `styleKalendarKuda` names a printed-calendar tradition, not a brand. Check that the localized form is recognizable and does not suggest the app provides race schedules.
+- `pengzu*` lines record what an old text says to avoid. They must read as a description, never as an instruction; check 未 (taking medicine) with particular care.
 - Zodiac animals in `app/src/messages/presentation.ts` cover all twelve years. Malay and Tamil need review, particularly `Khinzir` (or `Babi`), `Lembu` (or `Kerbau`) and `டிராகன்`.
 
 Review status: Malay NOT REVIEWED. Tamil NOT REVIEWED. Procedure and result table: `docs/MANUAL-VERIFICATION.md`, section 3.

@@ -13,6 +13,12 @@ const byStem = (table: Direction[], date: string) => {
   const cycle = dayCycle(date);
   return cycle ? (table[(cycle.position - 1) % 5] ?? null) : null;
 };
+// Owner decision 2026-12-23: the only complete scheme found, from 玉匣记; one entry per stem pair 甲乙, 丙丁, ...
+const wealth: Direction[] = ['northeast', 'southwest', 'north', 'east', 'south'];
+export function wealthDirection(date: string): Direction | null {
+  const cycle = dayCycle(date);
+  return cycle ? wealth[Math.floor(((cycle.position - 1) % 10) / 2)]! : null;
+}
 export const joyDirection = (date: string) => byStem(joy, date);
 export const fortuneDirection = (date: string) => byStem(fortune, date);
 
@@ -20,6 +26,47 @@ export const fortuneDirection = (date: string) => byStem(fortune, date);
 export function nayinIndex(date: string): number | null {
   const cycle = dayCycle(date);
   return cycle ? Math.floor((cycle.position - 1) / 2) : null;
+}
+
+/** Elements of the day stem and branch: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. */
+export function dayElements(date: string): { stem: number; branch: number } | null {
+  const cycle = dayCycle(date);
+  if (!cycle) return null;
+  const p = cycle.position - 1;
+  return { stem: Math.floor((p % 10) / 2), branch: [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4][p % 12]! };
+}
+
+/** Zero-based stem and branch, the keys of the two 彭祖百忌 lines. */
+export function dayStemBranch(date: string): { stem: number; branch: number } | null {
+  const cycle = dayCycle(date);
+  return cycle ? { stem: (cycle.position - 1) % 10, branch: (cycle.position - 1) % 12 } : null;
+}
+
+// Last sixty-day position of each block. 協紀 volume 3 gives these directions for 日遊神 and 鶴神; only
+// modern tables apply them to 胎神.
+const fetusBlocks: [last: number, inside: boolean, direction: Direction | 'centre'][] = [
+  [2, false, 'southeast'],
+  [7, false, 'south'],
+  [13, false, 'southwest'],
+  [18, false, 'west'],
+  [24, false, 'northwest'],
+  [29, false, 'north'],
+  [34, true, 'north'],
+  [36, true, 'centre'],
+  [39, true, 'south'],
+  [40, true, 'west'],
+  [44, true, 'east'],
+  [45, true, 'centre'],
+  [51, false, 'northeast'],
+  [56, false, 'east'],
+  [60, false, 'southeast'],
+];
+/** 胎神占方: a place for the stem pair (甲己 = 0), a place for the branch pair (子午 = 0) and a direction. */
+export function fetusPlace(date: string) {
+  const cycle = dayCycle(date);
+  if (!cycle) return null;
+  const [, inside, direction] = fetusBlocks.find(([last]) => cycle.position <= last)!;
+  return { stem: (cycle.position - 1) % 5, branch: (cycle.position - 1) % 6, inside, direction };
 }
 
 /**
