@@ -7,8 +7,9 @@ import { dayCycle } from './domain/day-cycle';
 import type { CalendarEvent } from './domain/holidays';
 import { hijriLookup } from './domain/hijri-calendar';
 import { sakaLookup } from './domain/saka-calendar';
+import { moonDay } from './domain/moon-day';
 import { clock, skyTimes, termMinute } from './domain/sky-times';
-import { tamilDate } from './domain/tamil-calendar';
+import { tamilDate, type TamilMethod } from './domain/tamil-calendar';
 import { phaseKey } from './AstronomyDetails';
 import { bounded } from './CalendarGrid';
 import { HourNotes, SheetRow, TongSheng, type SheetValue } from './TongSheng';
@@ -18,7 +19,7 @@ import { catalogs } from './messages/catalogs';
 import { eventName } from './messages/events';
 import { calendarDate, entitlementName, formatter, lunarDate, yearParts } from './messages/presentation';
 import { solarTermName } from './messages/solar-terms';
-import { tamilDateText } from './messages/tamil';
+import { moonPartText, tamilDateText } from './messages/tamil';
 import { words } from './messages/workspace';
 import type { AstroDay } from './wasm/engine';
 import { almanacPreview, type Almanac } from './wasm/use-almanac';
@@ -150,6 +151,12 @@ export function TearOff({
     };
   };
   const tamilAgrees = vakya?.month === modern?.month && vakya?.day === modern?.day;
+  const moonPart = (kind: 'tithi' | 'nakshatra', method: TamilMethod): SheetValue => {
+    const day = moonDay(date, place, method);
+    return day
+      ? { zh: moonPartText(kind, day, date, 'zh-Hans'), other: moonPartText(kind, day, date, other) }
+      : 'missing';
+  };
   const at = (minute: number | null | undefined): SheetValue =>
     minute === undefined
       ? 'missing'
@@ -362,6 +369,26 @@ export function TearOff({
                 <SheetRow key={id} id={id} label={sheetLabels[id]} value={value} locale={locale} />
               ))}
             </dl>
+            {almanacPreview && (
+              <dl className="tear-cells tear-moon-day" data-cells={4}>
+                {(
+                  [
+                    ['tithiVakya', 'tithi', 'vakya'],
+                    ['tithiModern', 'tithi', 'modern'],
+                    ['starVakya', 'nakshatra', 'vakya'],
+                    ['starModern', 'nakshatra', 'modern'],
+                  ] as const
+                ).map(([id, kind, method]) => (
+                  <SheetRow
+                    key={id}
+                    id={id}
+                    label={sheetLabels[id]}
+                    value={moonPart(kind, method)}
+                    locale={locale}
+                  />
+                ))}
+              </dl>
+            )}
           </section>
           <div className="tear-foot">
             {showTongSheng && almanac.status !== 'unreviewed' && <HourNotes date={date} locale={locale} />}
@@ -373,6 +400,8 @@ export function TearOff({
                 </summary>
                 <p lang="zh-Hans">{sheetLabels.tamilNote[0]}</p>
                 <p lang={other}>{second(sheetLabels.tamilNote, locale)}</p>
+                <p lang="zh-Hans">{sheetLabels.moonNote[0]}</p>
+                <p lang={other}>{second(sheetLabels.moonNote, locale)}</p>
               </details>
             )}
             {sources}

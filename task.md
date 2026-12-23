@@ -528,8 +528,9 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Optional: Saka.
   The [Tamil calendar](docs/TAMIL-CALENDAR.md) shows both methods in local development only, by the owner's
   choice: Vakya matches 24 of 24 published Malaysian dates, modern 19. [Tithi and
-  nakshatra](docs/TITHI-NAKSHATRA.md) are researched, not implemented; Thaipusam has no confirmed rule, so
-  holidays keep official records.
+  nakshatra](docs/TITHI-NAKSHATRA.md) also show by both methods, local only: Vakya follows the printed
+  Sringeri almanac to a median of about 2 minutes. Thaipusam has no confirmed rule, so holidays keep
+  official records.
 
 - [ ] **T30 - Calculate the almanac fields.**
   Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and

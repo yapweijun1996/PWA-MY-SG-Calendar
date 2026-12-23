@@ -278,6 +278,13 @@ export function siderealInstant(date: string, longitude: number): number {
   }
   return jde - offset;
 }
+/** Sidereal longitudes of the Sun and the Moon, in degrees, at a Julian Day (UT). */
+export function siderealPlaces(jd: number) {
+  const jde = jd + deltaT(2000 + (jd - J2000) / 365.25),
+    t = (jde - J2000) / 36525,
+    shift = ayanamsa(t) + nutation(t);
+  return { sun: turn(sunLongitude(jde) - shift), moon: turn(moonPosition(jde).longitude - shift) };
+}
 /** Minutes after local midnight of a solar term, or null if it does not fall on this civil day. */
 export function termMinute(date: string, longitude: number): number | null {
   if (!inRange(date)) return null;

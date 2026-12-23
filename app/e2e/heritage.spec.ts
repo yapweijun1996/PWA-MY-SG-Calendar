@@ -232,13 +232,20 @@ test('the sheet gives clock times for the capital of the chosen region and lists
   if (info.project.name === 'development') {
     await expect(value('tamil')).toHaveText('9月8日（或差一天） Margazhi 8 · Parabhava (may be one day off)');
     await expect(value('tamil-modern')).toHaveCount(0);
+    // Tithi and nakshatra at sunrise, with their ends, by both methods.
+    await expect(value('tithiVakya')).toHaveText('月盈第14日 至12:58 Waxing Chaturdashi until 12:58');
+    await expect(value('tithiModern')).toHaveText('月盈第14日 至13:18 Waxing Chaturdashi until 13:18');
+    await expect(value('starVakya')).toHaveText('第4宿 至10:20 Rohini until 10:20');
+    await expect(value('starModern')).toHaveText('第4宿 至10:27 Rohini until 10:27');
     await jump(page, '2026-08-17');
     await expect(value('tamil')).toHaveText('4月32日 Aadi 32 · Parabhava');
     await expect(value('tamil-modern')).toHaveText('5月1日 Aavani 1 · Parabhava');
+    await expect(value('starModern')).toHaveText('第14宿 至次日07:29 Chithirai until 07:29 next day');
     await page.locator('.tamil-method > summary').press('Enter');
     await expect(page.locator('.tamil-method')).toContainText('not copied from a printed almanac');
   } else {
     await expect(value('tamil')).toContainText('待核实');
+    await expect(value('tithiVakya')).toHaveCount(0);
     await expect(page.locator('.tamil-method')).toHaveCount(0);
   }
   await jump(page, '2027-01-15');

@@ -38,6 +38,8 @@ Vakya month lengths in days, ghatikas (24 minutes) and vinadis (24 seconds), Chi
 | Seven published Vakya times: MHS (3), [prohithar.com](https://www.prohithar.com) (4) | Within 6 minutes | Not applicable |
 | Four published modern times, prohithar.com | Not applicable | Within 1 minute |
 
+The printed Sringeri Vakya almanacs for 2022-23 to 2025-26 add 48 first days: 47 agree. Aippasi 2024 differs, with the sankranti 4 minutes before sunset; the app marks such a month.
+
 The MHS times are 2020-04-13 22:04, 2026-01-14 21:23 and 2026-04-14 11:15. The first and last were read in search extracts, not on the publisher's page. The 24 MHS dates cover eleven months; Aani is missing. The five dates that the modern method misses fall in three months.
 
 **Singapore is weaker.** The Hindu Endowments Board calendar page held no readable dates. The one check is [Mattu Pongal on 16 January 2026](https://pongal.sg/events/mattu-pongal-prayers), Thai 2, which fits Vakya. No Singapore statement naming an almanac was found.

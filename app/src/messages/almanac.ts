@@ -37,6 +37,16 @@ export const sheetLabels = {
   tamilModern: ['泰米尔历·现代', 'Tamil, modern', 'Tamil, moden', 'தமிழ், திருக்கணிதம்'],
   oneDay: ['或差一天', 'may be one day off', 'mungkin beza sehari', 'ஒரு நாள் மாறலாம்'],
   tamilMethod: ['泰米尔历算法', 'Tamil calendar method', 'Kaedah kalendar Tamil', 'தமிழ் நாட்காட்டி முறை'],
+  tithiVakya: ['印度阴历日·传统', 'Tithi, Vakya', 'Tithi, Vakya', 'திதி, வாக்கியம்'],
+  tithiModern: ['印度阴历日·现代', 'Tithi, modern', 'Tithi, moden', 'திதி, திருக்கணிதம்'],
+  starVakya: ['印度星宿·传统', 'Nakshatra, Vakya', 'Nakshatra, Vakya', 'நட்சத்திரம், வாக்கியம்'],
+  starModern: ['印度星宿·现代', 'Nakshatra, modern', 'Nakshatra, moden', 'நட்சத்திரம், திருக்கணிதம்'],
+  moonNote: [
+    '印度阴历日（Tithi）和印度星宿（Nakshatra）列出所选地区首府日出时的那一个，以及它结束的时间；印度星宿共 27 个，和中国二十八星宿不同。传统时间与印刷历书通常只差几分钟，有些历书会差二十多分钟。接近日出时换日的，请看印刷历书。',
+    'Tithi (lunar day) and nakshatra (one of 27 star divisions) are the ones current at sunrise in the capital of the region, with the time each ends. They are not the Chinese lunar mansions. Vakya times are usually within minutes of a printed almanac, but some almanacs differ by more than 20 minutes. If a change falls close to sunrise, check a printed almanac.',
+    'Tithi (hari lunar) dan nakshatra (satu daripada 27 bahagian bintang) ialah yang berlaku ketika matahari terbit di ibu negeri, dengan waktu tamatnya. Kedua-duanya bukan rumah bulan Cina. Waktu Vakya biasanya berbeza beberapa minit daripada almanak bercetak, tetapi sesetengah almanak berbeza lebih 20 minit. Jika pertukaran berlaku hampir waktu matahari terbit, semak almanak bercetak.',
+    'தலைநகரில் சூரிய உதயத்தின் போது உள்ள திதியும் நட்சத்திரமும், அவை முடியும் நேரமும் தரப்படுகின்றன. இவை சீன சந்திர மாளிகைகள் அல்ல. வாக்கிய நேரங்கள் அச்சிட்ட பஞ்சாங்கத்திலிருந்து பொதுவாகச் சில நிமிடங்களே மாறும்; சில பஞ்சாங்கங்களில் 20 நிமிடங்களுக்கு மேல் மாறலாம். உதயத்திற்கு அருகில் மாற்றம் இருந்தால் அச்சிட்ட பஞ்சாங்கத்தைப் பார்க்கவும்.',
+  ],
   tamilNote: [
     '自行计算，不是印刷历书。传统（Vakya）用固定的月长；现代用太阳的真实位置。太阳在所选地区首府日落前换宫，当天就是初一。两种结果相同时只列一行。节日请以官方公告为准。',
     'Calculated here, not copied from a printed almanac. Vakya uses fixed month lengths; the modern method uses the real position of the Sun. A month starts on the day the Sun changes sign before sunset in the capital of the region. When both agree, one line shows. Follow official notices for festivals.',

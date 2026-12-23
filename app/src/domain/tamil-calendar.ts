@@ -34,10 +34,10 @@ const LENGTHS = [
   days(29, 27, 16),
   days(29, 48, 24),
 ];
-const EPOCH = 588465.5; // Julian Day at the start of 18 February 3102 BCE, day 0 of the Kali era
-const UNIX = 2440587.5;
+export const EPOCH = 588465.5; // Julian Day at the start of 18 February 3102 BCE, day 0 of the Kali era
+export const UNIX = 2440587.5;
 /** Published times fit when ghatikas run from the real sunrise in southern Tamil Nadu: Madurai. */
-const ALMANAC: Place = { latitude: 9.93, longitude: 78.12 };
+export const ALMANAC: Place = { latitude: 9.93, longitude: 78.12 };
 /** Minutes around sunset that each method cannot settle. */
 const TOLERANCE = { vakya: 10, modern: 2 };
 
