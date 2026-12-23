@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { chineseLookup, validateChinesePack } from './chinese-calendar';
+import { chineseLookup, lunarMonthLength, validateChinesePack } from './chinese-calendar';
 import { normalizeHko } from '../../../scripts/hko-normalize.mjs';
 
 const raw = JSON.parse(
@@ -140,4 +140,23 @@ test('the pack range comes from its version, and a mismatched or out-of-range ra
   expect(() => validateChinesePack({ ...packFile, version: `lunar-2027-2036-${hash}` })).toThrow();
   expect(() => validateChinesePack({ ...packFile, version: `lunar-1899-2036-${hash}` })).toThrow();
   expect(() => validateChinesePack({ ...packFile, version: `hko-2026-2036-${hash}` })).toThrow();
+});
+
+// Lengths follow from the month starts of the HKO tables above, such as 2026-02-17 and 2026-03-19.
+test.each([
+  ['2026-02-16', 29],
+  ['2026-02-17', 30],
+  ['2026-03-18', 30],
+  ['2026-12-23', 30],
+  ['2027-01-08', 29],
+])('the lunar month of %s has %i days', (date, length) => {
+  const result = chineseLookup(date, pack);
+  expect(result.status === 'available' && lunarMonthLength(result.record, pack)).toBe(length);
+});
+test('gives no length for a month that runs past the pack', () => {
+  const last = chineseLookup(pack.end, pack);
+  expect(
+    last.status === 'available' && last.record.day < 29 && lunarMonthLength(last.record, pack),
+  ).toBeNull();
+  expect(last.status === 'available' && lunarMonthLength(last.record, null)).toBeNull();
 });

@@ -102,6 +102,13 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   const cycle = page.locator('.tear-cycle');
   await expect(field('day')).toContainText('甲子');
   await expect(cycle.locator('strong')).toHaveText('甲子');
+  const text = (id: string) => page.locator(`.tear-sheet [data-field="${id}"]`);
+  await expect(text('dayOfYear')).toHaveText('第50天 Day 50');
+  await expect(text('week')).toHaveText('第8周 Week 8');
+  await expect(text('lunar-date')).toHaveText('正月大初三 Month 1 · Day 3/30');
+  await expect(text('cycle-order')).toHaveText(
+    info.project.name === 'development' ? '第1/60 阳 No. 1/60 · Yang' : '第1/60 No. 1/60',
+  );
   // Fields without a reviewed rule say so in Chinese and in the reader's language.
   for (const id of ['favour', 'avoid']) {
     await expect(field(id)).toHaveAttribute('data-state', 'pending');
@@ -119,7 +126,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     ['hours', '子丑卯午申酉（午日破）'],
     ['fortune', '北'],
     ['joy', '东北'],
-    ['nayin', '海中金'],
+    ['nayin', '年天河水 月松柏木 日海中金'],
     ['mansion', '奎木狼'],
     ['elements', '干木 支水 纳音金'],
     ['wealth', '东北'],
@@ -139,6 +146,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   if (info.project.name === 'development') {
     await jump(page, '2026-02-10');
     await expect(field('year').locator('b').last()).toHaveText('立春丙午 · 初一乙巳');
+    await expect(field('nayin').locator('b').last()).toHaveText('年天河水 年覆灯火 月松柏木 日大溪水');
     await jump(page, '2026-02-17');
     await expect(field('year').locator('b').last()).toHaveText('丙午');
     await jump(page, '2026-12-23');

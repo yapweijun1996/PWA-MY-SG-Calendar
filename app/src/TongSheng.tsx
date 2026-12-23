@@ -1,6 +1,6 @@
 import type { Locale } from './data/repository';
 import type { LunarRecord } from './domain/chinese-calendar';
-import { branches, branchNames, cycleName, dayCycle } from './domain/day-cycle';
+import { branches, branchNames, cycleName, cyclePosition, dayCycle, namePosition } from './domain/day-cycle';
 import { dayHours, hourTime, hourTimes } from './domain/day-hours';
 import {
   dayElements,
@@ -10,6 +10,7 @@ import {
   joyDirection,
   mansionIndex,
   nayinIndex,
+  nayinPair,
   wealthDirection,
   type Direction,
 } from './domain/day-lookups';
@@ -55,7 +56,7 @@ export const tongSheng = {
 
 /** Chinese text with its reading or translation, or the reason there is none. */
 export type SheetValue =
-  { zh: string; other: string; wide?: true; lang?: Locale } | 'pending' | 'missing' | 'loading';
+  { zh: string; other: string; wide?: true; lang?: Locale | 'zh-Latn' } | 'pending' | 'missing' | 'loading';
 
 export function SheetRow({
   id,
@@ -98,6 +99,13 @@ export function SheetRow({
   );
 }
 
+/** 纳音 of each named pillar, in one row. */
+const nayinValue = (pairs: (readonly [pillar: string, index: number])[]): SheetValue => ({
+  wide: true,
+  lang: 'zh-Latn',
+  zh: pairs.map(([pillar, index]) => pillar + almanacNames.nayin[index]![0]).join(' '),
+  other: pairs.map(([, index]) => almanacNames.nayin[index]![1]).join(', '),
+});
 type Values = Partial<Record<AlmanacField, SheetValue>>;
 const dayFields = [
   'hours',
@@ -167,7 +175,7 @@ function dayValues(date: string, locale: Locale): Values {
     },
     fortune: direction(fortune),
     joy: direction(joy),
-    nayin: pinyin(nayinName),
+    nayin: nayinValue([['日', nayin]]),
     mansion: mansion === null ? 'missing' : pinyin(almanacNames.mansions[mansion]!),
   };
 }
@@ -208,8 +216,19 @@ function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarReco
       zh: `立春${year.zh} · 初一${lunarYear}`,
       other: `${year.other} · ${second(sheetLabels.lunar, locale)}: ${yearParts(lunar, lang).cycle}`,
     };
+  // Both year names, in the order of the 年柱 row, while they differ.
+  const index = (position: number | null) => (position ? nayinPair(position) : null);
+  const pair = (field: typeof facts.year) =>
+    field.status === 'available' ? index(cyclePosition(field.value.stem, field.value.branch)) : null;
+  const years = new Set([pair(facts.year), index(namePosition(lunarYear ?? ''))]);
+  const nayin = [
+    ...[...years].map((value) => ['年', value] as const),
+    ['月', pair(facts.month)] as const,
+    ['日', nayinIndex(date)] as const,
+  ].filter((entry): entry is readonly ['年' | '月' | '日', number] => entry[1] !== null);
   return {
     ...dayValues(date, locale),
+    nayin: nayinValue(nayin),
     day,
     year,
     month: pillar(facts.month),
@@ -223,11 +242,11 @@ function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarReco
 }
 
 const columns: AlmanacField[][] = [
-  ['year', 'month', 'day', 'favour', 'avoid', 'clash', 'nayin'],
+  ['year', 'month', 'day', 'favour', 'avoid', 'clash'],
   ['officer', 'mansion', 'deity', 'wealth', 'joy', 'fortune'],
 ];
 // Two parts and a translation: too long for half a sheet.
-const long: AlmanacField[] = ['hours', 'elements', 'fetus', 'pengzu'];
+const long: AlmanacField[] = ['hours', 'elements', 'nayin', 'fetus', 'pengzu'];
 
 export function TongSheng({
   date,
@@ -247,10 +266,10 @@ export function TongSheng({
       <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'pending'} locale={locale} />
     ));
   const note = (id: 'unreviewed' | 'notMedical') => (
-    <p className="tear-key">
+    <>
       <span lang="zh-Hans">{sheetLabels[id][0]}</span> /{' '}
       <span lang={lang}>{second(sheetLabels[id], locale)}</span>
-    </p>
+    </>
   );
   return (
     <section className="tear-block tong-sheng" aria-labelledby="tong-title">
@@ -266,8 +285,10 @@ export function TongSheng({
         ))}
       </div>
       <dl className="tear-long">{rows(long)}</dl>
-      {note('unreviewed')}
-      {typeof known.pengzu === 'object' && note('notMedical')}
+      <p className="tear-key">
+        {note('unreviewed')}
+        {typeof known.pengzu === 'object' && <> · {note('notMedical')}</>}
+      </p>
     </section>
   );
 }

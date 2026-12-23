@@ -19,6 +19,16 @@ export function dayCycle(date: string) {
     position: index + 1,
   };
 }
+/** One-based sixty-day position of a stem and branch, or null for a pair outside the cycle. */
+export function cyclePosition(stem: number, branch: number): number | null {
+  return (stem - branch) % 2 ? null : ((((6 * stem - 5 * branch) % 60) + 60) % 60) + 1;
+}
+/** Position of a two-character name such as 丙午. */
+export function namePosition(name: string): number | null {
+  const stem = stems.indexOf(name[0] ?? '-'),
+    branch = branches.indexOf(name[1] ?? '-');
+  return stem < 0 || branch < 0 ? null : cyclePosition(stem, branch);
+}
 export function cycleName(stem: number, branch: number) {
   return {
     name: `${stems[stem]}${branches[branch]}`,

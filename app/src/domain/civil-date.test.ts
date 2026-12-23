@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { addDays, addMonths, civilParts, monthDays, regionalToday } from './civil-date';
+import { addDays, addMonths, civilParts, dayOfYear, isoWeek, monthDays, regionalToday } from './civil-date';
 
 describe('civil dates', () => {
   test.each(['2026-02-29', '2026-04-31', '2026-1-01', '0000-01-01', 'not-a-date', '2026-11-12T00:00:00Z'])(
@@ -23,4 +23,19 @@ describe('civil dates', () => {
     expect(monthDays('2026-02-17', 1)[0]).toBe('2026-01-26');
     expect(monthDays('2026-02-17', 0)[0]).toBe('2026-02-01');
   });
+});
+
+// Expected values from Python's datetime (tm_yday and isocalendar).
+test.each([
+  ['2024-02-29', 60, 9],
+  ['2024-12-30', 365, 1],
+  ['2024-12-31', 366, 1],
+  ['2026-01-01', 1, 1],
+  ['2026-12-23', 357, 52],
+  ['2026-12-31', 365, 53],
+  ['2027-01-01', 1, 53],
+  ['2027-01-04', 4, 1],
+])('%s is day %i in ISO week %i', (date, day, week) => {
+  expect(dayOfYear(date)).toBe(day);
+  expect(isoWeek(date)).toBe(week);
 });

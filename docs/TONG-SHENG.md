@@ -18,10 +18,15 @@ The sheet always lists the same 17 fields, so a gap is visible instead of missin
 | 年柱, 月柱, 冲煞, 建除十二神, 值神 | 待核实 | A2–A5 results by civil date, 2026–2028; 暂无资料 outside it |
 | 吉时, with hour notes | 待核实 | Yellow-path hours, clock times and traditional marks, 1900–2100 |
 | 福神方位 | 待核实 | Direction by day stem, 1900–2100 |
-| 喜神方位, 纳音 | 待核实 | Tables by day stem and by day pair, 1900–2100 |
+| 喜神方位 | 待核实 | Table by day stem, 1900–2100 |
+| 纳音 | 待核实 | Day 1900–2100; year and month from the 年柱 and 月柱 pillars, 2026–2028 |
 | 二十八星宿 | 待核实 | Daily lodge, luminary and animal, 2026–2028 |
 | 五行, 财神方位, 胎神占方, 彭祖百忌 | 待核实 | Tables by day stem, branch or sixty-day position, 1900–2100 |
 | 宜, 忌 | 待核实 | 待核实 |
+
+The lunar box adds the sixty-day position, which is D60 v1 itself, in every build. 阴 or 阳 (even or odd position) shows in local development only. While two year names are printed, 纳音 lists both years in the same order.
+
+Three more values are plain calendar arithmetic and show in every build: the day of the year, the ISO 8601 week (Monday start, so 2027-01-01 is in week 53 whatever the week-start setting) and the length of the lunar month, 大 (30) or 小 (29), read from the [lunar pack](DATA-CONTRACT.md#calendar-adapter-contract). The length is left out for a month that runs past the pack.
 
 Owner decisions of 2026-12-23. They choose a convention; they are not the independent review that opens the gate.
 

@@ -154,6 +154,13 @@ export function validateChinesePack(value: unknown): ChinesePack {
   return value as unknown as ChinesePack;
 }
 
+/** 30 (月大) or 29 (月小), read from the pack; null when the month runs past its last day. */
+export function lunarMonthLength(record: LunarRecord, pack: ChinesePack | null): 29 | 30 | null {
+  const last = chineseLookup(addDays(record.date, 30 - record.day), pack);
+  if (last.status !== 'available') return null;
+  return last.record.day === 30 ? 30 : 29;
+}
+
 export function chineseLookup(date: string, pack: ChinesePack | null): CalendarResult {
   if (!civilParts(date)) return { status: 'unavailable', reason: 'invalid-date' };
   if (!pack) return { status: 'unavailable', reason: 'not-downloaded' };

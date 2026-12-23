@@ -57,6 +57,18 @@ export function weekday(value: string): number {
   return civilInstant(value).getUTCDay();
 }
 
+/** 1 on 1 January. */
+export function dayOfYear(value: string): number {
+  return (
+    (civilInstant(value).getTime() - civilInstant(value.slice(0, 4) + '-01-01').getTime()) / 86400000 + 1
+  );
+}
+
+/** ISO 8601: weeks start on Monday and belong to the year of their Thursday. */
+export function isoWeek(value: string): number {
+  return Math.ceil(dayOfYear(addDays(value, 4 - (weekday(value) || 7))) / 7);
+}
+
 export function monthDays(value: string, weekStart: 0 | 1): string[] {
   const first = value.slice(0, 7) + '-01';
   const start = addDays(first, -((weekday(first) - weekStart + 7) % 7));

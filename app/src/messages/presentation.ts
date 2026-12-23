@@ -47,14 +47,17 @@ export function regionName(id: string, locale: Locale, full = false) {
   if (!full) return name;
   return locale === 'zh-Hans' ? w.malaysia + ' · ' + name : `${name}, ${w.malaysia}`;
 }
-export function lunarDate(record: LunarRecord, locale: Locale) {
+/** With `length`, Chinese adds 大 or 小 after the month and the others print the day out of 29 or 30. */
+export function lunarDate(record: LunarRecord, locale: Locale, length: 29 | 30 | null = null) {
   const { month, day, leapMonth } = record,
     t = catalogs[locale];
   if (locale === 'zh-Hans')
     return (
-      lunarLabel(month, 1, leapMonth, locale) + (day === 1 ? '初一' : lunarLabel(month, day, false, locale))
+      lunarLabel(month, 1, leapMonth, locale) +
+      (length ? (length === 30 ? '大' : '小') : '') +
+      (day === 1 ? '初一' : lunarLabel(month, day, false, locale))
     );
-  return `${t.month} ${month} · ${t.day} ${day}${leapMonth ? ' · ' + t.leap : ''}`;
+  return `${t.month} ${month} · ${t.day}${length ? `\u00a0${day}/${length}` : ' ' + day}${leapMonth ? ' · ' + t.leap : ''}`;
 }
 const animals: Record<string, [string, string, string, string]> = {
   蛇: ['Snake', '蛇', 'Ular', 'பாம்பு'],

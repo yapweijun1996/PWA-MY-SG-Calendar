@@ -236,6 +236,33 @@
 .tear-next {
   grid-area: 2 / 4;
 }
+/* Arrow and count share one cell as a centred pair. */
+.tear-date button {
+  margin-block-end: 32px;
+}
+.tear-date .tear-count {
+  grid-area: 2 / 2;
+  justify-self: center;
+  margin-block-start: 48px;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--red-ink);
+  line-height: 1.2;
+}
+.tear-date .tear-count + .tear-count {
+  grid-area: 2 / 4;
+}
+.tear-count :is(b, small) {
+  display: block;
+  font-size: 0.8125rem;
+}
+.tear-count b {
+  font-weight: 900;
+}
+.tear-count small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
 
 .tear-lunar {
   display: grid;
@@ -268,7 +295,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 18px;
+  gap: 0 min(18px, 2.6cqw);
   padding-block: 1px 3px;
   border-block-start: 1px solid var(--red-ink);
 }
@@ -509,11 +536,6 @@
   }
   .tong-sheng > .tear-key {
     padding-block: 2px;
-  }
-  /* The right column is one row shorter: the first note closes it. */
-  .tong-sheng > .tear-long + .tear-key {
-    grid-area: 2 / 2;
-    align-self: end;
   }
   .tear-culture .tear-columns > :last-child dl > div {
     grid-template-columns: minmax(0, 1fr) 62%;

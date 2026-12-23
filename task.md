@@ -516,6 +516,13 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Acceptance: 1440, 768 and 390 screenshots viewed, four languages including Tamil, browser tests.
 
 - [ ] **T29 - Complete the day content.**
+  Status: PARTIAL. Owner list of 72 fields received on 2026-12-23. Its seven directly computed gaps
+  are on the tear-off sheet: day of year, ISO week, lunar month length, year and month 纳音, 阴阳 and
+  sixty-day position. The two 纳音 and 阴阳 show in local development only.
+  Still computable without a licence: solar-term time, sunrise and sunset, moonrise and moonset,
+  lunar illumination (the rise and set times need a chosen city). Need a rule or source first: 宜, 忌,
+  吉神, 凶神, both 贵神 directions, the Tamil calendar, tithi, tides and daily quotes. Not planned
+  without a checkable rule: daily zodiac rating.
   Required: Gregorian date, weekday, lunar date, zodiac, stems and branches, public holidays,
   cultural festivals, solar terms. Recommended: moon phase, Hijri with month names, Tamil calendar.
   Optional: Saka.

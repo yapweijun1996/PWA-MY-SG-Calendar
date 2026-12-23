@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Locale } from './data/repository';
-import { addDays } from './domain/civil-date';
+import { addDays, dayOfYear, isoWeek } from './domain/civil-date';
 import type { LunarRecord } from './domain/chinese-calendar';
 import { dayCycle } from './domain/day-cycle';
 import type { CalendarEvent } from './domain/holidays';
@@ -46,6 +46,7 @@ interface Props {
   today: string;
   locale: Locale;
   lunar: LunarRecord | null;
+  lunarDays: 29 | 30 | null;
   almanac: Almanac;
   sky: Sky;
   nextHoliday: CalendarEvent | undefined;
@@ -74,6 +75,7 @@ export function TearOff({
   today,
   locale,
   lunar,
+  lunarDays,
   almanac,
   sky,
   nextHoliday,
@@ -96,6 +98,19 @@ export function TearOff({
     result.status === 'available'
       ? { zh: `${result.month}月${result.day}日`, other: calendarDate(result, other) }
       : 'missing';
+  const count = (id: 'dayOfYear' | 'week', value: number) => (
+    <p className="tear-count" data-field={id}>
+      <b lang="zh-Hans">
+        第{value}
+        {sheetLabels[id][0]}
+      </b>{' '}
+      <small lang={other}>
+        {second(sheetLabels[id], locale)} {value}
+      </small>
+    </p>
+  );
+  const polarity =
+    cycle && almanac.status !== 'unreviewed' ? sheetLabels[cycle.position % 2 ? 'yang' : 'yin'] : null;
   const hijri = showHijri && hijriLookup(date),
     saka = showSaka && sakaLookup(date);
   const astro = <T,>(
@@ -166,6 +181,8 @@ export function TearOff({
           >
             <Icon name="right" />
           </button>
+          {count('dayOfYear', dayOfYear(date))}
+          {count('week', isoWeek(date))}
         </div>
         <div className="tear-lunar">
           <h2>
@@ -175,8 +192,8 @@ export function TearOff({
           {lunar && parts ? (
             <>
               <p data-field="lunar-date">
-                <b lang="zh-Hans">{lunarDate(lunar, 'zh-Hans')}</b>{' '}
-                <small lang={other}>{lunarDate(lunar, other)}</small>
+                <b lang="zh-Hans">{lunarDate(lunar, 'zh-Hans', lunarDays)}</b>{' '}
+                <small lang={other}>{lunarDate(lunar, other, lunarDays)}</small>
               </p>
               <p>
                 <b lang="zh-Hans">{parts.zh.cycle}</b> <small lang={other}>{parts.other.cycle}</small>
@@ -195,6 +212,16 @@ export function TearOff({
                 <small lang={other}>{second(sheetLabels.stemBranch, locale)}</small>
               </p>
               <strong lang="zh-Hans">{cycle.name}</strong> <span lang="zh-Latn">{cycle.pinyin}</span>
+              <p data-field="cycle-order">
+                <b lang="zh-Hans">
+                  {sheetLabels.order[0]}
+                  {cycle.position}/60{polarity && ' ' + polarity[0]}
+                </b>{' '}
+                <small lang={other}>
+                  {second(sheetLabels.order, locale)} {cycle.position}/60
+                  {polarity && ' · ' + second(polarity, locale)}
+                </small>
+              </p>
             </div>
           )}
         </div>

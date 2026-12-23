@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { dayCycle } from './day-cycle';
+import { addDays } from './civil-date';
+import { cycleName, cyclePosition, dayCycle, namePosition } from './day-cycle';
 
 it.each([
   ['2012-12-27', '壬戌'], // 6tail Lunar.test.js test22
@@ -36,4 +37,16 @@ it('matches the Calendrical Calculations fixed-day rule throughout the range', (
 
 it.each(['1899-12-31', '2101-01-01', '2100-02-29', '2026-02-17T23:00', ''])('rejects %s', (date) => {
   expect(dayCycle(date)).toBeNull();
+});
+
+it('finds the position of every stem and branch pair, and of no other', () => {
+  for (let day = 0; day < 60; day += 1) {
+    const { name, position } = dayCycle(addDays('2000-01-07', day))!;
+    expect(cyclePosition(day % 10, day % 12)).toBe(position);
+    expect(cycleName(day % 10, day % 12).name).toBe(name);
+    expect(namePosition(name)).toBe(position);
+  }
+  expect(cyclePosition(0, 1)).toBeNull();
+  expect(namePosition('甲丑')).toBeNull();
+  expect(namePosition('')).toBeNull();
 });

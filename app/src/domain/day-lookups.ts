@@ -22,10 +22,11 @@ export function wealthDirection(date: string): Direction | null {
 export const joyDirection = (date: string) => byStem(joy, date);
 export const fortuneDirection = (date: string) => byStem(fortune, date);
 
-/** Index of the 纳音 pair, 0 = 甲子乙丑 海中金. */
+/** Index of the 纳音 pair, 0 = 甲子乙丑 海中金. Years, months and days share the table. */
+export const nayinPair = (position: number) => Math.floor((position - 1) / 2);
 export function nayinIndex(date: string): number | null {
   const cycle = dayCycle(date);
-  return cycle ? Math.floor((cycle.position - 1) / 2) : null;
+  return cycle ? nayinPair(cycle.position) : null;
 }
 
 /** Elements of the day stem and branch: 0 wood, 1 fire, 2 earth, 3 metal, 4 water. */

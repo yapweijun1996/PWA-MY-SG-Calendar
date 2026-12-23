@@ -157,6 +157,11 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `pengzuBranches.酉不会客` | receiving guests | 会客 | menerima tetamu | விருந்தினரை வரவேற்றல் |
 | `pengzuBranches.戌不乞狗` | acquiring a dog | 讨狗来养 | mengambil anjing | நாய் வாங்குதல் |
 | `pengzuBranches.亥不嫁娶` | weddings | 嫁娶 | majlis perkahwinan | திருமணம் |
+| `sheetLabels.dayOfYear` | Day | 天 | Hari | நாள் |
+| `sheetLabels.week` | Week | 周 | Minggu | வாரம் |
+| `sheetLabels.order` | No. | 第 | No. | எண் |
+| `sheetLabels.yang` | Yang | 阳 | Yang | யாங் |
+| `sheetLabels.yin` | Yin | 阴 | Yin | யின் |
 
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).

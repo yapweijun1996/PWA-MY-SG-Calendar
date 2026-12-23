@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { addDays, addMonths, civilInstant, regionalToday } from './domain/civil-date';
-import { chineseLookup } from './domain/chinese-calendar';
+import { chineseLookup, lunarMonthLength } from './domain/chinese-calendar';
 import { holidayQuery } from './domain/holidays';
 import { schedule } from './domain/planning';
 import { regions } from './domain/regions';
@@ -603,6 +603,7 @@ export function App() {
             <TearOff
               date={selectedDate}
               lunar={lunar.status === 'available' ? lunar.record : null}
+              lunarDays={lunar.status === 'available' ? lunarMonthLength(lunar.record, pack) : null}
               {...{ today, locale, context, select, sky, almanac, nextHoliday }}
               sources={
                 <>
