@@ -46,8 +46,9 @@ clean `main`, and publish only when the owner asks. GitHub itself still runs its
 `pages-build-deployment` job for a branch source; that is not a workflow in this repository.
 
 First publish: commit `b67f952`, 2026-12-18; `build.json` and the app bundle on the live site carry that
-commit, and the data manifest, service worker and WASM files answered HTTP 200. Latest publish: commit
-`0e19247`, 2026-12-23 (new tear-off sheet), from a local `main` whose source is not pushed to GitHub. To go back to workflow
+commit, and the data manifest, service worker and WASM files answered HTTP 200. Since
+2026-12-23 the site has the new tear-off sheet; `build.json` on the live site names the published commit, which
+is on `main`. To go back to workflow
 deployment, set the Pages source to "GitHub Actions" and re-enable the workflow triggers.
 
 Local gate: `npm run verify` runs the documentation checks, `check:app`, the browser suites in installed Chrome

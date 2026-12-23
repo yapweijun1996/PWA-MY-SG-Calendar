@@ -553,8 +553,8 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Status: PARTIAL. The nine confirmed 2026 Malaysian additions are imported. Owner decisions on
   2026-12-23: archived copies of official files are acceptable when labelled; holidays that not
   everyone gets are shown with their audience and left out of long-weekend plans. School holidays
-  have their own [pack](docs/DATA-CONTRACT.md#school-holidays), with dates in local development only
-  and official links in published builds, because reuse rights are open. The owner suggested that an agent checks the official pages periodically;
+  have their own [pack](docs/DATA-CONTRACT.md#school-holidays), with official links in the app and the dates
+  only in a file that Git ignores, because reuse rights are open. The owner suggested that an agent checks the official pages periodically;
   nothing is scheduled. [Research and remaining leads](docs/HOLIDAY-RESEARCH-2026-2027.md).
   Dependencies: T16, T17 and permitted sources.
   Malaysian state holidays and replacement days first, then school holidays for both

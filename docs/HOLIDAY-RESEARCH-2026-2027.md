@@ -2,7 +2,7 @@
 
 Status: research of 2026-12-23. C1-C9 were ingested the same day after the documents were read again
 and their SHA-256 matched; see [the register](DATA-SOURCES.md#my-annual-schedules-and-selected-amendments).
-School holidays are in a separate pack: the dates for local development only, the official links in every build. Everything else stays outside the data.
+School holiday dates are not in this repository; the app links to the official pages. Everything else stays outside the data.
 "Confirmed" means the official page or document was opened and read. It does not mean it has
 passed a second review.
 

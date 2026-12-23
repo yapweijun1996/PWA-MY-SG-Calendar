@@ -312,13 +312,13 @@ The place is the capital of the selected region (owner decision 2026-12-23), pri
 horizon and standard refraction are assumed. These times are not prayer times. The term time shows only
 when it falls on the date the engine gives for that term.
 
-### School holidays (dates in local development only)
+### School holidays (official links only)
 
 KPM and MOE dates for 2026-2027 were read again from the official documents on 2026-12-23 and
-transcribed as dates, names and applicability; the register is in the
+transcribed as dates, names and applicability; the documents are in the
 [holiday research](HOLIDAY-RESEARCH-2026-2027.md). MOE reserves all rights and KPM
-states no open licence, so the owner keeps these dates out of published builds. Decided on
-2026-12-23: published builds give the [official links](../app/src/data/school-sources.json) only. The [contract](DATA-CONTRACT.md) describes the format and the gate.
+states no open licence, so the owner keeps these dates out of published builds and out of this
+repository. Decided on 2026-12-23: the app gives the [official links](../app/src/data/school-sources.json) only. The [contract](DATA-CONTRACT.md) describes the format and the gate.
 
 ### MY remaining evidence gaps
 

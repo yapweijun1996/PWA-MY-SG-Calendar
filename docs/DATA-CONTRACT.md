@@ -55,7 +55,7 @@ status; do not select the newest retrieval timestamp as automatic truth.
 
 ## School holidays
 
-[Pack](../app/src/data/school-holidays.json) · [validator and queries](../app/src/domain/school-holidays.ts) · [tests](../app/src/domain/school-holidays.test.ts). A separate pack (`kind: school-holidays`, schema 1), because a school holiday is not a public holiday. It never enters holiday coverage or leave plans.
+The pack is `app/src/data/school-holidays.local.json`, which Git ignores · [validator and queries](../app/src/domain/school-holidays.ts) · [tests with invented dates](../app/src/domain/school-holidays.test.ts). A separate pack (`kind: school-holidays`, schema 1), because a school holiday is not a public holiday. It never enters holiday coverage or leave plans.
 
 | Field | Meaning and validation |
 | --- | --- |
@@ -65,7 +65,7 @@ status; do not select the newest retrieval timestamp as automatic truth.
 | levels | `kindergarten`, `primary`, `secondary`, `jc1` (JC1, MI1-2). Absent means that the notice names no level |
 | sourceRefs | Official KPM or MOE document, with URL, check date and SHA-256 for files |
 
-Not represented: the year-end break of JC2 and MI3, because MOE gives no start date, and any day that a notice leaves open. Release gate: the dates load only when `import.meta.env.DEV` is true, and the build check fails if a record ID reaches `dist-app`. The pack's `sources` live in [school-sources.json](../app/src/data/school-sources.json), which published builds use to link to the official pages.
+Not represented: the year-end break of JC2 and MI3, because MOE gives no start date, and any day that a notice leaves open. Release gate: the dates load only when `import.meta.env.DEV` is true and the local file exists, and the build check fails if a record ID reaches `dist-app`. The pack's `sources` live in [school-sources.json](../app/src/data/school-sources.json), which published builds use to link to the official pages.
 
 ## Coverage model
 

@@ -1,5 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import type { SchoolHoliday } from '../src/domain/school-holidays';
 
 for (const width of [390, 768, 1440]) {
   test(`calendar, keyboard and four locales at ${width}px`, async ({ page }) => {
@@ -196,7 +198,6 @@ test('calculated Hijri never creates or moves an official holiday', async ({ pag
 });
 
 // A pack stored by an earlier release (2026-2027, 730 days) must keep working, then upgrade.
-import { readFileSync } from 'node:fs';
 const oldPack = JSON.parse(
   readFileSync(new URL('../../tests/fixtures/chinese-pack-2026-2027.json', import.meta.url), 'utf8'),
 );
@@ -344,4 +345,50 @@ test('a holiday that not everyone gets names its audience and stays out of long 
   await page.getByRole('button', { name: 'Long weekends', exact: true }).click();
   await expect(page.locator('.plan').first()).toBeVisible();
   await expect(page.locator('.plans')).not.toContainText(/25 May|May 25/);
+});
+
+test('school holiday dates stay on this computer, the app links to the official pages', async ({
+  page,
+}, info) => {
+  // The dates are not in the repository; without the local file development also shows the links only.
+  const file = new URL('../src/data/school-holidays.local.json', import.meta.url);
+  const records: SchoolHoliday[] =
+    info.project.name === 'development' && existsSync(file)
+      ? JSON.parse(readFileSync(file, 'utf8')).records
+      : [];
+  // A day on which one Malaysian group is on break and the other is not.
+  const covers = (r: SchoolHoliday, id: string, date: string) =>
+    r.subdivisionIds.includes(id) && r.startDate <= date && r.endDate >= date;
+  const early = records.find(
+    (r) => covers(r, 'MY-02', r.startDate) && !records.some((other) => covers(other, 'MY-01', r.startDate)),
+  );
+  const date = early?.startDate ?? '2026-12-04';
+  await page.clock.setFixedTime(new Date(`${date}T04:00:00Z`));
+  await page.goto('/');
+  await expect(page.locator('[data-date]').first()).toBeVisible();
+  const region = page.locator('.region-label select');
+  const day = page.locator('.school-day');
+  await region.selectOption('MY-02');
+  if (early) {
+    await expect(day.locator(`[data-school-id="${early.id}"]`)).toBeVisible();
+    // Johor schools are in the other KPM group and still have lessons.
+    await region.selectOption('MY-01');
+    await expect(day).toHaveCount(0);
+    await region.selectOption('MY-02');
+  }
+  // The holiday panel is complete before an absence is checked.
+  await page.getByRole('button', { name: 'Holidays', exact: true }).click();
+  await expect(page.locator('.holiday-row').first()).toBeVisible();
+  const list = page.locator('.school-list');
+  await list.locator('summary').click();
+  await expect(list.locator('a')).toHaveCount(4);
+  await region.last().selectOption('SG');
+  await expect(list.locator('a')).toHaveCount(2);
+  await expect(list.locator('a').first()).toHaveAttribute('href', /^https:\/\/www\.moe\.gov\.sg\//);
+  if (early) await expect(list).toContainText('Local preview, not published');
+  else {
+    await expect(list).toContainText('See the dates on the official pages');
+    await expect(list).not.toContainText('Local preview');
+    await expect(page.locator('.school-day, .school-list li')).toHaveCount(0);
+  }
 });
