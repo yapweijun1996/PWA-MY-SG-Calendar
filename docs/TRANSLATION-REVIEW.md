@@ -85,6 +85,12 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `directions.southeast` | southeast | 东南 | tenggara | தென்கிழக்கு |
 | `directions.southwest` | southwest | 西南 | barat daya | தென்மேற்கு |
 | `directions.northwest` | northwest | 西北 | barat laut | வடமேற்கு |
+| `events.johor-malaysia-cup` | Johor special holiday (Malaysia Cup win) | 柔佛特别假期（马来西亚杯夺冠） | Cuti Peristiwa Johor (Juara Piala Malaysia) | ஜொகூர் சிறப்பு விடுமுறை (மலேசியக் கிண்ண வெற்றி) |
+| `events.johor-special` | Johor special holiday | 柔佛特别假期 | Cuti Peristiwa Johor | ஜொகூர் சிறப்பு விடுமுறை |
+| `events.negeri-sembilan-special` | Negeri Sembilan special holiday | 森美兰特别假期 | Cuti Peristiwa Negeri Sembilan | நெகிரி செம்பிலான் சிறப்பு விடுமுறை |
+| `events.selangor-sukma` | Selangor special holiday (SUKMA champions) | 雪兰莪特别假期（马运会总冠军） | Cuti Peristiwa Selangor (Juara SUKMA) | சிலாங்கூர் சிறப்பு விடுமுறை (சுக்மா வெற்றி) |
+| `entitlement.public-servants` | Notice covers public servants only | 公告只针对公务员 | Notis untuk penjawat awam sahaja | அரசு ஊழியர்களுக்கான அறிவிப்பு மட்டும் |
+| `entitlement.private-optional` | Optional for private employers | 私人公司可选择不放 | Pilihan bagi majikan swasta | தனியார் நிறுவனங்களின் விருப்பம் |
 
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).

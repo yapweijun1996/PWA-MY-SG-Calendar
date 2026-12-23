@@ -3,7 +3,7 @@ import { sakaLookup, sakaMethod } from './domain/saka-calendar';
 import { hijriLookup, hijriMethod } from './domain/hijri-calendar';
 import { catalogs } from './messages/catalogs';
 import { eventName } from './messages/events';
-import { calendarDate, eventCategory, regionName } from './messages/presentation';
+import { calendarDate, entitlementName, eventCategory, regionName } from './messages/presentation';
 import { words } from './messages/workspace';
 import type { Locale } from './data/repository';
 
@@ -112,6 +112,7 @@ export function RegionalDetails({
             {eventCategory(event, locale)}
             {event.observedFor && ' · ' + pack?.records.find((r) => r.id === event.observedFor)?.date}
           </p>
+          {event.entitlement && <p className="tag">{entitlementName(event.entitlement, locale)}</p>}
           {event.status !== 'verified' && <p>{event.status === 'disputed' ? t.disputed : t.provisional}</p>}
         </article>
       ))}

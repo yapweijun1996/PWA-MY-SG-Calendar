@@ -13,7 +13,7 @@ import { Icon } from './Icons';
 import { second, secondLocale, sheetLabels } from './messages/almanac';
 import { catalogs } from './messages/catalogs';
 import { eventName } from './messages/events';
-import { calendarDate, formatter, lunarDate, yearParts } from './messages/presentation';
+import { calendarDate, entitlementName, formatter, lunarDate, yearParts } from './messages/presentation';
 import { solarTermName } from './messages/solar-terms';
 import { words } from './messages/workspace';
 import type { AstroDay } from './wasm/engine';
@@ -220,6 +220,7 @@ export function TearOff({
                       day: 'numeric',
                       ...(nextHoliday.date.slice(0, 4) !== date.slice(0, 4) && { year: 'numeric' }),
                     })}
+                    {nextHoliday.entitlement && ' · ' + entitlementName(nextHoliday.entitlement, locale)}
                   </p>
                 )}
               </div>

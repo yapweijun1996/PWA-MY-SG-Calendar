@@ -1,6 +1,8 @@
 # Holiday Research 2026-2027
 
-Status: research only, 2026-12-23. Nothing was ingested. No data, code or build output was changed.
+Status: research of 2026-12-23. C1-C9 were ingested the same day after the documents were read again
+and their SHA-256 matched; see [the register](DATA-SOURCES.md#my-annual-schedules-and-selected-amendments).
+Everything else here stays outside the data, including school holidays.
 "Confirmed" means the official page or document was opened and read. It does not mean it has
 passed a second review.
 
@@ -37,9 +39,9 @@ Notes:
 - C2: BKPP's sentence says "negeri" (states) with a Sunday weekly holiday. Federal Territory scope
   comes from the section 3 text quoted directly above it. Sabah and Sarawak are outside Act 369.
   Kedah, Kelantan and Terengganu are excluded by the Sunday condition.
-- C5: the existing pack has no sector qualifier. Decide how to show one before ingesting.
+- C5: the existing pack has no sector qualifier. Decided: `entitlement` is shown and excluded from leave plans.
 - C6-C9: the JTKSM site timed out. The PDFs are Internet Archive captures (2026-10-14/15) of the
-  `jtksm.gov.my` originals. Decide whether an archived copy of an official file is acceptable.
+  `jtksm.gov.my` originals. Decided: acceptable, and the source says it is an archived copy.
 - JTKSM-SGR1025 also corroborates the existing Selangor 2026-10-25 / 10-26 records. It states that
   26 October applies to employers whose rest day is Sunday, and the holiday is optional for them.
 

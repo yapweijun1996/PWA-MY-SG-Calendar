@@ -7,7 +7,14 @@ import { holidayQuery, type HolidayPack } from './domain/holidays';
 import { isWeekend } from './domain/regions';
 import type { Locale, Preferences } from './data/repository';
 import { catalogs, lunarLabel } from './messages/catalogs';
-import { categoryNames, eventCategory, formatter, lunarDate, regionName } from './messages/presentation';
+import {
+  categoryNames,
+  entitlementName,
+  eventCategory,
+  formatter,
+  lunarDate,
+  regionName,
+} from './messages/presentation';
 import { words } from './messages/workspace';
 import { eventName } from './messages/events';
 import { solarTermName } from './messages/solar-terms';
@@ -178,7 +185,12 @@ export function CalendarGrid({
                 ? t.disputed + ': '
                 : t.provisional + ': ';
           const name = eventName(event.nameKey, locale);
-          const label = prefix + status + name + (event.observedFor ? ' · ' + t.observed : '');
+          const label =
+            prefix +
+            status +
+            name +
+            (event.observedFor ? ' · ' + t.observed : '') +
+            (event.entitlement ? ' · ' + entitlementName(event.entitlement, locale) : '');
           items.push({
             kind,
             label,

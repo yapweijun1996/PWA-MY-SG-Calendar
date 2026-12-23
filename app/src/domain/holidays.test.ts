@@ -100,6 +100,9 @@ test('invalid identity, provenance, applicability and observed links are rejecte
       p.sources[0].url = 'javascript:alert(1)';
     },
     (p: typeof raw) => p.coverage.push(p.coverage[0]),
+    (p: typeof raw) => {
+      p.records[0].entitlement = 'everyone';
+    },
   ]) {
     const next = structuredClone(raw);
     mutate(next);

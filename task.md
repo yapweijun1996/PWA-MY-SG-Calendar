@@ -526,7 +526,7 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   [table fields](docs/TONG-SHENG-TABLE-FIELDS.md) record methods, sources, variants and owner
   decisions. Owner choices on 2026-12-23: both year names between 立春 and 正月初一, midnight day
   change, 吉时 with marks, modern 福神 scheme. Local development shows 年柱, 月柱, 冲煞, 建除 and 值神
-  for 2026-2028, and 吉时 and 福神 for 1900-2100; published builds show 待核实 ([release gate](docs/TONG-SHENG.md#sheet-fields)).
+  and 二十八星宿 for 2026-2028, and 吉时, 福神, 喜神 and 纳音 for 1900-2100; published builds show 待核实 ([release gate](docs/TONG-SHENG.md#sheet-fields)).
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
   Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
@@ -535,8 +535,11 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   presenting either as wrong. A field without a checked rule shows 待核实, never a guess.
 
 - [ ] **T31 - Extend holiday data.**
-  Status: RESEARCHED, nothing imported.
-  [2026-2027 holiday research](docs/HOLIDAY-RESEARCH-2026-2027.md) lists owner decisions first.
+  Status: PARTIAL. The nine confirmed 2026 Malaysian additions are imported. Owner decisions on
+  2026-12-23: archived copies of official files are acceptable when labelled; holidays that not
+  everyone gets are shown with their audience and left out of long-weekend plans. School holidays
+  wait for a record kind; the owner suggested that an agent checks the official pages periodically,
+  and rights remain open. [Research and remaining leads](docs/HOLIDAY-RESEARCH-2026-2027.md).
   Dependencies: T16, T17 and permitted sources.
   Malaysian state holidays and replacement days first, then school holidays for both countries,
   which are not in the data contract yet. Long weekends and SG/MY comparison exist and must use the

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 import { normalizeMyHolidays } from '../../../scripts/my-holidays.mjs';
 import { holidayQuery, validateHolidayPack } from './holidays';
+import { dependable } from './planning';
 import { eventName } from '../messages/events';
 const curation = JSON.parse(
   readFileSync(new URL('../../../data/curated/my-holidays.json', import.meta.url), 'utf8'),
@@ -77,9 +78,8 @@ test('Kedah signed amendment withdraws June and adds July with both sources', ()
 });
 
 test('additional Eid conditions are resolved by declaration, never by arithmetic Hijri', () => {
-  for (const code of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16])
+  for (const code of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16])
     expect(names('2026-03-20', `MY-${String(code).padStart(2, '0')}`)).toEqual(['additional-eid']);
-  expect(names('2026-03-20', 'MY-13')).toEqual([]);
   expect(names('2026-03-20', 'SG')).toEqual([]);
   expect(names('2026-03-19', 'MY-03')).toEqual(['additional-eid']);
   expect(names('2026-03-19', 'MY-02')).toEqual([]);
@@ -103,8 +103,40 @@ test('special and observed dates retain their own jurisdiction and original link
   expect(names('2027-05-17', 'MY-09').sort()).toEqual(['hari-raya-haji', 'perlis-raja-birthday']);
 });
 
+const states = (date: string, key: string) =>
+  Array.from({ length: 16 }, (_, i) => `MY-${String(i + 1).padStart(2, '0')}`)
+    .filter((region) => names(date, region).includes(key))
+    .map((region) => region.slice(3))
+    .join(' ');
+
+test.each([
+  ['2026-06-02', 'vesak', '01 04 05 06 07 08 09 10 14 15 16', undefined],
+  ['2026-06-03', 'vesak', '13', undefined],
+  ['2026-06-04', 'gawai', '13', undefined],
+  ['2026-02-02', 'federal-territory-day', '14 15 16', 'public-servants'],
+  ['2026-05-25', 'johor-malaysia-cup', '01', 'private-optional'],
+  ['2026-07-13', 'johor-special', '01', 'private-optional'],
+  ['2026-08-03', 'negeri-sembilan-special', '05', 'private-optional'],
+  ['2026-09-01', 'selangor-sukma', '10', 'private-optional'],
+  ['2026-10-26', 'selangor-silver-jubilee', '10', 'private-optional'],
+])('official notice for %s %s keeps its states and its audience', (date, key, expected, entitlement) => {
+  expect(states(date, key)).toBe(expected);
+  const event = holidayQuery(date, `MY-${expected.slice(0, 2)}`, pack).records.find(
+    (r) => r.nameKey === key,
+  )!;
+  expect(event.entitlement).toBe(entitlement);
+  expect(dependable(event)).toBe(!entitlement);
+});
+
+test('a source read from an archive says so', () => {
+  const archived = pack.sources.filter((source) => source.url.includes('web.archive.org'));
+  expect(archived).toHaveLength(5);
+  for (const source of archived)
+    expect(source.attribution).toMatch(/Internet Archive copy captured on 2026-10-1\d/);
+});
+
 test('annual coverage is explicitly incomplete and all record names exist in four locales', () => {
-  expect(pack.records.filter((row) => row.country === 'MY')).toHaveLength(108);
+  expect(pack.records.filter((row) => row.country === 'MY')).toHaveLength(117);
   const coverage = pack.coverage.filter(
     (row) => row.region.startsWith('MY-') && row.category === 'public-holiday',
   );

@@ -26,6 +26,7 @@ another. This document defines product integrity, not legal advice or legal rule
 | subdivisionIds | Explicit applicability using a validated jurisdiction registry |
 | kind | cultural-observance, public-holiday, or observed-public-holiday |
 | observedFor | Related original record when applicable; never guessed |
+| entitlement | Optional audience when the official notice limits it: `public-servants` or `private-optional`. Shown beside the name and never counted in leave plans. Absent means that the source read states no limit, not that everyone is entitled |
 | nameKey | Localization key with four-language completeness tracking |
 | status | verified, provisional, disputed or withdrawn |
 | sourceRefs | References to evidence supporting this occurrence and applicability |

@@ -1,6 +1,6 @@
 import type { Locale } from '../data/repository';
 import type { LunarRecord } from '../domain/chinese-calendar';
-import type { CalendarEvent } from '../domain/holidays';
+import type { CalendarEvent, Entitlement } from '../domain/holidays';
 import { civilInstant } from '../domain/civil-date';
 import { regions } from '../domain/regions';
 import { catalogs, lunarLabel } from './catalogs';
@@ -115,6 +115,22 @@ export function calendarDate(
 export function categoryNames(locale: Locale) {
   const t = catalogs[locale];
   return { holidays: t.publicHoliday, festivals: t.observance, term: t.solarTerm, phase: t.moonPhase };
+}
+export function entitlementName(entitlement: Entitlement, locale: Locale) {
+  return {
+    'public-servants': {
+      en: 'Notice covers public servants only',
+      'zh-Hans': '公告只针对公务员',
+      ms: 'Notis untuk penjawat awam sahaja',
+      ta: 'அரசு ஊழியர்களுக்கான அறிவிப்பு மட்டும்',
+    },
+    'private-optional': {
+      en: 'Optional for private employers',
+      'zh-Hans': '私人公司可选择不放',
+      ms: 'Pilihan bagi majikan swasta',
+      ta: 'தனியார் நிறுவனங்களின் விருப்பம்',
+    },
+  }[entitlement][locale];
 }
 export function eventCategory(event: CalendarEvent, locale: Locale) {
   const t = catalogs[locale];

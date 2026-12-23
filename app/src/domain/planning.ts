@@ -1,5 +1,5 @@
 import { addDays, civilInstant, weekday } from './civil-date';
-import { holidayQuery, type HolidayPack } from './holidays';
+import { holidayQuery, type CalendarEvent, type HolidayPack } from './holidays';
 
 export function distance(from: string, to: string) {
   return (civilInstant(to).getTime() - civilInstant(from).getTime()) / 86400000;
@@ -19,6 +19,9 @@ export function schedule(pack: HolidayPack | null, region: string) {
   }
   return rows;
 }
+
+/** Days a leave plan may rely on: confirmed, and not left to the employer or sector. */
+export const dependable = (event: CalendarEvent) => event.status === 'verified' && !event.entitlement;
 
 export function breaks(holidays: Set<string>, weekendStart: number, today: string) {
   const weekend = (d: string) => (weekday(d) - weekendStart + 7) % 7 < 2;

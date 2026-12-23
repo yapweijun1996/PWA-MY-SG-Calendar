@@ -7,6 +7,7 @@ import { regions } from './domain/regions';
 import { catalogs } from './messages/catalogs';
 import {
   categoryNames,
+  entitlementName,
   eventCategory,
   formatter,
   lunarDate,
@@ -241,6 +242,7 @@ export function App() {
     first.event.eventId === second.event.eventId &&
     first.event.kind === second.event.kind &&
     first.event.status === second.event.status &&
+    first.event.entitlement === second.event.entitlement &&
     first.event.nameKey === second.event.nameKey;
   const dateHead = (sheet: boolean) => (
     <div className="date-head" aria-live="polite">
@@ -263,6 +265,7 @@ export function App() {
           <strong className="mobile highlight" key={event.id}>
             {compare && !shared ? regionName(id, locale) + ' · ' : ''}
             {eventCategory(event, locale)} · {eventName(event.nameKey, locale)}
+            {event.entitlement && ' · ' + entitlementName(event.entitlement, locale)}
             {event.status !== 'verified' &&
               ' · ' + (event.status === 'disputed' ? t.disputed : t.provisional)}
           </strong>

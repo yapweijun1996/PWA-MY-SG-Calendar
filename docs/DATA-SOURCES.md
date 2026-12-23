@@ -248,7 +248,7 @@ not represented as the publication timestamp of the referenced article.
 The authoritative curation input is `data/curated/my-holidays.json`.
 `scripts/my-holidays.mjs` consumes explicit facts and corrections; it does not
 calculate substitute holidays. `npm run data:build` packages them with SG data.
-The current pack contains 108 MY records (107 active, one withdrawn), 26 SG
+The current pack contains 117 MY records (116 active, one withdrawn), 26 SG
 official records and four SG cultural records. All 32 MY region/year public
 coverage rows remain **incomplete**; a missing entry is not proof of a working day.
 
@@ -285,7 +285,12 @@ government pages carry the project's MIT license.
 | Additional Aidilfitri holiday, 2026-03-20 | [P.U. (B) 111](https://www.kabinet.gov.my/storage/2026/03/PUB-111_2026.pdf) for Peninsular Malaysia, [P.U. (B) 112](https://www.kabinet.gov.my/storage/2026/03/PUB-112_2026.pdf) for Labuan, and [Sabah Chief Minister statement](https://cm.sabah.gov.my/index.php/siaran-media/6439), all 18 March. Their conditional date is resolved by the national announcement; none establishes Sarawak scope |
 | Kelantan additional Aidilfitri holiday, 2026-03-19 | [Official 2026 circular index](https://jps.kelantan.gov.my/index.php/arahan-psuk/96-2026) explicitly identifies the date and statewide scope; MY-03. Index entry reviewed; attached scanned PDF not inspected |
 | Aidiladha confirmed 2026-05-27 | [17 May official Kedah report of the national announcement](https://www.kedah.gov.my/index.php/2026/05/17/hari-raya-aidiladha-1447h-disambut-pada-27-mei-2026/); second-day applicability still comes from the annual table |
-| Selangor Silver Jubilee 2026-10-25 and replacement 2026-10-26 | [JPN official notice](https://www.jpn.gov.my/pengumuman/makluman-cuti-peristiwa-bagi-pusat-rekod-pendaftaran-negara-prpn-cyberjaya-sempena-sambutan-jubli-perak-25-tahun-pemerintahan-sultan-selangor-2026/), first two paragraphs explicitly state declaration and replacement; MY-10. Individual leave/pay entitlement is outside the calendar's scope |
+| Selangor Silver Jubilee 2026-10-25 and replacement 2026-10-26 | [JPN official notice](https://www.jpn.gov.my/pengumuman/makluman-cuti-peristiwa-bagi-pusat-rekod-pendaftaran-negara-prpn-cyberjaya-sempena-sambutan-jubli-perak-25-tahun-pemerintahan-sultan-selangor-2026/), first two paragraphs explicitly state declaration and replacement; MY-10. The [labour department statement](https://web.archive.org/web/20261014203731/https://jtksm.gov.my/sites/default/files/2026-10/CUTI%20PERISTIWA%20JUBLI%20PERAK%20SELANGOR%20PADA%2025%20OKTOBER%202026.pdf) (archived copy) makes both days optional for private employers |
+| Sarawak additional Aidilfitri holiday, 2026-03-20 | [Swk. L.N. 69](https://lawnet.sarawak.gov.my/lawnet_file/Subsidiary/SUB_Issue%20No.%2010_L.N.%2069%20Public%20holiday%20raya.pdf), paragraph (a); MY-13. The condition is resolved by the national announcement |
+| Wesak replacement, 2026-06-02 | [BKPP notice](https://www.kabinet.gov.my/) for states with a Sunday weekly holiday; MY-01, MY-04 to MY-10, MY-14 to MY-16 |
+| Sarawak replacements, 2026-06-03 (Wesak) and 2026-06-04 (Gawai) | [Swk. L.N. 202](https://lawnet.sarawak.gov.my/lawnet_file/Subsidiary/SUB_Issue%20No.%2044_L.N.%20202%20PUBLICHOLIDAY.pdf); MY-13 |
+| Federal Territory Day replacement, 2026-02-02 | [JPA statement](https://dmedia.penerangan.gov.my/upload/sm/08012026.614533537.pdf); MY-14 to MY-16, **public servants only**. The separate private-sector statement was not read |
+| Special holidays: Johor [2026-05-25](https://web.archive.org/web/20261014204829/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2025%20Mei%202026%20-%20JDT%20FC%20Juara%20Piala%20Malaysia%2020252026.pdf) and [2026-07-13](https://web.archive.org/web/20261014213947/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2013%20Julai%202026%20-%20Cuti%20Peristiwa%20Negeri%20Johor.pdf), Negeri Sembilan [2026-08-03](https://web.archive.org/web/20261015040805/https://jtksm.gov.my/sites/default/files/2026-08/Cuti%20Peristiwa%20Negeroi%20Sembilan.pdf), Selangor [2026-09-01](https://web.archive.org/web/20261014221619/https://jtksm.gov.my/sites/default/files/2026-09/CUTI%20PERISTIWA%20NEGERI%20SELANGOR%20PADA%201%20SEPTEMBER%202026.pdf) | JTKSM statements, read as Internet Archive copies; optional for private employers |
 
 ### MY remaining evidence gaps
 
@@ -296,12 +301,9 @@ known follow-ups rather than silently converting them to dates in the pack.
 | Jurisdiction/year | Outstanding evidence and next source |
 | --- | --- |
 | All MY jurisdictions, 2026 and 2027 | Reconcile annual tables against jurisdiction-specific gazettes and all subsequent declarations; independently verify each substitute date and any collision. Retain future announcement-dependent dates as provisional |
-| MY-01, 2026 | Verify special holidays reported for 25 May and 13 July from full [JTKSM statements](https://jtksm.gov.my/en/media/press-statements) and state declarations; direct PDF retrieval timed out |
-| MY-05, 2026 | Verify 3 August special holiday from the JTKSM/state declaration; source retrieval timed out |
-| MY-10, 2026 | Verify 1 September SUKMA special holiday from the JTKSM/state declaration; the October Jubilee entries above do not resolve this gap |
-| MY-13, 2026 | Obtain the Sarawak Aidilfitri declaration and [19 May Wesak/Agong/Gawai circular](https://ecircular.sarawak.gov.my/view_circular.php?id=9585); direct retrieval timed out. No peninsula substitution rule is applied |
+| MY-13, 2026 | Check the 22 March and November collisions against the Sarawak gazette. No peninsula substitution rule is applied |
 | MY-12 / MY-15, 2026 | Independently resolve Kaamatan/Wesak/Agong overlap and replacement scope; annual dates alone are insufficient |
-| MY-14 / MY-15 / MY-16, 2026 | [JPA 8 January notice](https://docs.jpa.gov.my/docs/akhbar/2026/siaran_media08012026.pdf) concerns public servants. Do not generalize it to a universal employment entitlement or ingest an unrestricted date without reviewing scope |
+| MY-14 / MY-15 / MY-16, 2026 | Read the JTKSM private-sector statement on 1 February; only the public-servant replacement is in the pack |
 
 The BKPP homepage also describes the 2026 Wesak/Agong collision, conditional on
 Sunday being the weekly holiday. No date is generated by assuming a state's or
@@ -313,8 +315,8 @@ statements (25 May and 13 July 2026), Negeri Sembilan (3 August 2026), Selangor
 (1 September 2026) and Sarawak eCircular 9586 (Wesak, Agong and Gawai, 31 May and
 1 June 2026). Direct HTTPS retrieval from this environment timed out for each
 source, so no PDF text, page text or declaration was verified and none of these
-candidate links was ingested. Search discovery is not verification; all gaps above
-remain open.
+candidate links was ingested then. On 2026-12-23 the statements were read as archived copies and
+the gazette directly, and the dates above were added. Search discovery is not verification.
 
 The MUIS index links 2026 and 2027 monthly mappings, but its
 [Terms of Use](https://www.muis.gov.sg/terms-of-use/) require prior permission for

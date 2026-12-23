@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { addDays } from './domain/civil-date';
-import { breaks, distance, schedule } from './domain/planning';
+import { breaks, dependable, distance, schedule } from './domain/planning';
 import { holidayQuery, type HolidayPack, type CalendarEvent } from './domain/holidays';
 import { weekendStart } from './domain/regions';
 import type { Locale } from './data/repository';
 import { catalogs } from './messages/catalogs';
 import { words } from './messages/workspace';
 import { eventName } from './messages/events';
-import { formatter, regionName } from './messages/presentation';
+import { entitlementName, formatter, regionName } from './messages/presentation';
 import { Icon } from './Icons';
 
 interface Props {
@@ -40,6 +40,7 @@ function HolidayRow({
           {format(row.date, { weekday: 'long', year: 'numeric', day: 'numeric', month: 'short' })} ·{' '}
           {row.country === 'SG' ? w.singapore : w.malaysia}
           {row.observedFor && ' · ' + t.observed}
+          {row.entitlement && ' · ' + entitlementName(row.entitlement, locale)}
           {row.status !== 'verified' && ' · ' + (row.status === 'disputed' ? t.disputed : t.provisional)}
         </small>
       </span>
@@ -108,7 +109,7 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
           const rows = schedule(pack, region).filter((r) => r.date >= today);
           const years = new Set([today.slice(0, 4), ...rows.map((r) => r.date.slice(0, 4))]);
           const opportunities = breaks(
-            new Set(rows.filter((r) => r.status === 'verified').map((r) => r.date)),
+            new Set(rows.filter(dependable).map((r) => r.date)),
             weekend ?? weekendStart(region),
             today,
           );
@@ -132,9 +133,7 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
                       className="plan"
                       key={start + end}
                       onClick={() =>
-                        pick(
-                          rows.find((r) => r.date >= start && r.date <= end && r.status === 'verified')!.date,
-                        )
+                        pick(rows.find((r) => r.date >= start && r.date <= end && dependable(r))!.date)
                       }
                     >
                       <strong>
@@ -152,7 +151,7 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
                               className={
                                 date === leave
                                   ? 'leave'
-                                  : rows.some((r) => r.date === date && r.status === 'verified')
+                                  : rows.some((r) => r.date === date && dependable(r))
                                     ? 'holiday'
                                     : ''
                               }

@@ -3,6 +3,9 @@ import { isRegion } from './regions';
 
 export type EventKind = 'public-holiday' | 'observed-public-holiday' | 'cultural-observance';
 export type EventStatus = 'verified' | 'provisional' | 'disputed' | 'withdrawn';
+/** Who an official notice covers when it is not everyone. Absent means the source states no limit. */
+export const entitlements = ['public-servants', 'private-optional'] as const;
+export type Entitlement = (typeof entitlements)[number];
 export interface HolidaySource {
   country: 'MY' | 'SG';
   years: number[];
@@ -27,6 +30,7 @@ export interface CalendarEvent {
   subdivisionIds: string[];
   kind: EventKind;
   observedFor?: string;
+  entitlement?: Entitlement;
   nameKey: string;
   status: EventStatus;
   sourceRefs: string[];
@@ -145,6 +149,8 @@ export function validateHolidayPack(value: unknown): HolidayPack {
       !['verified', 'provisional', 'disputed', 'withdrawn'].includes(String(r.status)) ||
       !refs(r.sourceRefs) ||
       r.datasetVersion !== value.version ||
+      (r.entitlement !== undefined &&
+        (r.kind === 'cultural-observance' || !entitlements.includes(r.entitlement as Entitlement))) ||
       (r.kind === 'observed-public-holiday' ? !id(r.observedFor) : r.observedFor !== undefined)
     )
       throw new Error('Invalid holiday record');
@@ -237,7 +243,7 @@ export function holidayQuery(
   );
   const merged = new Map<string, CalendarEvent>();
   for (const record of matches) {
-    const key = `${record.eventId}:${record.date}:${record.kind}`;
+    const key = `${record.eventId}:${record.date}:${record.kind}:${record.entitlement ?? ''}`;
     const prior = merged.get(key);
     const status =
       prior && [prior.status, record.status].includes('disputed')

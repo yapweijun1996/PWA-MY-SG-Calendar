@@ -329,3 +329,19 @@ test.describe('without the astronomy module', () => {
     await expect(page.locator('.lunar-detail')).toHaveText('Month 1 · Day 1');
   });
 });
+
+test('a holiday that not everyone gets names its audience and stays out of long weekends', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-05-20T04:00:00Z'));
+  await page.goto('/');
+  await expect(page.locator('[data-date]').first()).toBeVisible();
+  await page.locator('.region-label select').selectOption('MY-01');
+  await page.locator('button[data-date="2026-05-25"]').click();
+  await expect(page.locator('[data-event-id="my-johor-malaysia-cup-2026-05-25"]')).toContainText(
+    'Optional for private employers',
+  );
+  await page.getByRole('button', { name: 'Long weekends', exact: true }).click();
+  await expect(page.locator('.plan').first()).toBeVisible();
+  await expect(page.locator('.plans')).not.toContainText(/25 May|May 25/);
+});
