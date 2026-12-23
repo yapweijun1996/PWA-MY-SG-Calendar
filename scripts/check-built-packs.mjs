@@ -34,5 +34,7 @@ for (const file of await readdir(dist, { recursive: true })) {
     !/kpm-2026|moe-2026|school-terms-and-holidays/.test(text),
     `School holidays in the build: ${file}`,
   );
+  // The monthly 宜忌 table has no independent review yet (docs/TONG-SHENG.md).
+  assert.ok(!/xieji-month-table|纳采问名/.test(text), `Day advice in the build: ${file}`);
 }
 console.log(`Verified ${files.length} built calendar packs against dist-app/data/manifest.json`);

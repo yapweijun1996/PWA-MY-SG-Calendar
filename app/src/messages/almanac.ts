@@ -7,7 +7,7 @@ export const almanacFields = {
   year: ['年柱', 'Year', 'Tahun', 'ஆண்டு'],
   month: ['月柱', 'Month', 'Bulan', 'மாதம்'],
   day: ['日柱', 'Day', 'Hari', 'நாள்'],
-  favour: ['宜', 'Activities', 'Digalakkan', 'செய்யலாம்'],
+  favour: ['宜', 'Suitable', 'Digalakkan', 'செய்யலாம்'],
   avoid: ['忌', 'Avoid', 'Dielakkan', 'தவிர்க்கலாம்'],
   clash: ['冲煞', 'Clash', 'Pertembungan', 'முரண்பாடு'],
   hours: ['吉时', 'Lucky hours', 'Waktu bertuah', 'நல்ல நேரம்'],
@@ -20,6 +20,8 @@ export const almanacFields = {
   joy: ['喜神方位', 'Happiness deity', 'Dewa kegembiraan', 'மகிழ்ச்சி தெய்வம்'],
   fortune: ['福神方位', 'Fortune deity', 'Dewa nasib baik', 'அதிர்ஷ்ட தெய்வம்'],
   fetus: ['胎神占方', 'Tai Shen', 'Tai Shen', 'தை ஷென்'],
+  good: ['吉神', 'Good spirits', 'Roh baik', 'நல்ல தேவர்கள்'],
+  bad: ['凶神', 'Bad spirits', 'Roh buruk', 'தீய தேவர்கள்'],
   pengzu: ['彭祖百忌', 'Daily taboos', 'Pantang harian', 'அன்றாடத் தவிர்ப்புகள்'],
 } as const;
 export type AlmanacField = keyof typeof almanacFields;
@@ -56,7 +58,41 @@ export const sheetLabels = {
   marks: ['注记', 'Marks', 'Tanda', 'குறிகள்'],
   yellow: ['黄道', 'Auspicious', 'Bertuah', 'நல்லது'],
   black: ['黑道', 'Inauspicious', 'Tidak bertuah', 'நல்லதல்ல'],
+  zodiac: ['生肖', 'Zodiac', 'Zodiak', 'ராசி விலங்கு'],
+  lucky: ['吉', 'Good', 'Baik', 'நல்லது'],
+  unlucky: ['凶', 'Bad', 'Buruk', 'தீயது'],
+  noneListed: ['书上未列', 'None listed', 'Tiada disenaraikan', 'பட்டியலில் இல்லை'],
+  adviceSource: [
+    '宜忌、吉神、凶神：《协纪辨方书》月表（1741）',
+    'Activities and spirits: monthly table of the 1741 imperial almanac manual',
+    'Aktiviti dan roh: jadual bulanan manual almanak diraja 1741',
+    'செயல்கள், தேவர்கள்: 1741 அரச பஞ்சாங்க நூலின் மாத அட்டவணை',
+  ],
+  specialRule: [
+    '同一本书说，这天只宜祭祀、沐浴、打扫等，其余不宜。',
+    'The same book limits this day to rites, bathing, cleaning and the like.',
+    'Buku yang sama mengehadkan hari ini kepada upacara, mandi, pembersihan dan seumpamanya.',
+    'அதே நூல் இந்நாளை சடங்கு, நீராடல், தூய்மை போன்றவற்றுக்கு மட்டும் ஏற்றதெனக் கூறுகிறது.',
+  ],
+  place: ['地点', 'Place', 'Tempat', 'இடம்'],
+  sunrise: ['日出', 'Sunrise', 'Matahari terbit', 'சூரிய உதயம்'],
+  sunset: ['日落', 'Sunset', 'Matahari terbenam', 'சூரிய மறைவு'],
+  moonrise: ['月出', 'Moonrise', 'Bulan terbit', 'நிலா உதயம்'],
+  moonset: ['月落', 'Moonset', 'Bulan terbenam', 'நிலா மறைவு'],
+  moonlight: ['月亮亮度', 'Moon lit', 'Cahaya bulan', 'நிலா ஒளி'],
+  notToday: ['当天没有', 'Not on this day', 'Tiada pada hari ini', 'இந்நாளில் இல்லை'],
   nextHoliday: ['下一个假期', 'Next holiday', 'Cuti seterusnya', 'அடுத்த விடுமுறை'],
+} as const;
+export const specialNames = {
+  'four-partings': [
+    '四离日',
+    'Eve of a solstice or equinox',
+    'Malam solstis atau ekuinoks',
+    'கதிர்த்திருப்ப முன்தினம்',
+  ],
+  'four-severings': ['四绝日', 'Eve of a new season', 'Malam musim baharu', 'புதிய பருவத்தின் முன்தினம்'],
+  'shang-shuo': ['上朔日', 'Shang Shuo day', 'Hari Shang Shuo', 'ஷாங் ஷுவோ நாள்'],
+  'month-end': ['晦日', 'Last lunar day', 'Hari akhir bulan lunar', 'சந்திர மாதக் கடைசி நாள்'],
 } as const;
 type Label = readonly [string, string, string, string];
 /** The sheet prints Chinese plus the reader's language; Chinese readers get English beside it. */

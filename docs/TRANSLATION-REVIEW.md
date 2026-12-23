@@ -43,7 +43,7 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `almanacFields.year` | Year | 年柱 | Tahun | ஆண்டு |
 | `almanacFields.month` | Month | 月柱 | Bulan | மாதம் |
 | `almanacFields.day` | Day | 日柱 | Hari | நாள் |
-| `almanacFields.favour` | Activities | 宜 | Digalakkan | செய்யலாம் |
+| `almanacFields.favour` | Suitable | 宜 | Digalakkan | செய்யலாம் |
 | `almanacFields.avoid` | Avoid | 忌 | Dielakkan | தவிர்க்கலாம் |
 | `almanacFields.clash` | Clash | 冲煞 | Pertembungan | முரண்பாடு |
 | `almanacFields.hours` | Lucky hours | 吉时 | Waktu bertuah | நல்ல நேரம் |
@@ -91,6 +91,96 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `events.selangor-sukma` | Selangor special holiday (SUKMA champions) | 雪兰莪特别假期（马运会总冠军） | Cuti Peristiwa Selangor (Juara SUKMA) | சிலாங்கூர் சிறப்பு விடுமுறை (சுக்மா வெற்றி) |
 | `entitlement.public-servants` | Notice covers public servants only | 公告只针对公务员 | Notis untuk penjawat awam sahaja | அரசு ஊழியர்களுக்கான அறிவிப்பு மட்டும் |
 | `entitlement.private-optional` | Optional for private employers | 私人公司可选择不放 | Pilihan bagi majikan swasta | தனியார் நிறுவனங்களின் விருப்பம் |
+| `almanacFields.good` | Good spirits | 吉神 | Roh baik | நல்ல தேவர்கள் |
+| `almanacFields.bad` | Bad spirits | 凶神 | Roh buruk | தீய தேவர்கள் |
+| `sheetLabels.zodiac` | Zodiac | 生肖 | Zodiak | ராசி விலங்கு |
+| `sheetLabels.lucky` | Good | 吉 | Baik | நல்லது |
+| `sheetLabels.unlucky` | Bad | 凶 | Buruk | தீயது |
+| `sheetLabels.noneListed` | None listed | 书上未列 | Tiada disenaraikan | பட்டியலில் இல்லை |
+| `sheetLabels.adviceSource` | Activities and spirits: monthly table of the 1741 imperial almanac manual | 宜忌、吉神、凶神：《协纪辨方书》月表（1741） | Aktiviti dan roh: jadual bulanan manual almanak diraja 1741 | செயல்கள், தேவர்கள்: 1741 அரச பஞ்சாங்க நூலின் மாத அட்டவணை |
+| `sheetLabels.specialRule` | The same book limits this day to rites, bathing, cleaning and the like. | 同一本书说，这天只宜祭祀、沐浴、打扫等，其余不宜。 | Buku yang sama mengehadkan hari ini kepada upacara, mandi, pembersihan dan seumpamanya. | அதே நூல் இந்நாளை சடங்கு, நீராடல், தூய்மை போன்றவற்றுக்கு மட்டும் ஏற்றதெனக் கூறுகிறது. |
+| `sheetLabels.place` | Place | 地点 | Tempat | இடம் |
+| `sheetLabels.sunrise` | Sunrise | 日出 | Matahari terbit | சூரிய உதயம் |
+| `sheetLabels.sunset` | Sunset | 日落 | Matahari terbenam | சூரிய மறைவு |
+| `sheetLabels.moonrise` | Moonrise | 月出 | Bulan terbit | நிலா உதயம் |
+| `sheetLabels.moonset` | Moonset | 月落 | Bulan terbenam | நிலா மறைவு |
+| `sheetLabels.moonlight` | Moon lit | 月亮亮度 | Cahaya bulan | நிலா ஒளி |
+| `sheetLabels.notToday` | Not on this day | 当天没有 | Tiada pada hari ini | இந்நாளில் இல்லை |
+| `specialNames.four-partings` | Eve of a solstice or equinox | 四离日 | Malam solstis atau ekuinoks | கதிர்த்திருப்ப முன்தினம் |
+| `specialNames.four-severings` | Eve of a new season | 四绝日 | Malam musim baharu | புதிய பருவத்தின் முன்தினம் |
+| `specialNames.shang-shuo` | Shang Shuo day | 上朔日 | Hari Shang Shuo | ஷாங் ஷுவோ நாள் |
+| `specialNames.month-end` | Last lunar day | 晦日 | Hari akhir bulan lunar | சந்திர மாதக் கடைசி நாள் |
+| `events.chinese-new-year-eve` | Chinese New Year’s Eve | 除夕 | Malam Tahun Baharu Cina | சீனப் புத்தாண்டு முன்தினம் |
+| `events.lantern-festival` | Chap Goh Mei | 元宵节 | Chap Goh Mei | சாப் கோ மே |
+| `events.qing-ming` | Qing Ming Festival | 清明节 | Perayaan Qing Ming | சிங் மிங் விழா |
+| `events.qixi` | Qixi Festival | 七夕 | Perayaan Qixi | சி சி விழா |
+| `events.zhong-yuan` | Hungry Ghost Festival | 中元节 | Perayaan Hantu Lapar | பசித்த ஆவிகள் விழா |
+| `events.chong-yang` | Double Ninth Festival | 重阳节 | Perayaan Chong Yang | இரட்டை ஒன்பது விழா |
+| `events.winter-solstice` | Winter Solstice Festival | 冬至 | Perayaan Dongzhi | குளிர்காலத் திருப்ப விழா |
+| `activities.祭祀` | Make offerings | 祭祀 | Persembahan upacara | படையல் இடுதல் |
+| `activities.祈福` | Pray for blessings | 祈福 | Berdoa memohon berkat | அருள் வேண்டுதல் |
+| `activities.求嗣` | Pray for children | 求嗣 | Berdoa memohon anak | குழந்தை வேண்டுதல் |
+| `activities.上冊受封` | Accept a title | 上册受封 | Menerima gelaran | பட்டம் பெறுதல் |
+| `activities.上表章` | Submit a petition | 上表章 | Menghantar surat rasmi | மனு அளித்தல் |
+| `activities.襲爵受封` | Inherit a title | 袭爵受封 | Mewarisi gelaran | பட்டத்தை வாரிசாகப் பெறுதல் |
+| `activities.會親友` | Meet family, friends | 会亲友 | Bertemu saudara dan rakan | உறவினர், நண்பர் சந்திப்பு |
+| `activities.冠帶` | Coming-of-age dress | 冠带 | Upacara akil baligh | பருவமடையும் சடங்கு |
+| `activities.出行` | Travel | 出行 | Memulakan perjalanan | பயணம் தொடங்குதல் |
+| `activities.上官赴任` | Take up a post | 上官赴任 | Memulakan jawatan | பதவி ஏற்றல் |
+| `activities.臨政親民` | Begin public duty | 临政亲民 | Memulakan tugas awam | பொதுப்பணி தொடங்குதல் |
+| `activities.結婚姻` | Arrange a marriage | 结婚姻 | Menjodohkan perkahwinan | திருமணம் நிச்சயித்தல் |
+| `activities.納采問名` | Betrothal gifts | 纳采问名 | Hantaran pertunangan | நிச்சயதார்த்தச் சீர் |
+| `activities.嫁娶` | Wedding | 嫁娶 | Perkahwinan | திருமணம் |
+| `activities.進人口` | Take in a member | 进人口 | Menerima ahli baharu | புதியவரைச் சேர்த்தல் |
+| `activities.移徙` | Move house | 移徙 | Berpindah rumah | வீடு மாறுதல் |
+| `activities.遠迴` | Return from afar | 远回 | Pulang dari jauh | தொலைவிலிருந்து திரும்புதல் |
+| `activities.安牀` | Set up a bed | 安床 | Memasang katil | கட்டில் அமைத்தல் |
+| `activities.解除` | Cleansing rite | 解除 | Upacara pembersihan | தூய்மைச் சடங்கு |
+| `activities.沐浴` | Bathe | 沐浴 | Mandi | நீராடுதல் |
+| `activities.剃頭` | Shave or cut hair | 剃头 | Bercukur atau bergunting | முடி வெட்டுதல் |
+| `activities.整手足甲` | Trim nails | 整手足甲 | Memotong kuku | நகம் வெட்டுதல் |
+| `activities.求醫療病` | See a doctor | 求医疗病 | Mendapatkan rawatan | மருத்துவம் பெறுதல் |
+| `activities.療目` | Eye treatment | 疗目 | Rawatan mata | கண் சிகிச்சை |
+| `activities.針刺` | Acupuncture | 针刺 | Akupunktur | அக்குபஞ்சர் |
+| `activities.裁衣` | Cut out clothes | 裁衣 | Memotong kain baju | துணி வெட்டித் தைத்தல் |
+| `activities.築隄防` | Build embankments | 筑堤防 | Membina benteng | கரை கட்டுதல் |
+| `activities.修造動土` | Build, break ground | 修造动土 | Membina, mengorek tanah | கட்டுமானம், மண் தோண்டுதல் |
+| `activities.豎柱上梁` | Raise pillars, beams | 竖柱上梁 | Menegakkan tiang, alang | தூண், உத்திரம் நிறுத்துதல் |
+| `activities.修倉庫` | Repair a storehouse | 修仓库 | Membaiki gudang | கிடங்கு பழுதுபார்த்தல் |
+| `activities.鼓鑄` | Cast metal | 鼓铸 | Menuang logam | உலோகம் வார்த்தல் |
+| `activities.苫蓋` | Thatch a roof | 苫盖 | Mengatap bumbung | கூரை வேய்தல் |
+| `activities.經絡` | Weave | 经络 | Menenun | நெசவு |
+| `activities.醞釀` | Brew, ferment | 酝酿 | Menapai, membancuh | நொதிக்க வைத்தல் |
+| `activities.開市` | Open for business | 开市 | Memulakan perniagaan | வணிகம் தொடங்குதல் |
+| `activities.立券` | Sign a contract | 立券 | Menandatangani kontrak | ஒப்பந்தம் எழுதுதல் |
+| `activities.交易` | Trade | 交易 | Berjual beli | வாங்கல், விற்றல் |
+| `activities.納財` | Receive money | 纳财 | Menerima wang | பணம் பெறுதல் |
+| `activities.開倉庫` | Open a storehouse | 开仓库 | Membuka gudang | கிடங்கு திறத்தல் |
+| `activities.出貨財` | Pay out money, goods | 出货财 | Mengeluarkan wang, barang | பணம், பொருள் கொடுத்தல் |
+| `activities.修置產室` | Prepare a birth room | 修置产室 | Menyediakan bilik bersalin | பேறுகால அறை அமைத்தல் |
+| `activities.開渠穿井` | Dig canals, wells | 开渠穿井 | Menggali parit, telaga | கால்வாய், கிணறு தோண்டுதல் |
+| `activities.開渠` | Dig canals | 开渠 | Menggali parit | கால்வாய் தோண்டுதல் |
+| `activities.穿井` | Dig wells | 穿井 | Menggali telaga | கிணறு தோண்டுதல் |
+| `activities.安碓磑` | Install a mill | 安碓硙 | Memasang kisaran | ஆலை, உரல் அமைத்தல் |
+| `activities.補垣塞穴` | Mend walls, fill holes | 补垣塞穴 | Menampal dinding, lubang | சுவர், துளை அடைத்தல் |
+| `activities.補垣` | Mend walls | 补垣 | Menampal dinding | சுவர் சரிசெய்தல் |
+| `activities.修飾垣牆` | Decorate walls | 修饰垣墙 | Menghias dinding | சுவர் அழகுபடுத்துதல் |
+| `activities.平治道塗` | Level a road | 平治道涂 | Meratakan jalan | பாதை சீரமைத்தல் |
+| `activities.破屋壞垣` | Demolish | 破屋坏垣 | Merobohkan bangunan | கட்டடம் இடித்தல் |
+| `activities.掃舍宇` | Clean the house | 扫舍宇 | Membersihkan rumah | வீடு சுத்தம் செய்தல் |
+| `activities.伐木` | Fell trees | 伐木 | Menebang pokok | மரம் வெட்டுதல் |
+| `activities.捕捉` | Catch pests | 捕捉 | Menangkap haiwan perosak | பூச்சி, விலங்கு பிடித்தல் |
+| `activities.畋獵` | Hunt | 畋猎 | Memburu | வேட்டையாடுதல் |
+| `activities.取魚` | Fish | 取鱼 | Menangkap ikan | மீன் பிடித்தல் |
+| `activities.乘船渡水` | Cross water by boat | 乘船渡水 | Menyeberang dengan bot | படகில் நீர் கடத்தல் |
+| `activities.栽種` | Plant | 栽种 | Menanam | நடவு செய்தல் |
+| `activities.牧養` | Raise animals | 牧养 | Memelihara haiwan | கால்நடை வளர்த்தல் |
+| `activities.納畜` | Buy livestock | 纳畜 | Membeli ternakan | கால்நடை வாங்குதல் |
+| `activities.入學` | Start school | 入学 | Mula bersekolah | பள்ளியில் சேருதல் |
+| `activities.破土` | Open a grave site | 破土 | Menggali kubur | கல்லறை மண் தோண்டுதல் |
+| `activities.安葬` | Burial | 安葬 | Pengebumian | அடக்கம் செய்தல் |
+| `activities.啟攢` | Exhume for reburial | 启攒 | Memindahkan jenazah | உடலை எடுத்து மறு அடக்கம் |
+| `activities.諸事不宜` | Nothing is suitable | 诸事不宜 | Tiada yang digalakkan | எதற்கும் உகந்ததல்ல |
 | `school.title` | School holidays | 学校假期 | Cuti sekolah | பள்ளி விடுமுறைகள் |
 | `school.none` | No more school holidays in the 2026–2027 data. | 2026–2027 年资料内没有更多学校假期。 | Tiada lagi cuti sekolah dalam data 2026–2027. | 2026–2027 தரவில் மேலும் பள்ளி விடுமுறைகள் இல்லை. |
 | `school.noteMY` | Government and government-aided schools (KPM). Not public holidays. Your school may differ. | 适用于政府及政府资助学校（KPM），不是公共假期。请以学校通知为准。 | Sekolah kerajaan dan bantuan kerajaan (KPM). Bukan cuti umum. Sekolah anda mungkin berbeza. | அரசு மற்றும் அரசு உதவி பெறும் பள்ளிகள் (KPM). பொது விடுமுறை அல்ல. உங்கள் பள்ளி மாறுபடலாம். |

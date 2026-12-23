@@ -604,7 +604,7 @@ export function App() {
               date={selectedDate}
               lunar={lunar.status === 'available' ? lunar.record : null}
               lunarDays={lunar.status === 'available' ? lunarMonthLength(lunar.record, pack) : null}
-              {...{ today, locale, context, select, sky, almanac, nextHoliday }}
+              {...{ today, locale, region, context, select, sky, almanac, nextHoliday }}
               sources={
                 <>
                   {schoolDay}

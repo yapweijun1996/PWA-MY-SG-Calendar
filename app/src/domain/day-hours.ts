@@ -83,22 +83,3 @@ const clock = (hour: number) => String(hour).padStart(2, '0');
 /** Clock time of one two-hour period within the civil day; 子 is split at midnight. */
 export const hourTime = (branch: number) =>
   branch === 0 ? '00–01, 23–24' : `${clock(branch * 2 - 1)}–${clock(branch * 2 + 1)}`;
-/** Clock times of several periods, with neighbours joined. */
-export function hourTimes(branches: number[]) {
-  const spans = branches.flatMap((h): [number, number][] =>
-    h === 0
-      ? [
-          [0, 1],
-          [23, 24],
-        ]
-      : [[h * 2 - 1, h * 2 + 1]],
-  );
-  spans.sort((a, b) => a[0] - b[0]);
-  const joined: [number, number][] = [];
-  for (const [from, to] of spans) {
-    const last = joined.at(-1);
-    if (last?.[1] === from) last[1] = to;
-    else joined.push([from, to]);
-  }
-  return joined.map(([from, to]) => `${clock(from)}–${clock(to)}`).join(', ');
-}

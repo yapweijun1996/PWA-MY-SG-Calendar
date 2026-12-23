@@ -110,20 +110,34 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     info.project.name === 'development' ? '第1/60 阳 No. 1/60 · Yang' : '第1/60 No. 1/60',
   );
   // Fields without a reviewed rule say so in Chinese and in the reader's language.
-  for (const id of ['favour', 'avoid']) {
-    await expect(field(id)).toHaveAttribute('data-state', 'pending');
-    await expect(field(id)).toContainText('待核实');
-    await expect(field(id)).toContainText('Not verified yet');
-  }
+  if (info.project.name === 'development') {
+    await expect(field('favour').locator('li b')).toHaveText(['祭祀', '入学', '沐浴']);
+    await expect(field('avoid').locator('li').first()).toHaveText('冠带 Coming-of-age dress');
+    await expect(field('hours').locator('[data-path="yellow"] b')).toHaveText([
+      '甲子',
+      '乙丑',
+      '丁卯',
+      '庚午',
+      '壬申',
+      '癸酉',
+    ]);
+    await expect(field('hours').locator('li').nth(6)).toContainText('吉 破');
+  } else
+    for (const id of ['favour', 'avoid', 'hours']) {
+      await expect(field(id)).toHaveAttribute('data-state', 'pending');
+      await expect(field(id)).toContainText('待核实');
+      await expect(field(id)).toContainText('Not verified yet');
+    }
   await expect(panel).toContainText('Traditional reference, not reviewed');
   // Unreviewed engine results may only appear in local development, never in a published build.
   const pilot = [
     ['year', '丙午'],
     ['month', '庚寅'],
     ['clash', '冲马 煞南'],
+    ['good', '天恩 母仓 时阳 生气 益后 青龙'],
+    ['bad', '灾煞 天火 四忌 八龙 复日'],
     ['officer', '开'],
     ['deity', '青龙'],
-    ['hours', '子丑卯午申酉（午日破）'],
     ['fortune', '北'],
     ['joy', '东北'],
     ['nayin', '年天河水 月松柏木 日海中金'],
@@ -149,7 +163,14 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     await expect(field('nayin').locator('b').last()).toHaveText('年天河水 年覆灯火 月松柏木 日大溪水');
     await jump(page, '2026-02-17');
     await expect(field('year').locator('b').last()).toHaveText('丙午');
+    // The day before the winter solstice keeps the printed row and adds the book's own limit.
+    await jump(page, '2026-12-21');
+    await expect(field('special')).toContainText('四离日');
+    await expect(field('favour').locator('li b')).toHaveText(['祭祀', '捕捉', '畋猎']);
     await jump(page, '2026-12-23');
+    await expect(field('special')).toHaveCount(0);
+    await expect(field('favour').locator('li b')).toHaveText(['伐木', '畋猎']);
+    await expect(field('avoid').locator('li')).toHaveCount(46);
     await notes.locator('summary').press('Enter');
     await expect(notes.locator('tbody tr')).toHaveCount(12);
     await expect(notes.locator('[data-path="yellow"]')).toHaveCount(6);
@@ -160,13 +181,13 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
   await expect(field('day')).toContainText('戊戌');
-  // The engine rules end in 2028 and start in 2026; hours, directions, 纳音 and the day tables need the day only.
+  // The engine rules end in 2028 and start in 2026, and the printed table needs its month; directions, 纳音 and the day tables need the day only.
   for (const [id] of pilot)
     await expect(field(id)).toHaveAttribute(
       'data-state',
       info.project.name !== 'development'
         ? 'pending'
-        : ['year', 'month', 'clash', 'officer', 'deity', 'mansion'].includes(id)
+        : ['year', 'month', 'clash', 'officer', 'deity', 'mansion', 'good', 'bad'].includes(id)
           ? 'missing'
           : 'ready',
     );
@@ -184,6 +205,35 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await page.getByLabel('Show Tong Sheng').check();
   await close(page);
   await expect(field('day')).toContainText('戊戌');
+});
+
+test('the sheet gives clock times for the capital of the chosen region and lists the festivals', async ({
+  page,
+}) => {
+  await start(page, 390);
+  await heritage(page, 'Red tear-off calendar');
+  const region = page.getByRole('combobox', { name: 'Region', exact: true });
+  const value = (id: string) => page.locator(`.tear-details [data-field="${id}"] dd`);
+  await jump(page, '2026-12-22');
+  await expect(value('term')).toHaveText('冬至 04:50 Winter Solstice');
+  await expect(value('place')).toHaveText('新加坡 Singapore');
+  await expect(page.locator('.tear-details [data-event-id="sg-winter-solstice-2026-12-22"]')).toBeVisible();
+  await jump(page, '2026-12-23');
+  // US Naval Observatory, 1.29 N 103.85 E.
+  for (const [id, time] of [
+    ['sunrise', '07:02'],
+    ['sunset', '19:05'],
+    ['moonrise', '18:21'],
+    ['moonset', '05:52'],
+    ['moonlight', '99%'],
+  ] as const)
+    await expect(value(id)).toHaveText(time);
+  await jump(page, '2027-01-15');
+  await expect(value('moonset')).toHaveText('当天没有 Not on this day');
+  await region.selectOption('MY-12');
+  await expect(value('place')).toHaveText('亚庇 Kota Kinabalu');
+  await jump(page, '2026-12-22');
+  await expect(page.locator('.tear-details [data-event-id="my-winter-solstice-2026-12-22"]')).toBeVisible();
 });
 
 test('both heritage experiences share regional scope, lunar data and sources without merging holiday claims', async ({

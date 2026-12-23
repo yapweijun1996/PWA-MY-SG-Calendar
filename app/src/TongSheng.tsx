@@ -1,7 +1,10 @@
+import { AdviceBoxes } from './DayAdvice';
 import type { Locale } from './data/repository';
+import { useDayAdvice } from './data/use-day-advice';
 import type { LunarRecord } from './domain/chinese-calendar';
-import { branches, branchNames, cycleName, cyclePosition, dayCycle, namePosition } from './domain/day-cycle';
-import { dayHours, hourTime, hourTimes } from './domain/day-hours';
+import { dayAdvice, specialDays } from './domain/day-advice';
+import { branchNames, cycleName, cyclePosition, dayCycle, namePosition } from './domain/day-cycle';
+import { dayHours, hourTime } from './domain/day-hours';
 import {
   dayElements,
   dayStemBranch,
@@ -91,7 +94,13 @@ export function SheetRow({
           </>
         ) : (
           <>
-            <b lang="zh-Hans">{value.zh}</b> <small lang={value.lang ?? lang}>{value.other}</small>
+            <b lang="zh-Hans">{value.zh}</b>
+            {value.other && (
+              <>
+                {' '}
+                <small lang={value.lang ?? lang}>{value.other}</small>
+              </>
+            )}
           </>
         )}
       </dd>
@@ -108,7 +117,6 @@ const nayinValue = (pairs: (readonly [pillar: string, index: number])[]): SheetV
 });
 type Values = Partial<Record<AlmanacField, SheetValue>>;
 const dayFields = [
-  'hours',
   'elements',
   'nayin',
   'mansion',
@@ -120,8 +128,7 @@ const dayFields = [
 ] as const satisfies AlmanacField[];
 // These follow from the day alone, so they do not wait for the engine.
 function dayValues(date: string, locale: Locale): Values {
-  const hours = dayHours(date)?.filter((hour) => hour.yellow),
-    fortune = fortuneDirection(date),
+  const fortune = fortuneDirection(date),
     joy = joyDirection(date),
     nayin = nayinIndex(date),
     mansion = mansionIndex(date),
@@ -129,9 +136,8 @@ function dayValues(date: string, locale: Locale): Values {
     element = dayElements(date),
     fetus = fetusPlace(date),
     key = dayStemBranch(date);
-  if (!hours || !fortune || !joy || nayin === null || !wealth || !element || !fetus || !key)
+  if (!fortune || !joy || nayin === null || !wealth || !element || !fetus || !key)
     return Object.fromEntries(dayFields.map((id) => [id, 'missing']));
-  const broken = hours.find((hour) => hour.marks.includes('day-break'));
   // Printed directions write 正 before the four cardinal points.
   const compass = (id: Direction) => almanacNames.directions[id][0].replace(/^.$/, '正$&');
   const direction = (id: Direction): SheetValue => ({
@@ -164,15 +170,6 @@ function dayValues(date: string, locale: Locale): Values {
       other: `${placeOther}; ${second(area, locale)}, ${second(side, locale)}`,
     },
     pengzu: { wide: true, zh: taboo, other: tabooOther, lang: locale },
-    hours: {
-      wide: true,
-      zh:
-        hours.map((hour) => branches[hour.branch]).join('') +
-        (broken ? `（${branches[broken.branch]}日破）` : ''),
-      other:
-        hourTimes(hours.map((hour) => hour.branch)) +
-        (broken ? ` (${hourTime(broken.branch)}: ${second(almanacFields.clash, locale)})` : ''),
-    },
     fortune: direction(fortune),
     joy: direction(joy),
     nayin: nayinValue([['日', nayin]]),
@@ -241,31 +238,73 @@ function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarReco
   };
 }
 
-const columns: AlmanacField[][] = [
-  ['year', 'month', 'day', 'favour', 'avoid', 'clash'],
-  ['officer', 'mansion', 'deity', 'wealth', 'joy', 'fortune'],
-];
-// Two parts and a translation: too long for half a sheet.
-const long: AlmanacField[] = ['hours', 'elements', 'nayin', 'fetus', 'pengzu'];
+/** Rows of the sheet: how many cells on a wide sheet, and which fields. */
+const rows = {
+  pillars: [3, ['year', 'month', 'day']],
+  elements: [2, ['nayin', 'elements']],
+  day: [4, ['clash', 'officer', 'mansion', 'deity']],
+  spirits: [2, ['good', 'bad']],
+  directions: [4, ['wealth', 'joy', 'fortune', 'fetus']],
+  taboos: [1, ['pengzu']],
+} as const satisfies Record<string, readonly [number, readonly AlmanacField[]]>;
 
 export function TongSheng({
   date,
   locale,
   almanac,
   lunar,
+  lunarDays,
 }: {
   date: string;
   locale: Locale;
   almanac: Almanac;
   lunar: LunarRecord | null;
+  lunarDays: 29 | 30 | null;
 }) {
+  const pack = useDayAdvice(almanac.status !== 'unreviewed');
   const known = values(date, locale, almanac, lunar);
   const lang = secondLocale(locale);
-  const rows = (fields: AlmanacField[]) =>
-    fields.map((id) => (
-      <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'pending'} locale={locale} />
-    ));
-  const note = (id: 'unreviewed' | 'notMedical') => (
+  const position = dayCycle(date)?.position;
+  const facts = almanac.status === 'ready' ? almanac.facts : null;
+  const state =
+    almanac.status === 'unreviewed'
+      ? 'pending'
+      : almanac.status === 'loading' || (facts && !pack)
+        ? 'loading'
+        : 'missing';
+  const advice =
+    (pack &&
+      position &&
+      facts?.month.status === 'available' &&
+      dayAdvice(pack, facts.month.value.branch, position)) ||
+    state;
+  const special =
+    typeof advice === 'object' && position && facts
+      ? specialDays(date, {
+          yearStem: facts.year.status === 'available' ? facts.year.value.stem : null,
+          position,
+          lastLunarDay: lunar !== null && lunar.day === lunarDays,
+        })
+      : [];
+  for (const id of ['good', 'bad'] as const)
+    known[id] =
+      typeof advice === 'string'
+        ? advice
+        : advice[id].length
+          ? {
+              zh: advice[id].map(([zh]) => zh).join(' '),
+              other: advice[id].map(([, pinyin]) => pinyin).join(', '),
+              lang: 'zh-Latn',
+            }
+          : { zh: sheetLabels.noneListed[0], other: second(sheetLabels.noneListed, locale) };
+  const cells = (row: keyof typeof rows) => (
+    <dl className="tear-cells" data-cells={rows[row][0]}>
+      {rows[row][1].map((id) => (
+        <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'pending'} locale={locale} />
+      ))}
+    </dl>
+  );
+  const note = (id: 'unreviewed' | 'notMedical' | 'adviceSource') => (
     <>
       <span lang="zh-Hans">{sheetLabels[id][0]}</span> /{' '}
       <span lang={lang}>{second(sheetLabels[id], locale)}</span>
@@ -277,19 +316,73 @@ export function TongSheng({
         <span lang="zh-Hans">{sheetLabels.almanac[0]}</span>{' '}
         <small lang={lang}>{second(sheetLabels.almanac, locale)}</small>
       </h2>
-      <div className="tear-columns">
-        {columns.map((fields, index) => (
-          <div key={index}>
-            <dl>{rows(fields)}</dl>
-          </div>
-        ))}
-      </div>
-      <dl className="tear-long">{rows(long)}</dl>
+      {cells('pillars')}
+      {cells('elements')}
+      <AdviceBoxes {...{ advice, special, locale }} />
+      {cells('day')}
+      {cells('spirits')}
+      {cells('directions')}
+      {cells('taboos')}
+      <HourStrip date={date} locale={locale} pending={almanac.status === 'unreviewed'} />
       <p className="tear-key">
         {note('unreviewed')}
         {typeof known.pengzu === 'object' && <> · {note('notMedical')}</>}
+        {typeof advice === 'object' && (
+          <>
+            <br />
+            {note('adviceSource')}
+          </>
+        )}
       </p>
     </section>
+  );
+}
+
+/** The twelve hours at a glance: 吉 for a yellow-path hour, 凶 for a black one, 破 for the clash. */
+function HourStrip({ date, locale, pending }: { date: string; locale: Locale; pending: boolean }) {
+  const hours = dayHours(date);
+  const lang = secondLocale(locale);
+  if (pending || !hours)
+    return (
+      <dl className="tear-cells" data-cells={1}>
+        <SheetRow
+          id="hours"
+          label={almanacFields.hours}
+          value={pending ? 'pending' : 'missing'}
+          locale={locale}
+        />
+      </dl>
+    );
+  const pair = (label: readonly [string, string, string, string]) => (
+    <>
+      <b lang="zh-Hans">{label[0]}</b> <small lang={lang}>{second(label, locale)}</small>
+    </>
+  );
+  return (
+    <div className="tear-hours" data-field="hours" data-state="ready">
+      <h3>
+        {pair(almanacFields.hours)}{' '}
+        <span className="tear-legend">
+          {pair(sheetLabels.lucky)} · {pair(sheetLabels.unlucky)} · <b lang="zh-Hans">破</b>{' '}
+          <small lang={lang}>{second(almanacFields.clash, locale)}</small>
+        </span>
+      </h3>
+      <ol>
+        {hours.map((hour) => {
+          const luck = sheetLabels[hour.yellow ? 'lucky' : 'unlucky'];
+          return (
+            <li key={hour.branch} data-path={hour.yellow ? 'yellow' : 'black'}>
+              <b lang="zh-Hans">{cycleName(hour.stem, hour.branch).name}</b>{' '}
+              <small>{hourTime(hour.branch)}</small>{' '}
+              <span lang="zh-Hans">
+                <strong>{luck[0]}</strong>
+                {hour.marks.includes('day-break') && ' 破'}
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
   );
 }
 

@@ -263,6 +263,8 @@ The engine fails safe, but its statement that no documented tie-break exists is 
 
 **Ship:** not without a practitioner and a rights decision. A transcribed table is deterministic and simple but must be labelled as the 协纪 monthly model, carry the overlay caveat and have two independent readings. Other 通书 lineages (董公, 通胜 house tables) differ and no local edition was matched.
 
+**Status 2026-12-23:** the owner chose the transcribed table. All 720 rows are in [local development](TONG-SHENG.md#monthly-table-宜忌), still without an outside reviewer.
+
 ## Open decisions for the owner
 
 1. Year label: 立春 (recommended for the almanac) or 正月初一; never both unlabelled.

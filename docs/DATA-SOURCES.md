@@ -91,7 +91,7 @@ established. `npm run data:build` now produces 4018 records, version
 `lunar-2026-2036-769610192c75`, file `chinese-2026-2036.json`, with HKO `hko-csv`
 sources for 2026-2028 and `meeus-computed` sources for 2029-2036. Old saved 2026-2027
 and 2026-2028 HKO packs still validate. Holiday and observance coverage stays 2026-2027:
-the observance builder filters Dragon Boat/Mid-Autumn to those years, and the app shows
+the observance builder filters the festivals to those years, and the app shows
 no 2028 holiday records. Packs already saved on devices as 2026-2027 remain valid.
 
 The observed year-boundary sample is 2026-02-17 and 2027-02-06 as lunar month 1,
@@ -211,11 +211,11 @@ each of 17 jurisdictions, both years and both record categories.
 
 | Jurisdictions | 2026 / 2027 official holiday coverage | Cultural observances | Regional Hijri |
 | --- | --- | --- | --- |
-| SG | Verified MOM annual snapshot; 14 / 12 records | Selected Dragon Boat/Mid-Autumn dates; incomplete | Official mapping unavailable |
-| MY-01 Johor; MY-02 Kedah; MY-03 Kelantan; MY-04 Melaka | Annual schedules + selected amendments / annual schedule; incomplete | Unknown | Unavailable |
-| MY-05 Negeri Sembilan; MY-06 Pahang; MY-07 Pulau Pinang; MY-08 Perak | Annual schedules + selected amendments / annual schedule; incomplete | Unknown | Unavailable |
-| MY-09 Perlis; MY-10 Selangor; MY-11 Terengganu; MY-12 Sabah | Annual schedules + selected amendments / annual schedule; incomplete | Unknown | Unavailable |
-| MY-13 Sarawak; MY-14 Kuala Lumpur; MY-15 Labuan; MY-16 Putrajaya | Annual schedules + applicable selected amendments / annual schedule; incomplete | Unknown | Unavailable |
+| SG | Verified MOM annual snapshot; 14 / 12 records | Nine Chinese festivals; incomplete | Official mapping unavailable |
+| MY-01 Johor; MY-02 Kedah; MY-03 Kelantan; MY-04 Melaka | Annual schedules + selected amendments / annual schedule; incomplete | Nine Chinese festivals; incomplete | Unavailable |
+| MY-05 Negeri Sembilan; MY-06 Pahang; MY-07 Pulau Pinang; MY-08 Perak | Annual schedules + selected amendments / annual schedule; incomplete | Nine Chinese festivals; incomplete | Unavailable |
+| MY-09 Perlis; MY-10 Selangor; MY-11 Terengganu; MY-12 Sabah | Annual schedules + selected amendments / annual schedule; incomplete | Nine Chinese festivals; incomplete | Unavailable |
+| MY-13 Sarawak; MY-14 Kuala Lumpur; MY-15 Labuan; MY-16 Putrajaya | Annual schedules + applicable selected amendments / annual schedule; incomplete | Nine Chinese festivals; incomplete | Unavailable |
 
 The owner-selected arithmetic Hijri estimate is available in every region. The
 last column describes official regional mappings, which are not used by that method.
@@ -224,17 +224,20 @@ MOM's [2027 release](https://www.mom.gov.sg/newsroom/press-releases/2026/0618-pu
 was compared with the pinned records, including February 8 as the observed day.
 The four explicit links are June 1 / May 31, August 10 / August 9, November 9 /
 November 8 in 2026, and February 8 / February 7 in 2027. No Saturday substitutes
-are inferred. The earlier combined snapshot was `holidays-2026-2027-2933dc6f80cd`; the [current local manifest](../app/public/data/manifest.json) inspected for [T24 P0](TONG-SHENG-P0.md) records `holidays-2026-2027-53246b1ba5ee`. SG retrieval and
+are inferred. The earlier combined snapshot was `holidays-2026-2027-2933dc6f80cd`; the [current local manifest](../app/public/data/manifest.json) inspected for [T24 P0](TONG-SHENG-P0.md) recorded `holidays-2026-2027-53246b1ba5ee`; with the nine festivals it is `holidays-2026-2027-825850380553`. SG retrieval and
 fingerprint live in `data/raw/sg-holidays/provenance.json`. The upstream update
 shown by data.gov.sg was 2026-07-03; that differs from retrieval and verification.
 Pack versions hash normalized content, source metadata and coverage, so a corrected
 rule or attribution produces a new identity even when the original bytes are unchanged.
 
-Selected SG Chinese observances are curated separately in
-`data/curated/chinese-observances.json`: Dragon Boat lunar 5/5 and Mid-Autumn 8/15,
-excluding leap months. SCCC factual references support the rules; no article text,
-images or layout is redistributed. HKO mapping supplies the civil dates. Four
-fixtures are checked against the annual tables: 2026-06-19, 2027-06-09,
+Chinese observances for SG and MY are curated separately in
+`data/curated/chinese-observances.json`. By lunar date, excluding leap months: Chap Goh Mei 1/15,
+Dragon Boat 5/5, Qixi 7/7, Zhong Yuan 7/15, Mid-Autumn 8/15, Chong Yang 9/9, and Chinese New Year's
+Eve, the day before 1/1. By solar term, from the JPL reference in UTC+8: Qing Ming (15°) and Winter
+Solstice (270°). SCCC factual references support the rules; no article text, images or layout is
+redistributed. The rule pages are Singaporean. No Malaysian official page with these date rules was
+found on 2026-12-23, and the source record says so. HKO mapping supplies the lunar dates. The first four
+fixtures were checked against the annual tables: 2026-06-19, 2027-06-09,
 2026-09-25 and 2027-09-15. Rechecked 2026-12-17 against the 2026-2028 pack: each rule
 matches exactly one non-leap day per year, with no missing or duplicate date, and the
 same lunar dates come from the independent Rust astronomy. These are cultural records,
@@ -291,6 +294,23 @@ government pages carry the project's MIT license.
 | Sarawak replacements, 2026-06-03 (Wesak) and 2026-06-04 (Gawai) | [Swk. L.N. 202](https://lawnet.sarawak.gov.my/lawnet_file/Subsidiary/SUB_Issue%20No.%2044_L.N.%20202%20PUBLICHOLIDAY.pdf); MY-13 |
 | Federal Territory Day replacement, 2026-02-02 | [JPA statement](https://dmedia.penerangan.gov.my/upload/sm/08012026.614533537.pdf); MY-14 to MY-16, **public servants only**. The separate private-sector statement was not read |
 | Special holidays: Johor [2026-05-25](https://web.archive.org/web/20261014204829/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2025%20Mei%202026%20-%20JDT%20FC%20Juara%20Piala%20Malaysia%2020252026.pdf) and [2026-07-13](https://web.archive.org/web/20261014213947/https://jtksm.gov.my/sites/default/files/2026-07/Kenyataan%20Media%2013%20Julai%202026%20-%20Cuti%20Peristiwa%20Negeri%20Johor.pdf), Negeri Sembilan [2026-08-03](https://web.archive.org/web/20261015040805/https://jtksm.gov.my/sites/default/files/2026-08/Cuti%20Peristiwa%20Negeroi%20Sembilan.pdf), Selangor [2026-09-01](https://web.archive.org/web/20261014221619/https://jtksm.gov.my/sites/default/files/2026-09/CUTI%20PERISTIWA%20NEGERI%20SELANGOR%20PADA%201%20SEPTEMBER%202026.pdf) | JTKSM statements, read as Internet Archive copies; optional for private employers |
+
+### Clock times of the Sun and Moon
+
+[Module](../app/src/domain/sky-times.ts) · [tests](../app/src/domain/sky-times.test.ts). Independently
+written from published formulas: the VSOP87 terms of the NREL solar position algorithm and the main
+terms of Meeus chapter 47. All times are UTC+8 and rounded to the minute.
+
+| Value | Reference | Largest difference |
+| --- | --- | --- |
+| Sunrise, sunset, moonrise, moonset | [US Naval Observatory API](https://aa.usno.navy.mil/data/api), 95 city-days in all 17 regions, 2026-2027 | 1 minute |
+| Lit part of the Moon at noon | Same replies | Less than 1 percentage point |
+| Solar term time | JPL DE440s fixture, 1900-2100 | 1.1 minutes to 2049, 3 minutes to 2100 |
+
+The place is the capital of the selected region (owner decision 2026-12-23), printed beside the times:
+[coordinates](../app/src/domain/capitals.ts), within 2 km of each city's Wikipedia coordinates. A level
+horizon and standard refraction are assumed. These times are not prayer times. The term time shows only
+when it falls on the date the engine gives for that term.
 
 ### School holidays (local development only)
 

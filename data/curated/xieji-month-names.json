@@ -1,0 +1,1084 @@
+{
+ "misprints": [
+  {
+   "month": "巳",
+   "position": 10,
+   "printed": "收養",
+   "read": "牧養"
+  },
+  {
+   "month": "戌",
+   "position": 9,
+   "printed": "收養",
+   "read": "牧養"
+  },
+  {
+   "month": "亥",
+   "position": 41,
+   "printed": "埔垣",
+   "read": "補垣"
+  },
+  {
+   "month": "申",
+   "position": 9,
+   "printed": "嫁取",
+   "read": "嫁娶"
+  },
+  {
+   "month": "申",
+   "position": 35,
+   "printed": "田獵",
+   "read": "畋獵"
+  },
+  {
+   "month": "丑",
+   "position": 10,
+   "printed": "納婚姻",
+   "read": "結婚姻"
+  },
+  {
+   "month": "酉",
+   "position": 21,
+   "printed": "鳴火",
+   "read": "鳴吠"
+  },
+  {
+   "month": "戌",
+   "position": 1,
+   "printed": "天符",
+   "read": "天巫"
+  },
+  {
+   "month": "亥",
+   "position": 57,
+   "printed": "陰神",
+   "read": "除神"
+  },
+  {
+   "month": "丑",
+   "position": 21,
+   "printed": "生生",
+   "read": "福生"
+  },
+  {
+   "month": "卯",
+   "position": 54,
+   "printed": "往日",
+   "read": "往亡"
+  },
+  {
+   "month": "酉",
+   "position": 37,
+   "printed": "往忘",
+   "read": "往亡"
+  },
+  {
+   "month": "申",
+   "position": 4,
+   "printed": "七符",
+   "read": "土符"
+  },
+  {
+   "month": "丑",
+   "position": 44,
+   "printed": "九穴",
+   "read": "九空"
+  },
+  {
+   "month": "亥",
+   "position": 37,
+   "printed": "大財",
+   "read": "大敗"
+  },
+  {
+   "month": "丑",
+   "position": 23,
+   "printed": "天置",
+   "read": "天罡"
+  },
+  {
+   "month": "戌",
+   "position": 48,
+   "printed": "九尾",
+   "read": "九虎"
+  },
+  {
+   "month": "子",
+   "position": 25,
+   "printed": "小耗",
+   "read": "小時"
+  },
+  {
+   "month": "子",
+   "position": 37,
+   "printed": "土符",
+   "read": "土府"
+  },
+  {
+   "month": "丑",
+   "position": 41,
+   "printed": "致死",
+   "read": "死神"
+  },
+  {
+   "month": "丑",
+   "position": 28,
+   "printed": "破土 安牀",
+   "read": "破土 安葬"
+  }
+ ],
+ "activities": {
+  "祭祀": [
+   "祭祀",
+   "Make offerings",
+   "Persembahan upacara",
+   "படையல் இடுதல்"
+  ],
+  "祈福": [
+   "祈福",
+   "Pray for blessings",
+   "Berdoa memohon berkat",
+   "அருள் வேண்டுதல்"
+  ],
+  "求嗣": [
+   "求嗣",
+   "Pray for children",
+   "Berdoa memohon anak",
+   "குழந்தை வேண்டுதல்"
+  ],
+  "上冊受封": [
+   "上册受封",
+   "Accept a title",
+   "Menerima gelaran",
+   "பட்டம் பெறுதல்"
+  ],
+  "上表章": [
+   "上表章",
+   "Submit a petition",
+   "Menghantar surat rasmi",
+   "மனு அளித்தல்"
+  ],
+  "襲爵受封": [
+   "袭爵受封",
+   "Inherit a title",
+   "Mewarisi gelaran",
+   "பட்டத்தை வாரிசாகப் பெறுதல்"
+  ],
+  "會親友": [
+   "会亲友",
+   "Meet family, friends",
+   "Bertemu saudara dan rakan",
+   "உறவினர், நண்பர் சந்திப்பு"
+  ],
+  "冠帶": [
+   "冠带",
+   "Coming-of-age dress",
+   "Upacara akil baligh",
+   "பருவமடையும் சடங்கு"
+  ],
+  "出行": [
+   "出行",
+   "Travel",
+   "Memulakan perjalanan",
+   "பயணம் தொடங்குதல்"
+  ],
+  "上官赴任": [
+   "上官赴任",
+   "Take up a post",
+   "Memulakan jawatan",
+   "பதவி ஏற்றல்"
+  ],
+  "臨政親民": [
+   "临政亲民",
+   "Begin public duty",
+   "Memulakan tugas awam",
+   "பொதுப்பணி தொடங்குதல்"
+  ],
+  "結婚姻": [
+   "结婚姻",
+   "Arrange a marriage",
+   "Menjodohkan perkahwinan",
+   "திருமணம் நிச்சயித்தல்"
+  ],
+  "納采問名": [
+   "纳采问名",
+   "Betrothal gifts",
+   "Hantaran pertunangan",
+   "நிச்சயதார்த்தச் சீர்"
+  ],
+  "嫁娶": [
+   "嫁娶",
+   "Wedding",
+   "Perkahwinan",
+   "திருமணம்"
+  ],
+  "進人口": [
+   "进人口",
+   "Take in a member",
+   "Menerima ahli baharu",
+   "புதியவரைச் சேர்த்தல்"
+  ],
+  "移徙": [
+   "移徙",
+   "Move house",
+   "Berpindah rumah",
+   "வீடு மாறுதல்"
+  ],
+  "遠迴": [
+   "远回",
+   "Return from afar",
+   "Pulang dari jauh",
+   "தொலைவிலிருந்து திரும்புதல்"
+  ],
+  "安牀": [
+   "安床",
+   "Set up a bed",
+   "Memasang katil",
+   "கட்டில் அமைத்தல்"
+  ],
+  "解除": [
+   "解除",
+   "Cleansing rite",
+   "Upacara pembersihan",
+   "தூய்மைச் சடங்கு"
+  ],
+  "沐浴": [
+   "沐浴",
+   "Bathe",
+   "Mandi",
+   "நீராடுதல்"
+  ],
+  "剃頭": [
+   "剃头",
+   "Shave or cut hair",
+   "Bercukur atau bergunting",
+   "முடி வெட்டுதல்"
+  ],
+  "整手足甲": [
+   "整手足甲",
+   "Trim nails",
+   "Memotong kuku",
+   "நகம் வெட்டுதல்"
+  ],
+  "求醫療病": [
+   "求医疗病",
+   "See a doctor",
+   "Mendapatkan rawatan",
+   "மருத்துவம் பெறுதல்"
+  ],
+  "療目": [
+   "疗目",
+   "Eye treatment",
+   "Rawatan mata",
+   "கண் சிகிச்சை"
+  ],
+  "針刺": [
+   "针刺",
+   "Acupuncture",
+   "Akupunktur",
+   "அக்குபஞ்சர்"
+  ],
+  "裁衣": [
+   "裁衣",
+   "Cut out clothes",
+   "Memotong kain baju",
+   "துணி வெட்டித் தைத்தல்"
+  ],
+  "築隄防": [
+   "筑堤防",
+   "Build embankments",
+   "Membina benteng",
+   "கரை கட்டுதல்"
+  ],
+  "修造動土": [
+   "修造动土",
+   "Build, break ground",
+   "Membina, mengorek tanah",
+   "கட்டுமானம், மண் தோண்டுதல்"
+  ],
+  "豎柱上梁": [
+   "竖柱上梁",
+   "Raise pillars, beams",
+   "Menegakkan tiang, alang",
+   "தூண், உத்திரம் நிறுத்துதல்"
+  ],
+  "修倉庫": [
+   "修仓库",
+   "Repair a storehouse",
+   "Membaiki gudang",
+   "கிடங்கு பழுதுபார்த்தல்"
+  ],
+  "鼓鑄": [
+   "鼓铸",
+   "Cast metal",
+   "Menuang logam",
+   "உலோகம் வார்த்தல்"
+  ],
+  "苫蓋": [
+   "苫盖",
+   "Thatch a roof",
+   "Mengatap bumbung",
+   "கூரை வேய்தல்"
+  ],
+  "經絡": [
+   "经络",
+   "Weave",
+   "Menenun",
+   "நெசவு"
+  ],
+  "醞釀": [
+   "酝酿",
+   "Brew, ferment",
+   "Menapai, membancuh",
+   "நொதிக்க வைத்தல்"
+  ],
+  "開市": [
+   "开市",
+   "Open for business",
+   "Memulakan perniagaan",
+   "வணிகம் தொடங்குதல்"
+  ],
+  "立券": [
+   "立券",
+   "Sign a contract",
+   "Menandatangani kontrak",
+   "ஒப்பந்தம் எழுதுதல்"
+  ],
+  "交易": [
+   "交易",
+   "Trade",
+   "Berjual beli",
+   "வாங்கல், விற்றல்"
+  ],
+  "納財": [
+   "纳财",
+   "Receive money",
+   "Menerima wang",
+   "பணம் பெறுதல்"
+  ],
+  "開倉庫": [
+   "开仓库",
+   "Open a storehouse",
+   "Membuka gudang",
+   "கிடங்கு திறத்தல்"
+  ],
+  "出貨財": [
+   "出货财",
+   "Pay out money, goods",
+   "Mengeluarkan wang, barang",
+   "பணம், பொருள் கொடுத்தல்"
+  ],
+  "修置產室": [
+   "修置产室",
+   "Prepare a birth room",
+   "Menyediakan bilik bersalin",
+   "பேறுகால அறை அமைத்தல்"
+  ],
+  "開渠穿井": [
+   "开渠穿井",
+   "Dig canals, wells",
+   "Menggali parit, telaga",
+   "கால்வாய், கிணறு தோண்டுதல்"
+  ],
+  "開渠": [
+   "开渠",
+   "Dig canals",
+   "Menggali parit",
+   "கால்வாய் தோண்டுதல்"
+  ],
+  "穿井": [
+   "穿井",
+   "Dig wells",
+   "Menggali telaga",
+   "கிணறு தோண்டுதல்"
+  ],
+  "安碓磑": [
+   "安碓硙",
+   "Install a mill",
+   "Memasang kisaran",
+   "ஆலை, உரல் அமைத்தல்"
+  ],
+  "補垣塞穴": [
+   "补垣塞穴",
+   "Mend walls, fill holes",
+   "Menampal dinding, lubang",
+   "சுவர், துளை அடைத்தல்"
+  ],
+  "補垣": [
+   "补垣",
+   "Mend walls",
+   "Menampal dinding",
+   "சுவர் சரிசெய்தல்"
+  ],
+  "修飾垣牆": [
+   "修饰垣墙",
+   "Decorate walls",
+   "Menghias dinding",
+   "சுவர் அழகுபடுத்துதல்"
+  ],
+  "平治道塗": [
+   "平治道涂",
+   "Level a road",
+   "Meratakan jalan",
+   "பாதை சீரமைத்தல்"
+  ],
+  "破屋壞垣": [
+   "破屋坏垣",
+   "Demolish",
+   "Merobohkan bangunan",
+   "கட்டடம் இடித்தல்"
+  ],
+  "掃舍宇": [
+   "扫舍宇",
+   "Clean the house",
+   "Membersihkan rumah",
+   "வீடு சுத்தம் செய்தல்"
+  ],
+  "伐木": [
+   "伐木",
+   "Fell trees",
+   "Menebang pokok",
+   "மரம் வெட்டுதல்"
+  ],
+  "捕捉": [
+   "捕捉",
+   "Catch pests",
+   "Menangkap haiwan perosak",
+   "பூச்சி, விலங்கு பிடித்தல்"
+  ],
+  "畋獵": [
+   "畋猎",
+   "Hunt",
+   "Memburu",
+   "வேட்டையாடுதல்"
+  ],
+  "取魚": [
+   "取鱼",
+   "Fish",
+   "Menangkap ikan",
+   "மீன் பிடித்தல்"
+  ],
+  "乘船渡水": [
+   "乘船渡水",
+   "Cross water by boat",
+   "Menyeberang dengan bot",
+   "படகில் நீர் கடத்தல்"
+  ],
+  "栽種": [
+   "栽种",
+   "Plant",
+   "Menanam",
+   "நடவு செய்தல்"
+  ],
+  "牧養": [
+   "牧养",
+   "Raise animals",
+   "Memelihara haiwan",
+   "கால்நடை வளர்த்தல்"
+  ],
+  "納畜": [
+   "纳畜",
+   "Buy livestock",
+   "Membeli ternakan",
+   "கால்நடை வாங்குதல்"
+  ],
+  "入學": [
+   "入学",
+   "Start school",
+   "Mula bersekolah",
+   "பள்ளியில் சேருதல்"
+  ],
+  "破土": [
+   "破土",
+   "Open a grave site",
+   "Menggali kubur",
+   "கல்லறை மண் தோண்டுதல்"
+  ],
+  "安葬": [
+   "安葬",
+   "Burial",
+   "Pengebumian",
+   "அடக்கம் செய்தல்"
+  ],
+  "啟攢": [
+   "启攒",
+   "Exhume for reburial",
+   "Memindahkan jenazah",
+   "உடலை எடுத்து மறு அடக்கம்"
+  ],
+  "諸事不宜": [
+   "诸事不宜",
+   "Nothing is suitable",
+   "Tiada yang digalakkan",
+   "எதற்கும் உகந்ததல்ல"
+  ]
+ },
+ "good": {
+  "天恩": [
+   "天恩",
+   "Tiān Ēn"
+  ],
+  "母倉": [
+   "母仓",
+   "Mǔ Cāng"
+  ],
+  "時陽": [
+   "时阳",
+   "Shí Yáng"
+  ],
+  "生氣": [
+   "生气",
+   "Shēng Qì"
+  ],
+  "益後": [
+   "益后",
+   "Yì Hòu"
+  ],
+  "青龍": [
+   "青龙",
+   "Qīng Lóng"
+  ],
+  "續世": [
+   "续世",
+   "Xù Shì"
+  ],
+  "明堂": [
+   "明堂",
+   "Míng Táng"
+  ],
+  "月德": [
+   "月德",
+   "Yuè Dé"
+  ],
+  "月恩": [
+   "月恩",
+   "Yuè Ēn"
+  ],
+  "四相": [
+   "四相",
+   "Sì Xiàng"
+  ],
+  "王日": [
+   "王日",
+   "Wáng Rì"
+  ],
+  "天倉": [
+   "天仓",
+   "Tiān Cāng"
+  ],
+  "不將": [
+   "不将",
+   "Bù Jiāng"
+  ],
+  "要安": [
+   "要安",
+   "Yào Ān"
+  ],
+  "五合": [
+   "五合",
+   "Wǔ Hé"
+  ],
+  "鳴吠對": [
+   "鸣吠对",
+   "Míng Fèi Duì"
+  ],
+  "天德": [
+   "天德",
+   "Tiān Dé"
+  ],
+  "官日": [
+   "官日",
+   "Guān Rì"
+  ],
+  "吉期": [
+   "吉期",
+   "Jí Qī"
+  ],
+  "玉宇": [
+   "玉宇",
+   "Yù Yǔ"
+  ],
+  "守日": [
+   "守日",
+   "Shǒu Rì"
+  ],
+  "天巫": [
+   "天巫",
+   "Tiān Wū"
+  ],
+  "福德": [
+   "福德",
+   "Fú Dé"
+  ],
+  "六儀": [
+   "六仪",
+   "Liù Yí"
+  ],
+  "金堂": [
+   "金堂",
+   "Jīn Táng"
+  ],
+  "金匱": [
+   "金匮",
+   "Jīn Guì"
+  ],
+  "相日": [
+   "相日",
+   "Xiàng Rì"
+  ],
+  "寶光": [
+   "宝光",
+   "Bǎo Guāng"
+  ],
+  "時德": [
+   "时德",
+   "Shí Dé"
+  ],
+  "民日": [
+   "民日",
+   "Mín Rì"
+  ],
+  "三合": [
+   "三合",
+   "Sān Hé"
+  ],
+  "臨日": [
+   "临日",
+   "Lín Rì"
+  ],
+  "天馬": [
+   "天马",
+   "Tiān Mǎ"
+  ],
+  "時陰": [
+   "时阴",
+   "Shí Yīn"
+  ],
+  "鳴吠": [
+   "鸣吠",
+   "Míng Fèi"
+  ],
+  "月德合": [
+   "月德合",
+   "Yuè Dé Hé"
+  ],
+  "敬安": [
+   "敬安",
+   "Jìng Ān"
+  ],
+  "玉堂": [
+   "玉堂",
+   "Yù Táng"
+  ],
+  "天德合": [
+   "天德合",
+   "Tiān Dé Hé"
+  ],
+  "月空": [
+   "月空",
+   "Yuè Kōng"
+  ],
+  "驛馬": [
+   "驿马",
+   "Yì Mǎ"
+  ],
+  "天后": [
+   "天后",
+   "Tiān Hòu"
+  ],
+  "普護": [
+   "普护",
+   "Pǔ Hù"
+  ],
+  "解神": [
+   "解神",
+   "Jiě Shén"
+  ],
+  "除神": [
+   "除神",
+   "Chú Shén"
+  ],
+  "陰德": [
+   "阴德",
+   "Yīn Dé"
+  ],
+  "福生": [
+   "福生",
+   "Fú Shēng"
+  ],
+  "陽德": [
+   "阳德",
+   "Yáng Dé"
+  ],
+  "天喜": [
+   "天喜",
+   "Tiān Xǐ"
+  ],
+  "天醫": [
+   "天医",
+   "Tiān Yī"
+  ],
+  "司命": [
+   "司命",
+   "Sī Mìng"
+  ],
+  "天願": [
+   "天愿",
+   "Tiān Yuàn"
+  ],
+  "六合": [
+   "六合",
+   "Liù Hé"
+  ],
+  "五富": [
+   "五富",
+   "Wǔ Fù"
+  ],
+  "聖心": [
+   "圣心",
+   "Shèng Xīn"
+  ],
+  "天赦": [
+   "天赦",
+   "Tiān Shè"
+  ]
+ },
+ "bad": {
+  "災煞": [
+   "灾煞",
+   "Zāi Shà"
+  ],
+  "天火": [
+   "天火",
+   "Tiān Huǒ"
+  ],
+  "四忌": [
+   "四忌",
+   "Sì Jì"
+  ],
+  "八龍": [
+   "八龙",
+   "Bā Lóng"
+  ],
+  "復日": [
+   "复日",
+   "Fù Rì"
+  ],
+  "月煞": [
+   "月煞",
+   "Yuè Shà"
+  ],
+  "月虛": [
+   "月虚",
+   "Yuè Xū"
+  ],
+  "血支": [
+   "血支",
+   "Xuè Zhī"
+  ],
+  "天賊": [
+   "天贼",
+   "Tiān Zéi"
+  ],
+  "五虛": [
+   "五虚",
+   "Wǔ Xū"
+  ],
+  "土符": [
+   "土符",
+   "Tǔ Fú"
+  ],
+  "歸忌": [
+   "归忌",
+   "Guī Jì"
+  ],
+  "血忌": [
+   "血忌",
+   "Xuè Jì"
+  ],
+  "月建": [
+   "月建",
+   "Yuè Jiàn"
+  ],
+  "小時": [
+   "小时",
+   "Xiǎo Shí"
+  ],
+  "土府": [
+   "土府",
+   "Tǔ Fǔ"
+  ],
+  "往亡": [
+   "往亡",
+   "Wǎng Wáng"
+  ],
+  "天刑": [
+   "天刑",
+   "Tiān Xíng"
+  ],
+  "大時": [
+   "大时",
+   "Dà Shí"
+  ],
+  "大敗": [
+   "大败",
+   "Dà Bài"
+  ],
+  "咸池": [
+   "咸池",
+   "Xián Chí"
+  ],
+  "朱雀": [
+   "朱雀",
+   "Zhū Què"
+  ],
+  "厭對": [
+   "厌对",
+   "Yàn Duì"
+  ],
+  "招搖": [
+   "招摇",
+   "Zhāo Yáo"
+  ],
+  "九空": [
+   "九空",
+   "Jiǔ Kōng"
+  ],
+  "九坎": [
+   "九坎",
+   "Jiǔ Kǎn"
+  ],
+  "九焦": [
+   "九焦",
+   "Jiǔ Jiāo"
+  ],
+  "天罡": [
+   "天罡",
+   "Tiān Gāng"
+  ],
+  "死神": [
+   "死神",
+   "Sǐ Shén"
+  ],
+  "月刑": [
+   "月刑",
+   "Yuè Xíng"
+  ],
+  "月害": [
+   "月害",
+   "Yuè Hài"
+  ],
+  "遊禍": [
+   "游祸",
+   "Yóu Huò"
+  ],
+  "重日": [
+   "重日",
+   "Chóng Rì"
+  ],
+  "死氣": [
+   "死气",
+   "Sǐ Qì"
+  ],
+  "地囊": [
+   "地囊",
+   "Dì Náng"
+  ],
+  "白虎": [
+   "白虎",
+   "Bái Hǔ"
+  ],
+  "小耗": [
+   "小耗",
+   "Xiǎo Hào"
+  ],
+  "月破": [
+   "月破",
+   "Yuè Pò"
+  ],
+  "大耗": [
+   "大耗",
+   "Dà Hào"
+  ],
+  "五離": [
+   "五离",
+   "Wǔ Lí"
+  ],
+  "天牢": [
+   "天牢",
+   "Tiān Láo"
+  ],
+  "天吏": [
+   "天吏",
+   "Tiān Lì"
+  ],
+  "致死": [
+   "致死",
+   "Zhì Sǐ"
+  ],
+  "元武": [
+   "玄武",
+   "Xuán Wǔ"
+  ],
+  "月厭": [
+   "月厌",
+   "Yuè Yàn"
+  ],
+  "地火": [
+   "地火",
+   "Dì Huǒ"
+  ],
+  "四擊": [
+   "四击",
+   "Sì Jī"
+  ],
+  "大煞": [
+   "大煞",
+   "Dà Shà"
+  ],
+  "大會": [
+   "大会",
+   "Dà Huì"
+  ],
+  "河魁": [
+   "河魁",
+   "Hé Kuí"
+  ],
+  "劫煞": [
+   "劫煞",
+   "Jié Shà"
+  ],
+  "四窮": [
+   "四穷",
+   "Sì Qióng"
+  ],
+  "勾陳": [
+   "勾陈",
+   "Gōu Chén"
+  ],
+  "觸水龍": [
+   "触水龙",
+   "Chù Shuǐ Lóng"
+  ],
+  "八風": [
+   "八风",
+   "Bā Fēng"
+  ],
+  "五墓": [
+   "五墓",
+   "Wǔ Mù"
+  ],
+  "八專": [
+   "八专",
+   "Bā Zhuān"
+  ],
+  "陰錯": [
+   "阴错",
+   "Yīn Cuò"
+  ],
+  "四耗": [
+   "四耗",
+   "Sì Hào"
+  ],
+  "陽錯": [
+   "阳错",
+   "Yáng Cuò"
+  ],
+  "四廢": [
+   "四废",
+   "Sì Fèi"
+  ],
+  "三陰": [
+   "三阴",
+   "Sān Yīn"
+  ],
+  "小會": [
+   "小会",
+   "Xiǎo Huì"
+  ],
+  "陰道衝陽": [
+   "阴道冲阳",
+   "Yīn Dào Chōng Yáng"
+  ],
+  "單陰": [
+   "单阴",
+   "Dān Yīn"
+  ],
+  "孤辰": [
+   "孤辰",
+   "Gū Chén"
+  ],
+  "陰位": [
+   "阴位",
+   "Yīn Wèi"
+  ],
+  "行狠": [
+   "行狠",
+   "Xíng Hěn"
+  ],
+  "了戾": [
+   "了戾",
+   "Liǎo Lì"
+  ],
+  "絕陰": [
+   "绝阴",
+   "Jué Yīn"
+  ],
+  "純陽": [
+   "纯阳",
+   "Chún Yáng"
+  ],
+  "七鳥": [
+   "七鸟",
+   "Qī Niǎo"
+  ],
+  "歲薄": [
+   "岁薄",
+   "Suì Bó"
+  ],
+  "陰陽交破": [
+   "阴阳交破",
+   "Yīn Yáng Jiāo Pò"
+  ],
+  "陰陽俱錯": [
+   "阴阳俱错",
+   "Yīn Yáng Jù Cuò"
+  ],
+  "陰陽擊衝": [
+   "阴阳击冲",
+   "Yīn Yáng Jī Chōng"
+  ],
+  "逐陣": [
+   "逐阵",
+   "Zhú Zhèn"
+  ],
+  "陽破陰衝": [
+   "阳破阴冲",
+   "Yáng Pò Yīn Chōng"
+  ],
+  "天狗": [
+   "天狗",
+   "Tiān Gǒu"
+  ],
+  "九虎": [
+   "九虎",
+   "Jiǔ Hǔ"
+  ],
+  "孤陽": [
+   "孤阳",
+   "Gū Yáng"
+  ],
+  "絕陽": [
+   "绝阳",
+   "Jué Yáng"
+  ],
+  "純陰": [
+   "纯阴",
+   "Chún Yīn"
+  ],
+  "六蛇": [
+   "六蛇",
+   "Liù Shé"
+  ]
+ }
+}

@@ -5,6 +5,7 @@ node_modules/
 test-results/
 package-lock.json
 app/public/
+app/src/data/day-advice.json
 data/
 tests/fixtures/
 design/

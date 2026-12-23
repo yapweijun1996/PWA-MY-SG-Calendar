@@ -519,15 +519,14 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Status: PARTIAL. Owner list of 72 fields received on 2026-12-23. Its seven directly computed gaps
   are on the tear-off sheet: day of year, ISO week, lunar month length, year and month 纳音, 阴阳 and
   sixty-day position. The two 纳音 and 阴阳 show in local development only.
-  Still computable without a licence: solar-term time, sunrise and sunset, moonrise and moonset,
-  lunar illumination (the rise and set times need a chosen city). Need a rule or source first: 宜, 忌,
-  吉神, 凶神, both 贵神 directions, the Tamil calendar, tithi, tides and daily quotes. Not planned
+  Also done: solar-term time, sunrise, sunset, moonrise, moonset and lunar illumination for the
+  capital of the selected region, and nine Chinese festivals for SG and MY. Need a rule or source
+  first: both 贵神 directions, the Tamil calendar, tithi, tides and daily quotes. Not planned
   without a checkable rule: daily zodiac rating.
   Required: Gregorian date, weekday, lunar date, zodiac, stems and branches, public holidays,
   cultural festivals, solar terms. Recommended: moon phase, Hijri with month names, Tamil calendar.
   Optional: Saka.
-  Festivals that follow from verified lunar or solar-term data: 元宵, 清明, 七夕, 中元, 重阳, 冬至,
-  除夕. The Tamil calendar needs a selected method and source first.
+  The Tamil calendar needs a selected method and source first.
 
 - [ ] **T30 - Calculate the almanac fields.**
   Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
@@ -536,7 +535,8 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   change, 吉时 with marks, modern 福神 scheme, all three 五行 named, 财神 by 玉匣记, 胎神 with place and
   direction, 彭祖百忌 as short lines with a plain description. Local development shows 年柱, 月柱, 冲煞,
   建除, 值神 and 二十八星宿 for 2026-2028, and 吉时, 五行, 纳音, 财神, 喜神, 福神, 胎神 and 彭祖百忌 for
-  1900-2100. Only 宜 and 忌 have no rule yet. Published builds show 待核实
+  1900-2100. 宜, 忌, 吉神 and 凶神 come from the 720 printed rows of 協紀 volumes 20-31, 2026-2028,
+  with 四离, 四绝, 上朔 and 晦 marked. Published builds show 待核实
   ([release gate](docs/TONG-SHENG.md#sheet-fields)).
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
@@ -565,7 +565,7 @@ needs the review gate and a PRD change.
 | Requirement | Chinese-first evidence | Remaining full-product work |
 | --- | --- | --- |
 | R01: calendar methods | T02-T05 and revised T18 methods verified locally; [D60 checks](docs/TESTING.md); T24 A1–A5 internal worker, C2 interval foundation and [B1–B3/C1 native pilots](docs/TESTING.md#t24-native-checkpoint) | T20 final cross-platform regression; T24 C2 verdicts, C3–D4, local validation, rights and release approval pending |
-| R02: cultural festivals | T17: selected SG Dragon Boat/Mid-Autumn observances; incomplete coverage explicit | T16-T17 broader curation; T19-T20 |
+| R02: cultural festivals | T17: nine Chinese festivals for SG and MY; incomplete coverage explicit | T16-T17 broader curation; T19-T20 |
 | R03: MY/SG coverage | T16-T19: 17-region selection, SG pack, MY annual schedules and selected corrections with incomplete coverage | T16-T17 remaining MY amendments/replacements; T20 |
 | R04: four languages | T06-T07, T12-T14 | T19 expanded catalogs/review; T20 |
 | R05: platforms | T12 accessibility; T13 real devices; T14 | Repeat affected journeys in T20 |

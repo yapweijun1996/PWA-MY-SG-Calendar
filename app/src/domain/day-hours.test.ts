@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { addDays } from './civil-date';
 import { branches } from './day-cycle';
-import { dayHours, hourTimes } from './day-hours';
+import { dayHours, hourTime } from './day-hours';
 import { almanacNames } from '../messages/almanac';
 import { deities } from '../wasm/research';
 
@@ -57,8 +57,7 @@ it('keeps the deity order and paths of the engine', () => {
 });
 
 it('joins neighbouring hours and splits 子 at midnight', () => {
-  expect(hourTimes([2, 3, 5, 8, 10, 11])).toBe('03–07, 09–11, 15–17, 19–23');
-  expect(hourTimes([0, 1, 11])).toBe('00–03, 21–24');
+  expect([0, 1, 11].map(hourTime)).toEqual(['00–01, 23–24', '01–03', '21–23']);
 });
 
 it('has no hours for an impossible date', () => {

@@ -110,7 +110,8 @@ independently reviewed merely because the catalogs are complete.
 The browser hashes downloaded bytes, not parsed JSON. Git must check out
 `app/public/data/*.json` with LF even on Windows. The same applies to
 `data/curated/chinese-observances.json`: its byte fingerprint contributes to the
-holiday pack version. Raw publisher snapshots keep their existing byte rules.
+holiday pack version. The solar-term fixture also contributes, hashed with LF line ends. After editing the monthly table in
+`data/curated/xieji-month-*`, run `node scripts/build-day-advice.mjs`. Raw publisher snapshots keep their existing byte rules.
 
 `npm run build:app` fails if a shipped pack is missing or its checksum/version
 does not match `dist-app/data/manifest.json`. To recheck an existing build, run

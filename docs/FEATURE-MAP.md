@@ -21,7 +21,7 @@
 
 **Calendar visibility (R01):** Settings saves Hijri and Saka independently on this device. Both default to on, including for older preferences without these fields. Day details (including Red tear-off) and Cultural cells show the enabled conversions. Kalendar Kuda cells and their key support Hijri only. Hidden conversions also lose their cell announcements and method/source notes. With both off, Other calendars disappears; astronomy, Chinese lunar data, holidays and observances are unaffected.
 
-**Tong Sheng:** The red tear-off has a [daily stem and branch](TONG-SHENG.md) with source disclosure. It lists 17 almanac fields; those without a reviewed rule show 待核实. See [sheet fields](TONG-SHENG.md#sheet-fields). Hide it in Settings (default on).
+**Tong Sheng:** The red tear-off has a [daily stem and branch](TONG-SHENG.md) with source disclosure. It lists 19 almanac fields; those without a reviewed rule show 待核实. See [sheet fields](TONG-SHENG.md#sheet-fields). Hide it in Settings (default on).
 
 **Not implemented:** Traditional almanac guidance, personal BaZi and fortune readings have no verified sources and methods here. The Almanac view only lists computed astronomy. The [Option D roadmap](TONG-SHENG-ENGINE-PLAN.md#delivery-sequence) separates planned general tear-off fields (A–C) from optional, local-only personal features (D1–D4).
 

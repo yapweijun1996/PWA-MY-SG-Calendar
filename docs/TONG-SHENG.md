@@ -10,7 +10,7 @@ Malaysia Heritage → Red tear-off, in the lunar box and as 日柱 in the almana
 
 ## Sheet fields
 
-The sheet always lists the same 17 fields, so a gap is visible instead of missing.
+The sheet always lists the same 19 fields, so a gap is visible instead of missing. The layout follows the owner's reference picture of 2026-12-23; its sample values were not used.
 
 | Field | Published build | Local development (`import.meta.env.DEV`) |
 | --- | --- | --- |
@@ -22,9 +22,11 @@ The sheet always lists the same 17 fields, so a gap is visible instead of missin
 | 纳音 | 待核实 | Day 1900–2100; year and month from the 年柱 and 月柱 pillars, 2026–2028 |
 | 二十八星宿 | 待核实 | Daily lodge, luminary and animal, 2026–2028 |
 | 五行, 财神方位, 胎神占方, 彭祖百忌 | 待核实 | Tables by day stem, branch or sixty-day position, 1900–2100 |
-| 宜, 忌 | 待核实 | 待核实 |
+| 宜, 忌, 吉神, 凶神 | 待核实 | Printed monthly table of 協紀 volumes 20–31, 2026–2028 |
 
 The lunar box adds the sixty-day position, which is D60 v1 itself, in every build. 阴 or 阳 (even or odd position) shows in local development only. While two year names are printed, 纳音 lists both years in the same order.
+
+Clock times on the sheet (solar term, sunrise, sunset, moonrise, moonset) and the lit part of the Moon are computed facts, not almanac rules, and show in every build: [method and checks](DATA-SOURCES.md#clock-times-of-the-sun-and-moon).
 
 Three more values are plain calendar arithmetic and show in every build: the day of the year, the ISO 8601 week (Monday start, so 2027-01-01 is in week 53 whatever the week-start setting) and the length of the lunar month, 大 (30) or 小 (29), read from the [lunar pack](DATA-CONTRACT.md#calendar-adapter-contract). The length is left out for a month that runs past the pack.
 
@@ -32,7 +34,7 @@ Owner decisions of 2026-12-23. They choose a convention; they are not the indepe
 
 - **年柱:** 立春 by civil date. When the lunar year name differs, between 立春 and 正月初一, both are printed.
 - **Day change:** midnight. 23:00–24:00 keeps the same day's 子 hour and stem.
-- **吉时:** the six yellow hours of the day branch, plus all marks printed in 協紀 volume 32. There is no combined score. A yellow hour that is also 日破 is named beside the list. Rules: [research, section 6](TONG-SHENG-RULE-FIELDS.md#6-吉时-hourly).
+- **吉时:** the six yellow hours of the day branch, plus all marks printed in 協紀 volume 32. There is no combined score. The sheet shows all twelve hours, 吉 for yellow and 凶 for black; an hour that is also 日破 has a 破 beside it. Rules: [research, section 6](TONG-SHENG-RULE-FIELDS.md#6-吉时-hourly).
 - **福神:** the scheme common in modern calendar software. No classical source was found, and 玉匣記 differs for nine of ten stems: [comparison](TONG-SHENG-TABLE-FIELDS.md#福神方位).
 - **五行:** all three elements of the day, each named: 干, 支 and 纳音.
 - **财神:** the only complete scheme found. One classical-style source, 玉匣記; two libraries agree: [comparison](TONG-SHENG-TABLE-FIELDS.md#財神方位).
@@ -40,6 +42,22 @@ Owner decisions of 2026-12-23. They choose a convention; they are not the indepe
 - **彭祖百忌:** the two short lines of 協紀 volume 35 with a plain description in the reader's language, Chinese included. No second clauses.
 
 胎神 and 彭祖百忌 touch on pregnancy and medicine. Wherever they show, the block also prints "非医疗建议" (not medical advice), and the descriptions never tell the reader to do or skip anything.
+
+- **宜, 忌:** the whole printed table, not a selection. On 四离, 四绝, 上朔 and 晦 days the printed row stays and a line above it names the day and the book's own limit.
+
+### Monthly table 宜忌
+
+[Table](../data/curated/xieji-month-table.psv) · [names and misprints](../data/curated/xieji-month-names.json) · [build](../scripts/build-day-advice.mjs) · [lookup](../app/src/domain/day-advice.ts) · [tests](../app/src/domain/day-advice.test.ts). Key: the month branch by 节 and the day pillar, so 12 × 60 = 720 rows. Method: 欽定協紀辨方書 (1741, public domain), read from page scans; the scan items are listed in the table header.
+
+Evidence, 2026-12-23:
+
+- Two separate AI readings of every page agreed on 716 of 720 rows. The other four were misprints or unclear characters, settled on the scan. Both readers use the same model, so this is not a human review.
+- The build stops unless every pillar and officer is in sequence, every name is in the dictionary, and no activity is on both sides.
+- Spirits that must fall on five days a month appear 59–61 times in the year after correction.
+- The older [B2–B3 rules](#native-b2-monthly-marriage-research), written before the table existed, agree on 97.8% of 7,824 cells (489 rows of 2026–2028). Twelve pages with differences were read again: the copy matched the scan every time. The rules are not corrected to fit.
+- 21 misprints are corrected for display. Each one is listed with its printed and read form.
+
+Not included: other yearly overlays of volumes 9–10 (气往亡, 土王用事, 反支, 朔, 望, 月忌, 长星, 短星, 无禄). Other almanac houses use other tables, and no Malaysian or Singaporean print edition was compared. The table never reaches a published build: `import.meta.env.DEV` removes it and the build check fails if it is found.
 
 喜神, 纳音 and 二十八星宿 need no choice of tradition; 纳音 uses one spelling set (路旁土, 井泉水, 沙中金). On 2026-12-23 all 1,096 days of 2026–2028 matched the [native C1 lodge](TONG-SHENG-INTERFACES.md#c1-native-mansion-contract). lunar-javascript also agreed, apart from its animal characters for 壁 and 胃 and its 纳音 spelling 泉中水.
 

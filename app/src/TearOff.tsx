@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import type { Locale } from './data/repository';
+import { capitals } from './domain/capitals';
 import { addDays, dayOfYear, isoWeek } from './domain/civil-date';
 import type { LunarRecord } from './domain/chinese-calendar';
 import { dayCycle } from './domain/day-cycle';
 import type { CalendarEvent } from './domain/holidays';
 import { hijriLookup } from './domain/hijri-calendar';
 import { sakaLookup } from './domain/saka-calendar';
+import { clock, skyTimes, termMinute } from './domain/sky-times';
 import { phaseKey } from './AstronomyDetails';
 import { bounded } from './CalendarGrid';
 import { HourNotes, SheetRow, TongSheng, type SheetValue } from './TongSheng';
@@ -50,6 +52,8 @@ interface Props {
   almanac: Almanac;
   sky: Sky;
   nextHoliday: CalendarEvent | undefined;
+  /** Its capital gives the place for sunrise and moonrise. */
+  region: string;
   context: string;
   select: (date: string) => void;
   sources: ReactNode;
@@ -79,6 +83,7 @@ export function TearOff({
   almanac,
   sky,
   nextHoliday,
+  region,
   context,
   select,
   sources,
@@ -116,17 +121,35 @@ export function TearOff({
   const astro = <T,>(
     pick: (day: AstroDay) => T | null | undefined,
     name: (value: T, locale: Locale) => string,
+    time?: (value: T, on: string) => string,
   ): SheetValue => {
     if (sky.status !== 'ready') return sky.status === 'loading' ? 'loading' : 'missing';
     const found = nearest(sky, date, pick);
     if (!found) return 'missing';
     const short = { month: 'short', day: 'numeric' } as const;
     const same = found.on === date;
+    const at = time?.(found.value, found.on) ?? '';
     return {
-      zh: name(found.value, 'zh-Hans') + (same ? '' : ' ' + chinese(found.on, short)),
+      zh: name(found.value, 'zh-Hans') + (same ? '' : ' ' + chinese(found.on, short)) + at,
       other: name(found.value, other) + (same ? '' : ' · ' + formatOther(found.on, short)),
     };
   };
+  const place = capitals[region]!;
+  const times = skyTimes(date, place);
+  const at = (minute: number | null | undefined): SheetValue =>
+    minute === undefined
+      ? 'missing'
+      : minute === null
+        ? { zh: sheetLabels.notToday[0], other: second(sheetLabels.notToday, locale) }
+        : { zh: clock(minute), other: '' };
+  const skyCells = [
+    ['moonlight', times ? { zh: `${Math.round(times.illumination * 100)}%`, other: '' } : 'missing'],
+    ['place', { zh: place.name[1], other: other === 'ta' ? place.name[2] : place.name[0] }],
+    ['sunrise', at(times?.sun.rise)],
+    ['sunset', at(times?.sun.set)],
+    ['moonrise', at(times?.moon.rise)],
+    ['moonset', at(times?.moon.set)],
+  ] as const satisfies (readonly [keyof typeof sheetLabels, SheetValue])[];
   return (
     <article className="tear-off" aria-labelledby="tear-off-title">
       <h1 id="tear-off-title" className="sr-only">
@@ -138,73 +161,84 @@ export function TearOff({
         <Carp />
       </div>
       <div className="tear-sheet">
-        <div className="tear-date" aria-live="polite" aria-atomic="true">
-          <time dateTime={date} aria-current={date === today ? 'date' : undefined}>
-            <span className="sr-only">{format(date, { dateStyle: 'full' })}</span>
-            <span className="tear-period" aria-hidden="true">
-              <Fret />
-              <span>
-                <b lang="zh-Hans">{chinese(date, { year: 'numeric' })}</b>
-                <small lang={other}>
-                  {second(sheetLabels.year, locale)} {date.slice(0, 4)}
-                </small>
+        <div className="tear-face">
+          <div className="tear-date" aria-live="polite" aria-atomic="true">
+            <time dateTime={date} aria-current={date === today ? 'date' : undefined}>
+              <span className="sr-only">{format(date, { dateStyle: 'full' })}</span>
+              <span className="tear-period" aria-hidden="true">
+                <Fret />
+                <span>
+                  <b lang="zh-Hans">{chinese(date, { year: 'numeric' })}</b>
+                  <small lang={other}>
+                    {second(sheetLabels.year, locale)} {date.slice(0, 4)}
+                  </small>
+                </span>
+                <span>
+                  <b lang="zh-Hans">{chinese(date, { month: 'long' })}</b>
+                  <small lang={other}>{formatOther(date, { month: 'long' })}</small>
+                </span>
+                <span>
+                  <b lang="zh-Hans">{chinese(date, { weekday: 'long' })}</b>
+                  <small lang={other}>{formatOther(date, { weekday: 'long' })}</small>
+                </span>
+                <Fret />
               </span>
-              <span>
-                <b lang="zh-Hans">{chinese(date, { month: 'long' })}</b>
-                <small lang={other}>{formatOther(date, { month: 'long' })}</small>
+              <span className="tear-number" aria-hidden="true">
+                {Number(date.slice(-2))}
               </span>
-              <span>
-                <b lang="zh-Hans">{chinese(date, { weekday: 'long' })}</b>
-                <small lang={other}>{formatOther(date, { weekday: 'long' })}</small>
-              </span>
-              <Fret />
-            </span>
-            <span className="tear-number" aria-hidden="true">
-              {Number(date.slice(-2))}
-            </span>
-          </time>
-          <button
-            className="tear-prev"
-            aria-label={w.previousDay}
-            title={w.previousDay}
-            disabled={!bounded(previous)}
-            onClick={() => select(previous)}
-          >
-            <Icon name="left" />
-          </button>
-          <button
-            className="tear-next"
-            aria-label={w.nextDay}
-            title={w.nextDay}
-            disabled={!bounded(next)}
-            onClick={() => select(next)}
-          >
-            <Icon name="right" />
-          </button>
-          {count('dayOfYear', dayOfYear(date))}
-          {count('week', isoWeek(date))}
-        </div>
-        <div className="tear-lunar">
-          <h2>
-            <b lang="zh-Hans">{sheetLabels.lunar[0]}</b>{' '}
-            <small lang={other}>{second(sheetLabels.lunar, locale)}</small>
-          </h2>
-          {lunar && parts ? (
-            <>
-              <p data-field="lunar-date">
-                <b lang="zh-Hans">{lunarDate(lunar, 'zh-Hans', lunarDays)}</b>{' '}
-                <small lang={other}>{lunarDate(lunar, other, lunarDays)}</small>
-              </p>
+            </time>
+            <button
+              className="tear-prev"
+              aria-label={w.previousDay}
+              title={w.previousDay}
+              disabled={!bounded(previous)}
+              onClick={() => select(previous)}
+            >
+              <Icon name="left" />
+            </button>
+            <button
+              className="tear-next"
+              aria-label={w.nextDay}
+              title={w.nextDay}
+              disabled={!bounded(next)}
+              onClick={() => select(next)}
+            >
+              <Icon name="right" />
+            </button>
+            {count('dayOfYear', dayOfYear(date))}
+            {count('week', isoWeek(date))}
+          </div>
+          {lunar && parts && (
+            <div className="tear-year">
               <p>
                 <b lang="zh-Hans">{parts.zh.cycle}</b> <small lang={other}>{parts.other.cycle}</small>
               </p>
               <p>
-                <b lang="zh-Hans">生肖{parts.zh.animal}</b> <small lang={other}>{parts.other.animal}</small>
+                <b lang="zh-Hans">
+                  {sheetLabels.zodiac[0]}
+                  {parts.zh.animal}
+                </b>{' '}
+                <small lang={other}>{parts.other.animal}</small>
               </p>
-            </>
-          ) : (
-            <p className="tear-missing">{t.unavailable}</p>
+              <span className="tear-seal" lang="zh-Hans" aria-hidden="true">
+                {parts.zh.animal}
+              </span>
+            </div>
           )}
+          <div className="tear-lunar">
+            <h2>
+              <b lang="zh-Hans">{sheetLabels.lunar[0]}</b>{' '}
+              <small lang={other}>{second(sheetLabels.lunar, locale)}</small>
+            </h2>
+            {lunar ? (
+              <p data-field="lunar-date">
+                <b lang="zh-Hans">{lunarDate(lunar, 'zh-Hans', lunarDays)}</b>{' '}
+                <small lang={other}>{lunarDate(lunar, other, lunarDays)}</small>
+              </p>
+            ) : (
+              <p className="tear-missing">{t.unavailable}</p>
+            )}
+          </div>
           {cycle && (
             <div className="tear-cycle">
               <p>
@@ -225,7 +259,7 @@ export function TearOff({
             </div>
           )}
         </div>
-        {showTongSheng && <TongSheng {...{ date, locale, almanac, lunar }} />}
+        {showTongSheng && <TongSheng {...{ date, locale, almanac, lunar, lunarDays }} />}
         <div className="tear-details">
           <section className="tear-block tear-culture" aria-labelledby="culture-title">
             <h2 id="culture-title">
@@ -271,27 +305,36 @@ export function TearOff({
                 )}
                 <dl>
                   <SheetRow id="tamil" label={sheetLabels.tamil} value="pending" locale={locale} />
-                  <SheetRow
-                    id="term"
-                    label={sheetLabels.term}
-                    value={astro(
-                      (day) => day.solarTerm,
-                      (term, lang) => solarTermName(term.longitude, lang),
-                    )}
-                    locale={locale}
-                  />
-                  <SheetRow
-                    id="moon"
-                    label={sheetLabels.moon}
-                    value={astro(
-                      (day) => day.moonPhase,
-                      (moon, lang) => catalogs[lang][phaseKey[moon.phase]],
-                    )}
-                    locale={locale}
-                  />
                 </dl>
               </div>
             </div>
+            <dl className="tear-cells" data-cells={4}>
+              <SheetRow
+                id="term"
+                label={sheetLabels.term}
+                value={astro(
+                  (day) => day.solarTerm,
+                  (term, lang) => solarTermName(term.longitude, lang),
+                  (term, on) => {
+                    const minute = termMinute(on, term.longitude);
+                    return minute === null ? '' : ' ' + clock(minute);
+                  },
+                )}
+                locale={locale}
+              />
+              <SheetRow
+                id="moon"
+                label={sheetLabels.moon}
+                value={astro(
+                  (day) => day.moonPhase,
+                  (moon, lang) => catalogs[lang][phaseKey[moon.phase]],
+                )}
+                locale={locale}
+              />
+              {skyCells.map(([id, value]) => (
+                <SheetRow key={id} id={id} label={sheetLabels[id]} value={value} locale={locale} />
+              ))}
+            </dl>
           </section>
           <div className="tear-foot">
             {showTongSheng && almanac.status !== 'unreviewed' && <HourNotes date={date} locale={locale} />}
