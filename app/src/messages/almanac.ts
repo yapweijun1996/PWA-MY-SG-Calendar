@@ -1,4 +1,5 @@
 import type { Locale } from '../data/repository';
+import type { HourMark } from '../domain/day-hours';
 
 // Printed-sheet headings: traditional Chinese-almanac name first, then en, ms, ta.
 // Malay and Tamil have had no independent review (docs/TRANSLATION-REVIEW.md).
@@ -9,7 +10,7 @@ export const almanacFields = {
   favour: ['宜', 'Activities', 'Digalakkan', 'செய்யலாம்'],
   avoid: ['忌', 'Avoid', 'Dielakkan', 'தவிர்க்கலாம்'],
   clash: ['冲煞', 'Clash', 'Pertembungan', 'முரண்பாடு'],
-  hours: ['吉时', 'Auspicious hours', 'Waktu bertuah', 'நல்ல நேரம்'],
+  hours: ['吉时', 'Lucky hours', 'Waktu bertuah', 'நல்ல நேரம்'],
   elements: ['五行', 'Five elements', 'Lima unsur', 'ஐந்து தனிமங்கள்'],
   nayin: ['纳音', 'Na Yin', 'Na Yin', 'நா யின்'],
   officer: ['建除十二神', 'Day officer', 'Pegawai hari', 'நாள் அதிகாரி'],
@@ -41,6 +42,12 @@ export const sheetLabels = {
     'Rujukan tradisi, belum disemak',
     'மரபுக் குறிப்பு, மதிப்பாய்வு இல்லை',
   ],
+  hourNotes: ['吉时注记', 'Hour notes', 'Nota waktu', 'நேரக் குறிப்புகள்'],
+  hour: ['时辰', 'Hour', 'Waktu', 'நேரம்'],
+  path: ['黄黑道', 'Path', 'Laluan', 'பாதை'],
+  marks: ['注记', 'Marks', 'Tanda', 'குறிகள்'],
+  yellow: ['黄道', 'Auspicious', 'Bertuah', 'நல்லது'],
+  black: ['黑道', 'Inauspicious', 'Tidak bertuah', 'நல்லதல்ல'],
   nextHoliday: ['下一个假期', 'Next holiday', 'Cuti seterusnya', 'அடுத்த விடுமுறை'],
 } as const;
 type Label = readonly [string, string, string, string];
@@ -79,8 +86,28 @@ const deities = {
 } as const;
 const directions = {
   north: ['北', 'north', 'utara', 'வடக்கு'],
+  northeast: ['东北', 'northeast', 'timur laut', 'வடகிழக்கு'],
   east: ['东', 'east', 'timur', 'கிழக்கு'],
+  southeast: ['东南', 'southeast', 'tenggara', 'தென்கிழக்கு'],
   south: ['南', 'south', 'selatan', 'தெற்கு'],
+  southwest: ['西南', 'southwest', 'barat daya', 'தென்மேற்கு'],
   west: ['西', 'west', 'barat', 'மேற்கு'],
+  northwest: ['西北', 'northwest', 'barat laut', 'வடமேற்கு'],
 } as const;
-export const almanacNames = { officers, deities, directions };
+const marks = {
+  'day-hour': ['日建', 'Rì Jiàn'],
+  'day-break': ['日破', 'Rì Pò'],
+  harmony: ['日合', 'Rì Hé'],
+  harm: ['日害', 'Rì Hài'],
+  punishment: ['日刑', 'Rì Xíng'],
+  horse: ['日马', 'Rì Mǎ'],
+  salary: ['日禄', 'Rì Lù'],
+  noble: ['天乙贵人', 'Tiān Yǐ Guì Rén'],
+  office: ['天官贵人', 'Tiān Guān Guì Rén'],
+  star: ['福星贵人', 'Fú Xīng Guì Rén'],
+  joy: ['喜神', 'Xǐ Shén'],
+  mismatch: ['五不遇', 'Wǔ Bú Yù'],
+  'road-empty': ['路空', 'Lù Kōng'],
+  void: ['旬空', 'Xún Kōng'],
+} as const satisfies Record<HourMark, readonly [string, string]>;
+export const almanacNames = { officers, deities, directions, marks };

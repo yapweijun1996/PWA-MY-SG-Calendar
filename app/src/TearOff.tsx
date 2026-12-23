@@ -8,7 +8,7 @@ import { hijriLookup } from './domain/hijri-calendar';
 import { sakaLookup } from './domain/saka-calendar';
 import { phaseKey } from './AstronomyDetails';
 import { bounded } from './CalendarGrid';
-import { SheetRow, TongSheng, type SheetValue } from './TongSheng';
+import { HourNotes, SheetRow, TongSheng, type SheetValue } from './TongSheng';
 import { Icon } from './Icons';
 import { second, secondLocale, sheetLabels } from './messages/almanac';
 import { catalogs } from './messages/catalogs';
@@ -198,7 +198,7 @@ export function TearOff({
             </div>
           )}
         </div>
-        {showTongSheng && <TongSheng date={date} locale={locale} almanac={almanac} />}
+        {showTongSheng && <TongSheng {...{ date, locale, almanac, lunar }} />}
         <div className="tear-details">
           <section className="tear-block tear-culture" aria-labelledby="culture-title">
             <h2 id="culture-title">
@@ -265,7 +265,10 @@ export function TearOff({
               </div>
             </div>
           </section>
-          {sources}
+          <div className="tear-foot">
+            {showTongSheng && almanac.status !== 'unreviewed' && <HourNotes date={date} locale={locale} />}
+            {sources}
+          </div>
         </div>
       </div>
       <div className="tear-pages" aria-hidden="true" />

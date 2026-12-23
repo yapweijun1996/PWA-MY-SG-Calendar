@@ -524,8 +524,9 @@ open unless a task records evidence. Almanac work stays local until its rules ar
 - [ ] **T30 - Calculate the almanac fields.**
   Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
   [table fields](docs/TONG-SHENG-TABLE-FIELDS.md) record methods, sources, variants and owner
-  decisions. Local development shows 年柱, 月柱, 冲煞, 建除 and 值神 for 2026-2028; published builds
-  show 待核实 ([release gate](docs/TONG-SHENG.md#sheet-fields)).
+  decisions. Owner choices on 2026-12-23: both year names between 立春 and 正月初一, midnight day
+  change, 吉时 with marks, modern 福神 scheme. Local development shows 年柱, 月柱, 冲煞, 建除 and 值神
+  for 2026-2028, and 吉时 and 福神 for 1900-2100; published builds show 待核实 ([release gate](docs/TONG-SHENG.md#sheet-fields)).
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
   Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
@@ -542,8 +543,8 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   corrected data.
 
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
-no restructuring is planned. T30's 吉时 remains excluded by the last section of this file until the
-PRD changes.
+no restructuring is planned. T30's 吉时 is allowed in local development only; publishing it still
+needs the review gate and a PRD change.
 
 ## Requirement traceability
 
@@ -568,5 +569,5 @@ release, and T21 full multicultural delivery. Preserve this distinction in repor
 Do not invent a completion percentage or launch date.
 
 Accounts, personal scheduling, cloud sync, notifications, generative AI,
-PostgreSQL, Rust/WASM, astrology and auspicious-hour features remain outside
+PostgreSQL, Rust/WASM, astrology and published auspicious-hour features remain outside
 this backlog unless the PRD changes through a separately scoped decision.

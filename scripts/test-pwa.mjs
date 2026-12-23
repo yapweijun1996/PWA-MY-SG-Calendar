@@ -252,6 +252,8 @@ try {
   await expect(page.locator('.tear-cycle strong')).toHaveText('壬戌');
   // Rules without independent review must stay out of the published build.
   await expect(page.locator('.tong-sheng [data-field="officer"]')).toHaveAttribute('data-state', 'pending');
+  await expect(page.locator('.tong-sheng [data-field="hours"]')).toHaveAttribute('data-state', 'pending');
+  await expect(page.locator('.hour-notes')).toHaveCount(0);
   await expect(page.locator('.tear-details [data-event-id="sg-chinese-new-year-2026-02-17"]')).toBeVisible();
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
   await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-18');

@@ -46,7 +46,7 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `almanacFields.favour` | Activities | 宜 | Digalakkan | செய்யலாம் |
 | `almanacFields.avoid` | Avoid | 忌 | Dielakkan | தவிர்க்கலாம் |
 | `almanacFields.clash` | Clash | 冲煞 | Pertembungan | முரண்பாடு |
-| `almanacFields.hours` | Auspicious hours | 吉时 | Waktu bertuah | நல்ல நேரம் |
+| `almanacFields.hours` | Lucky hours | 吉时 | Waktu bertuah | நல்ல நேரம் |
 | `almanacFields.elements` | Five elements | 五行 | Lima unsur | ஐந்து தனிமங்கள் |
 | `almanacFields.nayin` | Na Yin | 纳音 | Na Yin | நா யின் |
 | `almanacFields.officer` | Day officer | 建除十二神 | Pegawai hari | நாள் அதிகாரி |
@@ -75,6 +75,16 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `directions.east` | east | 东 | timur | கிழக்கு |
 | `directions.south` | south | 南 | selatan | தெற்கு |
 | `directions.west` | west | 西 | barat | மேற்கு |
+| `sheetLabels.hourNotes` | Hour notes | 吉时注记 | Nota waktu | நேரக் குறிப்புகள் |
+| `sheetLabels.hour` | Hour | 时辰 | Waktu | நேரம் |
+| `sheetLabels.path` | Path | 黄黑道 | Laluan | பாதை |
+| `sheetLabels.marks` | Marks | 注记 | Tanda | குறிகள் |
+| `sheetLabels.yellow` | Auspicious | 黄道 | Bertuah | நல்லது |
+| `sheetLabels.black` | Inauspicious | 黑道 | Tidak bertuah | நல்லதல்ல |
+| `directions.northeast` | northeast | 东北 | timur laut | வடகிழக்கு |
+| `directions.southeast` | southeast | 东南 | tenggara | தென்கிழக்கு |
+| `directions.southwest` | southwest | 西南 | barat daya | தென்மேற்கு |
+| `directions.northwest` | northwest | 西北 | barat laut | வடமேற்கு |
 
 Notes for reviewers:
 - `hijriPrefix` and `sakaPrefix` are the short label before the month and day in a calendar cell (for example H7·8); they follow the existing convention for the Chinese lunar prefix (M, B, மா).

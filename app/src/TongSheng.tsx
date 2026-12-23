@@ -1,5 +1,7 @@
 import type { Locale } from './data/repository';
-import { cycleName, dayCycle } from './domain/day-cycle';
+import type { LunarRecord } from './domain/chinese-calendar';
+import { branches, branchNames, cycleName, dayCycle } from './domain/day-cycle';
+import { dayHours, fortuneDirection, hourTime, hourTimes } from './domain/day-hours';
 import {
   almanacFields,
   almanacNames,
@@ -8,7 +10,7 @@ import {
   sheetLabels,
   type AlmanacField,
 } from './messages/almanac';
-import { branchAnimal } from './messages/presentation';
+import { branchAnimal, yearParts } from './messages/presentation';
 import type { Almanac } from './wasm/use-almanac';
 
 export const tongSheng = {
@@ -39,7 +41,7 @@ export const tongSheng = {
 };
 
 /** Chinese text with its reading or translation, or the reason there is none. */
-export type SheetValue = { zh: string; other: string } | 'pending' | 'missing' | 'loading';
+export type SheetValue = { zh: string; other: string; wide?: true } | 'pending' | 'missing' | 'loading';
 
 export function SheetRow({
   id,
@@ -54,7 +56,11 @@ export function SheetRow({
 }) {
   const lang = secondLocale(locale);
   return (
-    <div data-field={id} data-state={typeof value === 'string' ? value : 'ready'}>
+    <div
+      data-field={id}
+      data-state={typeof value === 'string' ? value : 'ready'}
+      data-wide={(typeof value === 'object' && value.wide) || undefined}
+    >
       <dt>
         <b lang="zh-Hans">{label[0]}</b> <small lang={lang}>{second(label, locale)}</small>
       </dt>
@@ -78,13 +84,43 @@ export function SheetRow({
   );
 }
 
-function values(date: string, locale: Locale, almanac: Almanac): Partial<Record<AlmanacField, SheetValue>> {
+type Values = Partial<Record<AlmanacField, SheetValue>>;
+// These follow from the day alone, so they do not wait for the engine.
+function dayValues(date: string, locale: Locale): Values {
+  const hours = dayHours(date)?.filter((hour) => hour.yellow),
+    fortune = fortuneDirection(date);
+  if (!hours || !fortune) return { hours: 'missing', fortune: 'missing' };
+  const broken = hours.find((hour) => hour.marks.includes('day-break'));
+  const name = almanacNames.directions[fortune];
+  return {
+    hours: {
+      wide: true,
+      zh:
+        hours.map((hour) => branches[hour.branch]).join('') +
+        (broken ? `（${branches[broken.branch]}日破）` : ''),
+      other:
+        hourTimes(hours.map((hour) => hour.branch)) +
+        (broken ? ` (${hourTime(broken.branch)}: ${second(almanacFields.clash, locale)})` : ''),
+    },
+    fortune: { zh: name[0], other: second(name, locale) },
+  };
+}
+
+function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarRecord | null): Values {
   const cycle = dayCycle(date);
   const day: SheetValue = cycle ? { zh: cycle.name, other: cycle.pinyin } : 'missing';
   if (almanac.status !== 'ready') {
     const state =
       almanac.status === 'unreviewed' ? 'pending' : almanac.status === 'loading' ? 'loading' : 'missing';
-    return { day, year: state, month: state, clash: state, officer: state, deity: state };
+    return {
+      ...(state === 'pending' ? {} : dayValues(date, locale)),
+      day,
+      year: state,
+      month: state,
+      clash: state,
+      officer: state,
+      deity: state,
+    };
   }
   const { facts, deity } = almanac;
   const { officers, deities, directions } = almanacNames;
@@ -97,9 +133,19 @@ function values(date: string, locale: Locale, almanac: Almanac): Partial<Record<
   const named = (name: readonly [string, string]): SheetValue => ({ zh: name[0], other: name[1] });
   const clash = facts.opposition.branch,
     sha = directions[facts.sha];
+  // Owner decision 2026-12-23: between 立春 and 正月初一 print both year names.
+  let year = pillar(facts.year);
+  const lunarYear = lunar?.yearCycle.replace('年', '');
+  if (typeof year === 'object' && lunar && lunarYear !== year.zh)
+    year = {
+      wide: true,
+      zh: `立春${year.zh} · 初一${lunarYear}`,
+      other: `${year.other} · ${second(sheetLabels.lunar, locale)}: ${yearParts(lunar, lang).cycle}`,
+    };
   return {
+    ...dayValues(date, locale),
     day,
-    year: pillar(facts.year),
+    year,
     month: pillar(facts.month),
     clash: {
       zh: `冲${branchAnimal(clash, 'zh-Hans')} 煞${sha[0]}`,
@@ -115,8 +161,18 @@ const columns: AlmanacField[][] = [
   ['officer', 'mansion', 'deity', 'wealth', 'joy', 'fortune', 'fetus', 'pengzu'],
 ];
 
-export function TongSheng({ date, locale, almanac }: { date: string; locale: Locale; almanac: Almanac }) {
-  const known = values(date, locale, almanac);
+export function TongSheng({
+  date,
+  locale,
+  almanac,
+  lunar,
+}: {
+  date: string;
+  locale: Locale;
+  almanac: Almanac;
+  lunar: LunarRecord | null;
+}) {
+  const known = values(date, locale, almanac, lunar);
   const lang = secondLocale(locale);
   return (
     <section className="tear-block tong-sheng" aria-labelledby="tong-title">
@@ -148,6 +204,64 @@ export function TongSheng({ date, locale, almanac }: { date: string; locale: Loc
         ))}
       </div>
     </section>
+  );
+}
+
+/** All twelve hours with the traditional marks. No score: the sources give no way to combine them. */
+export function HourNotes({ date, locale }: { date: string; locale: Locale }) {
+  const hours = dayHours(date);
+  if (!hours) return null;
+  const lang = secondLocale(locale);
+  const pair = (zh: string, other: string, otherLang: string = lang) => (
+    <>
+      <b lang="zh-Hans">{zh}</b> <small lang={otherLang}>{other}</small>
+    </>
+  );
+  const label = (id: 'hourNotes' | 'hour' | 'path' | 'marks' | 'yellow' | 'black' | 'unreviewed') =>
+    pair(sheetLabels[id][0], second(sheetLabels[id], locale));
+  const names = Object.values(almanacNames.deities);
+  return (
+    <details className="hour-notes">
+      <summary>{label('hourNotes')}</summary>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{label('hour')}</th>
+            <th scope="col">{label('path')}</th>
+            <th scope="col">{label('marks')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {hours.map((hour) => {
+            const deity = names[hour.deity]!;
+            return (
+              <tr key={hour.branch} data-hour={hour.branch} data-path={hour.yellow ? 'yellow' : 'black'}>
+                <th scope="row">
+                  <b lang="zh-Hans">{cycleName(hour.stem, hour.branch).name}</b>{' '}
+                  <small lang="zh-Latn">{branchNames[hour.branch]}</small>{' '}
+                  <small>{hourTime(hour.branch)}</small>
+                </th>
+                <td>
+                  <span>{label(hour.yellow ? 'yellow' : 'black')}</span>{' '}
+                  <span>{pair(deity[0], deity[1], 'zh-Latn')}</span>
+                </td>
+                <td>
+                  {hour.marks.map((mark) => (
+                    <span key={mark}>
+                      {pair(almanacNames.marks[mark][0], almanacNames.marks[mark][1], 'zh-Latn')}
+                    </span>
+                  ))}
+                  {!hour.marks.length && '–'}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p>
+        {label('unreviewed')} · <span lang="zh-Hans">欽定協紀辨方書 卷7, 32</span>
+      </p>
+    </details>
   );
 }
 

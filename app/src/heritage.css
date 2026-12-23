@@ -59,7 +59,7 @@
   container-type: inline-size;
   width: min(100%, var(--sheet-width));
   margin-inline: auto;
-  padding-block: 24px 14px;
+  padding-block: 20px 12px;
   position: relative;
   color: var(--paper-ink);
   font-family: var(--print);
@@ -101,7 +101,7 @@
   align-items: center;
   justify-content: center;
   gap: 5%;
-  height: 52px;
+  height: 48px;
   border-radius: 7px 7px 3px 3px;
   color: #ffd77c;
   background: linear-gradient(#cb1b14, #ad110c 80%, #8f0d09);
@@ -313,6 +313,9 @@
   padding: 2px 10px 3px;
   border-block-end: 1px solid var(--paper-rule);
 }
+.tong-sheng [data-wide] {
+  grid-template-columns: minmax(0, 1fr) 66%;
+}
 .tear-off dt,
 .tear-off dd {
   display: flex;
@@ -387,12 +390,64 @@
   font-size: 0.75rem;
   color: var(--paper-soft);
 }
-.tear-details .sources {
+.tear-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 32px;
   margin-block-start: 6px;
   font-family: var(--font);
   font-size: 0.9rem;
 }
-.tear-details .sources > summary {
+.tear-foot > details[open] {
+  flex-basis: 100%;
+}
+.hour-notes table {
+  width: 100%;
+  table-layout: auto;
+  border-collapse: collapse;
+  text-align: start;
+}
+/* Undo the month grid's cell size and borders. */
+.tear-off .hour-notes :is(th, td) {
+  height: auto;
+  border: 0;
+  padding: 5px 6px;
+  color: inherit;
+  font-size: 0.875rem;
+  vertical-align: top;
+  text-align: start;
+  font-weight: 400;
+  border-block-end: 1px solid var(--paper-rule);
+}
+.hour-notes td > span {
+  display: block;
+}
+.tear-off .hour-notes th small + small {
+  display: block;
+  white-space: nowrap;
+}
+@container (min-width: 38rem) {
+  .hour-notes td > span {
+    display: inline-block;
+    margin-inline-end: 14px;
+  }
+}
+.hour-notes [data-path='yellow'] :is(th, td:nth-child(2)) b {
+  color: var(--red-ink);
+}
+.tear-off .hour-notes :is(th, td) small {
+  display: inline;
+  color: var(--paper-soft);
+}
+.hour-notes summary small {
+  color: inherit;
+}
+.hour-notes > p {
+  padding-block: 6px;
+  font-size: 0.8rem;
+}
+.tear-foot > details > summary {
   min-height: 44px;
   align-content: center;
   text-align: center;
@@ -421,6 +476,9 @@
     min-height: var(--row);
     padding-block: 0 1px;
     grid-template-columns: minmax(0, 1fr) 42%;
+  }
+  .tear-off .tong-sheng [data-wide] {
+    grid-template-columns: minmax(0, 1fr) 66%;
   }
   .tong-sheng .tear-columns > :last-child dl > div {
     grid-template-columns: minmax(0, 1fr) 34%;

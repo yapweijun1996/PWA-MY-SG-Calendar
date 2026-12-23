@@ -1,9 +1,9 @@
 import { civilInstant, civilParts } from './civil-date';
 
 const stems = '甲乙丙丁戊己庚辛壬癸';
-const branches = '子丑寅卯辰巳午未申酉戌亥';
+export const branches = '子丑寅卯辰巳午未申酉戌亥';
 const stemNames = 'Jiǎ Yǐ Bǐng Dīng Wù Jǐ Gēng Xīn Rén Guǐ'.split(' ');
-const branchNames = 'Zǐ Chǒu Yín Mǎo Chén Sì Wǔ Wèi Shēn Yǒu Xū Hài'.split(' ');
+export const branchNames = 'Zǐ Chǒu Yín Mǎo Chén Sì Wǔ Wèi Shēn Yǒu Xū Hài'.split(' ');
 
 // D60 v1: 2000-01-07 is 甲子 (RD 730126). UTC is only a civil-day ruler.
 const epoch = civilInstant('2000-01-07').getTime();

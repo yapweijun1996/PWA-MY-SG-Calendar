@@ -16,7 +16,18 @@ The sheet always lists the same 17 fields, so a gap is visible instead of missin
 | --- | --- | --- |
 | 日柱 | D60 v1 | D60 v1 |
 | 年柱, 月柱, 冲煞, 建除十二神, 值神 | 待核实 | A2–A5 results by civil date, 2026–2028; 暂无资料 outside it |
-| 宜, 忌, 吉时, 五行, 纳音, 二十八星宿, 财神, 喜神, 福神, 胎神, 彭祖百忌 | 待核实 | 待核实 |
+| 吉时, with hour notes | 待核实 | Yellow-path hours, clock times and traditional marks, 1900–2100 |
+| 福神方位 | 待核实 | Direction by day stem, 1900–2100 |
+| 宜, 忌, 五行, 纳音, 二十八星宿, 财神, 喜神, 胎神, 彭祖百忌 | 待核实 | 待核实 |
+
+Owner decisions of 2026-12-23. They choose a convention; they are not the independent review that opens the gate.
+
+- **年柱:** 立春 by civil date. When the lunar year name differs, between 立春 and 正月初一, both are printed.
+- **Day change:** midnight. 23:00–24:00 keeps the same day's 子 hour and stem.
+- **吉时:** the six yellow hours of the day branch, plus all marks printed in 協紀 volume 32. There is no combined score. A yellow hour that is also 日破 is named beside the list. Rules: [research, section 6](TONG-SHENG-RULE-FIELDS.md#6-吉时-hourly).
+- **福神:** the scheme common in modern calendar software. No classical source was found, and 玉匣記 differs for nine of ten stems: [comparison](TONG-SHENG-TABLE-FIELDS.md#福神方位).
+
+[Implementation](../app/src/domain/day-hours.ts) and [tests](../app/src/domain/day-hours.test.ts). The tests hold the printed cells of 2026-12-22 to 24 and part of 12-16 and 12-17. On 2026-12-23 a one-off comparison of 120 days with lunar-javascript 1.7.9 found no difference in hour stem, deity, path, 旬空 or 福神. That is a regression check, not proof of the tradition.
 
 待核实 (not verified yet) means no reviewed rule. 暂无资料 (unavailable) means the rule does not cover the date or the engine failed. The block always carries "传统参考，未经审核". The gate is `almanacPreview` in [use-almanac.ts](../app/src/wasm/use-almanac.ts); open it only after the review in the [engine plan](TONG-SHENG-ENGINE-PLAN.md). `heritage.spec.ts` checks both sides of the gate and `test-pwa.mjs` checks the built app.
 

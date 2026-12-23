@@ -36,7 +36,7 @@ const officers = [
   'kai',
   'bi',
 ] as const;
-const deities = [
+export const deities = [
   ['qing-long', 'yellow'],
   ['ming-tang', 'yellow'],
   ['tian-xing', 'black'],

@@ -103,17 +103,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(field('day')).toContainText('甲子');
   await expect(cycle.locator('strong')).toHaveText('甲子');
   // Fields without a reviewed rule say so in Chinese and in the reader's language.
-  for (const id of [
-    'favour',
-    'avoid',
-    'hours',
-    'elements',
-    'nayin',
-    'mansion',
-    'wealth',
-    'fetus',
-    'pengzu',
-  ]) {
+  for (const id of ['favour', 'avoid', 'joy', 'elements', 'nayin', 'mansion', 'wealth', 'fetus', 'pengzu']) {
     await expect(field(id)).toHaveAttribute('data-state', 'pending');
     await expect(field(id)).toContainText('待核实');
     await expect(field(id)).toContainText('Not verified yet');
@@ -126,19 +116,40 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     ['clash', '冲马 煞南'],
     ['officer', '开'],
     ['deity', '青龙'],
+    ['hours', '子丑卯午申酉（午日破）'],
+    ['fortune', '北'],
   ] as const;
   for (const [id, value] of pilot)
     await expect(field(id).locator('dd')).toContainText(
       info.project.name === 'development' ? value : '待核实',
     );
+  // Between 立春 and 正月初一 both year names are printed; the hour notes carry the traditional marks.
+  const notes = page.locator('.hour-notes');
+  if (info.project.name === 'development') {
+    await jump(page, '2026-02-10');
+    await expect(field('year').locator('b').last()).toHaveText('立春丙午 · 初一乙巳');
+    await jump(page, '2026-02-17');
+    await expect(field('year').locator('b').last()).toHaveText('丙午');
+    await jump(page, '2026-12-23');
+    await notes.locator('summary').press('Enter');
+    await expect(notes.locator('tbody tr')).toHaveCount(12);
+    await expect(notes.locator('[data-path="yellow"]')).toHaveCount(6);
+    await expect(notes.locator('[data-hour="9"]')).toContainText('五不遇');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  } else await expect(notes).toHaveCount(0);
   await page.locator('.sources > summary').press('Enter');
   await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
   await expect(field('day')).toContainText('戊戌');
+  // The engine rules end in 2028 and start in 2026; hours and the fortune direction need the day only.
   for (const [id] of pilot)
     await expect(field(id)).toHaveAttribute(
       'data-state',
-      info.project.name === 'development' ? 'missing' : 'pending',
+      info.project.name !== 'development'
+        ? 'pending'
+        : ['hours', 'fortune'].includes(id)
+          ? 'ready'
+          : 'missing',
     );
   await settings(page);
   await page.getByLabel('Show Tong Sheng').press('Space');
