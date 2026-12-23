@@ -1369,8 +1369,10 @@ dialog::backdrop {
   .dialog-body .date-head small {
     display: block;
   }
+  /* The Tamil month prefix plus two-digit days must fit a 44px cell. */
   .lunar-day:lang(ta) {
     font-size: 10px;
+    letter-spacing: -0.7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

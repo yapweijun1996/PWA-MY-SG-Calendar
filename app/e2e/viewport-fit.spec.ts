@@ -209,6 +209,9 @@ test('fit row height does not depend on the scroll position', async ({ page }) =
   ] as const) {
     await page.setViewportSize({ width, height });
     await scrollDown(page, 0);
+    // The navigation is hidden for a moment while the app switches from the desktop rail to the
+    // bottom bar, and the rows depend on where that bar starts.
+    await expect(page.locator('.sidebar nav')).toBeVisible();
     // Measure again first: content above the grid can finish loading after the initial measurement.
     await page.evaluate(() => window.dispatchEvent(new Event('resize')));
     await settle(page);
