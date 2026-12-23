@@ -80,6 +80,14 @@ export const sheetLabels = {
   zodiac: ['生肖', 'Zodiac', 'Zodiak', 'ராசி விலங்கு'],
   lucky: ['吉', 'Good', 'Baik', 'நல்லது'],
   unlucky: ['凶', 'Bad', 'Buruk', 'தீயது'],
+  everydayFirst: [
+    '先列常用的事，由本应用挑选',
+    'Everyday items first, picked by this app',
+    'Perkara harian dahulu, dipilih oleh aplikasi ini',
+    'அன்றாடச் செயல்கள் முதலில், இந்தச் செயலி தேர்ந்தெடுத்தவை',
+  ],
+  showAll: ['看全部', 'Show all', 'Tunjuk semua', 'அனைத்தையும் காட்டு'],
+  showFewer: ['收起', 'Show fewer', 'Tunjuk sedikit', 'குறைவாகக் காட்டு'],
   noneListed: ['书上未列', 'None listed', 'Tiada disenaraikan', 'பட்டியலில் இல்லை'],
   adviceSource: [
     '宜忌、吉神、凶神：《协纪辨方书》月表（1741）',

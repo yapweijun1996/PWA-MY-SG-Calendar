@@ -45,7 +45,7 @@ Owner decisions of 2026-12-23. They choose a convention; they are not an indepen
 
 胎神 and 彭祖百忌 touch on pregnancy and medicine. Wherever they show, the block also prints "非医疗建议" (not medical advice), and the descriptions never tell the reader to do or skip anything.
 
-- **宜, 忌:** the whole printed table, not a selection. On 四离, 四绝, 上朔 and 晦 days the printed row stays and a line above it names the day and the book's own limit.
+- **宜, 忌:** the whole printed table, not a selection. On 四离, 四绝, 上朔 and 晦 days the printed row stays and a line above it names the day and the book's own limit. On phones a list of more than 12 opens with six to nine names and one tap shows the rest (owner decision, 2026-12-23). The everyday matters shown first (嫁娶, 出行, 移徙, 开市, 求医疗病, 剃头, 修造动土, 立券, 安床) are this app's choice, not the book's, and the box says so.
 
 ### Monthly table 宜忌
 

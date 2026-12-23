@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { dayAdvice, specialDays, type AdvicePack } from './day-advice';
+import { dayAdvice, firstNames, specialDays, type AdvicePack } from './day-advice';
 
 const pack = JSON.parse(
   readFileSync(new URL('../data/day-advice.json', import.meta.url), 'utf8'),
@@ -31,6 +31,27 @@ test.each([
   expect(zh(row.suitable)).toEqual(expect.arrayContaining(suitable));
   expect(zh(row.avoid)).toEqual(expect.arrayContaining(avoid));
   if (!suitable.length) expect(row.suitable).toEqual([]);
+});
+test('a long list opens with six to nine names, everyday matters before the others', () => {
+  const { suitable, avoid } = dayAdvice(pack, RAT, 8)!;
+  expect(firstNames(suitable)).toBeNull();
+  expect(zh(avoid.filter((name) => firstNames(avoid)!.has(name)))).toEqual([
+    '出行',
+    '嫁娶',
+    '移徙',
+    '安床',
+    '剃头',
+    '求医疗病',
+    '修造动土',
+    '开市',
+    '立券',
+  ]);
+  for (const row of pack.rows)
+    for (const ids of [row[0], row[1]]) {
+      const first = firstNames(ids.map((id) => pack.activities[id]!));
+      expect(first === null).toBe(ids.length <= 12);
+      if (first) expect(first.size >= 6 && first.size <= 9).toBe(true);
+    }
 });
 test('good and bad spirits of the worked day', () => {
   const row = dayAdvice(pack, RAT, 8)!;

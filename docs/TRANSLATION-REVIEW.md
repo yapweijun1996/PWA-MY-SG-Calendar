@@ -108,6 +108,9 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `sheetLabels.zodiac` | Zodiac | 生肖 | Zodiak | ராசி விலங்கு |
 | `sheetLabels.lucky` | Good | 吉 | Baik | நல்லது |
 | `sheetLabels.unlucky` | Bad | 凶 | Buruk | தீயது |
+| `sheetLabels.everydayFirst` | Everyday items first, picked by this app | 先列常用的事，由本应用挑选 | Perkara harian dahulu, dipilih oleh aplikasi ini | அன்றாடச் செயல்கள் முதலில், இந்தச் செயலி தேர்ந்தெடுத்தவை |
+| `sheetLabels.showAll` | Show all | 看全部 | Tunjuk semua | அனைத்தையும் காட்டு |
+| `sheetLabels.showFewer` | Show fewer | 收起 | Tunjuk sedikit | குறைவாகக் காட்டு |
 | `sheetLabels.noneListed` | None listed | 书上未列 | Tiada disenaraikan | பட்டியலில் இல்லை |
 | `sheetLabels.adviceSource` | Activities and spirits: monthly table of the 1741 imperial almanac manual | 宜忌、吉神、凶神：《协纪辨方书》月表（1741） | Aktiviti dan roh: jadual bulanan manual almanak diraja 1741 | செயல்கள், தேவர்கள்: 1741 அரச பஞ்சாங்க நூலின் மாத அட்டவணை |
 | `sheetLabels.specialRule` | The same book limits this day to rites, bathing, cleaning and the like. | 同一本书说，这天只宜祭祀、沐浴、打扫等，其余不宜。 | Buku yang sama mengehadkan hari ini kepada upacara, mandi, pembersihan dan seumpamanya. | அதே நூல் இந்நாளை சடங்கு, நீராடல், தூய்மை போன்றவற்றுக்கு மட்டும் ஏற்றதெனக் கூறுகிறது. |

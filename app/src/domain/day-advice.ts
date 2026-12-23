@@ -31,6 +31,16 @@ export function dayAdvice(pack: AdvicePack, branch: number, position: number): D
   };
 }
 
+// Our own choice of everyday matters, not the book's: a phone shows these before the whole list.
+const everyday = new Set(['嫁娶', '出行', '移徙', '开市', '求医疗病', '剃头', '修造动土', '立券', '安床']);
+/** The names to show first, in the book's order: the everyday ones, filled up to six. Null: no need to fold. */
+export function firstNames(names: Named[]): Set<Named> | null {
+  if (names.length <= 12) return null;
+  const common = names.filter(([zh]) => everyday.has(zh));
+  const others = names.filter(([zh]) => !everyday.has(zh));
+  return new Set([...common, ...others.slice(0, Math.max(0, 6 - common.length))]);
+}
+
 /** Days for which the same book, volumes 9 and 10, limits every monthly row to rites and cleaning. */
 export type SpecialDay = 'four-partings' | 'four-severings' | 'shang-shuo' | 'month-end';
 export function specialDays(

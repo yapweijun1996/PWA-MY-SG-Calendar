@@ -495,6 +495,36 @@
 .tear-box > p {
   text-align: center;
 }
+.tear-box[data-folded] li[data-rest] {
+  display: none;
+}
+.tear-more {
+  margin-block-start: 8px;
+  border-block-start: 1px solid var(--red-ink);
+  text-align: center;
+}
+.tear-more p {
+  padding-block-start: 5px;
+  font: 0.75rem/1.3 var(--font);
+  color: var(--paper-soft);
+}
+.tear-more p b {
+  font-weight: 400;
+}
+.tear-more button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--red-ink);
+  font: inherit;
+  cursor: pointer;
+}
 .tear-box:not([data-state='ready']) > p {
   font: 0.8125rem/1.3 var(--font);
   color: var(--paper-soft);
@@ -740,6 +770,12 @@
   }
   .tear-box ul {
     grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  }
+  .tear-box[data-folded] li[data-rest] {
+    display: list-item;
+  }
+  .tear-more {
+    display: none;
   }
   .tear-off .tear-number {
     font-size: 9.5rem;

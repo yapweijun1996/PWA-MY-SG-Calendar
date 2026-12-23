@@ -154,7 +154,22 @@ test('Tong Sheng shows its fields as unreviewed, follows the civil date and can 
   await jump(page, '2026-12-23');
   await expect(field('special')).toHaveCount(0);
   await expect(field('favour').locator('li b')).toHaveText(['伐木', '畋猎']);
-  await expect(field('avoid').locator('li')).toHaveCount(46);
+  // A phone opens with the everyday matters and one tap lists the whole row; a wide sheet lists it at once.
+  const avoid = field('avoid').locator('li');
+  const more = field('avoid').getByRole('button');
+  await expect(avoid).toHaveCount(46);
+  await expect(avoid.filter({ visible: true })).toHaveCount(9);
+  await expect(field('avoid')).toContainText('picked by this app');
+  await expect(more).toHaveAccessibleName('看全部 Show all (46)');
+  await more.press('Enter');
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(avoid.filter({ visible: true })).toHaveCount(46);
+  await more.click();
+  await expect(avoid.filter({ visible: true })).toHaveCount(9);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(avoid.filter({ visible: true })).toHaveCount(46);
+  await expect(more).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 844 });
   await notes.locator('summary').press('Enter');
   await expect(notes.locator('tbody tr')).toHaveCount(12);
   await expect(notes.locator('[data-path="yellow"]')).toHaveCount(6);
