@@ -1,4 +1,5 @@
 import type { Locale } from './data/repository';
+import sources from './data/school-sources.json';
 import { schoolOn, schoolSchedule, type SchoolHoliday, type SchoolPack } from './domain/school-holidays';
 import { formatter, regionName } from './messages/presentation';
 import { schoolLevel, schoolName, schoolText } from './messages/school';
@@ -54,9 +55,11 @@ export function SchoolDay({
   );
 }
 
-/** The remaining school holidays with their official links, folded away below the public holidays. */
+/**
+ * The official links, folded away below the public holidays. Local development also lists the dates;
+ * published builds have no pack.
+ */
 export function SchoolList({ pack, region, locale, today }: Props & { today: string }) {
-  if (!pack) return null;
   const rows = schoolSchedule(pack, region).filter((record) => record.endDate >= today);
   const country = region === 'SG' ? 'SG' : 'MY';
   return (
@@ -65,7 +68,9 @@ export function SchoolList({ pack, region, locale, today }: Props & { today: str
         {schoolText('title', locale)} · {regionName(region, locale)}
       </summary>
       <p className="small">{schoolText(country === 'SG' ? 'noteSG' : 'noteMY', locale)}</p>
-      {rows.length ? (
+      {!pack ? (
+        <p>{schoolText('links', locale)}</p>
+      ) : rows.length ? (
         <ul>
           {rows.map((record) => (
             <li key={record.id}>
@@ -77,7 +82,7 @@ export function SchoolList({ pack, region, locale, today }: Props & { today: str
       ) : (
         <p>{schoolText('none', locale)}</p>
       )}
-      {pack.sources
+      {sources
         .filter((source) => source.country === country)
         .map((source) => (
           <p key={source.id} className="small">
@@ -87,7 +92,7 @@ export function SchoolList({ pack, region, locale, today }: Props & { today: str
             · {source.publisher} · {schoolText('checked', locale)} {source.verifiedAt}
           </p>
         ))}
-      <p className="small">{schoolText('preview', locale)}</p>
+      {pack && <p className="small">{schoolText('preview', locale)}</p>}
     </details>
   );
 }

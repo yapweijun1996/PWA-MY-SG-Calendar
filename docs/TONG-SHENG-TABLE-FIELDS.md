@@ -1,6 +1,6 @@
 # Tong Sheng lookup-table fields: algorithms, sources and variants
 
-**Research recorded 2026-12-23. The owner has since chosen a scheme for 五行, 財神, 福神, 胎神 and 彭祖百忌; those, 纳音 and 喜神 show in local development only ([decisions](TONG-SHENG.md#sheet-fields)). Nothing is reviewed or published.** This note covers 五行, 纳音, 喜神, 財神, 福神, 貴神, 胎神占方 and 彭祖百忌. It does not cover 年月日柱, 冲煞, 建除, 值神, 二十八宿, 吉时 or 宜忌.
+**Research recorded 2026-12-23. The owner has since chosen a scheme for 五行, 財神, 福神, 胎神 and 彭祖百忌; those, 纳音 and 喜神 are published as not reviewed ([decisions](TONG-SHENG.md#sheet-fields)).** This note covers 五行, 纳音, 喜神, 財神, 福神, 貴神, 胎神占方 and 彭祖百忌. It does not cover 年月日柱, 冲煞, 建除, 值神, 二十八宿, 吉时 or 宜忌.
 
 ## Summary
 

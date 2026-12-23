@@ -35,31 +35,31 @@ export const tongSheng = {
     toggle: 'Show Tong Sheng on the red tear-off',
     title: 'Tong Sheng',
     method:
-      'One step per civil day at midnight, not 23:00. Cycle starts at 甲子 on 2000-01-07. Advice varies by tradition; no verified rule set and cleared tables selected.',
+      'One step per civil day at midnight, not 23:00. Cycle starts at 甲子 on 2000-01-07. Traditions differ. Activities and spirits come from the monthly table of a 1741 imperial manual, the other fields from traditional rules. No expert has reviewed them.',
   },
   'zh-Hans': {
     toggle: '在红色撕页日历显示通胜',
     title: '通胜',
     method:
-      '按公历日期，每天零时换日，不在子初（23时）换日。以2000年1月7日甲子日为起点。各家说法不一，尚未选定经核实且获准使用的择日规则和资料。',
+      '按公历日期，每天零时换日，不在子初（23时）换日。以2000年1月7日甲子日为起点。各家说法不一。宜忌、吉神、凶神取自1741年《协纪辨方书》月表，其他栏目按传统规则推算，都未经专家审核。',
   },
   ms: {
     toggle: 'Papar Tong Sheng pada kalendar koyak merah',
     title: 'Tong Sheng',
     method:
-      'Hari bertukar pada tengah malam, bukan 23:00. Kitaran bermula dengan 甲子 pada 2000-01-07. Tradisi berbeza; belum ada kaedah yang disahkan dan jadual yang dibenarkan untuk digunakan.',
+      'Hari bertukar pada tengah malam, bukan 23:00. Kitaran bermula dengan 甲子 pada 2000-01-07. Tradisi berbeza. Aktiviti dan roh diambil daripada jadual bulanan manual diraja 1741, medan lain daripada peraturan tradisi. Belum disemak oleh pakar.',
   },
   ta: {
     toggle: 'சிவப்பு கிழிக்கும் நாள்காட்டியில் தொங் ஷெங் காட்டு',
     title: 'தொங் ஷெங்',
     method:
-      'நாள் நள்ளிரவில் மாறும், 23:00 மணிக்கு அல்ல. சுழற்சியின் தொடக்கம் 2000-01-07 அன்று 甲子. மரபுகள் வேறுபடுகின்றன. சரிபார்த்த விதிகளும் பயன்பாட்டு அனுமதி பெற்ற அட்டவணைகளும் இன்னும் தேர்வு செய்யப்படவில்லை.',
+      'நாள் நள்ளிரவில் மாறும், 23:00 மணிக்கு அல்ல. சுழற்சியின் தொடக்கம் 2000-01-07 அன்று 甲子. மரபுகள் வேறுபடுகின்றன. செயல்களும் தேவர்களும் 1741 அரச நூலின் மாத அட்டவணையிலிருந்து; மற்றவை மரபு விதிகளிலிருந்து. நிபுணர் எவரும் மதிப்பாய்வு செய்யவில்லை.',
   },
 };
 
 /** Chinese text with its reading or translation, or the reason there is none. */
 export type SheetValue =
-  { zh: string; other: string; wide?: true; lang?: Locale | 'zh-Latn' } | 'pending' | 'missing' | 'loading';
+  { zh: string; other: string; wide?: true; lang?: Locale | 'zh-Latn' } | 'missing' | 'loading';
 
 export function SheetRow({
   id,
@@ -181,10 +181,9 @@ function values(date: string, locale: Locale, almanac: Almanac, lunar: LunarReco
   const cycle = dayCycle(date);
   const day: SheetValue = cycle ? { zh: cycle.name, other: cycle.pinyin } : 'missing';
   if (almanac.status !== 'ready') {
-    const state =
-      almanac.status === 'unreviewed' ? 'pending' : almanac.status === 'loading' ? 'loading' : 'missing';
+    const state = almanac.status === 'loading' ? 'loading' : 'missing';
     return {
-      ...(state === 'pending' ? {} : dayValues(date, locale)),
+      ...dayValues(date, locale),
       day,
       year: state,
       month: state,
@@ -261,17 +260,12 @@ export function TongSheng({
   lunar: LunarRecord | null;
   lunarDays: 29 | 30 | null;
 }) {
-  const pack = useDayAdvice(almanac.status !== 'unreviewed');
+  const pack = useDayAdvice();
   const known = values(date, locale, almanac, lunar);
   const lang = secondLocale(locale);
   const position = dayCycle(date)?.position;
   const facts = almanac.status === 'ready' ? almanac.facts : null;
-  const state =
-    almanac.status === 'unreviewed'
-      ? 'pending'
-      : almanac.status === 'loading' || (facts && !pack)
-        ? 'loading'
-        : 'missing';
+  const state = almanac.status === 'loading' || (facts && !pack) ? 'loading' : 'missing';
   const advice =
     (pack &&
       position &&
@@ -300,7 +294,7 @@ export function TongSheng({
   const cells = (row: keyof typeof rows) => (
     <dl className="tear-cells" data-cells={rows[row][0]}>
       {rows[row][1].map((id) => (
-        <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'pending'} locale={locale} />
+        <SheetRow key={id} id={id} label={almanacFields[id]} value={known[id] ?? 'missing'} locale={locale} />
       ))}
     </dl>
   );
@@ -323,7 +317,7 @@ export function TongSheng({
       {cells('spirits')}
       {cells('directions')}
       {cells('taboos')}
-      <HourStrip date={date} locale={locale} pending={almanac.status === 'unreviewed'} />
+      <HourStrip date={date} locale={locale} />
       <p className="tear-key">
         {note('unreviewed')}
         {typeof known.pengzu === 'object' && <> · {note('notMedical')}</>}
@@ -339,18 +333,13 @@ export function TongSheng({
 }
 
 /** The twelve hours at a glance: 吉 for a yellow-path hour, 凶 for a black one, 破 for the clash. */
-function HourStrip({ date, locale, pending }: { date: string; locale: Locale; pending: boolean }) {
+function HourStrip({ date, locale }: { date: string; locale: Locale }) {
   const hours = dayHours(date);
   const lang = secondLocale(locale);
-  if (pending || !hours)
+  if (!hours)
     return (
       <dl className="tear-cells" data-cells={1}>
-        <SheetRow
-          id="hours"
-          label={almanacFields.hours}
-          value={pending ? 'pending' : 'missing'}
-          locale={locale}
-        />
+        <SheetRow id="hours" label={almanacFields.hours} value="missing" locale={locale} />
       </dl>
     );
   const pair = (label: readonly [string, string, string, string]) => (

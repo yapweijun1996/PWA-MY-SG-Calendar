@@ -25,6 +25,12 @@ const strings = {
     'Sekolah MOE. Bukan cuti umum. Bagi JC2 dan MI3, cuti akhir tahun bermula selepas peperiksaan A-Level.',
     'MOE பள்ளிகள். பொது விடுமுறை அல்ல. JC2, MI3 ஆண்டு இறுதி விடுமுறை A-Level தேர்வுக்குப் பின் தொடங்கும்.',
   ],
+  links: [
+    'See the dates on the official pages:',
+    '日期请看官方网页：',
+    'Lihat tarikh di laman rasmi:',
+    'தேதிகளை அதிகாரபூர்வ பக்கங்களில் பார்க்கவும்:',
+  ],
   preview: [
     'Local preview, not published',
     '仅本地预览，未发布',

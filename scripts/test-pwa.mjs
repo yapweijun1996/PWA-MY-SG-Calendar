@@ -250,10 +250,14 @@ try {
   await page.reload();
   await expect(page.locator('.tear-lunar [data-field="lunar-date"] small')).toHaveText('Month 1 · Day 1/30');
   await expect(page.locator('.tear-cycle strong')).toHaveText('壬戌');
-  // Rules without independent review must stay out of the published build.
-  await expect(page.locator('.tong-sheng [data-field="officer"]')).toHaveAttribute('data-state', 'pending');
-  await expect(page.locator('.tong-sheng [data-field="hours"]')).toHaveAttribute('data-state', 'pending');
-  await expect(page.locator('.hour-notes')).toHaveCount(0);
+  // Engine fields, the monthly table in its own chunk and the Tamil rows all work offline.
+  for (const id of ['officer', 'hours', 'favour', 'avoid'])
+    await expect(page.locator(`.tong-sheng [data-field="${id}"]`)).toHaveAttribute('data-state', 'ready');
+  await expect(page.locator('.tong-sheng')).toContainText('Traditional reference, not reviewed');
+  await expect(page.locator('.tear-details [data-field="tithiVakya"]')).toHaveAttribute(
+    'data-state',
+    'ready',
+  );
   await expect(page.locator('.tear-details [data-event-id="sg-chinese-new-year-2026-02-17"]')).toBeVisible();
   await page.getByRole('button', { name: 'Next day', exact: true }).click();
   await expect(page.locator('.tear-date time')).toHaveAttribute('datetime', '2026-02-18');

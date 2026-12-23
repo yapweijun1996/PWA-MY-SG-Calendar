@@ -91,9 +91,9 @@ test('tear-off follows the selected civil day, crosses leap/year boundaries and 
   await expect(day(page, '2026-02-19').locator('..')).toHaveAttribute('aria-selected', 'true');
 });
 
-test('Tong Sheng explains gaps, follows the civil date and can be hidden independently', async ({
+test('Tong Sheng shows its fields as unreviewed, follows the civil date and can be hidden independently', async ({
   page,
-}, info) => {
+}) => {
   await start(page, 390);
   await heritage(page, 'Red tear-off calendar');
   const panel = page.getByRole('region', { name: '通胜 Tong Sheng', exact: true });
@@ -106,30 +106,20 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   await expect(text('dayOfYear')).toHaveText('第50天 Day 50');
   await expect(text('week')).toHaveText('第8周 Week 8');
   await expect(text('lunar-date')).toHaveText('正月大初三 Month 1 · Day 3/30');
-  await expect(text('cycle-order')).toHaveText(
-    info.project.name === 'development' ? '第1/60 阳 No. 1/60 · Yang' : '第1/60 No. 1/60',
-  );
-  // Fields without a reviewed rule say so in Chinese and in the reader's language.
-  if (info.project.name === 'development') {
-    await expect(field('favour').locator('li b')).toHaveText(['祭祀', '入学', '沐浴']);
-    await expect(field('avoid').locator('li').first()).toHaveText('冠带 Coming-of-age dress');
-    await expect(field('hours').locator('[data-path="yellow"] b')).toHaveText([
-      '甲子',
-      '乙丑',
-      '丁卯',
-      '庚午',
-      '壬申',
-      '癸酉',
-    ]);
-    await expect(field('hours').locator('li').nth(6)).toContainText('吉 破');
-  } else
-    for (const id of ['favour', 'avoid', 'hours']) {
-      await expect(field(id)).toHaveAttribute('data-state', 'pending');
-      await expect(field(id)).toContainText('待核实');
-      await expect(field(id)).toContainText('Not verified yet');
-    }
+  await expect(text('cycle-order')).toHaveText('第1/60 阳 No. 1/60 · Yang');
+  await expect(field('favour').locator('li b')).toHaveText(['祭祀', '入学', '沐浴']);
+  await expect(field('avoid').locator('li').first()).toHaveText('冠带 Coming-of-age dress');
+  await expect(field('hours').locator('[data-path="yellow"] b')).toHaveText([
+    '甲子',
+    '乙丑',
+    '丁卯',
+    '庚午',
+    '壬申',
+    '癸酉',
+  ]);
+  await expect(field('hours').locator('li').nth(6)).toContainText('吉 破');
   await expect(panel).toContainText('Traditional reference, not reviewed');
-  // Unreviewed engine results may only appear in local development, never in a published build.
+  // The owner publishes these fields with the note above, although nobody has reviewed them.
   const pilot = [
     ['year', '丙午'],
     ['month', '庚寅'],
@@ -147,36 +137,29 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
     ['fetus', '占门碓 外东南'],
     ['pengzu', '甲不开仓 子不问卜'],
   ] as const;
-  for (const [id, value] of pilot)
-    await expect(field(id).locator('dd')).toContainText(
-      info.project.name === 'development' ? value : '待核实',
-    );
+  for (const [id, value] of pilot) await expect(field(id).locator('dd')).toContainText(value);
   // 胎神 and 彭祖百忌 touch on health, so the note stands wherever they are shown.
-  await expect(panel.getByText('Not medical advice')).toHaveCount(
-    info.project.name === 'development' ? 1 : 0,
-  );
+  await expect(panel.getByText('Not medical advice')).toHaveCount(1);
   // Between 立春 and 正月初一 both year names are printed; the hour notes carry the traditional marks.
   const notes = page.locator('.hour-notes');
-  if (info.project.name === 'development') {
-    await jump(page, '2026-02-10');
-    await expect(field('year').locator('b').last()).toHaveText('立春丙午 · 初一乙巳');
-    await expect(field('nayin').locator('b').last()).toHaveText('年天河水 年覆灯火 月松柏木 日大溪水');
-    await jump(page, '2026-02-17');
-    await expect(field('year').locator('b').last()).toHaveText('丙午');
-    // The day before the winter solstice keeps the printed row and adds the book's own limit.
-    await jump(page, '2026-12-21');
-    await expect(field('special')).toContainText('四离日');
-    await expect(field('favour').locator('li b')).toHaveText(['祭祀', '捕捉', '畋猎']);
-    await jump(page, '2026-12-23');
-    await expect(field('special')).toHaveCount(0);
-    await expect(field('favour').locator('li b')).toHaveText(['伐木', '畋猎']);
-    await expect(field('avoid').locator('li')).toHaveCount(46);
-    await notes.locator('summary').press('Enter');
-    await expect(notes.locator('tbody tr')).toHaveCount(12);
-    await expect(notes.locator('[data-path="yellow"]')).toHaveCount(6);
-    await expect(notes.locator('[data-hour="9"]')).toContainText('五不遇');
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-  } else await expect(notes).toHaveCount(0);
+  await jump(page, '2026-02-10');
+  await expect(field('year').locator('b').last()).toHaveText('立春丙午 · 初一乙巳');
+  await expect(field('nayin').locator('b').last()).toHaveText('年天河水 年覆灯火 月松柏木 日大溪水');
+  await jump(page, '2026-02-17');
+  await expect(field('year').locator('b').last()).toHaveText('丙午');
+  // The day before the winter solstice keeps the printed row and adds the book's own limit.
+  await jump(page, '2026-12-21');
+  await expect(field('special')).toContainText('四离日');
+  await expect(field('favour').locator('li b')).toHaveText(['祭祀', '捕捉', '畋猎']);
+  await jump(page, '2026-12-23');
+  await expect(field('special')).toHaveCount(0);
+  await expect(field('favour').locator('li b')).toHaveText(['伐木', '畋猎']);
+  await expect(field('avoid').locator('li')).toHaveCount(46);
+  await notes.locator('summary').press('Enter');
+  await expect(notes.locator('tbody tr')).toHaveCount(12);
+  await expect(notes.locator('[data-path="yellow"]')).toHaveCount(6);
+  await expect(notes.locator('[data-hour="9"]')).toContainText('五不遇');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.locator('.sources > summary').press('Enter');
   await expect(method).toBeVisible();
   await jump(page, '2024-02-04');
@@ -185,11 +168,9 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
   for (const [id] of pilot)
     await expect(field(id)).toHaveAttribute(
       'data-state',
-      info.project.name !== 'development'
-        ? 'pending'
-        : ['year', 'month', 'clash', 'officer', 'deity', 'mansion', 'good', 'bad'].includes(id)
-          ? 'missing'
-          : 'ready',
+      ['year', 'month', 'clash', 'officer', 'deity', 'mansion', 'good', 'bad'].includes(id)
+        ? 'missing'
+        : 'ready',
     );
   await settings(page);
   await page.getByLabel('Show Tong Sheng').press('Space');
@@ -209,7 +190,7 @@ test('Tong Sheng explains gaps, follows the civil date and can be hidden indepen
 
 test('the sheet gives clock times for the capital of the chosen region and lists the festivals', async ({
   page,
-}, info) => {
+}) => {
   await start(page, 390);
   await heritage(page, 'Red tear-off calendar');
   const region = page.getByRole('combobox', { name: 'Region', exact: true });
@@ -228,26 +209,20 @@ test('the sheet gives clock times for the capital of the chosen region and lists
     ['moonlight', '99%'],
   ] as const)
     await expect(value(id)).toHaveText(time);
-  // Tamil: one line when both methods agree, two when they differ, local development only.
-  if (info.project.name === 'development') {
-    await expect(value('tamil')).toHaveText('9月8日（或差一天） Margazhi 8 · Parabhava (may be one day off)');
-    await expect(value('tamil-modern')).toHaveCount(0);
-    // Tithi and nakshatra at sunrise, with their ends, by both methods.
-    await expect(value('tithiVakya')).toHaveText('月盈第14日 至12:58 Waxing Chaturdashi until 12:58');
-    await expect(value('tithiModern')).toHaveText('月盈第14日 至13:18 Waxing Chaturdashi until 13:18');
-    await expect(value('starVakya')).toHaveText('第4宿 至10:20 Rohini until 10:20');
-    await expect(value('starModern')).toHaveText('第4宿 至10:27 Rohini until 10:27');
-    await jump(page, '2026-08-17');
-    await expect(value('tamil')).toHaveText('4月32日 Aadi 32 · Parabhava');
-    await expect(value('tamil-modern')).toHaveText('5月1日 Aavani 1 · Parabhava');
-    await expect(value('starModern')).toHaveText('第14宿 至次日07:29 Chithirai until 07:29 next day');
-    await page.locator('.tamil-method > summary').press('Enter');
-    await expect(page.locator('.tamil-method')).toContainText('not copied from a printed almanac');
-  } else {
-    await expect(value('tamil')).toContainText('待核实');
-    await expect(value('tithiVakya')).toHaveCount(0);
-    await expect(page.locator('.tamil-method')).toHaveCount(0);
-  }
+  // Tamil: one line when both methods agree, two when they differ.
+  await expect(value('tamil')).toHaveText('9月8日（或差一天） Margazhi 8 · Parabhava (may be one day off)');
+  await expect(value('tamil-modern')).toHaveCount(0);
+  // Tithi and nakshatra at sunrise, with their ends, by both methods.
+  await expect(value('tithiVakya')).toHaveText('月盈第14日 至12:58 Waxing Chaturdashi until 12:58');
+  await expect(value('tithiModern')).toHaveText('月盈第14日 至13:18 Waxing Chaturdashi until 13:18');
+  await expect(value('starVakya')).toHaveText('第4宿 至10:20 Rohini until 10:20');
+  await expect(value('starModern')).toHaveText('第4宿 至10:27 Rohini until 10:27');
+  await jump(page, '2026-08-17');
+  await expect(value('tamil')).toHaveText('4月32日 Aadi 32 · Parabhava');
+  await expect(value('tamil-modern')).toHaveText('5月1日 Aavani 1 · Parabhava');
+  await expect(value('starModern')).toHaveText('第14宿 至次日07:29 Chithirai until 07:29 next day');
+  await page.locator('.tamil-method > summary').press('Enter');
+  await expect(page.locator('.tamil-method')).toContainText('not copied from a printed almanac');
   await jump(page, '2027-01-15');
   await expect(value('moonset')).toHaveText('当天没有 Not on this day');
   await region.selectOption('MY-12');

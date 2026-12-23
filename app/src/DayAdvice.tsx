@@ -9,7 +9,7 @@ export function AdviceBoxes({
   special,
   locale,
 }: {
-  advice: DayAdvice | 'pending' | 'missing' | 'loading';
+  advice: DayAdvice | 'missing' | 'loading';
   special: SpecialDay[];
   locale: Locale;
 }) {
@@ -34,7 +34,7 @@ export function AdviceBoxes({
           ))}
         </ul>
       ) : (
-        <p>{advice === 'loading' ? '…' : pair(sheetLabels[names ? 'noneListed' : (advice as 'pending')])}</p>
+        <p>{advice === 'loading' ? '…' : pair(sheetLabels[names ? 'noneListed' : 'missing'])}</p>
       )}
     </section>
   );

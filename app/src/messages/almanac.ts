@@ -56,7 +56,6 @@ export const sheetLabels = {
   saka: ['印度国定历', 'Saka', 'Saka', 'சக'],
   term: ['节气', 'Solar term', 'Istilah suria', 'சூரியப் பருவம்'],
   moon: ['月相', 'Moon phase', 'Fasa bulan', 'நிலாக் கட்டம்'],
-  pending: ['待核实', 'Not verified yet', 'Belum disahkan', 'இன்னும் சரிபார்க்கப்படவில்லை'],
   missing: ['暂无资料', 'Unavailable', 'Tidak tersedia', 'கிடைக்கவில்லை'],
   unreviewed: [
     '传统参考，未经审核',

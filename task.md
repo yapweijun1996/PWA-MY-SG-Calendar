@@ -518,7 +518,7 @@ open unless a task records evidence. Almanac work stays local until its rules ar
 - [ ] **T29 - Complete the day content.**
   Status: PARTIAL. Owner list of 72 fields received on 2026-12-23. Its seven directly computed gaps
   are on the tear-off sheet: day of year, ISO week, lunar month length, year and month 纳音, 阴阳 and
-  sixty-day position. The two 纳音 and 阴阳 show in local development only.
+  sixty-day position.
   Also done: solar-term time, sunrise, sunset, moonrise, moonset and lunar illumination for the
   capital of the selected region, and nine Chinese festivals for SG and MY. Need a rule or source
   first: both 贵神 directions, tides and daily quotes. Not planned
@@ -526,43 +526,42 @@ open unless a task records evidence. Almanac work stays local until its rules ar
   Required: Gregorian date, weekday, lunar date, zodiac, stems and branches, public holidays,
   cultural festivals, solar terms. Recommended: moon phase, Hijri with month names, Tamil calendar.
   Optional: Saka.
-  The [Tamil calendar](docs/TAMIL-CALENDAR.md) shows both methods in local development only, by the owner's
-  choice: Vakya matches 24 of 24 published Malaysian dates, modern 19. [Tithi and
-  nakshatra](docs/TITHI-NAKSHATRA.md) also show by both methods, local only: Vakya follows the printed
+  The [Tamil calendar](docs/TAMIL-CALENDAR.md) shows both methods, published by the
+  owner's decision of 2026-12-23: Vakya matches 24 of 24 published Malaysian dates, modern 19. [Tithi and
+  nakshatra](docs/TITHI-NAKSHATRA.md) also show by both methods: Vakya follows the printed
   Sringeri almanac to a median of about 2 minutes. Thaipusam has no confirmed rule, so holidays keep
   official records.
 
 - [ ] **T30 - Calculate the almanac fields.**
-  Status: RESEARCHED, not approved. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
+  Status: PUBLISHED AS NOT REVIEWED, by the owner's decision of 2026-12-23. [Rule fields](docs/TONG-SHENG-RULE-FIELDS.md) and
   [table fields](docs/TONG-SHENG-TABLE-FIELDS.md) record methods, sources, variants and owner
   decisions. Owner choices on 2026-12-23: both year names between 立春 and 正月初一, midnight day
   change, 吉时 with marks, modern 福神 scheme, all three 五行 named, 财神 by 玉匣记, 胎神 with place and
-  direction, 彭祖百忌 as short lines with a plain description. Local development shows 年柱, 月柱, 冲煞,
+  direction, 彭祖百忌 as short lines with a plain description. The sheet shows 年柱, 月柱, 冲煞,
   建除, 值神 and 二十八星宿 for 2026-2028, and 吉时, 五行, 纳音, 财神, 喜神, 福神, 胎神 and 彭祖百忌 for
   1900-2100. 宜, 忌, 吉神 and 凶神 come from the 720 printed rows of 協紀 volumes 20-31, 2026-2028,
-  with 四离, 四绝, 上朔 and 晦 marked. Published builds show 待核实
-  ([release gate](docs/TONG-SHENG.md#sheet-fields)).
+  with 四离, 四绝, 上朔 and 晦 marked
+  ([sheet fields](docs/TONG-SHENG.md#sheet-fields)). Open: review by someone who knows the almanac.
   Dependencies: T24 and its source, rights and review gates.
   First: 年柱, 月柱, 日柱, 冲煞, 建除, 值神, 二十八宿. Then the lookup tables: 五行, 纳音.
   Then fields that need a chosen tradition: 财神, 喜神, 福神, 胎神, 彭祖百忌.
   Last, only after expert review: 宜, 忌, 吉时.
   The 年柱 changes at 立春 while the lunar year name changes at 正月初一; show both without
-  presenting either as wrong. A field without a checked rule shows 待核实, never a guess.
+  presenting either as wrong. A date outside a rule shows 暂无资料, never a guess.
 
 - [ ] **T31 - Extend holiday data.**
   Status: PARTIAL. The nine confirmed 2026 Malaysian additions are imported. Owner decisions on
   2026-12-23: archived copies of official files are acceptable when labelled; holidays that not
   everyone gets are shown with their audience and left out of long-weekend plans. School holidays
-  have their own [pack](docs/DATA-CONTRACT.md#school-holidays), shown in local development only while
-  reuse rights are open. The owner suggested that an agent checks the official pages periodically;
+  have their own [pack](docs/DATA-CONTRACT.md#school-holidays), with dates in local development only
+  and official links in published builds, because reuse rights are open. The owner suggested that an agent checks the official pages periodically;
   nothing is scheduled. [Research and remaining leads](docs/HOLIDAY-RESEARCH-2026-2027.md).
   Dependencies: T16, T17 and permitted sources.
   Malaysian state holidays and replacement days first, then school holidays for both
   countries. Long weekends and SG/MY comparison exist and must use the corrected data.
 
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
-no restructuring is planned. T30's 吉时 is allowed in local development only; publishing it still
-needs the review gate and a PRD change.
+no restructuring is planned.
 
 ## Requirement traceability
 

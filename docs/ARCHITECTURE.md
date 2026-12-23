@@ -244,7 +244,7 @@ versioning (`abi_version` is a placeholder).
 **Historical proposal gate.** Leave Planner, a page-turn view and MY/SG comparison
 were future candidates at the time of this experiment. For the current local UI
 scope, see the [feature map](FEATURE-MAP.md). The tear-off steps between civil days;
-its [Tong Sheng](TONG-SHENG.md) panel derives a day name synchronously from that date, not the worker, lunar pack or event repository. In local development only, [useAlmanac](../app/src/wasm/use-almanac.ts) adds unreviewed A2–A5 results. It shares the one worker that `useEngine` in [use-astro.ts](../app/src/wasm/use-astro.ts) owns. Only the optional `showTongSheng` preference is persisted. No substitute-holiday rules or leave entitlement calculator are added.
+its [Tong Sheng](TONG-SHENG.md) panel derives a day name synchronously from that date, not the worker, lunar pack or event repository. [useAlmanac](../app/src/wasm/use-almanac.ts) adds unreviewed A2–A5 results. It shares the one worker that `useEngine` in [use-astro.ts](../app/src/wasm/use-astro.ts) owns. Only the optional `showTongSheng` preference is persisted. No substitute-holiday rules or leave entitlement calculator are added.
 
 ## Option D: proposed Tong Sheng isolation
 

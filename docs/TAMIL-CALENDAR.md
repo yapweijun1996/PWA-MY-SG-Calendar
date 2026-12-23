@@ -1,6 +1,6 @@
 # Tamil calendar: method and sources
 
-Research of 2026-12-23 for [T29](../task.md). **Status: implemented in local development only.** By the owner's choice the tear-off sheet shows both methods: one line when they agree, two when they differ. Published builds show 待核实.
+Research of 2026-12-23 for [T29](../task.md). **Status: published by the owner's decision of 2026-12-23**, with a note that the dates are calculated here. The tear-off sheet shows both methods: one line when they agree, two when they differ.
 
 **Main value:** the traditional Vakya reckoning, with sunset at the capital of the selected region. The Malaysia Hindu Sangam (MHS) says that it follows the Vakya almanac, and this method reproduces its published dates. The modern method does not.
 

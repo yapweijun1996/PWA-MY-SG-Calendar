@@ -44,7 +44,7 @@ The local UI supports month/day navigation, four locales and explicit range limi
 
 Keep the four-language architecture and eventual platform/offline requirements.
 Chinese-first specifies calendar priority, not permission to remove other languages.
-R01 extension: the red tear-off shows the [D60 v1 daily stem and branch](TONG-SHENG.md), its source, limits and unavailable fields. Fields without a reviewed rule are printed as 待核实 (owner decision, 2026-12-23). Local development may also show unreviewed 吉时, 五行, 纳音, 二十八星宿, 财神, 喜神, 福神, 胎神 and 彭祖百忌 by the [chosen conventions](TONG-SHENG.md#sheet-fields). It works offline and has its own saved visibility setting. Published builds show no traditional almanac advice or auspicious hours. Personal BaZi and fortune readings are not implemented. Do not add them without verified sources and methods. For daily 宜忌, the preferred development path is our own [Rust/WASM Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). An annual commercial dataset or external API is not a prerequisite for research or implementation. Release still requires cleared inputs, independent validation and local review.
+R01 extension: the red tear-off shows the [D60 v1 daily stem and branch](TONG-SHENG.md), its source, limits and unavailable fields. By the owner's decision of 2026-12-23 all [sheet fields](TONG-SHENG.md#sheet-fields) are published, 宜, 忌 and 吉时 included, marked as a traditional reference that nobody has reviewed and, for health topics, as not medical advice. It works offline and has its own saved visibility setting. Personal BaZi and fortune readings are not implemented. Do not add them without verified sources and methods. For daily 宜忌, the preferred development path is our own [Rust/WASM Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). An annual commercial dataset or external API is not a prerequisite for research or implementation. Removing the "not reviewed" note still requires independent validation and local review.
 
 **Selected roadmap: [Option D — full Tong Sheng and optional personal modules](TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap).** Build A through D incrementally in Rust/WASM. The general calendar must remain usable offline without a birth profile. Personal calculation, storage and cultural interpretation are separate opt-ins. Selection sets development scope, not approval of any method or release.
 
@@ -78,9 +78,9 @@ The tear-off shares the saved calendar size setting with month views. Fit screen
 prioritizes the civil day and lunar row; the larger scrolling option expands the
 page. Secondary information and zoomed content can scroll in either mode.
 The illustrations are design references only; race dates, lottery results and
-unverified school holidays are outside this layout scope. Almanac advice is not
-implemented; its proposed independent engine and release gates are described in
-the [Tong Sheng plan](TONG-SHENG-ENGINE-PLAN.md). See the
+unverified school holidays are outside this layout scope. Almanac advice is
+published as not reviewed ([fields](TONG-SHENG.md#sheet-fields)); the proposed
+independent engine is described in the [Tong Sheng plan](TONG-SHENG-ENGINE-PLAN.md). See the
 [feature map](FEATURE-MAP.md#screen-map-where-each-task-happens) for controls and
 preference behavior.
 

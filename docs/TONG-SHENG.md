@@ -12,25 +12,27 @@ Malaysia Heritage → Red tear-off, in the lunar box and as 日柱 in the almana
 
 The sheet always lists the same 19 fields, so a gap is visible instead of missing. The layout follows the owner's reference picture of 2026-12-23; its sample values were not used.
 
-| Field | Published build | Local development (`import.meta.env.DEV`) |
-| --- | --- | --- |
-| 日柱 | D60 v1 | D60 v1 |
-| 年柱, 月柱, 冲煞, 建除十二神, 值神 | 待核实 | A2–A5 results by civil date, 2026–2028; 暂无资料 outside it |
-| 吉时, with hour notes | 待核实 | Yellow-path hours, clock times and traditional marks, 1900–2100 |
-| 福神方位 | 待核实 | Direction by day stem, 1900–2100 |
-| 喜神方位 | 待核实 | Table by day stem, 1900–2100 |
-| 纳音 | 待核实 | Day 1900–2100; year and month from the 年柱 and 月柱 pillars, 2026–2028 |
-| 二十八星宿 | 待核实 | Daily lodge, luminary and animal, 2026–2028 |
-| 五行, 财神方位, 胎神占方, 彭祖百忌 | 待核实 | Tables by day stem, branch or sixty-day position, 1900–2100 |
-| 宜, 忌, 吉神, 凶神 | 待核实 | Printed monthly table of 協紀 volumes 20–31, 2026–2028 |
+**Owner decision, 2026-12-23:** every field is published, 宜 and 忌 included, although no expert has reviewed them. The block always carries "传统参考，未经审核". The recommendation had been to keep the good-or-bad fields local. Before that day only 日柱 was published.
 
-The lunar box adds the sixty-day position, which is D60 v1 itself, in every build. 阴 or 阳 (even or odd position) shows in local development only. While two year names are printed, 纳音 lists both years in the same order.
+| Field | Shown |
+| --- | --- |
+| 日柱 | D60 v1 |
+| 年柱, 月柱, 冲煞, 建除十二神, 值神 | A2–A5 results by civil date, 2026–2028; 暂无资料 outside it |
+| 吉时, with hour notes | Yellow-path hours, clock times and traditional marks, 1900–2100 |
+| 福神方位 | Direction by day stem, 1900–2100 |
+| 喜神方位 | Table by day stem, 1900–2100 |
+| 纳音 | Day 1900–2100; year and month from the 年柱 and 月柱 pillars, 2026–2028 |
+| 二十八星宿 | Daily lodge, luminary and animal, 2026–2028 |
+| 五行, 财神方位, 胎神占方, 彭祖百忌 | Tables by day stem, branch or sixty-day position, 1900–2100 |
+| 宜, 忌, 吉神, 凶神 | Printed monthly table of 協紀 volumes 20–31, 2026–2028 |
 
-Clock times on the sheet (solar term, sunrise, sunset, moonrise, moonset) and the lit part of the Moon are computed facts, not almanac rules, and show in every build: [method and checks](DATA-SOURCES.md#clock-times-of-the-sun-and-moon).
+The lunar box adds the sixty-day position, which is D60 v1 itself, with 阴 or 阳 (even or odd position). While two year names are printed, 纳音 lists both years in the same order.
 
-Three more values are plain calendar arithmetic and show in every build: the day of the year, the ISO 8601 week (Monday start, so 2027-01-01 is in week 53 whatever the week-start setting) and the length of the lunar month, 大 (30) or 小 (29), read from the [lunar pack](DATA-CONTRACT.md#calendar-adapter-contract). The length is left out for a month that runs past the pack.
+Clock times on the sheet (solar term, sunrise, sunset, moonrise, moonset) and the lit part of the Moon are computed facts, not almanac rules: [method and checks](DATA-SOURCES.md#clock-times-of-the-sun-and-moon).
 
-Owner decisions of 2026-12-23. They choose a convention; they are not the independent review that opens the gate.
+Three more values are plain calendar arithmetic: the day of the year, the ISO 8601 week (Monday start, so 2027-01-01 is in week 53 whatever the week-start setting) and the length of the lunar month, 大 (30) or 小 (29), read from the [lunar pack](DATA-CONTRACT.md#calendar-adapter-contract). The length is left out for a month that runs past the pack.
+
+Owner decisions of 2026-12-23. They choose a convention; they are not an independent review.
 
 - **年柱:** 立春 by civil date. When the lunar year name differs, between 立春 and 正月初一, both are printed.
 - **Day change:** midnight. 23:00–24:00 keeps the same day's 子 hour and stem.
@@ -57,13 +59,13 @@ Evidence, 2026-12-23:
 - The older [B2–B3 rules](#native-b2-monthly-marriage-research), written before the table existed, agree on 97.8% of 7,824 cells (489 rows of 2026–2028). Twelve pages with differences were read again: the copy matched the scan every time. The rules are not corrected to fit.
 - 21 misprints are corrected for display. Each one is listed with its printed and read form.
 
-Not included: other yearly overlays of volumes 9–10 (气往亡, 土王用事, 反支, 朔, 望, 月忌, 长星, 短星, 无禄). Other almanac houses use other tables, and no Malaysian or Singaporean print edition was compared. The table never reaches a published build: `import.meta.env.DEV` removes it and the build check fails if it is found.
+Not included: other yearly overlays of volumes 9–10 (气往亡, 土王用事, 反支, 朔, 望, 月忌, 长星, 短星, 无禄). Other almanac houses use other tables, and no Malaysian or Singaporean print edition was compared. The table loads in its own chunk, about 100 kB, which the service worker keeps for offline use.
 
 喜神, 纳音 and 二十八星宿 need no choice of tradition; 纳音 uses one spelling set (路旁土, 井泉水, 沙中金). On 2026-12-23 all 1,096 days of 2026–2028 matched the [native C1 lodge](TONG-SHENG-INTERFACES.md#c1-native-mansion-contract). lunar-javascript also agreed, apart from its animal characters for 壁 and 胃 and its 纳音 spelling 泉中水.
 
 [Hours](../app/src/domain/day-hours.ts), [lookups](../app/src/domain/day-lookups.ts) and tests: [hours](../app/src/domain/day-hours.test.ts), [lookups](../app/src/domain/day-lookups.test.ts). The lookup test holds all sixty 胎神 cells and the worked days of the table research. The tests hold the printed cells of 2026-12-22 to 24 and part of 12-16 and 12-17. On 2026-12-23 a one-off comparison of 120 days with lunar-javascript 1.7.9 found no difference in hour stem, deity, path, 旬空 or 福神. That is a regression check, not proof of the tradition.
 
-待核实 (not verified yet) means no reviewed rule. 暂无资料 (unavailable) means the rule does not cover the date or the engine failed. The block always carries "传统参考，未经审核". The gate is `almanacPreview` in [use-almanac.ts](../app/src/wasm/use-almanac.ts); open it only after the review in the [engine plan](TONG-SHENG-ENGINE-PLAN.md). `heritage.spec.ts` checks both sides of the gate and `test-pwa.mjs` checks the built app.
+暂无资料 (unavailable) means the rule does not cover the date or the engine failed. `heritage.spec.ts` checks the fields in both builds and `test-pwa.mjs` checks them offline. The review in the [engine plan](TONG-SHENG-ENGINE-PLAN.md) is still outstanding; it now decides when the "not reviewed" note may go, not whether the fields show.
 
 ## Native A1: internal arithmetic only
 

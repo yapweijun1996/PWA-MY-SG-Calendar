@@ -1,6 +1,6 @@
 # Tithi, nakshatra and Hindu festival dates: method and sources
 
-Research of 2026-12-23 for [T29](../task.md). **Status: implemented in local development only.** The tear-off sheet shows the tithi and nakshatra at sunrise in the capital of the region, each by both methods, with the time it ends. Published builds show nothing.
+Research of 2026-12-23 for [T29](../task.md). **Status: published by the owner's decision of 2026-12-23.** The tear-off sheet shows the tithi and nakshatra at sunrise in the capital of the region, each by both methods, with the time it ends.
 
 **Result:** modern times agree with a published source to 3 minutes. Vakya times agree with a printed Vakya almanac to a median of about 2 minutes, but another publisher differs by up to 23. Deepavali follows one published rule in all 23 years checked. Thaipusam does not: no rule tried here gives all 21 published dates. Holidays must keep coming from official records; a calculation can only be a cross-check.
 

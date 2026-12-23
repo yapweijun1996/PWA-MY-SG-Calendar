@@ -22,7 +22,7 @@ import { solarTermName } from './messages/solar-terms';
 import { moonPartText, tamilDateText } from './messages/tamil';
 import { words } from './messages/workspace';
 import type { AstroDay } from './wasm/engine';
-import { almanacPreview, type Almanac } from './wasm/use-almanac';
+import type { Almanac } from './wasm/use-almanac';
 import type { Sky } from './wasm/use-astro';
 
 // Original ornaments, drawn locally so the sheet works offline.
@@ -117,8 +117,7 @@ export function TearOff({
       </small>
     </p>
   );
-  const polarity =
-    cycle && almanac.status !== 'unreviewed' ? sheetLabels[cycle.position % 2 ? 'yang' : 'yin'] : null;
+  const polarity = cycle && sheetLabels[cycle.position % 2 ? 'yang' : 'yin'];
   const hijri = showHijri && hijriLookup(date),
     saka = showSaka && sakaLookup(date);
   const astro = <T,>(
@@ -140,10 +139,10 @@ export function TearOff({
   const place = capitals[region]!;
   const times = skyTimes(date, place);
   // Both methods, on one line when they agree.
-  const vakya = almanacPreview ? tamilDate(date, place, 'vakya') : null,
-    modern = almanacPreview ? tamilDate(date, place, 'modern') : null;
+  const vakya = tamilDate(date, place, 'vakya'),
+    modern = tamilDate(date, place, 'modern');
   const tamil = (result: typeof vakya): SheetValue => {
-    if (!result) return almanacPreview ? 'missing' : 'pending';
+    if (!result) return 'missing';
     const note = result.uncertain ? sheetLabels.oneDay : null;
     return {
       zh: `${result.month}月${result.day}日` + (note ? `（${note[0]}）` : ''),
@@ -369,29 +368,27 @@ export function TearOff({
                 <SheetRow key={id} id={id} label={sheetLabels[id]} value={value} locale={locale} />
               ))}
             </dl>
-            {almanacPreview && (
-              <dl className="tear-cells tear-moon-day" data-cells={4}>
-                {(
-                  [
-                    ['tithiVakya', 'tithi', 'vakya'],
-                    ['tithiModern', 'tithi', 'modern'],
-                    ['starVakya', 'nakshatra', 'vakya'],
-                    ['starModern', 'nakshatra', 'modern'],
-                  ] as const
-                ).map(([id, kind, method]) => (
-                  <SheetRow
-                    key={id}
-                    id={id}
-                    label={sheetLabels[id]}
-                    value={moonPart(kind, method)}
-                    locale={locale}
-                  />
-                ))}
-              </dl>
-            )}
+            <dl className="tear-cells" data-cells={4}>
+              {(
+                [
+                  ['tithiVakya', 'tithi', 'vakya'],
+                  ['tithiModern', 'tithi', 'modern'],
+                  ['starVakya', 'nakshatra', 'vakya'],
+                  ['starModern', 'nakshatra', 'modern'],
+                ] as const
+              ).map(([id, kind, method]) => (
+                <SheetRow
+                  key={id}
+                  id={id}
+                  label={sheetLabels[id]}
+                  value={moonPart(kind, method)}
+                  locale={locale}
+                />
+              ))}
+            </dl>
           </section>
           <div className="tear-foot">
-            {showTongSheng && almanac.status !== 'unreviewed' && <HourNotes date={date} locale={locale} />}
+            {showTongSheng && <HourNotes date={date} locale={locale} />}
             {vakya && (
               <details className="tamil-method">
                 <summary>

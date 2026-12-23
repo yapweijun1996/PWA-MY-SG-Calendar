@@ -80,7 +80,6 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `sheetLabels.saka` | Saka | 印度国定历 | Saka | சக |
 | `sheetLabels.term` | Solar term | 节气 | Istilah suria | சூரியப் பருவம் |
 | `sheetLabels.moon` | Moon phase | 月相 | Fasa bulan | நிலாக் கட்டம் |
-| `sheetLabels.pending` | Not verified yet | 待核实 | Belum disahkan | இன்னும் சரிபார்க்கப்படவில்லை |
 | `sheetLabels.missing` | Unavailable | 暂无资料 | Tidak tersedia | கிடைக்கவில்லை |
 | `sheetLabels.unreviewed` | Traditional reference, not reviewed | 传统参考，未经审核 | Rujukan tradisi, belum disemak | மரபுக் குறிப்பு, மதிப்பாய்வு இல்லை |
 | `sheetLabels.nextHoliday` | Next holiday | 下一个假期 | Cuti seterusnya | அடுத்த விடுமுறை |
@@ -198,6 +197,7 @@ Red tear-off sheet, from [almanac.ts](../app/src/messages/almanac.ts), added 202
 | `school.none` | No more school holidays in the 2026–2027 data. | 2026–2027 年资料内没有更多学校假期。 | Tiada lagi cuti sekolah dalam data 2026–2027. | 2026–2027 தரவில் மேலும் பள்ளி விடுமுறைகள் இல்லை. |
 | `school.noteMY` | Government and government-aided schools (KPM). Not public holidays. Your school may differ. | 适用于政府及政府资助学校（KPM），不是公共假期。请以学校通知为准。 | Sekolah kerajaan dan bantuan kerajaan (KPM). Bukan cuti umum. Sekolah anda mungkin berbeza. | அரசு மற்றும் அரசு உதவி பெறும் பள்ளிகள் (KPM). பொது விடுமுறை அல்ல. உங்கள் பள்ளி மாறுபடலாம். |
 | `school.noteSG` | MOE schools. Not public holidays. For JC2 and MI3, the year-end break starts after the A-Level examinations. | 适用于教育部（MOE）学校，不是公共假期。JC2 和 MI3 的年底假期从 A-Level 考试结束后开始。 | Sekolah MOE. Bukan cuti umum. Bagi JC2 dan MI3, cuti akhir tahun bermula selepas peperiksaan A-Level. | MOE பள்ளிகள். பொது விடுமுறை அல்ல. JC2, MI3 ஆண்டு இறுதி விடுமுறை A-Level தேர்வுக்குப் பின் தொடங்கும். |
+| `school.links` | See the dates on the official pages: | 日期请看官方网页： | Lihat tarikh di laman rasmi: | தேதிகளை அதிகாரபூர்வ பக்கங்களில் பார்க்கவும்: |
 | `school.preview` | Local preview, not published | 仅本地预览，未发布 | Pratonton setempat, belum diterbitkan | உள்ளக முன்னோட்டம், வெளியிடப்படவில்லை |
 | `school.checked` | Checked | 核对日期 | Disemak | சரிபார்த்தது |
 | `school.dayOff` | Extra day off | 额外放假 | Cuti tambahan | கூடுதல் விடுமுறை |
