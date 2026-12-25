@@ -513,7 +513,18 @@ owner chose to publish it as not reviewed (T30).
   arrows, date picker from the month name, and calendar size moved into the Layout panel. At
   1440x900 the English sheet and its footer links fit; since the 五行, 财神, 胎神 and 彭祖百忌 rows were
   added, the paper edge runs about 25px below the screen. Tamil needs more. Viewed at 1440,
-  768, 390 and 320. On phones a long 宜 or 忌 list opens with six to nine everyday names. The other layouts below are not started.
+  768, 390 and 320. On phones a long 宜 or 忌 list opens with six to nine everyday names.
+  Done locally on 2026-12-25 at the owner's request ("improve ui ux layout"), not yet published or
+  approved by the owner on screen: Fit screen moved into the Layout panel for every layout; phone
+  toolbar in two rows with captioned Layout and Layers; one toolbar row at 768, 1024 and 1440 in
+  all four languages; larger dates in wide desktop cells; holiday, term and moon names in cells
+  where the measured cell has room; legend and Kuda key kept on the first screen; one month title
+  in the Heritage wall calendars; upcoming holidays at the foot of the day panel; no view switcher
+  for one-view layouts; Planner rows capped so its list starts on the first screen; year picker
+  marks today and the selected day as the month grid does; Settings grouped under headings with
+  inline checkboxes; dialogs close from the backdrop; the desktop page no longer scrolls by a few
+  pixels behind the central pane.
+  Still open: compact legend, larger sidebar toggle, reset for layers, and the whole Text list.
   Dependencies: T27.
   Phone: compact top bar and toolbar, Fit screen inside view settings, labelled Layout and Layers,
   compact legend, smaller tear-off number, date picker opened from the date.
@@ -569,6 +580,25 @@ owner chose to publish it as not reviewed (T30).
   Dependencies: T16, T17 and permitted sources.
   Malaysian state holidays and replacement days first, then school holidays for both
   countries. Long weekends and SG/MY comparison exist and must use the corrected data.
+
+- [ ] **T32 - Close the 2026-12-25 code review findings.**
+  Status: OPEN. A review of the app code on 2026-12-25 fixed one fault: the end time of a tithi or
+  nakshatra part before 1970 had a negative minute (`moon-day.ts`, with a test). It left the items
+  below. The first and the fourth were confirmed by reading the code; the others are as reported by
+  the review and not yet reproduced. None changes a date shown for 2026-2036.
+  - P2 `app/src/pwa/use-pwa.ts`: after a hard reload the page has no controlling worker and the code
+    reads that as a first install. **Update now** then does not reload and later reports a failure,
+    and **Check app update** can stay at checking.
+  - P3 `use-pwa.ts`: any watched worker that becomes redundant sets the failed state.
+  - P3 `sky-times.ts` and the astronomy engine disagree on 13 solar-term days in 1900-2100. This
+    needs an owner decision on the single source.
+  - P3 `app/src/wasm/use-astro.ts`: `Promise.withResolvers` in the retry path needs Safari 17.4.
+  - P3 `app/src/data/use-calendar.ts`: the manual refresh request has no time limit.
+  - P3 `CalendarGrid.tsx`, `bounded()`: compares dates as text, so a five-digit year passes. Only
+    the tear-off date input reaches it.
+  - P3 `TearOff.tsx`: works out sky, Tamil and moon values again on every render (about 19 ms).
+  Dependencies: none. The P2 needs a `test:pwa` scenario that starts from a hard reload.
+  Acceptance: each item fixed with a test, or closed with a recorded reason.
 
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
 no restructuring is planned.

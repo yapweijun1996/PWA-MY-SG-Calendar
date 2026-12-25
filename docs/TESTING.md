@@ -1,5 +1,21 @@
 # Verification and Release Readiness
 
+## Layout and UX pass 2026-12-25
+
+macOS, installed Chrome, `main` with the layout commits; not published to the live preview. Other work kept
+the computer at a load average of 70 to 900, so the groups ran one at a time with `--timeout=300000`, on
+ports 5193 and 4195 (`CALENDAR_E2E_DEV_PORT`, `CALENDAR_E2E_PREVIEW_PORT`), not as one `npm run verify`.
+
+- PASS: typecheck, lint, format, documentation check, production build with the pack check, and 56 of 56
+  browser cases in the development group.
+- Unit tests: 268 of 271 passed in the full run. The other three hit the 5 s limit under load and passed,
+  11 of 11 in their three files, with `--testTimeout=180000`.
+- The Heritage audit steps (five styles, both themes, 390 and 1440 px) also ran from a script without a
+  time limit: no sideways overflow and no axe finding.
+- Before and after screenshots viewed at 1440, 1024, 768, 390 and 320 px in the four languages.
+- NOT RUN: the production-preview browser group (stopped after 2 of 56 had passed, when the day ended),
+  `test:pwa`, real phone, screen reader, hosted CI. Run these before the next publication.
+
 ## Tear-off sheet release 2026-12-23
 
 Windows 11, Node 25.2.1, installed Chrome, commit `627f3ad` (`main`, `gh-pages` and live build ID agree).
@@ -379,6 +395,25 @@ to passes by desktop emulation, a successful build or an exception.
 - **`test:pwa` once failed on a hosted runner** at "A new app version is available." (5 s timeout) and passed on the next
   run of the same code. The cause is unknown. The script now prints the service worker state when it fails;
   read that line before changing the timeout.
+
+Added on 2026-12-25, on a heavily loaded Mac:
+
+- **A fixed bar can hide half of a control.** axe `target-size` counts a control as too small when the fixed
+  bottom navigation covers part of it, and that depends on where the page is scrolled. Audit with the page
+  scrolled to its end, where nothing may be left under the bar (`workspace.spec.ts`, `foundation.spec.ts`).
+- **What a cell holds is an input to Fit screen.** A larger date numeral or one more line raises the smallest
+  row a cell can take, and a six-week month then runs below the screen on a tablet or in Cultural. Run
+  `viewport-fit.spec.ts` after any change to cell type or content. A 36px numeral pushed the Cultural March
+  grid 32px past the limit at 768px.
+- **On a loaded computer, raise the limits, then read the log.** Run one group at a time with
+  `--timeout=300000` (`--testTimeout` for Vitest). A timeout whose log only says "element is not stable" or
+  "waiting for fonts to load" is the load. "Intercepts pointer events", a wrong text or a wrong number is
+  the app.
+- **Once Heritage is chosen, `/Classic/` matches four radios** in the Layout panel (Classic Navigation and
+  the three Classic styles). Name the layout `/Classic Navigation/`.
+- **Text for screen readers needs a positioned scroll container.** Absolutely positioned `.sr-only` text
+  inside a scrolling pane is placed against the page unless the pane is `position: relative`, and then
+  lengthens the page by a few pixels.
 
 ## Manual acceptance still required
 
