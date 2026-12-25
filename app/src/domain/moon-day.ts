@@ -120,7 +120,8 @@ export function moonDay(date: string, place: Place, method: TamilMethod): MoonDa
     return {
       index: (end.part % Math.round(360 / size)) + 1,
       date: isoDate(Math.floor(minutes / 1440)),
-      minute: minutes % 1440,
+      // Days before 1970 are negative, and the remainder of a negative number is too.
+      minute: ((minutes % 1440) + 1440) % 1440,
     };
   };
   const tithi = find(tithiAngle, TITHI),

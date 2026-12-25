@@ -105,3 +105,17 @@ test('parts run in order, end after sunrise and stop outside the range', () => {
     expect(moonDay('nonsense', kualaLumpur, method)).toBeNull();
   }
 });
+
+test('the end time stays a clock minute of its day before 1970', () => {
+  // Days before the Unix epoch count negatively; the minute of the day must not.
+  for (const method of ['vakya', 'modern'] as const)
+    for (const date of ['1900-06-15', '1950-01-01', '1969-12-31', '1970-01-01']) {
+      const found = moonDay(date, kualaLumpur, method);
+      expect(found, `${method} ${date}`).not.toBeNull();
+      for (const part of [found!.tithi, found!.nakshatra]) {
+        expect(part.minute, `${method} ${date}`).toBeGreaterThanOrEqual(0);
+        expect(part.minute, `${method} ${date}`).toBeLessThan(1440);
+        expect(part.date >= date, `${method} ${date} ends ${part.date}`).toBe(true);
+      }
+    }
+});
