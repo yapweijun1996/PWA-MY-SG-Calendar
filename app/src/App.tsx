@@ -75,6 +75,8 @@ export function App() {
   } = preferences;
   const layout = effectiveLayout(preferences.layout);
   const tearOff = layout === 'heritage' && heritageStyle === 'red-tear-off';
+  // The printed wall calendars carry their own month or year title in the masthead.
+  const framed = layout === 'heritage' && !tearOff;
   const t = catalogs[locale],
     w = words(locale),
     format = formatter(locale);
@@ -346,6 +348,8 @@ export function App() {
     </label>
   );
   const coverage = scope.filter((id) => holidayQuery(anchor, id, holidays).coverage !== 'verified');
+  // The Planner layout lists every holiday on the page already; the tear-off prints its own next holiday.
+  const upcoming = layout !== 'planner' && <Upcoming {...plannerProps} open={() => open('holidays')} />;
   // Wait for stored preferences so the first paint is not the default language, theme and layout.
   if (!data.loaded)
     return (
@@ -484,7 +488,9 @@ export function App() {
           <div className="toolbar">
             {!tearOff && (
               <>
-                <h1 aria-live="polite">{title}</h1>
+                <h1 aria-live="polite" className={framed ? 'framed' : undefined}>
+                  {title}
+                </h1>
                 <div className="arrows">
                   {[-1, 1].map((n) => (
                     <button
@@ -502,25 +508,29 @@ export function App() {
                 <button className="today-button" onClick={() => select(today)}>
                   {t.today}
                 </button>
-                <div className="views">
-                  {views.map((v) => (
-                    <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
-                      {viewNames[v]}
-                    </button>
-                  ))}
-                </div>
-                <select
-                  className="view-select"
-                  aria-label={w.view}
-                  value={view}
-                  onChange={(e) => setView(e.target.value as View)}
-                >
-                  {views.map((v) => (
-                    <option key={v} value={v}>
-                      {viewNames[v]}
-                    </option>
-                  ))}
-                </select>
+                {views.length > 1 && (
+                  <>
+                    <div className="views">
+                      {views.map((v) => (
+                        <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>
+                          {viewNames[v]}
+                        </button>
+                      ))}
+                    </div>
+                    <select
+                      className="view-select"
+                      aria-label={w.view}
+                      value={view}
+                      onChange={(e) => setView(e.target.value as View)}
+                    >
+                      {views.map((v) => (
+                        <option key={v} value={v}>
+                          {viewNames[v]}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
               </>
             )}
             {tearOff && (
@@ -572,17 +582,23 @@ export function App() {
                 </button>
               </>
             )}
-            {!tearOff && view === 'month' && sizeControl}
-            <button className="plain" aria-label={w.layout} title={w.layout} onClick={() => open('layout')}>
+            <button
+              className="tool plain"
+              aria-label={w.layout}
+              title={w.layout}
+              onClick={() => open('layout')}
+            >
               <Icon name="layout" />
+              <span className="tool-label">{w.layout}</span>
             </button>
             <button
-              className="layer-button plain"
+              className="tool layer-button plain"
               aria-label={w.layers}
               title={w.layers}
               onClick={() => open('layers')}
             >
               <Icon name="layers" />
+              <span className="tool-label">{w.layersShort}</span>
             </button>
             {!tearOff && (
               <button
@@ -659,7 +675,7 @@ export function App() {
                     </div>
                   </div>
                 );
-              return layout === 'heritage' && heritageStyle !== 'red-tear-off' ? (
+              return framed && heritageStyle !== 'red-tear-off' ? (
                 <HeritageFrame {...{ view, anchor, locale, pack, context, showHijri }} style={heritageStyle}>
                   {grid}
                 </HeritageFrame>
@@ -701,16 +717,15 @@ export function App() {
               <aside className="day-detail" aria-label={t.details}>
                 {dateHead(false)}
                 {panel !== 'details' && details}
+                {!hidden && upcoming}
               </aside>
+              {hidden && upcoming}
             </>
           )}
-          {layout === 'planner' ? (
+          {layout === 'planner' && (
             <section className="planner-pane" aria-label={titles.planner}>
               <Planner {...plannerProps} planning />
             </section>
-          ) : (
-            // The sheet prints its own next holiday.
-            !tearOff && <Upcoming {...plannerProps} open={() => open('holidays')} />
           )}
           <footer>
             <span>{data.ready && pack ? (data.persistent ? t.cached : t.session) : t.missing}</span>
@@ -751,7 +766,7 @@ export function App() {
             )}
             {panel === 'layout' && (
               <>
-                {tearOff && sizeControl}
+                {sizeControl}
                 <LayoutSwitcher
                   {...{ locale, layout, heritageStyle }}
                   onLayout={(id) => {

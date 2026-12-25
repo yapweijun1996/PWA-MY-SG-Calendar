@@ -111,6 +111,13 @@ export function CalendarGrid({
     // Comparison grids all measure from the first heading, so stacked grids get the same rows.
     const reference = grid.closest('.compare-cols')?.querySelector('thead') ?? heading;
     const main = grid.closest('main');
+    const poster = grid.closest('.heritage-frame');
+    const legend = main?.querySelector<HTMLElement>('.legend');
+    // The Planner layout keeps shorter rows so its list starts on the first screen.
+    const tallest = preferences.layout === 'planner' ? 96 : 144;
+    // These three show dots by design, whatever the room.
+    const dots =
+      preferences.layout === 'compact' || preferences.density === 'dense' || grid.closest('.compare-cols');
     const measure = () => {
       const rows = grid.tBodies[0]?.rows.length ?? 5;
       const nav = document.querySelector<HTMLElement>('.sidebar nav');
@@ -118,14 +125,36 @@ export function CalendarGrid({
         nav && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none'
           ? nav.getBoundingClientRect().top
           : innerHeight;
-      const bottom = Math.min(innerHeight, navTop) - 10;
+      // Fit keeps what explains the grid on screen with it: a poster's key inside its frame, then the legend.
+      const outer = (grid.closest('.compare-grids') ?? poster ?? wrap).getBoundingClientRect();
+      const below =
+        (poster ? outer.bottom - wrap.getBoundingClientRect().bottom : 0) +
+        (legend ? Math.max(0, legend.getBoundingClientRect().bottom - outer.bottom) : 0);
+      const bottom = Math.min(innerHeight, navTop) - 10 - below;
       // Add back both scroll offsets (desktop pane, small-screen window) so rows stay put.
       const top = reference.getBoundingClientRect().bottom + (main?.scrollTop ?? 0) + window.scrollY;
       // The CSS minimum is a floor, not a clipping boundary. Table cells may grow
       // with text, and the central pane then scrolls normally on genuinely short screens.
-      const height = Math.max(44, Math.min(144, (bottom - top) / rows));
+      const height = Math.max(44, Math.min(tallest, (bottom - top) / rows));
       const value = `${height}px`;
       if (wrap.style.getPropertyValue('--fit-row') !== value) wrap.style.setProperty('--fit-row', value);
+      // Event names show only where two of them and the "+n more" line fit under the date row
+      // without growing it: 15px a line, 18px for the gaps and the count. Narrower cells keep dots.
+      const day = grid.querySelector<HTMLElement>('.day:not(.adjacent)');
+      const head = day?.querySelector<HTMLElement>('.cell-top');
+      let lines = 0;
+      if (day && head && !dots && day.clientWidth >= 104) {
+        const style = getComputedStyle(day);
+        const free =
+          height -
+          parseFloat(style.paddingTop) -
+          parseFloat(style.paddingBottom) -
+          parseFloat(style.rowGap) -
+          head.offsetHeight;
+        lines = free >= 82 ? 2 : free >= 50 ? 1 : 0;
+      }
+      if (lines) wrap.dataset.names = String(lines);
+      else delete wrap.dataset.names;
     };
     let frame = 0;
     const schedule = () => {
@@ -137,9 +166,10 @@ export function CalendarGrid({
     if (observer) {
       for (const element of [
         main,
-        grid.closest('.heritage-frame')?.querySelector('.kuda-masthead, .heritage-head'),
+        poster?.querySelector('.kuda-masthead, .heritage-head'),
         document.querySelector('.toolbar'),
         reference,
+        legend,
       ]) {
         if (element) observer.observe(element);
       }
@@ -158,6 +188,10 @@ export function CalendarGrid({
     preferences.locale,
     preferences.layout,
     preferences.heritageStyle,
+    preferences.density,
+    layers.lunar,
+    hijri,
+    saka,
   ]);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const { locale, weekStart, selectedDate } = preferences;
@@ -222,7 +256,13 @@ export function CalendarGrid({
                   return (
                     <span
                       key={d}
-                      className={`${kind || ''} ${visible && d === selectedDate ? 'chosen' : ''}`}
+                      className={[
+                        kind,
+                        visible && d === selectedDate && 'chosen',
+                        visible && d === today && 'now',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
                     >
                       {visible ? Number(d.slice(-2)) : ''}
                     </span>

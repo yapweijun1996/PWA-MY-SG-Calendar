@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from './Icons';
 
 /** Native modal dialog that returns focus to the control that opened it. */
@@ -14,6 +14,16 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  // Set while a press started on the backdrop, so a drag that began inside the dialog cannot close it.
+  const pressed = useRef(false);
+  // The backdrop belongs to the dialog element, so a press on it lands outside the dialog's own box.
+  const onBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    return (
+      e.target === e.currentTarget &&
+      (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
+    );
+  };
   useEffect(() => {
     const dialog = ref.current!,
       opener = document.activeElement;
@@ -24,7 +34,18 @@ export function Modal({
     };
   }, []);
   return (
-    <dialog ref={ref} aria-labelledby="dialog-heading" onCancel={close}>
+    <dialog
+      ref={ref}
+      aria-labelledby="dialog-heading"
+      onCancel={close}
+      onPointerDown={(e) => {
+        pressed.current = onBackdrop(e);
+      }}
+      onClick={(e) => {
+        if (pressed.current && onBackdrop(e)) close();
+        pressed.current = false;
+      }}
+    >
       <div className="dialog-heading">
         <h2 id="dialog-heading">{title}</h2>
         <button aria-label={label} title={label} className="plain" onClick={close}>

@@ -26,6 +26,8 @@ const labels = {
   almanac: ['Almanac', '历书', 'Almanak', 'பஞ்சாங்கம்'],
   sky: ['Astronomy', '天文日历', 'Astronomi', 'வானியல்'],
   layers: ['Calendar layers', '日历图层', 'Lapisan kalendar', 'நாட்காட்டி அடுக்குகள்'],
+  // Caption under the phone toolbar icon; each is a word of the full label above.
+  layersShort: ['Layers', '图层', 'Lapisan', 'அடுக்குகள்'],
   festivals: ['Festivals', '文化节日', 'Perayaan', 'விழாக்கள்'],
   week: ['Week', '周', 'Minggu', 'வாரம்'],
   view: ['View', '视图', 'Paparan', 'காட்சி'],

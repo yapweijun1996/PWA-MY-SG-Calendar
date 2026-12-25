@@ -15,6 +15,8 @@ terms and rings for moon phases. Presentation order is public/observed holidays,
 cultural observances, solar terms and moon phases, preserving region order within
 each category. The first two markers are followed by a remaining count. Compact
 cells omit the text, not the accessible names or the corresponding day records.
+In Fit screen a name is printed only when the measured cell has room for it, clamped
+to one or two lines; a row never grows past the screen to show a name.
 The day view retains source details even when a display layer is off. An identical
 cross-border title may appear once in the phone summary; each jurisdiction retains
 its own classification, record, coverage and attribution in the expanded view.

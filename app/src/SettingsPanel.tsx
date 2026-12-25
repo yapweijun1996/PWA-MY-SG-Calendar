@@ -22,6 +22,24 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
   return (
     <>
       <label>
+        {t.jump}
+        <input
+          type="date"
+          min="1900-01-01"
+          max="2100-12-31"
+          value={selectedDate}
+          onChange={(e) => {
+            const date = e.target.value;
+            const valid = Boolean(civilParts(date)) && bounded(date);
+            setDateError(!valid);
+            if (valid) jump(date);
+          }}
+          aria-invalid={dateError}
+        />
+      </label>
+      {dateError && <p role="alert">{t.dateInvalid}</p>}
+      <h3>{w.view}</h3>
+      <label>
         {t.weekStart}
         <select
           value={weekStart}
@@ -41,6 +59,9 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
           <option value="dense">{w.densityDense}</option>
         </select>
       </label>
+      <h3>{w.layers}</h3>
+      {children}
+      <h3>{w.dates}</h3>
       <label>
         <input
           type="checkbox"
@@ -65,24 +86,6 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
         />
         {tongSheng[locale].toggle}
       </label>
-      <label>
-        {t.jump}
-        <input
-          type="date"
-          min="1900-01-01"
-          max="2100-12-31"
-          value={selectedDate}
-          onChange={(e) => {
-            const date = e.target.value;
-            const valid = Boolean(civilParts(date)) && bounded(date);
-            setDateError(!valid);
-            if (valid) jump(date);
-          }}
-          aria-invalid={dateError}
-        />
-      </label>
-      {dateError && <p role="alert">{t.dateInvalid}</p>}
-      {children}
       <h3>{t.about}</h3>
       <p>{t.license}</p>
       <p>{t.translation}</p>

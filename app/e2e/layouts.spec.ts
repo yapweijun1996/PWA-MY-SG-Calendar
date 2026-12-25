@@ -144,9 +144,14 @@ test('Comparison stacks the two grids on a phone', async ({ page }) => {
 test('Planner shows the planner inline and Compact collapses the rail, both persist', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await start(page);
+  // Classic lists the next holidays at the foot of the day panel; Planner shows its own pane instead.
+  await expect(page.locator('.day-detail .upcoming')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Month', exact: true })).toBeVisible();
   await choose(page, /Planner/);
   await expect(page.locator('.planner-pane')).toBeVisible();
   await expect(page.locator('.upcoming')).toHaveCount(0);
+  // Planner has the month view only, so there is nothing to switch.
+  await expect(page.locator('.views, .view-select')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('.planner-pane')).toBeVisible();
   await choose(page, /Compact/);

@@ -43,12 +43,15 @@ suite so its strict ports are free, or set `CALENDAR_E2E_DEV_PORT` and/or
 Screenshots are generated in ignored `test-results/`; they are runtime evidence.
 Approved design anchors remain in `design/`.
 
-Month views and Red tear-off default to **Fit screen**; the Calendar size control (toolbar in month views,
-**Layout** panel for the tear-off) switches to
+Month views and Red tear-off default to **Fit screen**; the Calendar size control in the
+**Layout** panel switches to
 **Scroll / larger calendar** and saves the choice with the other IndexedDB preferences.
 The grid measures the space below its rendered weekday heading (including any masthead,
-notices and wrapped toolbar) on resize. Rows have a 44px floor and can grow for text;
+notices and wrapped toolbar) on resize, and leaves room for the legend and a poster's key so
+they stay on the first screen. Rows have a 44px floor and can grow for text;
 on short or zoomed screens the page or central desktop pane scrolls instead of clipping.
+Fit prints event names in a cell only when the same measurement finds room for them (the grid
+then carries `data-names`); narrower or shorter cells, Compact, Dense and Comparison keep dot markers.
 Desktop navigation and day details have their own scroll areas. Red tear-off sizes its
 numeral and columns from the sheet width and uses a wider, more generously spaced page in
 scroll mode. Week and year do not use this control.

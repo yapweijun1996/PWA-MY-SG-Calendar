@@ -89,15 +89,22 @@ test('larger scroll mode persists and the central pane and side panels scroll in
   await page.setViewportSize({ width: 1440, height: 768 });
   await start(page);
   await layout(page, /Malaysia Heritage/, 'Kalendar Kuda');
+  // The size control sits in the Layout panel for every layout.
   const select = page.getByLabel('Calendar size');
-  await expect(select).toHaveValue('fit');
-  await select.selectOption('scroll');
-  await expect(page.locator('.workspace')).toHaveAttribute('data-calendar-size', 'scroll');
+  const size = async (from: string, to: string) => {
+    await page.getByRole('button', { name: 'Layout', exact: true }).click();
+    await expect(select).toHaveValue(from);
+    await select.selectOption(to);
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('.workspace')).toHaveAttribute('data-calendar-size', to);
+  };
+  await expect(page.locator('.toolbar').getByLabel('Calendar size')).toHaveCount(0);
+  await size('fit', 'scroll');
   const before = await dimensions(page);
   expect(before.last).toBeGreaterThan(before.limit);
   await page.screenshot({ path: testInfo.outputPath('kuda-scroll-1440.png') });
   await page.reload();
-  await expect(select).toHaveValue('scroll');
+  await expect(page.locator('.workspace')).toHaveAttribute('data-calendar-size', 'scroll');
   await page.setViewportSize({ width: 1440, height: 450 });
   if (await page.getByRole('button', { name: 'Expand navigation' }).isVisible())
     await page.getByRole('button', { name: 'Expand navigation' }).click();
@@ -111,8 +118,60 @@ test('larger scroll mode persists and the central pane and side panels scroll in
     return [main.scrollTop, left.scrollTop, right.scrollTop];
   });
   expect(positions.every((n) => n > 0)).toBe(true);
-  await select.selectOption('fit');
-  await expect(select).toHaveValue('fit');
+  await size('scroll', 'fit');
+});
+
+test('fit names events where cells have room and keeps the legend and one toolbar row on screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page);
+  const grid = page.locator('.grid-wrap.month');
+  const name = page.locator('[data-date="2026-02-17"] .marker span').first();
+  const fits = () =>
+    page.evaluate(() => {
+      const legend = document.querySelector('.legend')!.getBoundingClientRect();
+      const inside = [...document.querySelectorAll('button.day')].every((day) => {
+        const box = day.getBoundingClientRect();
+        return [...day.querySelectorAll('.marker')].every(
+          (marker) => marker.getBoundingClientRect().bottom <= box.bottom + 1,
+        );
+      });
+      // The page itself must not scroll on desktop: only the central pane does.
+      return {
+        legend: legend.bottom <= innerHeight,
+        inside,
+        page: document.documentElement.scrollHeight <= innerHeight,
+      };
+    });
+  // Once Heritage is chosen the panel also lists Classic Red, Blue and Yellow.
+  const classic = /Classic Navigation/;
+  for (const layoutName of [classic, /Focus/, /Malaysia Heritage/]) {
+    await layout(page, layoutName, layoutName.source.includes('Heritage') ? 'Classic Red' : undefined);
+    await expect(grid, `${layoutName}`).toHaveAttribute('data-names', /^[12]$/);
+    await expect(name).toBeVisible();
+    expect(await fits(), `${layoutName}`).toEqual({ legend: true, inside: true, page: true });
+  }
+  // A printed wall calendar names the month in its masthead, so the toolbar title is not drawn twice.
+  expect((await page.locator('.toolbar h1').boundingBox())!.width).toBeLessThan(2);
+  await layout(page, classic);
+  // Malay has the longest toolbar labels and must still take one row.
+  await page.locator('.language-label select').selectOption('ms');
+  await expect(page.locator('h1')).toHaveText('Februari 2026');
+  expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThan(64);
+  await page.locator('.language-label select').selectOption('en');
+  // Compact shows dots by design, and so does a phone, whose cells are too narrow for names.
+  await layout(page, /Compact/);
+  await expect(grid).not.toHaveAttribute('data-names');
+  await expect(name).toBeHidden();
+  await layout(page, classic);
+  await expect(name).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(grid).not.toHaveAttribute('data-names');
+  await expect(name).toBeHidden();
+  // Phone tools carry a caption each, and the toolbar is two rows, not three.
+  await expect(page.locator('.toolbar .tool-label')).toHaveText(['Layout', 'Layers']);
+  expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThan(112);
 });
 
 test('short phone and large text scroll rather than clip, keyboard date selection survives', async ({
