@@ -354,7 +354,7 @@ export function App() {
   if (!data.loaded)
     return (
       <main id="calendar-main">
-        <p role="status">{t.loading}</p>
+        <CalendarProgress label={t.loading} />
       </main>
     );
   return (
@@ -468,7 +468,7 @@ export function App() {
               {t.offline}
             </p>
           )}
-          {!data.ready && <p role="status">{t.loading}</p>}
+          {!data.ready && <CalendarProgress label={t.loading} />}
           {data.ready && !pack && (
             <p className="notice" role="status">
               {t.missing}
@@ -833,5 +833,13 @@ export function App() {
         </div>
       )}
     </>
+  );
+}
+
+function CalendarProgress({ label }: { label: string }) {
+  return (
+    <p role="status">
+      <progress aria-label={label} /> {label}
+    </p>
   );
 }
