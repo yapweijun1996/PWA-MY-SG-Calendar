@@ -1,5 +1,31 @@
 # Verification and Release Readiness
 
+## Shared host, 2026-12-27
+
+With an existing root worker, the first calendar visit showed an update despite identical page
+and worker builds. The regression reproduced the banner before the fix. The hook now distinguishes
+the calendar script from the broader host controller. All 13 PWA scenarios passed locally after
+the fix. Settings also explains that clearing origin storage may affect other tools.
+
+## Standalone calendar candidate 2026-12-27
+
+Local build `v1-986f1f5-300eaae1` uses base `986f1f5` plus the calendar patch.
+The last eight characters identify the first eight hex digits of SHA-256 over
+`git diff HEAD -- app scripts` before committing. No personal chart code or local school dates
+were used. Node 24.21.0, macOS 27.3.1, Chrome 159.0.8154.113.
+
+- Reproduced T32 in Chrome with two tabs and a cache-bypassing reload. The tab had an
+  active registration but no controller. Accepting the update left it on N instead of N+1.
+  With the fix, `npm run test:pwa` passed all 12 scenarios, including exactly one navigation
+  after acceptance while the other tab stayed on N. The first installation still requires no reload.
+- Settings now explains browser storage and clearing offline copies in all four languages.
+  Verified the notice at 390, 768 and 1440 CSS pixels with no horizontal dialog overflow.
+  A warm offline restart at the root path retained Johor, Malay and the privacy notice.
+  Chrome reported no manifest or installability errors on the local candidate.
+- The manual checks in [Manual verification](MANUAL-VERIFICATION.md) remain open. Chrome
+  emulation does not verify an installed phone, screen readers or language accuracy.
+  Hosted CI and publication were not run.
+
 ## Layout and UX pass 2026-12-25
 
 macOS, installed Chrome, `main` with the layout commits; not published to the live preview. Other work kept

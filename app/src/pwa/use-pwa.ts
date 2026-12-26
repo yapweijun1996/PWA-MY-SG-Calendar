@@ -73,7 +73,7 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       if (!worker || watching.has(worker)) return;
       watching.add(worker);
       worker.addEventListener('statechange', () => {
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) available();
+        if (worker.state === 'installed' && reg.active) available();
         if (worker.state === 'redundant' && live) setStatus('failed');
       });
     }
@@ -103,8 +103,9 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
         available();
       }
     }
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    let firstClaim = !hadController;
+    const workerUrl = new URL('sw.js', new URL(import.meta.env.BASE_URL, location.href));
+    // A broader host worker can control this tab before the calendar's first install.
+    let firstClaim = navigator.serviceWorker.controller?.scriptURL !== workerUrl.href;
     const controllerChanged = () => {
       if (firstClaim) {
         firstClaim = false;
@@ -114,11 +115,14 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     };
     navigator.serviceWorker.addEventListener('controllerchange', controllerChanged);
     void navigator.serviceWorker
-      .register(new URL('sw.js', new URL(import.meta.env.BASE_URL, location.href)), {
+      .register(workerUrl, {
         updateViaCache: 'none',
       })
       .then((reg) => {
         if (!live) return;
+        // A hard reload bypasses control of this tab, but an existing registration
+        // still has an active worker. Its next claim is an upgrade.
+        if (reg.active?.state === 'activated') firstClaim = false;
         registration.current = reg;
         reg.addEventListener('updatefound', watch);
         watch();

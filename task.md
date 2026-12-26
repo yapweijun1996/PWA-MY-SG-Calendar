@@ -586,9 +586,9 @@ owner chose to publish it as not reviewed (T30).
   nakshatra part before 1970 had a negative minute (`moon-day.ts`, with a test). It left the items
   below. The first and the fourth were confirmed by reading the code; the others are as reported by
   the review and not yet reproduced. None changes a date shown for 2026-2036.
-  - P2 `app/src/pwa/use-pwa.ts`: after a hard reload the page has no controlling worker and the code
-    reads that as a first install. **Update now** then does not reload and later reports a failure,
-    and **Check app update** can stay at checking.
+  - P2 fixed locally on 2026-12-27. After a hard reload, the update flow now uses the active
+    registration even when this tab has no controller. The two-build Chrome regression covers
+    discovery, explicit acceptance, one reload and a second tab staying on the original build.
   - P3 `use-pwa.ts`: any watched worker that becomes redundant sets the failed state.
   - P3 `sky-times.ts` and the astronomy engine disagree on 13 solar-term days in 1900-2100. This
     needs an owner decision on the single source.
@@ -597,7 +597,7 @@ owner chose to publish it as not reviewed (T30).
   - P3 `CalendarGrid.tsx`, `bounded()`: compares dates as text, so a five-digit year passes. Only
     the tear-off date input reaches it.
   - P3 `TearOff.tsx`: works out sky, Tamil and moon values again on every render (about 19 ms).
-  Dependencies: none. The P2 needs a `test:pwa` scenario that starts from a hard reload.
+  Dependencies: none. The P2 regression is in `scripts/test-pwa.mjs`.
   Acceptance: each item fixed with a test, or closed with a recorded reason.
 
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;

@@ -59,6 +59,9 @@ const en = {
   version: 'Data version',
   help: 'Arrow keys move by day or week. Home/End move within the week. Page Up/Down changes month. Enter selects.',
   translation: 'Translations have agent review; independent language review is pending.',
+  privacy: 'Privacy',
+  privacyNote:
+    'Your region, selected date and settings stay in this browser. The calendar downloads updates and saves data for offline use. Clearing site data removes these settings and offline copies. It may also sign you out of other tools on this site.',
   about: 'About this calendar',
   license: 'Code: MIT. Calendar data has separate source terms.',
   install: 'Install using your browser menu. On iPhone: Share → Add to Home Screen.',
@@ -154,6 +157,9 @@ const zh: Messages = {
   version: '数据版本',
   help: '方向键按天或周移动；Home／End 移至周首／周末；Page Up／Down 切换月份；回车选择。',
   translation: '翻译已由代理审核，独立语言审核尚未完成。',
+  privacy: '隐私',
+  privacyNote:
+    '地区、所选日期和设置只保存在当前浏览器中。日历会下载更新并保存数据供离线使用。清除此网站的数据会一并删除这些设置和离线副本，也可能让你退出本站其他工具。',
   about: '关于日历',
   license: '代码采用 MIT 许可，日历数据适用各自的来源条款。',
   install: '可通过浏览器菜单安装。iPhone：分享 → 添加到主屏幕。',
@@ -253,6 +259,9 @@ const ms: Messages = {
   version: 'Versi data',
   help: 'Kekunci anak panah mengubah hari atau minggu. Home/End mengubah kedudukan dalam minggu. Page Up/Down menukar bulan. Enter memilih.',
   translation: 'Terjemahan telah disemak oleh agen; semakan bahasa bebas masih belum selesai.',
+  privacy: 'Privasi',
+  privacyNote:
+    'Wilayah, tarikh pilihan dan tetapan anda hanya disimpan dalam pelayar ini. Kalendar memuat turun kemas kini dan menyimpan data untuk kegunaan luar talian. Jika anda memadamkan data laman ini, tetapan dan salinan luar talian turut dipadamkan. Anda juga mungkin dilog keluar daripada alat lain di laman ini.',
   about: 'Tentang kalendar',
   license: 'Kod: MIT. Data kalendar tertakluk kepada syarat sumber berasingan.',
   install: 'Pasang melalui menu pelayar. Pada iPhone: Kongsi → Tambah ke Skrin Utama.',
@@ -354,6 +363,9 @@ const ta: Messages = {
   version: 'தரவுப் பதிப்பு',
   help: 'அம்புக்குறி விசைகள் நாள் அல்லது வாரத்தை மாற்றும். Home/End வாரத்தின் முனைகளுக்குச் செல்லும். Page Up/Down மாதத்தை மாற்றும். Enter தேர்ந்தெடுக்கும்.',
   translation: 'மொழிபெயர்ப்புகள் முகவரால் சரிபார்க்கப்பட்டன; தனித்த மொழி மதிப்பாய்வு நிலுவையில் உள்ளது.',
+  privacy: 'தனியுரிமை',
+  privacyNote:
+    'நீங்கள் தேர்ந்தெடுத்த பகுதி, தேதி மற்றும் அமைப்புகள் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும். நாட்காட்டி புதுப்பிப்புகளைப் பதிவிறக்கி, இணையமின்றிப் பயன்படுத்தத் தரவைச் சேமிக்கிறது. இந்தத் தளத்தின் தரவை அழித்தால் அமைப்புகளும் சேமித்த நகல்களும் நீங்கும். இத்தளத்தின் பிற கருவிகளிலிருந்தும் நீங்கள் வெளியேற்றப்படலாம்.',
   about: 'நாட்காட்டி பற்றி',
   license: 'குறியீடு: MIT. நாட்காட்டித் தரவுக்குத் தனி ஆதார விதிமுறைகள் உள்ளன.',
   install: 'உலாவி மெனுவில் நிறுவலாம். iPhone: பகிர் → முகப்புத் திரையில் சேர்.',
