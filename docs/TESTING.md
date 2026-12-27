@@ -574,3 +574,7 @@ are recorded above; human/device/live gates remain NOT RUN.
 ### Holiday filters and state notices (2026-12-27)
 
 The phone case in foundation.spec.ts checks school groups, newest official link, switching between states, past and upcoming holidays, year-specific warnings and overflow. Domain cases assert the exact subdivision for each new observed record. The year selector is for browsing only. Long-weekend suggestions remain forward-looking.
+
+### Compact month labels (2026-12-27)
+
+In a single-region Fit month with enough height, the first unconditional holiday or festival may replace its marker with a short label. A provisional date keeps its question mark. A translation that does not fit leaves the marker intact. The full name, status and secondary events remain in the date description and day details. The phone viewport case exercises the secondary phase, a substitution, a festival, four locales and the short landscape fallback. Dense, compact and comparison modes retain their markers.

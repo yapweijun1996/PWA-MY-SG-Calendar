@@ -1896,3 +1896,34 @@ dialog::backdrop {
     height: 32px;
   }
 }
+
+.brief {
+  display: none;
+}
+[data-calendar-size='fit'] .month[data-brief] .markers {
+  align-items: center;
+  column-gap: var(--xs);
+}
+[data-calendar-size='fit'] .month[data-brief] .day:has(.brief) {
+  padding-block: 3px;
+  row-gap: 1px;
+}
+.month[data-brief] .marker:has(.brief) {
+  padding-inline: 0;
+}
+.month[data-brief] .brief {
+  display: block;
+  position: absolute;
+  width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 13px;
+}
+.month[data-brief] .brief[data-visible] {
+  position: static;
+  width: auto;
+}
+.month[data-brief] .marker:has(.brief[data-visible]) i {
+  display: none;
+}

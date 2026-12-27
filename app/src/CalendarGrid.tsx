@@ -16,14 +16,20 @@ import {
   regionName,
 } from './messages/presentation';
 import { words } from './messages/workspace';
-import { eventName } from './messages/events';
+import { compactEventName, eventName } from './messages/events';
 import { solarTermName } from './messages/solar-terms';
 import { phaseKey } from './AstronomyDetails';
 import type { Sky } from './wasm/use-astro';
 import type { Layers, View } from './layouts';
 
 export type { Layers, View } from './layouts';
-type Marker = { kind: keyof ReturnType<typeof categoryNames>; label: string; name: string; category: string };
+type Marker = {
+  kind: keyof ReturnType<typeof categoryNames>;
+  label: string;
+  name: string;
+  brief?: string | undefined;
+  category: string;
+};
 export function skyMarkers(sky: Sky, date: string, locale: Locale) {
   const day = sky.days.get(date),
     t = catalogs[locale];
@@ -42,10 +48,11 @@ function EventMarkers({ items, more }: { items: Marker[]; more: string }) {
   if (!items.length) return null;
   return (
     <span className="markers" aria-hidden="true">
-      {items.slice(0, 2).map(({ kind, name }, index) => (
+      {items.slice(0, 2).map(({ kind, name, brief }, index) => (
         <span key={index} className={'marker ' + kind}>
           <i />
           <span>{name}</span>
+          {index === 0 && brief && <b className="brief">{brief}</b>}
         </span>
       ))}
       {items.length > 2 && (
@@ -100,6 +107,7 @@ export function CalendarGrid({
   openMonth,
 }: Props) {
   const table = useRef<HTMLTableElement>(null);
+  const regionKey = regions.join();
   // Measure the actual space below the weekday heading: mastheads, notices, wrapped
   // toolbars and browser zoom cannot be represented by a fixed vh subtraction.
   useLayoutEffect(() => {
@@ -118,7 +126,7 @@ export function CalendarGrid({
     const upcoming = main?.querySelector<HTMLElement>('.upcoming > .plain');
     // The Planner layout keeps shorter rows so its list starts on the first screen.
     const tallest = preferences.layout === 'planner' ? 96 : 144;
-    // These three show dots by design, whatever the room.
+    // Compact, dense and side-by-side grids always keep their dots.
     const dots =
       preferences.layout === 'compact' || preferences.density === 'dense' || grid.closest('.compare-cols');
     const measure = () => {
@@ -171,6 +179,23 @@ export function CalendarGrid({
       }
       if (lines) wrap.dataset.names = String(lines);
       else delete wrap.dataset.names;
+
+      // Keep every other marker and the overflow count. Fit the first label only when
+      // its actual translation fits the space left by those siblings.
+      const brief = !dots && !poster && !lines && !hijri && !saka && height >= 62;
+      wrap.toggleAttribute('data-brief', brief);
+      if (brief) {
+        const labels = [...grid.querySelectorAll<HTMLElement>('.brief')];
+        const fits = labels.map((label) => {
+          const row = label.closest<HTMLElement>('.markers')!;
+          const gap = parseFloat(getComputedStyle(row).columnGap);
+          const rest = [...row.children]
+            .slice(1)
+            .reduce((sum, item) => sum + item.getBoundingClientRect().width + gap, 0);
+          return label.scrollWidth + rest + 4 <= row.clientWidth;
+        });
+        labels.forEach((label, i) => label.toggleAttribute('data-visible', fits[i]));
+      }
     };
     let frame = 0;
     const schedule = () => {
@@ -193,9 +218,12 @@ export function CalendarGrid({
         if (element) observer.observe(element);
       }
     }
+    document.fonts?.addEventListener('loadingdone', schedule);
     window.addEventListener('resize', schedule);
     measure();
     return () => {
+      wrap.removeAttribute('data-brief');
+      document.fonts?.removeEventListener('loadingdone', schedule);
       observer?.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener('resize', schedule);
@@ -209,6 +237,13 @@ export function CalendarGrid({
     preferences.heritageStyle,
     preferences.density,
     layers.lunar,
+    layers.holidays,
+    layers.festivals,
+    layers.sky,
+    holidays,
+    sky.days,
+    regionKey,
+    preferences.weekStart,
     hijri,
     saka,
   ]);
@@ -248,6 +283,10 @@ export function CalendarGrid({
             kind,
             label,
             category: eventCategory(event, locale),
+            brief:
+              regions.length === 1 && !event.entitlement
+                ? (status ? '?' : '') + compactEventName(event.nameKey, locale, !!event.observedFor)
+                : undefined,
             name: (status ? '? ' : '') + (regions.length > 1 ? event.country + ' · ' : '') + name,
           });
         }

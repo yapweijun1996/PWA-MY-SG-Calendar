@@ -225,3 +225,11 @@ School holidays need a new record kind and coverage category, preferably a separ
 
 A minimal shape: `id`, `startDate`, `endDate`, `country`, `subdivisionIds`, `schoolSystem`,
 `levels`, `kind: school-break`, `status`, `sourceRefs`, `datasetVersion`.
+
+## Follow-up evidence, 2026-12-27
+
+- The [JPA circular](https://docs.jpa.gov.my/docs/akhbar/2026/siaran_media08012026.pdf) identifies one day for federal territory public servants. The [labour department statement](https://jtksm.gov.my/sites/default/files/2025-12/251218-%20Kenyataan%20Cuti%20Am%201%20Feb%202026%20%281%29.pdf) ties the private-sector substitute to rest days and whether Thaipusam was selected. Do not assign an unconditional second day.
+- The [Sabah portal](https://sabah.gov.my/ms/public-holidays) lists overlapping dates but does not resolve the 2026 replacements. Its 2027 display repeats 31 May and includes a KPM entry. Keep the state gazette and annual table separate from that display.
+- [Sarawak's legislative report](https://ukas.sarawak.gov.my/web/subpage/news_view/50706) describes passage of an amendment. It does not establish the commencement date for applying it retrospectively. [Kelantan's 2027 circular](https://jksnk.kelantan.gov.my/images/Pekeliling/kelepasanAm/HariKelepasanAMKerajaanNegeriBagiTahun2027.pdf) gives a local rule, not a dated list of substitutions.
+- The [Ipoh municipal notice](https://www.mbi.gov.my/sumber/utc-perak?catid=3%3Ainfo-terkini&id=3677%3Amakluman-penutupan-operasi-utc-perak) concerns a particular service centre. No new statewide record was ingested. Perlis New Year and Melaka post-election declarations still need matching original documents.
+- The [Singapore terms](https://www.moe.gov.sg/terms-of-use) address commercial reuse of site material. The [Malaysian portal](https://www.moe.gov.my/penafian) reserves rights. No explicit open licence specific to the six linked school publications was located. Keep the links-only release gate pending written clarification of factual extraction, translations, local caching, redistribution and updates.
