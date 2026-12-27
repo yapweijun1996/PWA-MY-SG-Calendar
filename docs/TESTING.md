@@ -1,5 +1,19 @@
 # Verification and Release Readiness
 
+## Mobile month fit (2026-12-27)
+
+In Fit mode the mobile month grid reserves room for the selected date and, in stacked
+views, the upcoming holiday heading when 62 px rows still fit. Smaller viewports scroll.
+The minimum date target height remains 44 px. At 641–960 px wide and up to 500 px high,
+the bottom bar uses horizontal icon/label pairs. Bottom inset space is part of the controls.
+Check 360 × 740, 390 × 844, 768 × 1024 and 912 × 381 with the viewport-fit browser test.
+
+Before this adjustment, the deployed build was installed as a WebAPK on a Sony SOG02
+(Android 12, Chrome 159). With the app target offline and HTTP cache disabled, a reload
+retained Christmas Day, lunar month 11 day 17 and the selected date. A second navigation
+worked offline. The online probe returned 200 after restoration. The device remained
+connected and a fully disconnected OS boot was not tested.
+
 ## Shared host, 2026-12-27
 
 With an existing root worker, the first calendar visit showed an update despite identical page

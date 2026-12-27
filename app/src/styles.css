@@ -1092,14 +1092,14 @@ dialog::backdrop {
     grid-template-columns: repeat(4, 1fr);
     align-items: stretch;
     gap: 0;
-    padding: 4px env(safe-area-inset-right) max(4px, env(safe-area-inset-bottom)) env(safe-area-inset-left);
+    padding: 4px env(safe-area-inset-right) 4px env(safe-area-inset-left);
     background: var(--surface);
     border-top: 1px solid var(--edge);
   }
   nav button {
     flex-direction: column;
     gap: 3px;
-    padding: 6px 0;
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
     font-size: 12px;
     text-align: center;
     line-height: 1.4;
@@ -1169,7 +1169,7 @@ dialog::backdrop {
     margin: 12px 0;
   }
   html {
-    scroll-padding-bottom: 96px;
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 640px) {
@@ -1279,7 +1279,11 @@ dialog::backdrop {
     font-size: 10px;
     line-height: 1;
   }
+  .day-detail .date-head {
+    padding-block: 10px;
+  }
   .legend {
+    margin-block: 8px;
     font-size: 11px;
     gap: 6px 12px;
   }
@@ -1296,7 +1300,8 @@ dialog::backdrop {
   .plans .holiday-row {
     flex-wrap: wrap;
   }
-  .upcoming {
+  .day-detail .upcoming,
+  main > .upcoming {
     padding: 4px 8px;
   }
   .day-detail section {
@@ -1421,6 +1426,10 @@ dialog::backdrop {
   td,
   tbody:has(tr:nth-child(6)) td {
     height: 92px;
+  }
+  [data-calendar-size='fit'] .grid-wrap.month[data-names] .day {
+    padding-block: 3px;
+    gap: 4px;
   }
   dialog:has(.date-head) {
     margin: 0 0 0 auto;
@@ -1821,4 +1830,26 @@ dialog::backdrop {
   margin: 15vh auto;
   padding: 24px;
   text-align: center;
+}
+
+@media (min-width: 641px) and (max-width: 960px) and (max-height: 500px) {
+  .sidebar {
+    padding-block: 2px;
+  }
+  nav {
+    padding-block: 2px;
+  }
+  nav button {
+    flex-direction: row;
+    gap: 6px;
+  }
+  main {
+    padding-top: 4px;
+  }
+  .toolbar {
+    padding-bottom: 4px;
+  }
+  .grid-wrap.month th {
+    height: 32px;
+  }
 }

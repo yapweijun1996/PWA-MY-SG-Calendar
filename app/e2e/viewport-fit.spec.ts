@@ -319,3 +319,34 @@ test('print does not clip the calendar pane to one viewport on wide paper', asyn
   expect(clipped).toEqual([]);
   expect((await page.locator('main').boundingBox())!.height).toBeGreaterThan(794);
 });
+
+test('mobile fit keeps selected date and the next heading above the bottom bar when space allows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const bottom = document.querySelector('nav')!.getBoundingClientRect().top;
+          const date = document.querySelector('.day-detail .date-head')!.getBoundingClientRect();
+          const next = document.querySelector('.upcoming > .plain')!.getBoundingClientRect();
+          return date.bottom <= bottom && (next.top >= bottom || next.bottom <= bottom);
+        }),
+      )
+      .toBe(true);
+    expect((await dimensions(page)).target).toBeGreaterThanOrEqual(44);
+  }
+  await page.setViewportSize({ width: 912, height: 381 });
+  await expect
+    .poll(() => page.locator('nav').evaluate((n) => n.getBoundingClientRect().height))
+    .toBeLessThan(55);
+  expect((await dimensions(page)).target).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

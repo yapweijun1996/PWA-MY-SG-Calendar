@@ -113,6 +113,9 @@ export function CalendarGrid({
     const main = grid.closest('main');
     const poster = grid.closest('.heritage-frame');
     const legend = main?.querySelector<HTMLElement>('.legend');
+    const nav = document.querySelector<HTMLElement>('.sidebar nav');
+    const summary = main?.querySelector<HTMLElement>('.day-detail .date-head');
+    const upcoming = main?.querySelector<HTMLElement>('.upcoming > .plain');
     // The Planner layout keeps shorter rows so its list starts on the first screen.
     const tallest = preferences.layout === 'planner' ? 96 : 144;
     // These three show dots by design, whatever the room.
@@ -120,7 +123,6 @@ export function CalendarGrid({
       preferences.layout === 'compact' || preferences.density === 'dense' || grid.closest('.compare-cols');
     const measure = () => {
       const rows = grid.tBodies[0]?.rows.length ?? 5;
-      const nav = document.querySelector<HTMLElement>('.sidebar nav');
       const navTop =
         nav && getComputedStyle(nav).position === 'fixed' && getComputedStyle(nav).display !== 'none'
           ? nav.getBoundingClientRect().top
@@ -135,7 +137,21 @@ export function CalendarGrid({
       const top = reference.getBoundingClientRect().bottom + (main?.scrollTop ?? 0) + window.scrollY;
       // The CSS minimum is a floor, not a clipping boundary. Table cells may grow
       // with text, and the central pane then scrolls normally on genuinely short screens.
-      const height = Math.max(44, Math.min(tallest, (bottom - top) / rows));
+      let height = Math.max(44, Math.min(tallest, (bottom - top) / rows));
+      // On mobile, reserve complete lines below the grid when the dates still have room.
+      // On short screens the summary scrolls into view instead of squeezing touch targets.
+      if (navTop < innerHeight && !poster && !grid.closest('.compare-cols')) {
+        // Wider screens show the holiday next to its heading. Keep the date visible
+        // without taking space from the grid's longer event labels.
+        const stacked =
+          upcoming?.parentElement && getComputedStyle(upcoming.parentElement).display === 'block';
+        for (const element of [summary, stacked ? upcoming : null]) {
+          if (!element || !element.offsetHeight) continue;
+          const space = element.getBoundingClientRect().bottom - outer.bottom;
+          const available = (navTop - 8 - top - space) / rows;
+          if (available >= 62) height = Math.min(height, available);
+        }
+      }
       const value = `${height}px`;
       if (wrap.style.getPropertyValue('--fit-row') !== value) wrap.style.setProperty('--fit-row', value);
       // Event names show only where two of them and the "+n more" line fit under the date row
@@ -170,6 +186,9 @@ export function CalendarGrid({
         document.querySelector('.toolbar'),
         reference,
         legend,
+        nav,
+        summary,
+        upcoming,
       ]) {
         if (element) observer.observe(element);
       }
