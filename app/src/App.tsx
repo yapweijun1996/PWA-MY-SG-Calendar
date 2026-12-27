@@ -804,11 +804,11 @@ export function App() {
                     <Icon name="right" />
                   </button>
                 )}
-                <Planner {...plannerProps} planning={panel === 'planner'} />
                 {panel === 'holidays' &&
                   scope.map((id) => (
                     <SchoolList key={id} pack={school} region={id} locale={locale} today={today} />
                   ))}
+                <Planner {...plannerProps} planning={panel === 'planner'} />
               </>
             )}
             {panel === 'sky' && <SkyPanel {...{ sky, month, monthTitle, locale, pick }} />}

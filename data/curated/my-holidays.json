@@ -1646,6 +1646,82 @@
         "my-selangor-september-2026"
       ],
       "evidence": "Paragraphs 1-3: state declaration under section 9(1) of Act 369; optional for private-sector employers."
+    },
+    {
+      "action": "add",
+      "record": {
+        "id": "my-johor-sultan-birthday-2026-03-24-01",
+        "eventId": "johor-sultan-birthday",
+        "date": "2026-03-24",
+        "subdivisionIds": [
+          "MY-01"
+        ],
+        "kind": "observed-public-holiday",
+        "nameKey": "johor-sultan-birthday",
+        "status": "verified",
+        "observedFor": "my-johor-sultan-birthday-2026-03-23"
+      },
+      "sourceRefs": [
+        "my-johor-march-2026"
+      ],
+      "evidence": "One replacement announced after the Eid and Sultan birthday collision."
+    },
+    {
+      "action": "add",
+      "record": {
+        "id": "my-chinese-new-year-2027-02-08-07",
+        "eventId": "chinese-new-year",
+        "date": "2027-02-08",
+        "subdivisionIds": [
+          "MY-07"
+        ],
+        "kind": "observed-public-holiday",
+        "nameKey": "chinese-new-year",
+        "status": "verified",
+        "observedFor": "my-chinese-new-year-day-2-2027-02-07"
+      },
+      "sourceRefs": [
+        "my-penang-2027"
+      ],
+      "evidence": "February: Cuti Ganti Tahun Baru Cina."
+    },
+    {
+      "action": "add",
+      "record": {
+        "id": "my-awal-muharram-2027-06-08-07",
+        "eventId": "awal-muharram",
+        "date": "2027-06-08",
+        "subdivisionIds": [
+          "MY-07"
+        ],
+        "kind": "observed-public-holiday",
+        "nameKey": "awal-muharram",
+        "status": "verified",
+        "observedFor": "my-awal-muharram-2027-06-06"
+      },
+      "sourceRefs": [
+        "my-penang-2027"
+      ],
+      "evidence": "June: Cuti Ganti Awal Muharam."
+    },
+    {
+      "action": "add",
+      "record": {
+        "id": "my-maulidur-rasul-2027-08-16-07",
+        "eventId": "maulidur-rasul",
+        "date": "2027-08-16",
+        "subdivisionIds": [
+          "MY-07"
+        ],
+        "kind": "observed-public-holiday",
+        "nameKey": "maulidur-rasul",
+        "status": "verified",
+        "observedFor": "my-maulidur-rasul-2027-08-15"
+      },
+      "sourceRefs": [
+        "my-penang-2027"
+      ],
+      "evidence": "August: Cuti Ganti Maulidur Rasul."
     }
   ],
   "coverageNote": "Annual schedules are transcribed for all sixteen jurisdictions. Only individually verified amendments and substitute dates are added; total public-holiday coverage remains incomplete.",
@@ -2027,6 +2103,42 @@
       "rightsKind": "factual-reference",
       "sha256": "7c418671ac44f951d0fc3cc68cc9066d12a5ea91be7eb3e8e2dd41ad3d44b6d1",
       "attribution": "Original factual transcription; source document and artwork are not redistributed. SHA-256 identifies the retrieved source file. Read from the Internet Archive copy captured on 2026-10-14, because the official site was unreachable."
+    },
+    {
+      "id": "my-penang-2027",
+      "publisher": "Penang State Government",
+      "title": "Penang public holidays and substitutions for 2027",
+      "url": "https://www.penang.gov.my/index.php?id=50&lang=ms&layout=edit&option=com_sppagebuilder&view=page",
+      "updatedAt": "2026-12-27",
+      "license": "https://www.penang.gov.my/index.php?id=50&lang=ms&layout=edit&option=com_sppagebuilder&view=page",
+      "country": "MY",
+      "years": [
+        2027
+      ],
+      "retrievedAt": "2026-12-27",
+      "verifiedAt": "2026-12-27",
+      "reviewer": "Codex: checked published notice, date and jurisdiction",
+      "rightsKind": "factual-reference",
+      "sha256": "ffb693b131b538c6b01af3630584d1518396b508f9b5c1a3c754a98336eb9a29",
+      "attribution": "Original factual reference to the official publication. No page text or artwork is reproduced. SHA-256 identifies the factualReferences entry serialized as compact UTF-8 JSON, not the publisher page."
+    },
+    {
+      "id": "my-johor-march-2026",
+      "publisher": "Johor Department of Agriculture / Media Digital Johor",
+      "title": "Johor replacement holiday on 24 March",
+      "url": "https://pertanian.johor.gov.my/web/2026/03/johor-isytihar-cuti-ganti-24-mac-ini/",
+      "updatedAt": "2026-03-20",
+      "license": "https://pertanian.johor.gov.my/web/2026/03/johor-isytihar-cuti-ganti-24-mac-ini/",
+      "country": "MY",
+      "years": [
+        2026
+      ],
+      "retrievedAt": "2026-12-27",
+      "verifiedAt": "2026-12-27",
+      "reviewer": "Codex: checked published notice, date and jurisdiction",
+      "rightsKind": "factual-reference",
+      "sha256": "9e74c48b1ad9d06e4d653498a9085ec7b5ebb9da0f6f9e1914f9c840a5832a79",
+      "attribution": "Original factual reference to the official publication. No page text or artwork is reproduced. SHA-256 identifies the factualReferences entry serialized as compact UTF-8 JSON, not the publisher page."
     }
   ],
   "factualReferences": [
@@ -2061,6 +2173,22 @@
       "url": "https://www.kabinet.gov.my/",
       "updatedAt": "2026-12-23",
       "facts": "The home page notice quotes section 3 of the Holidays Act 1951 and gives 2 June 2026 as the replacement for Wesak Day (Sunday 31 May 2026) in states whose weekly holiday is Sunday, because 1 June is the birthday of the Yang di-Pertuan Agong. updatedAt is the review date, not a publication date."
+    },
+    {
+      "id": "my-penang-2027",
+      "publisher": "Penang State Government",
+      "title": "Penang public holidays and substitutions for 2027",
+      "url": "https://www.penang.gov.my/index.php?id=50&lang=ms&layout=edit&option=com_sppagebuilder&view=page",
+      "updatedAt": "2026-12-27",
+      "facts": "The February, June and August lists explicitly mark 8 February for Chinese New Year, 8 June for Awal Muharam and 16 August for Maulidur Rasul as substitutes. updatedAt is the review date."
+    },
+    {
+      "id": "my-johor-march-2026",
+      "publisher": "Johor Department of Agriculture / Media Digital Johor",
+      "title": "Johor replacement holiday on 24 March",
+      "url": "https://pertanian.johor.gov.my/web/2026/03/johor-isytihar-cuti-ganti-24-mac-ini/",
+      "updatedAt": "2026-03-20",
+      "facts": "Johor declared 24 March following the collision of the Sunday second day of Eid and the Sultan birthday holiday on 23 March. Work resumes on 25 March."
     }
   ]
 }

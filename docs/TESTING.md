@@ -570,3 +570,7 @@ The owner separately authorized GitHub Actions/Pages for the introduction and
 documentation site. Its workflow and checks are described in [deployment](DEPLOYMENT.md).
 This does not establish calendar/PWA release readiness. The T01 evidence covers only the historical foundation. Current domain/PWA results
 are recorded above; human/device/live gates remain NOT RUN.
+
+### Holiday filters and state notices (2026-12-27)
+
+The phone case in foundation.spec.ts checks school groups, newest official link, switching between states, past and upcoming holidays, year-specific warnings and overflow. Domain cases assert the exact subdivision for each new observed record. The year selector is for browsing only. Long-weekend suggestions remain forward-looking.

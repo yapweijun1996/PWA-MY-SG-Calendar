@@ -7,6 +7,9 @@ const at = (value: Text, locale: Locale) => value[{ en: 0, 'zh-Hans': 1, ms: 2, 
 
 const strings = {
   title: ['School holidays', '学校假期', 'Cuti sekolah', 'பள்ளி விடுமுறைகள்'],
+  group: ['Group', '组别', 'Kumpulan', 'குழு'],
+  calendar: ['Academic calendar', '校历', 'Kalendar akademik', 'கல்வி நாள்காட்டி'],
+  extra: ['Additional holiday notice', '额外假期公告', 'Notis cuti tambahan', 'கூடுதல் விடுமுறை அறிவிப்பு'],
   none: [
     'No more school holidays in the 2026–2027 data.',
     '2026–2027 年资料内没有更多学校假期。',
