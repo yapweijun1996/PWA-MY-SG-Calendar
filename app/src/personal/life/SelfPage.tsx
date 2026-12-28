@@ -1,0 +1,255 @@
+import { useState, type ReactNode } from 'react';
+import { adviceNow, ageIn, composeSelf, sayPart, word, type Part } from './compose';
+import { Card, Fit, Listen, Reason, useLife } from './bits';
+
+/** Advice has nothing to agree with, so it only shows its reason. */
+const advice = ['me-now', 'me-luck'];
+function Foot({ part }: { part: Pick<Part, 'id' | 'why'> }) {
+  return (
+    <div className="acts">
+      <Reason>{part.why}</Reason>
+      {!advice.includes(part.id) && <Fit id={part.id} />}
+    </div>
+  );
+}
+function Body({ part, area, children }: { part: Part; area?: string; children?: ReactNode }) {
+  return (
+    <Card id={part.id}>
+      {area && <p className="when">{area}</p>}
+      <h3>{part.title}</h3>
+      {part.text.map((t) => (
+        <p key={t} className="lines">
+          {t}
+        </p>
+      ))}
+      {children}
+      {part.tip && <p className="tip">{part.tip}</p>}
+      <Foot part={part} />
+    </Card>
+  );
+}
+
+export function SelfPage({ full }: { full: () => void }) {
+  const life = useLife();
+  const { w, chart, now, saved, update, show } = life;
+  const u = w.ui;
+  const [health, openHealth] = useState(false);
+  const [pillars, openPillars] = useState(false);
+  const s = composeSelf(chart, w, now);
+  const child = ageIn(chart, now) < 13;
+  const today = adviceNow(chart, w, now, saved.job, saved.love);
+  const colon = w.lang === 'zh-Hans' ? '：' : ': ';
+  const targets = [
+    child ? null : 'me-now',
+    'me-type',
+    'me-face',
+    'me-help',
+    'me-work',
+    'me-money',
+    'me-love',
+    'me-home',
+    'me-health',
+    'me-luck',
+    s.time && 'me-time',
+  ];
+  const judged = s.all.filter((p) => !advice.includes(p.id));
+  const said = judged.filter((p) => saved.fit[p.id] === 0).length;
+  const lines = s.all
+    .filter((p) => p.id !== 'me-health' || health)
+    .map((p) => ({ id: p.id, text: sayPart(p, w) }));
+  const choose = (key: 'job' | 'love', list: string[]) => (
+    <div className="chips" role="group" aria-label={u.nowSub}>
+      {list.map((name, i) => (
+        <button
+          key={name}
+          aria-pressed={saved[key] === i}
+          onClick={() => update({ [key]: saved[key] === i ? null : i })}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <>
+      <Listen key={String(health) + w.lang} lines={lines} />
+      <div className="jump" role="navigation" aria-label={u.deeper}>
+        {targets.map(
+          (id, i) =>
+            id && (
+              <button key={id} onClick={() => show(id)}>
+                {u.jumps[i]}
+              </button>
+            ),
+        )}
+      </div>
+      {child && <p className="tip">{u.child}</p>}
+      <Card id={s.core.id}>
+        <div className="core">
+          <span className="glyph" aria-hidden="true">
+            {w.stem(chart.me).slice(-1)}
+          </span>
+          <h2>{s.core.title}</h2>
+        </div>
+        {s.core.text.map((t) => (
+          <p key={t} className="lines">
+            {t}
+          </p>
+        ))}
+        <Foot part={s.core} />
+      </Card>
+      <div className="grid">
+        {!child && (
+          <Card id="me-now">
+            <h2>{u.nowTitle}</h2>
+            <p className="small soft">{u.nowSub}</p>
+            {choose('job', w.situations)}
+            {choose('love', w.loves)}
+            {(today.job || today.love) && (
+              <>
+                {today.lead && <p className="gap">{today.lead}</p>}
+                {[today.job, today.love].map(
+                  (a) =>
+                    a && (
+                      <p className="tip" key={a.name}>
+                        <b>
+                          {a.name}
+                          {colon}
+                        </b>
+                        {a.text}
+                      </p>
+                    ),
+                )}
+                <Foot part={today} />
+              </>
+            )}
+          </Card>
+        )}
+        <Card id={s.type.id}>
+          <p className="small soft">{u.yourType}</p>
+          <h2>{s.type.title}</h2>
+          <p className="when">{s.type.line}</p>
+          <p>{s.type.text[0]}</p>
+          <p className="tip">{s.type.tip}</p>
+          <Foot part={s.type} />
+        </Card>
+        <Card id={s.face.id}>
+          <h3>{s.face.title}</h3>
+          <div className="faces">
+            <div>
+              <small>{u.faceOut}</small>
+              <p>{s.face.outer}</p>
+            </div>
+            <div className="in">
+              <small>{u.faceIn}</small>
+              <p>{s.face.inner}</p>
+            </div>
+          </div>
+          <p>{s.face.text[0]}</p>
+          <Foot part={s.face} />
+        </Card>
+        <Card id={s.pull.id}>
+          <p className="small soft">{u.pullHead}</p>
+          <h3>{s.pull.title}</h3>
+          <div className="tug">
+            {s.pull.sides.map((t) => (
+              <span key={t} style={{ flexGrow: chart.shares[t] }}>
+                {w.shortThemes[t]} {chart.shares[t]}%
+              </span>
+            ))}
+          </div>
+          <p>{s.pull.text[0]}</p>
+          <p className="tip">{s.pull.tip}</p>
+          <Foot part={s.pull} />
+        </Card>
+        <Body part={s.stress} area={u.stressHead} />
+        <Body part={s.blind} area={u.blindHead} />
+      </div>
+      <h2 className="head">{u.life}</h2>
+      <div className="grid">
+        <Body part={s.help} area={u.areas.help} />
+        <Body part={s.work} area={u.areas.work}>
+          <p className="small soft gap">{u.consider}</p>
+          <div className="tags">
+            {s.work.jobs.map((j) => (
+              <span key={j}>{j}</span>
+            ))}
+          </div>
+          <p className="small soft gap">
+            {u.helpFields}
+            {colon}
+            {s.work.fields}
+          </p>
+        </Body>
+        <Body part={s.money} area={u.areas.money} />
+        <Body part={s.love} area={u.areas.love} />
+        <Body part={s.home} area={u.areas.home} />
+        {s.kids && <Body part={s.kids} area={u.areas.kids} />}
+        <Body part={s.guide} area={u.areas.guide} />
+        {health ? (
+          <Body part={s.health} area={u.areas.health} />
+        ) : (
+          <Card id="me-health">
+            <p className="when">{u.areas.health}</p>
+            <p>{u.healthWarn}</p>
+            <button className="line" onClick={() => openHealth(true)}>
+              {u.healthOpen}
+            </button>
+          </Card>
+        )}
+        <Body part={s.luck} area={u.areas.luck}>
+          {s.luck.rows.map((r) => (
+            <div key={r.name} className="habit">
+              <b>{r.name}</b>
+              {r.habits.map((x) => (
+                <p key={x}>{x}</p>
+              ))}
+            </div>
+          ))}
+        </Body>
+      </div>
+      {s.time && (
+        <Card id={s.time.id}>
+          <h2>{s.time.title}</h2>
+          <ol className="turns">
+            {s.time.turns.map((x) => (
+              <li key={x.label} className={x.now ? 'on' : ''}>
+                <p className="when">{x.label}</p>
+                <small>{x.when}</small>
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+              </li>
+            ))}
+          </ol>
+          <Foot part={s.time} />
+        </Card>
+      )}
+      {said > 0 && <p className="foot">{u.fitCount(said, judged.length)}</p>}
+      <article className="card">
+        <div className="pillars">
+          {w.shortSeats.map((name, i) => {
+            const p = chart.pillars[i];
+            return (
+              <div key={name} className={i === 2 ? 'me' : ''}>
+                <small>{name}</small>
+                <b>{p ? w.stem(p.stem).slice(-1) : '?'}</b>
+                <b>{p ? w.branch(p.branch).slice(-1) : '?'}</b>
+                {w.lang !== 'zh-Hans' && p && <small>{word(w, p).split(' ').slice(0, 2).join(' ')}</small>}
+              </div>
+            );
+          })}
+        </div>
+        <div className="acts">
+          <button className="text" aria-expanded={pillars} onClick={() => openPillars(!pillars)}>
+            {pillars ? u.pillarsHide : u.pillars}
+          </button>
+          <button className="text" onClick={full}>
+            {u.full}
+          </button>
+          {pillars && <p className="why">{u.pillarsWhy(w.stem(chart.me))}</p>}
+        </div>
+      </article>
+      <p className="foot small soft">{u.foot}</p>
+    </>
+  );
+}

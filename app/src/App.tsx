@@ -59,6 +59,8 @@ const ChartEntry =
 
 // Opt-in BaZi for the ordinary build. The chart previews keep their own entry.
 const BaziEntry = __BAZI__ ? lazy(() => import('./personal/BaziEntry').catch(chartsUnavailable)) : null;
+// Browser agents can use the same calculations without opening the page.
+if (__BAZI__) void import('./personal/life/agent').then((m) => m.offerTools()).catch(() => undefined);
 
 const narrowDesktop = window.matchMedia?.('(min-width:961px) and (max-width:1359px)');
 // Used until the user picks a theme; the stored choice then wins.

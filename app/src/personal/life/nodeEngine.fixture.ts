@@ -1,0 +1,40 @@
+// Runs the real engine inside Node for tests. The page uses the same file through a worker.
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import type { PrivateBirth } from '../privateInput';
+import { decodePrivate } from '../privateProtocol';
+import type { Engine } from './facts';
+
+const file = fileURLToPath(new URL('../../../../target/private-assets/wasm/private.wasm', import.meta.url));
+/** The engine needs Rust to build, so a checkout without it skips these tests, like the other engine tests. */
+export const built = existsSync(file);
+
+export async function nodeEngine(): Promise<Engine> {
+  const { instance } = await WebAssembly.instantiate(readFileSync(file));
+  const call = instance.exports as Record<string, (...n: number[]) => number>;
+  const region = { SG: 0, MY: 1, EAST: 2 };
+  const raw = (b: PrivateBirth) => Number(b.date.replaceAll('-', ''));
+  return {
+    chart: async (b, policy) => {
+      const count = call.private_calculate!(
+        0,
+        raw(b),
+        b.minute ?? -1,
+        region[b.region],
+        policy,
+        b.longitude ?? 0,
+      );
+      const reply = decodePrivate(
+        { method: 'bazi', input: b, policy },
+        Array.from({ length: count }, (_, i) => call.private_field!(i)),
+      );
+      if (!('pillars' in reply)) throw new Error('invalid-reply');
+      return reply;
+    },
+    offset: async (_, b) => {
+      const offset = call.private_offset_seconds!(raw(b), b.minute ?? -1, region[b.region]);
+      if (offset <= 0) throw new Error('clock-change');
+      return offset;
+    },
+  };
+}

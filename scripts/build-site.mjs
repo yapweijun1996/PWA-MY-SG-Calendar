@@ -28,6 +28,16 @@ renderer.link = function ({ href, text: label, tokens }) {
   if (!/^(https?:\/\/|[A-Z-]+\.html(?:#.*)?$|#)/.test(target)) return escape(label);
   return `<a href="${escape(target)}">${tokens ? this.parser.parseInline(tokens) : escape(label)}</a>`;
 };
+// The same anchors as GitHub, so links to a section work in both places.
+renderer.heading = function ({ tokens, depth, text }) {
+  const id = text
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .trim()
+    .replace(/\s/g, '-');
+  return `<h${depth} id="${escape(id)}">${this.parser.parseInline(tokens)}</h${depth}>\n`;
+};
 marked.use({ renderer });
 const buildId =
   process.env.GITHUB_SHA ?? execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();

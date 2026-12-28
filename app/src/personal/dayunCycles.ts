@@ -65,7 +65,7 @@ export function cycleBasis(
   return { month, birth };
 }
 
-export function decades({ month, birth }: Basis, direction: Direction) {
+export function decades({ month, birth }: Basis, direction: Direction, count = 8) {
   const forward = direction === 'forward';
   const step = forward ? 1 : -1;
   const term = month.period[forward ? 1 : 0];
@@ -75,7 +75,7 @@ export function decades({ month, birth }: Basis, direction: Direction) {
   const lower = Math.round((minutes - MARGIN - (forward ? 1 : 0)) / MINUTES_PER_MONTH);
   const upper = Math.round((minutes + MARGIN + (forward ? 0 : 1)) / MINUTES_PER_MONTH);
   const base = cyclePosition(month.stem, month.branch)! - 1;
-  return Array.from({ length: 8 }, (_, i) => {
+  return Array.from({ length: count }, (_, i) => {
     const index = (base + step * (i + 1) + 60) % 60;
     return {
       stem: index % 10,

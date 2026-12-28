@@ -1,0 +1,121 @@
+# BaZi reading: past, present and future
+
+**R09 · BZ-LIFE-1 · built and checked by machine, 2026-12-28.** The pillars and
+dates are checked calculations. The interpretations are simplified tradition: no
+practitioner and no native Malay or English reader has reviewed them. Every page
+says that the reading is for reference and entertainment.
+
+## What the reader gets
+
+Birth details are entered once. The result opens at once, with no lesson, no
+payment and nothing for sale. Reasons and terms appear on request.
+
+| Page | Contents |
+| --- | --- |
+| Timeline | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
+| About me | Character, chart type, helpful elements, career, money, love, parents, children, helpers, health, habits and feng shui, how each period changes the person |
+| Two people | Partner, child, parent, friend or colleague: seven areas, ten years, advice |
+| Questions | Tapped questions become cards that are calculated on the device and can be saved or removed |
+
+Advice follows the situation the reader picks (employed, own business, raising
+children, job hunting, studying, retired; single or with a partner). Under 13,
+the page speaks to the parent and leaves out the situation and children parts.
+
+Owner decisions, 2026-12-28:
+
+- Health is included behind a tap and a warning. It names habits, never an
+  illness, a year or an age. It says that no method can tell a lifespan.
+- Changing luck and feng shui are free suggestions about habits. Changing a name
+  is left out.
+- The earlier step-by-step lesson was rejected and removed.
+
+## Rules
+
+`reading.ts` turns a chart into facts. `compose.ts` joins the facts to wording.
+Pages and agent tools both use `compose.ts`, so they cannot disagree.
+
+| Fact | Rule |
+| --- | --- |
+| Pillars | The engine, checked against JPL DE440s in [chart cross-checks](CHART-CROSS-CHECKS.md) |
+| Solar time | Longitude of the city centre plus the equation of time, on by default when a time is given |
+| 23:00 to 23:59 | Same day, hour stem of the next day by default. Two other rules can be chosen |
+| Shares | [BZ-THEME-1](BAZI-THEME-SPEC.md), month branch counted twice |
+| Strength | [BZ-MONTH-1](BAZI-DEPTH.md) when it decides, otherwise peers plus support: 48% and above strong, 38% and below weak |
+| Helpful elements | Strong: expression and wealth. Weak: support and peers. Even: the lowest share |
+| Chart type | The month's hidden stem that shows on top, otherwise its main stem. A month led by the day master's own element keeps its main stem |
+| Ten-year periods | [DY-JIE-1](DAYUN.md), ten periods, by sex and the year stem |
+| Key years | A new period, a clash with the month or day branch, or a combination with the day branch |
+
+Solar time within two minutes of a change of hour or day uses the calculated
+side, and the page says that a small error in the record could change the hour.
+Without a birth time there are three pillars, and the periods assume noon.
+
+### Independent check, 2026-12-28
+
+A throwaway script compared 4,000 random births from 1930 to 2025 in every listed
+city with `lunar-javascript` 1.7.7 and with the equation of time from Meeus,
+chapter 28. Four births beside a solar term were withheld.
+
+| Compared | Result for 3,996 births |
+| --- | --- |
+| Year, month, day and hour pillars | No difference |
+| Eight ten-year pillars and their direction | No difference |
+| Month in which the first period starts | Same in 75%, one month apart in the rest |
+| Solar time correction | At most 0.8 minutes apart |
+
+`life.test.ts` keeps fixed cases, a check of every sentence for 400 births in
+three languages, and a check that tools and pages give the same result.
+
+## Privacy
+
+`store.ts` keeps one record in the browser database `my-sg-calendar-bazi`. "Clear
+all" removes it. Nothing is sent, logged or put in an address. "Copy for AI"
+leaves out the name and birth date, and tells the reader that four pillars can
+reveal an approximate time. Reading aloud uses only voices on the device.
+
+## Tools for AI agents
+
+An agent that controls the browser can use the same calculations without
+clicking. The calendar page adds `window.baziTools`, and registers the same tools
+with `modelContext.registerTool` where the browser has that draft interface.
+
+```js
+await window.baziTools.list(); // names, descriptions and JSON input schemas
+await window.baziTools.call('bazi_reading', {
+  birth: { date: '1992-04-17', time: '14:30', sex: 'male', place: 'MY-14' },
+  lang: 'en',
+}); // { ok: true, result } or { ok: false, error }
+```
+
+| Tool | Answer |
+| --- | --- |
+| `bazi_chart` | Pillars, shares, strength, helpful elements, periods and the clock that was used |
+| `bazi_reading` | Every part of "About me" with its reason |
+| `bazi_advice_now` | Advice for a situation |
+| `bazi_timeline` | Each year in a range of up to 30 |
+| `bazi_compare_years` | Chosen years side by side |
+| `bazi_months` | Twelve months of a year |
+| `bazi_find_years` | Years that suit love, money, work or study |
+| `bazi_pair` | Two people |
+
+Tools take birth details from the call. They cannot read the saved record. Wrong
+input returns a message that names the field instead of a guess. Agents should
+pass on the `notice` in each result.
+
+## Not included
+
+Typed questions and live voice need the Pomelo AI gateway, which accepts only
+listed sites. Opening it to the calendar is an owner decision.
+
+## Checks
+
+```sh
+npm run test:app -- src/personal/life src/personal/BaziEntry.test.ts
+node scripts/check-bazi-themes.mjs
+npm run build:bazi
+npm run preview:bazi # in another terminal
+node scripts/test-bazi-life.mjs
+```
+
+The last one walks every page in Chrome in three languages at 320, 390, 768 and
+1360 pixels, with accessibility checks, clearing, reopening and offline use.

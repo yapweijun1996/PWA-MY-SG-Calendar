@@ -1,0 +1,292 @@
+import { useState } from 'react';
+import { Asked, type AskFn } from './Asked';
+import { ageIn, cardOf, composeSelf, decadeCard, join, span, yearCard } from './compose';
+import { Card, Fit, Glyph, Reason, useLife } from './bits';
+import { decadeAt, isKey, keyYears, readYear } from './reading';
+
+export function Timeline({
+  ask,
+  year,
+  setYear,
+  story,
+  deeper,
+}: {
+  ask: AskFn;
+  year: number;
+  setYear: (y: number) => void;
+  story: () => void;
+  deeper: () => void;
+}) {
+  const { w, chart, now, show } = useLife();
+  const u = w.ui;
+  const thisYear = now.getFullYear();
+  const first = chart.decades[0]?.start.getUTCFullYear();
+  // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
+  const spans = [
+    ...(first === undefined
+      ? [{ from: thisYear - 3, to: thisYear + 6, decade: null }]
+      : first > chart.born.year
+        ? [{ from: chart.born.year, to: first - 1, decade: null }]
+        : []),
+    ...chart.decades.map((d) => {
+      const from = d.start.getUTCFullYear();
+      return { from, to: from + 9, decade: d };
+    }),
+  ];
+  const current = decadeAt(chart, now);
+  const at = Math.max(
+    0,
+    spans.findIndex((s) => year <= s.to),
+  );
+  const shown = spans[at]!;
+  const d = shown.decade;
+  const isNow = d !== null && d === chart.decades[current];
+  const card = cardOf(chart, year, w);
+  const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
+  const nextCard = next && yearCard(chart, next, w);
+  const self = composeSelf(chart, w, now);
+  const head = d ? decadeCard(chart, d, w) : null;
+  const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i);
+  const pickYear = (y: number) => {
+    setYear(y);
+    show('year');
+  };
+  return (
+    <>
+      <div className="lead">
+        {nextCard && (
+          <button className="next" onClick={() => pickYear(nextCard.year)}>
+            <small>{u.nextKey(nextCard.when)}</small>
+            <b>{nextCard.title}</b>
+          </button>
+        )}
+        <button className="play" onClick={story}>
+          <Glyph name="play" />
+          {u.play}
+        </button>
+      </div>
+      {spans.length > 1 && (
+        <Decades
+          label={u.eachDecade}
+          at={at}
+          items={spans.map((s) => {
+            const here = s.decade ? s.decade === chart.decades[current] : current < 0 && thisYear <= s.to;
+            return {
+              key: s.from,
+              past: s.to < thisYear && !here,
+              top: here ? u.now : u.age(s.decade?.age ?? 0),
+              name: s.decade ? w.shortThemes[s.decade.theme]! : '–',
+              go: () => setYear(here && thisYear >= s.from && thisYear <= s.to ? thisYear : s.from),
+            };
+          })}
+        />
+      )}
+      <div className="duo">
+        <section className="stage">
+          {head ? (
+            <>
+              <p className="when">{head.when}</p>
+              <h2>{head.title}</h2>
+              <p>{head.text}</p>
+              {isNow && (
+                <>
+                  <div className="left">
+                    <i
+                      style={{
+                        width: `${((now.getTime() - d!.start.getTime()) / (d!.end.getTime() - d!.start.getTime())) * 100}%`,
+                      }}
+                    />
+                  </div>
+                  <p className="small soft">
+                    {u.monthsLeft(Math.max(1, Math.round((d!.end.getTime() - now.getTime()) / 2629800000)))}
+                  </p>
+                </>
+              )}
+              {chart.noon.decades && <p className="small soft">{u.noonDecades}</p>}
+            </>
+          ) : first === undefined ? (
+            <p>{u.noDecades}</p>
+          ) : (
+            <>
+              <h2>{w.before[0]}</h2>
+              <p>{w.before[1]}</p>
+            </>
+          )}
+        </section>
+        <div>
+          <div className="years" role="group" aria-label={u.thisDecade}>
+            {years.map((y) => {
+              const key = isKey(readYear(chart, y));
+              return (
+                <button
+                  key={y}
+                  className={y === thisYear ? 'now' : ''}
+                  aria-pressed={y === year}
+                  aria-label={`${w.yearName(y)}${key ? `, ${u.key}` : ''}`}
+                  onClick={() => setYear(y)}
+                >
+                  <span>{key ? '●' : ''}</span>
+                  {y}
+                </button>
+              );
+            })}
+          </div>
+          <p className="small soft">{u.dot}</p>
+        </div>
+      </div>
+      <Card id="year">
+        <span className="tag">{card.tag}</span>
+        <p className="when">{card.when}</p>
+        <h2>{card.title}</h2>
+        <p>{card.text}</p>
+        {year >= thisYear && <p className="tip">{card.tip}</p>}
+        <div className="acts">
+          <Reason key={year}>{card.why}</Reason>
+          <button className="text" onClick={() => ask({ tool: 'months', year })}>
+            {u.monthly}
+          </button>
+        </div>
+        {year < thisYear && (
+          <>
+            <p className="small soft">{u.fitAsk}</p>
+            <Fit id={card.id} full />
+          </>
+        )}
+      </Card>
+      <Asked ask={ask} pickYear={pickYear} />
+      <h2 className="head">{u.who}</h2>
+      <article className="card">
+        <h3>{self.core.title}</h3>
+        <p>
+          {self.core.text[1]}
+          {u.andPull(self.pull.title)}
+        </p>
+        <button className="line" onClick={deeper}>
+          {u.deeper}
+        </button>
+      </article>
+      {ageIn(chart, now) < 13 && <p className="foot">{u.child}</p>}
+      <p className="foot small soft">
+        {chart.solarEdge && `${u.solarEdge} `}
+        {u.foot}
+      </p>
+    </>
+  );
+}
+
+function Decades({
+  label,
+  at,
+  items,
+}: {
+  label: string;
+  at: number;
+  items: { key: number; past: boolean; top: string; name: string; go: () => void }[];
+}) {
+  // The strip starts at the open period, and later taps leave it where the reader scrolled.
+  const [start] = useState(at);
+  return (
+    <div className="life" role="group" aria-label={label}>
+      {items.map((x, i) => (
+        <button
+          key={x.key}
+          className={x.past ? 'past' : ''}
+          aria-pressed={i === at}
+          ref={(node) => {
+            if (node && i === start && !node.dataset.placed) {
+              node.dataset.placed = 'yes';
+              node.parentElement!.scrollLeft = node.offsetLeft - 110;
+            }
+          }}
+          onClick={x.go}
+        >
+          <span>{x.top}</span>
+          <b>{x.name}</b>
+          <span>{x.key}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The highlights, one screen at a time: who you are, the past, now and the future. */
+export function useStory() {
+  const { w, chart, now } = useLife();
+  const u = w.ui;
+  const thisYear = now.getFullYear();
+  const self = composeSelf(chart, w, now);
+  const d = chart.decades[decadeAt(chart, now)];
+  const today = d ? decadeCard(chart, d, w) : cardOf(chart, thisYear, w);
+  const comma = w.lang === 'zh-Hans' ? '，' : ', ';
+  return [
+    {
+      id: self.core.id,
+      label: '',
+      title: self.core.title,
+      text: join(w, self.core.text),
+      tip: '',
+      why: self.core.why,
+      past: false,
+    },
+    ...keyYears(chart, thisYear - 12, thisYear - 1, 1).map((y) => {
+      const c = yearCard(chart, y, w);
+      return { ...c, label: `${u.past}${comma}${c.when}`, tip: '', past: true };
+    }),
+    { ...today, tip: today.tip ?? '', label: `${u.now}${comma}${d ? span(w, d) : today.when}`, past: false },
+    ...keyYears(chart, thisYear + 1, thisYear + 10, 2).map((y) => {
+      const c = yearCard(chart, y, w);
+      return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
+    }),
+  ];
+}
+export function Story({ close }: { close: () => void }) {
+  const { w, chart } = useLife();
+  const u = w.ui;
+  const pages = useStory();
+  const [page, turn] = useState(0);
+  const p = pages[page]!;
+  const last = page === pages.length - 1;
+  return (
+    <div className="story">
+      <div className="bars" role="img" aria-label={u.page(page + 1, pages.length)}>
+        {pages.map((x, i) => (
+          <i key={x.id + i} className={i <= page ? 'on' : ''} />
+        ))}
+      </div>
+      <button className="text shut" onClick={close}>
+        {u.close}
+      </button>
+      <div className="page" key={page} aria-live="polite">
+        {page === 0 ? (
+          <p className="glyph" aria-hidden="true">
+            {w.stem(chart.me).slice(-1)}
+          </p>
+        ) : (
+          <p className="when">{p.label}</p>
+        )}
+        <h2>{p.title}</h2>
+        <p>{p.text}</p>
+        {p.tip && <p className="tip">{p.tip}</p>}
+        <Reason>{p.why}</Reason>
+        {p.past && (
+          <>
+            <p className="small soft">{u.fitAsk}</p>
+            <Fit id={p.id} full />
+          </>
+        )}
+      </div>
+      <div className="move">
+        {page > 0 ? (
+          <button className="line" onClick={() => turn(page - 1)}>
+            {u.prev}
+          </button>
+        ) : (
+          <span />
+        )}
+        <button className="go" onClick={() => (last ? close() : turn(page + 1))}>
+          {last ? u.end : u.next}
+        </button>
+      </div>
+    </div>
+  );
+}

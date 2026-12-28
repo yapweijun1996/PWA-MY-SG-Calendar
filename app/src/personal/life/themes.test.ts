@@ -3,7 +3,7 @@ import { branches, cycleName, stems } from '../../domain/day-cycle';
 import { hourStem } from '../../domain/day-hours';
 import { stemRelation, type BaziResult, type Pillar } from '../protocol';
 import { themeIds, type Theme } from './contract';
-import { demos } from './demos';
+import { demos } from './examples.fixture';
 import { analyse, band } from './themes';
 
 function chart(names: string): BaziResult {

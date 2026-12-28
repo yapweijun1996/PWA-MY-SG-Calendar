@@ -164,14 +164,15 @@ it on the Pomelo application host.
 
 - Off by default. Only a build made with `CALENDAR_BAZI=1` shows the entry, at
   the top of the Almanac panel.
-- BaZi only: the Four Pillars, plain-language reading, depth notes and Da Yun.
-  Zi Wei, couple comparison, saved profiles, report export and history stay out.
-- The entry opens a beginner lesson in Chinese, English and Malay with three
-  invented people. Readers can then use their own birth date. The plain-language
-  reading sits behind "Go deeper". See the [learning plan](BAZI-LEARNING-PLAN.md).
-- Birth details are never saved. Closing the BaZi screen or leaving the page
-  clears them.
-- The reading keeps the notice that the methods await independent review.
+- BaZi only. The complete chart, depth notes and Da Yun stay one tap away.
+  Zi Wei, report export and the older profile store stay out.
+- The entry opens one [reading](BAZI-LIFE.md) in Chinese, English and Malay: a
+  life timeline, a personal page, two people, and questions that become cards.
+  Results come first and reasons open on request. Nothing is sold.
+- Birth details are saved only in this browser. "Clear all" removes them.
+- Every page says that the reading is for reference and entertainment. Health
+  names habits only, never an illness, a year or an age.
+- Browser agents can call the same calculations as tools.
 - Calculation runs on a loopback host and on the single HTTPS origin named by
   `VITE_BAZI_ORIGIN` at build time, for example the Pomelo application host.
 

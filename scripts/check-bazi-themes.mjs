@@ -382,7 +382,7 @@ async function main() {
   selfTest();
   const entry = process.argv[2]
     ? resolve(process.argv[2])
-    : resolve(import.meta.dirname, '../app/src/personal/learn/themes.ts');
+    : resolve(import.meta.dirname, '../app/src/personal/life/themes.ts');
   const entryStats = await stat(entry).catch((error) => {
     if (error.code !== 'ENOENT') throw error;
     return null;

@@ -1,0 +1,314 @@
+// The tools an outside agent can call. They take birth details in the call and never read what the page saved.
+import { addDays, civilParts } from '../../domain/civil-date';
+import { capitals } from '../../domain/capitals';
+import { clockText } from './birth';
+import { answer, topics, type Question, type Topic } from './cards';
+import {
+  adviceNow,
+  cardOf,
+  composePair,
+  composeSelf,
+  decadeCard,
+  word,
+  wordsFor,
+  type Words,
+} from './compose';
+import { engine } from './engine';
+import { birthData, buildChart, type Birth, type Chart, type Engine } from './facts';
+import { READING_VERSION } from './reading';
+import { isPrivateBirth } from '../privateInput';
+
+type Json = Record<string, unknown>;
+type Tool = {
+  name: string;
+  description: string;
+  inputSchema: Json;
+  run: (args: Json, use: Use) => Promise<Json>;
+};
+type Use = { engine: Engine; now: Date; signal: AbortSignal };
+
+const situations = ['employed', 'business', 'parenting', 'job-hunting', 'studying', 'retired'] as const;
+const loves = ['single', 'partnered'] as const;
+const kinds = ['partner', 'child', 'parent', 'friend', 'colleague'] as const;
+const languages = ['zh-Hans', 'en', 'ms'] as const;
+
+export class ToolError extends Error {}
+const refuse = (message: string): never => {
+  throw new ToolError(message);
+};
+function choice<T extends string>(args: Json, key: string, list: readonly T[], fallback?: T): T {
+  const value = args[key] ?? fallback;
+  return list.includes(value as T) ? (value as T) : refuse(`${key} must be one of: ${list.join(', ')}`);
+}
+function year(value: unknown, key: string): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1900 && value <= 2200
+    ? value
+    : refuse(`${key} must be a whole year from 1900 to 2200`);
+}
+/** Checks an agent's birth object strictly, so a wrong field never turns into a silent wrong chart. */
+export function readBirth(value: unknown, key: string, now: Date): Birth {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return refuse(`${key} must be an object`);
+  const b = value as Json;
+  const allowed = ['date', 'time', 'sex', 'place', 'solarTime', 'lateNightRule'];
+  const extra = Object.keys(b).find((k) => !allowed.includes(k));
+  if (extra) refuse(`${key}.${extra} is not a known field. Use: ${allowed.join(', ')}`);
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-');
+  if (typeof b.date !== 'string' || !civilParts(b.date) || b.date < '1900-01-01' || b.date > today)
+    refuse(`${key}.date must be a Gregorian date YYYY-MM-DD from 1900 to today`);
+  const time = b.time ?? null;
+  if (time !== null && !(typeof time === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(time)))
+    refuse(`${key}.time must be HH:MM (24 hours), or left out when unknown`);
+  if (b.solarTime !== undefined && typeof b.solarTime !== 'boolean')
+    refuse(`${key}.solarTime must be true or false`);
+  const birth: Birth = {
+    name: '',
+    sex: choice(b, 'sex', ['male', 'female']),
+    city: choice(b, 'place', Object.keys(capitals)),
+    date: b.date as string,
+    minute:
+      time === null ? null : Number((time as string).slice(0, 2)) * 60 + Number((time as string).slice(3)),
+    solar: b.solarTime !== false,
+    policy: ['same-day', 'hour-next-day', 'next-day'].indexOf(
+      choice(b, 'lateNightRule', ['same-day', 'hour-next-day', 'next-day'], 'hour-next-day'),
+    ),
+  };
+  return isPrivateBirth(birthData(birth)) ? birth : refuse(`${key} is outside the supported range`);
+}
+async function chartOf(value: unknown, key: string, use: Use) {
+  const birth = readBirth(value, key, use.now);
+  try {
+    return { birth, chart: await buildChart(birth, use.engine, use.signal) };
+  } catch (e) {
+    const code = e instanceof Error ? e.message : '';
+    if (code === 'boundary')
+      return refuse(
+        `${key} is too close to a change of solar month to name the pillars. Check the birth time.`,
+      );
+    if (code.startsWith('clock-'))
+      return refuse(`${key}: clocks changed there on that day. Give the exact time (${code}).`);
+    throw e;
+  }
+}
+
+/** The chart itself in words and numbers. */
+export function describeChart(birth: Birth, chart: Chart, w: Words) {
+  const day = (d: Date) => d.toISOString().slice(0, 7);
+  return {
+    pillars: chart.pillars.map((p, i) => ({ pillar: w.seats[i]!, value: word(w, p) })),
+    dayMaster: `${w.stem(chart.me)} (${w.elements[Math.floor(chart.me / 2)]!})`,
+    hourKnown: chart.hourKnown,
+    strength: { level: w.levels[chart.level], supportPercent: chart.side, monthRuleAgrees: chart.firm },
+    helpfulElements: chart.help.map((t) => w.elements[(Math.floor(chart.me / 2) + t) % 5]!),
+    shares: w.themes.map((name, t) => ({ name, percent: chart.shares[t]! })),
+    clock:
+      chart.solar === null
+        ? { used: 'civil', time: clockText(birth.minute) }
+        : {
+            used: 'apparent-solar',
+            civilTime: clockText(birth.minute),
+            solarDate: addDays(birth.date, chart.solar.shift),
+            solarTime: clockText(chart.solar.minute),
+            correctionMinutes: Math.round(chart.solar.correction * 10) / 10,
+          },
+    decades: chart.decades.map((d) => ({
+      from: day(d.start),
+      to: day(d.end),
+      age: d.age,
+      pillar: word(w, d),
+    })),
+    notes: chartNotes(chart, w),
+  };
+}
+export function chartNotes(chart: Chart, w: Words) {
+  return [
+    chart.solarEdge && w.ui.solarEdge,
+    chart.decades.length === 0 && w.ui.noDecades,
+    chart.noon.decades && chart.decades.length > 0 && w.ui.noonDecades,
+    chart.noon.month && w.ui.noonMonth,
+  ].filter((x) => x !== false);
+}
+
+const text = (description: string, extra: Json = {}) => ({ type: 'string', description, ...extra });
+const birthSchema = (who: string) => ({
+  type: 'object',
+  description: `Birth details of ${who}`,
+  required: ['date', 'sex', 'place'],
+  additionalProperties: false,
+  properties: {
+    date: text('Gregorian birth date, YYYY-MM-DD, from 1900'),
+    time: text('Local clock time of birth, HH:MM, 24 hours. Leave out when unknown'),
+    sex: text('Sets the direction of the ten-year periods', { enum: ['male', 'female'] }),
+    place: text(
+      `Birth place code: ${Object.entries(capitals)
+        .map(([id, c]) => `${id} ${c.name[0]}`)
+        .join('; ')}`,
+      { enum: Object.keys(capitals) },
+    ),
+    solarTime: {
+      type: 'boolean',
+      description: 'Use true (apparent) solar time for the day and hour. Default true',
+    },
+    lateNightRule: text(
+      'How 23:00 to 23:59 is counted. Default hour-next-day: same day pillar, hour stem of the next day',
+      {
+        enum: ['same-day', 'hour-next-day', 'next-day'],
+      },
+    ),
+  },
+});
+const lang = text('Language of the answer. Default en', { enum: languages });
+const years = { type: 'integer', minimum: 1900, maximum: 2200 };
+const schema = (properties: Json, required: string[]) => ({
+  type: 'object',
+  additionalProperties: false,
+  required,
+  properties: { ...properties, lang },
+});
+const one = { birth: birthSchema('the person') };
+const wordsOf = (args: Json) => wordsFor(choice(args, 'lang', languages, 'en'));
+
+/** A tool that needs one chart. */
+const single = (
+  name: string,
+  description: string,
+  properties: Json,
+  required: string[],
+  run: (x: { birth: Birth; chart: Chart; w: Words; args: Json; now: Date }) => Json,
+): Tool => ({
+  name,
+  description,
+  inputSchema: schema({ ...one, ...properties }, ['birth', ...required]),
+  run: async (args, use) => {
+    const w = wordsOf(args);
+    return run({ ...(await chartOf(args.birth, 'birth', use)), w, args, now: use.now });
+  },
+});
+const question = (q: Question, chart: Chart, w: Words) => ({ ...answer(q, chart, w) });
+
+export const tools: Tool[] = [
+  single(
+    'bazi_chart',
+    'Calculate a BaZi (Four Pillars) chart: pillars, day master, strength, helpful elements, true solar time and ten-year periods.',
+    {},
+    [],
+    ({ birth, chart, w }) => describeChart(birth, chart, w),
+  ),
+  single(
+    'bazi_reading',
+    'The full personal reading: character, chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason.',
+    {},
+    [],
+    ({ chart, w, now }) => ({ parts: composeSelf(chart, w, now).all }),
+  ),
+  single(
+    'bazi_advice_now',
+    'Advice for the present, by situation and relationship status.',
+    {
+      situation: text('Present situation', { enum: situations }),
+      relationship: text('Relationship status', { enum: loves }),
+    },
+    [],
+    ({ chart, w, args, now }) => {
+      const job =
+        args.situation === undefined ? null : situations.indexOf(choice(args, 'situation', situations));
+      const love =
+        args.relationship === undefined ? null : loves.indexOf(choice(args, 'relationship', loves));
+      return { ...adviceNow(chart, w, now, job, love) };
+    },
+  ),
+  single(
+    'bazi_timeline',
+    'Every ten-year period and each single year between two years (at most 30).',
+    { from: years, to: years },
+    ['from', 'to'],
+    ({ chart, w, args }) => {
+      const from = year(args.from, 'from'),
+        to = year(args.to, 'to');
+      if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
+      return {
+        decades: chart.decades.map((d) => decadeCard(chart, d, w)),
+        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w)),
+      };
+    },
+  ),
+  single(
+    'bazi_compare_years',
+    'Compare 1 to 20 years and name the one that deserves the most attention.',
+    { years: { type: 'array', items: years, minItems: 1, maxItems: 20 } },
+    ['years'],
+    ({ chart, w, args }) => {
+      const list = args.years;
+      if (!Array.isArray(list) || !list.length || list.length > 20)
+        return refuse('years must list 1 to 20 years');
+      return question({ tool: 'years', years: list.map((y) => year(y, 'years')) }, chart, w);
+    },
+  ),
+  single(
+    'bazi_months',
+    'Look at the twelve solar months of one year.',
+    { year: years },
+    ['year'],
+    ({ chart, w, args }) => question({ tool: 'months', year: year(args.year, 'year') }, chart, w),
+  ),
+  single(
+    'bazi_find_years',
+    'Find the years about love, money, work or study within twelve years.',
+    {
+      topic: text('What to look for', { enum: topics }),
+      from: { ...years, description: 'First year. Default this year' },
+    },
+    ['topic'],
+    ({ chart, w, args, now }) =>
+      question(
+        {
+          tool: 'topic',
+          topic: choice<Topic>(args, 'topic', topics),
+          from: args.from === undefined ? now.getFullYear() : year(args.from, 'from'),
+        },
+        chart,
+        w,
+      ),
+  ),
+  {
+    name: 'bazi_pair',
+    description:
+      'Compare two people: bond, daily rhythm, zodiac animals, mutual help, talking, money, duties and the next ten years.',
+    inputSchema: schema(
+      {
+        ...one,
+        other: birthSchema('the other person'),
+        relation: text('What the other person is to the first one', { enum: kinds }),
+      },
+      ['birth', 'other', 'relation'],
+    ),
+    run: async (args, use) => {
+      const w = wordsOf(args);
+      const kind = kinds.indexOf(choice(args, 'relation', kinds));
+      const a = await chartOf(args.birth, 'birth', use);
+      const b = await chartOf(args.other, 'other', use);
+      return { ...composePair(a.chart, b.chart, w.ui.other, kind, w, use.now) };
+    },
+  },
+];
+
+export async function callTool(name: string, args: unknown, use?: Partial<Use>): Promise<Json> {
+  const tool =
+    tools.find((t) => t.name === name) ?? refuse(`Unknown tool. Use: ${tools.map((t) => t.name).join(', ')}`);
+  if (!args || typeof args !== 'object' || Array.isArray(args)) refuse('Arguments must be an object');
+  const known = Object.keys(tool.inputSchema.properties as Json);
+  const extra = Object.keys(args as Json).find((k) => !known.includes(k));
+  if (extra) refuse(`${extra} is not a known argument. Use: ${known.join(', ')}`);
+  const result = await tool.run(args as Json, {
+    engine,
+    now: new Date(),
+    signal: new AbortController().signal,
+    ...use,
+  });
+  return {
+    ...result,
+    version: READING_VERSION,
+    notice: wordsOf(args as Json).ui.foot,
+  };
+}

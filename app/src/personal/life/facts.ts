@@ -1,0 +1,164 @@
+// Turns birth details into one chart. Every screen, card and agent tool reads this object only.
+// Pillars, solar time and solar terms come from the Rust engine; nothing here repeats them.
+import { civilParts } from '../../domain/civil-date';
+import { capitals } from '../../domain/capitals';
+import { cycleBasis, decades as cycleDecades } from '../dayunCycles';
+import { hidden, natalEvidence } from '../baziStrengthRules';
+import type { PrivateBazi } from '../privateAdapter';
+import { birthRegion, type PrivateBirth } from '../privateInput';
+import { analyse } from './themes';
+
+export type Sex = 'male' | 'female';
+export type Pair = { stem: number; branch: number };
+/** What the reader typed. `solar` asks for apparent solar time; it needs a known birth time. */
+export type Birth = {
+  name: string;
+  sex: Sex;
+  city: string;
+  date: string;
+  minute: number | null;
+  solar: boolean;
+  /** Rule for 23:00 to 23:59: 0 same day, 1 next day for the hour stem only (the usual rule), 2 next day. */
+  policy: number;
+};
+export type Decade = Pair & { theme: number; start: Date; end: Date; age: number };
+export type Level = 'strong' | 'even' | 'weak';
+export type Chart = {
+  /** Year, month, day and, when known, hour. */
+  pillars: Pair[];
+  /** Day stem. */
+  me: number;
+  /** Rounded percent per theme from the known pillars. */
+  shares: number[];
+  /** Percent on the reader's side: peers plus support. */
+  side: number;
+  level: Level;
+  /** True when the stricter month rule (BZ-MONTH-1) reaches the same answer by itself. */
+  firm: boolean;
+  /** Helpful themes, most helpful first. */
+  help: number[];
+  /** Pillars that hide the reader's own element. */
+  roots: number[];
+  /** Empty when the birth is too close to a solar term to count from. */
+  decades: Decade[];
+  born: { year: number; month: number; day: number };
+  hourKnown: boolean;
+  /** Apparent solar clock used for the day and hour, or null for the civil clock. */
+  solar: { minute: number; shift: number; correction: number } | null;
+  /** Noon stood in for an unknown time when counting the decades or the month. */
+  noon: { decades: boolean; month: boolean };
+  /** Solar time falls within two minutes of a change of hour or day, so a small error in the record matters. */
+  solarEdge: boolean;
+  result: PrivateBazi;
+};
+export type Engine = {
+  chart: (data: PrivateBirth, policy: number, signal: AbortSignal) => Promise<PrivateBazi>;
+  offset: (city: string, data: PrivateBirth, signal: AbortSignal) => Promise<number>;
+};
+
+/** Same day, but the hour stem follows the next day: what common chart programs do. */
+export const usualPolicy = 1;
+
+export const mod = (n: number, m: number) => ((n % m) + m) % m;
+export const theme = (me: number, stem: number) => mod(Math.floor(stem / 2) - Math.floor(me / 2), 5);
+
+export function birthData(b: Birth): PrivateBirth {
+  return {
+    date: b.date,
+    minute: b.minute,
+    region: birthRegion(b.city),
+    longitude: b.solar && b.minute !== null ? capitals[b.city]!.longitude : null,
+  };
+}
+
+const missing = (r: PrivateBazi, i: number) => 'unavailable' in r.pillars[i]!;
+const firstThree = (r: PrivateBazi) => [0, 1, 2].every((i) => !missing(r, i));
+
+/** Rejects with 'boundary' when the birth is too close to a solar term to name the year or month. */
+export async function buildChart(birth: Birth, engine: Engine, signal: AbortSignal): Promise<Chart> {
+  const data = birthData(birth);
+  const offset = await engine.offset(birth.city, data, signal);
+  let result = await engine.chart(data, birth.policy, signal);
+  let solarEdge = false;
+  if (data.longitude !== null && result.solarMinute !== null && (missing(result, 2) || missing(result, 3))) {
+    // Within two minutes of a change of hour or day the engine names no pillar. Take the side the
+    // calculated solar time falls on: one degree of longitude is four minutes, so this steps clear of the edge.
+    solarEdge = true;
+    const away = result.solarMinute % 60 < 30 ? 1 : -1;
+    const clear = await engine.chart({ ...data, longitude: data.longitude + away }, birth.policy, signal);
+    result = { ...result, pillars: clear.pillars, hourBasis: clear.hourBasis };
+  }
+  const noon = { decades: false, month: false };
+  let counted = result;
+  if (birth.minute === null) {
+    // A full unknown day can straddle a solar term. Noon is the usual stand-in and is labelled as one.
+    counted = await engine.chart({ ...data, minute: 720 }, birth.policy, signal);
+    noon.decades = true;
+    if (!firstThree(result)) {
+      noon.month = true;
+      result = {
+        ...counted,
+        pillars: [...counted.pillars.slice(0, 3), { unavailable: 'time' }],
+        hourBasis: null,
+      };
+    }
+  }
+  const analysis = analyse(result, birth.policy);
+  if (!analysis) throw new Error('boundary');
+  const pillars = analysis.pillars.filter((p) => p !== null);
+  const me = pillars[2]!.stem;
+  const points = analysis.themes.map((t) => t.evidence.reduce((sum, e) => sum + e.points, 0));
+  const total = points.reduce((a, b) => a + b, 0);
+  const shares = points.map((p) => Math.round((100 * p) / total));
+  const natal = natalEvidence(result);
+  const side = shares[0]! + shares[4]!;
+  // The full chart page uses the stricter month rule. Where it decides, it decides here too.
+  const level: Level = natal?.stronger
+    ? 'strong'
+    : natal?.weaker
+      ? 'weak'
+      : side >= 48
+        ? 'strong'
+        : side <= 38
+          ? 'weak'
+          : 'even';
+  const help =
+    level === 'strong' ? [1, 2] : level === 'weak' ? [4, 0] : [shares.indexOf(Math.min(...shares))];
+
+  const { year, month, day } = civilParts(birth.date)!;
+  const basis = cycleBasis(counted, birth.date, birth.minute ?? 720, offset);
+  const forward = (pillars[0]!.stem % 2 === 0) === (birth.sex === 'male');
+  const decades =
+    typeof basis === 'string'
+      ? []
+      : cycleDecades(basis, forward ? 'forward' : 'reverse', 10).map(({ stem, branch, earliest }): Decade => {
+          const start = new Date(Date.UTC(year, month - 1 + earliest, 1));
+          const end = new Date(Date.UTC(year, month - 1 + earliest + 120, 1));
+          return { stem, branch, theme: theme(me, stem), start, end, age: Math.floor(earliest / 12) };
+        });
+  const { solarMinute, solarDayShift, correction } = result;
+  return {
+    pillars,
+    me,
+    shares,
+    side,
+    level,
+    firm: !!natal && (natal.stronger || natal.weaker),
+    help,
+    roots: natalRoots(pillars, me),
+    decades,
+    born: { year, month, day },
+    hourKnown: analysis.hourKnown,
+    solar:
+      solarMinute === null || correction === null
+        ? null
+        : { minute: solarMinute, shift: solarDayShift, correction },
+    noon,
+    solarEdge,
+    result,
+  };
+}
+
+function natalRoots(pillars: Pair[], me: number) {
+  return pillars.flatMap((p, i) => (hidden[p.branch]!.some((s) => theme(me, s) === 0) ? [i] : []));
+}

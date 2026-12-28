@@ -1,0 +1,434 @@
+// Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
+import { mod, theme, type Chart, type Decade } from './facts';
+import {
+  decadeAt,
+  isKey,
+  readPair,
+  readSelf,
+  readYear,
+  topicYears,
+  type PairTone,
+  type YearFacts,
+} from './reading';
+import { hidden } from '../baziStrengthRules';
+import { en } from './words.en';
+import { ms } from './words.ms';
+import { zh, type Words } from './words.zh';
+
+export type { Words };
+/** Tamil has no reviewed BaZi wording, so it reads the English text. */
+export const wordsFor = (locale: string): Words => (locale === 'zh-Hans' ? zh : locale === 'ms' ? ms : en);
+
+export type Part = { id: string; title: string; text: string[]; tip?: string; why: string };
+export type YearCard = Omit<Part, 'text'> & {
+  year: number;
+  when: string;
+  text: string;
+  tip: string;
+  tag: string;
+  key: boolean;
+};
+
+export const join = (w: Words, parts: string[]) => parts.join(w.lang === 'zh-Hans' ? '' : ' ');
+const share = (w: Words, chart: Chart, t: number) => w.share(w.themes[t]!, chart.shares[t]!);
+const elementOf = (stem: number) => Math.floor(stem / 2);
+export const word = (w: Words, p: { stem: number; branch: number }) => w.pair(p.stem, p.branch);
+export const monthYear = (w: Words, d: Date) =>
+  new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+export const span = (w: Words, d: { start: Date; end: Date }) =>
+  `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
+export const ageIn = (chart: Chart, now: Date) => {
+  const { year, month, day } = chart.born;
+  const before = now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day) ? 1 : 0;
+  return now.getFullYear() - year - before;
+};
+const stemWhy = (w: Words, chart: Chart, stem: number) =>
+  w.stemWhy(
+    w.stem(chart.me),
+    w.elements[elementOf(chart.me)]!,
+    w.stem(stem),
+    w.elements[elementOf(stem)]!,
+    theme(chart.me, stem),
+  );
+
+export function yearCard(chart: Chart, y: YearFacts, w: Words): YearCard {
+  const { lead } = y;
+  const base = {
+    id: `year-${y.year}`,
+    year: y.year,
+    when: w.yearName(y.year),
+    key: isKey(y),
+  };
+  const [title, text] = w.year[y.theme]!;
+  const own = [w.yearWhy(y.year, word(w, y)), stemWhy(w, chart, y.stem)];
+  if (!lead)
+    return {
+      ...base,
+      title,
+      text,
+      tip: w.calmTip,
+      tag: w.shortThemes[y.theme]!,
+      why: join(w, [...own, w.liChun]),
+    };
+  if (lead.kind === 'decade') {
+    const [head, body, tip] = w.decade[lead.decade.theme]!;
+    return {
+      ...base,
+      title: head,
+      text: body,
+      tip,
+      tag: w.tags.decade,
+      why: join(w, [w.decadeWhy(word(w, lead.decade)), stemWhy(w, chart, lead.decade.stem)]),
+    };
+  }
+  const { kind, seat } = lead;
+  const seatWhy = w.linkWhy(w.branch(y.branch), seat, w.branch(chart.pillars[seat]!.branch), kind);
+  return {
+    ...base,
+    title: w[kind][seat]!,
+    text: join(w, [kind === 'clash' ? w.clashText : w.combineText, text]),
+    tip: kind === 'clash' ? w.clashTip : w.combineTip,
+    tag: w.tags[kind],
+    why: join(w, [own[0]!, seatWhy, own[1]!, w.liChun]),
+  };
+}
+export const cardOf = (chart: Chart, year: number, w: Words) => yearCard(chart, readYear(chart, year), w);
+
+export function decadeCard(
+  chart: Chart,
+  d: Decade,
+  w: Words,
+): Omit<Part, 'text'> & { when: string; text: string } {
+  const [title, text, tip] = w.decade[d.theme]!;
+  return {
+    id: `decade-${d.start.getUTCFullYear()}`,
+    when: span(w, d),
+    title,
+    text,
+    tip,
+    why: join(w, [w.decadeWhy(word(w, d)), stemWhy(w, chart, d.stem)]),
+  };
+}
+
+export type SelfPage = ReturnType<typeof composeSelf>;
+/** Everything a reading usually covers, in one fixed order. */
+export function composeSelf(chart: Chart, w: Words, now: Date) {
+  const s = readSelf(chart);
+  const { pillars, me, shares } = chart;
+  const element = w.elements[elementOf(me)]!;
+  const main = (seat: number) => w.stem(hidden[pillars[seat]!.branch]![0]!);
+  const branch = (seat: number) => w.branch(pillars[seat]!.branch);
+  const level = w.levels[chart.level];
+  const helps = s.helpElements.map((e) => w.elements[e]!);
+  const themeOf = (g: number) => Math.floor(g / 2);
+  const [natureTitle, nature] = w.nature[me]!;
+  const ground = `${s.ownSeason ? 'own' : 'out'}${s.rooted ? 'Roots' : 'Light'}` as keyof Words['ground'];
+  const core: Part = {
+    id: 'me-core',
+    title: natureTitle,
+    text: [nature, w.ground[ground]],
+    why: w.coreWhy(
+      w.stem(me),
+      element,
+      w.elements[(elementOf(me) + s.command) % 5]!,
+      s.ownSeason,
+      chart.roots.map((i) => w.seats[i]!),
+    ),
+  };
+  const [typeTitle, typeText, typeTip] = w.types[s.type.god]!;
+  const typeName = w.typeName(s.type.god);
+  const type: Part & { line: string } = {
+    id: 'me-type',
+    title: w.typeTitle(typeName, typeTitle),
+    line: w.typeLine(w.stem(me), element, level, typeName),
+    text: [typeText],
+    tip: typeTip,
+    why: join(w, [
+      w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
+      w.levelWhy(chart.side, level, chart.firm),
+    ]),
+  };
+  const face: Part & { outer: string; inner: string } = {
+    id: 'me-face',
+    title: w.ui.faceTitle,
+    outer: w.outer[s.outer]!,
+    inner: w.inner[s.inner]!,
+    text: [themeOf(s.outer) === themeOf(s.inner) ? w.faceSame : w.faceApart],
+    why: w.faceWhy(w.stem(pillars[1]!.stem), w.gods[s.outer]!, branch(2), main(2), w.gods[s.inner]!),
+  };
+  const [pullTitle, pullText, pullTip] = w.pull[[s.first, s.second].sort().join('')]!;
+  const pull: Part & { sides: number[] } = {
+    id: 'me-pull',
+    title: pullTitle,
+    text: [pullText],
+    tip: pullTip,
+    sides: [s.first, s.second],
+    why: w.pullWhy(share(w, chart, s.first), share(w, chart, s.second)),
+  };
+  const [stressTitle, stressText] = w.stress[s.first]!;
+  const [ease, easeWhy] = w.ease[chart.level];
+  const stress: Part = {
+    id: 'me-stress',
+    title: stressTitle,
+    text: [stressText],
+    tip: ease,
+    why: w.stressWhy(share(w, chart, s.first), easeWhy),
+  };
+  const [blindTitle, blindText, blindTip] = w.blind[s.last]!;
+  const blind: Part = {
+    id: 'me-blind',
+    title: blindTitle,
+    text: [blindText],
+    tip: blindTip,
+    why: w.blindWhy(share(w, chart, s.last)),
+  };
+  const help: Part = {
+    id: 'me-help',
+    title: w.helpTitle(helps),
+    text: [w.helpText(chart.level)],
+    why: w.helpWhy(chart.side, level, helps),
+  };
+  const [workTitle, workText] = w.work[s.workGod]!;
+  const work: Part & { jobs: string[]; fields: string } = {
+    id: 'me-work',
+    title: workTitle,
+    text: [workText, w.workStyle[s.workStyle]],
+    jobs: w.jobs[s.workGod]!,
+    fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
+    why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
+  };
+  const [moneyTitle, moneyText] = w.money[s.money];
+  const money: Part = {
+    id: 'me-money',
+    title: moneyTitle,
+    text: [moneyText],
+    tip: w.keep[s.keep],
+    why: w.moneyWhy(
+      w.elements[(elementOf(me) + 2) % 5]!,
+      s.money,
+      s.moneySeats.map((i) => w.seats[i]!),
+    ),
+  };
+  const adultFrom = Math.max(now.getFullYear(), chart.born.year + 20);
+  const loveYears = topicYears(chart, 'love', adultFrom, adultFrom + 23).slice(0, 2);
+  const love: Part = {
+    id: 'me-love',
+    title: w.need[themeOf(s.inner)]!,
+    text: [w.close[s.love.kind], w.loveYears(w.list(loveYears.map((y) => w.yearName(y.year))))],
+    why: w.loveWhy(
+      branch(2),
+      w.gods[s.inner]!,
+      s.love.kind,
+      w.seats[s.love.seat] ?? '',
+      s.love.seat < 0 ? '' : branch(s.love.seat),
+    ),
+  };
+  const home: Part = {
+    id: 'me-home',
+    title: w.home[themeOf(s.homeGod)]!,
+    text: [w.parents[s.parents]],
+    why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
+  };
+  const kids: Part | null =
+    s.childGod === null
+      ? null
+      : {
+          id: 'me-kids',
+          title: w.later[themeOf(s.childGod)]!,
+          text: [w.laterText],
+          why: w.laterWhy(branch(3), main(3), w.gods[s.childGod]!),
+        };
+  const guide: Part = {
+    id: 'me-guide',
+    title: w.guideTitle(s.nobles.map((b) => w.animals[b]!)),
+    text: [w.guideText[chart.help[0]!]!],
+    why: w.guideWhy(
+      w.stem(me),
+      s.nobles.map((b) => w.branch(b)),
+    ),
+  };
+  const [vigourTitle, vigourText] = w.vigour[s.vigour];
+  const health: Part = {
+    id: 'me-health',
+    title: vigourTitle,
+    text: [
+      vigourText,
+      w.healthText(w.body[s.heavyElement]!, w.body[s.lightElement]!),
+      w.careHeavy[s.heavyElement]!,
+      w.careLight[s.lightElement]!,
+      w.lifespan,
+    ],
+    tip: w.healthNote,
+    why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length),
+  };
+  const luck: Part & { rows: { name: string; habits: string[] }[] } = {
+    id: 'me-luck',
+    title: w.luckTitle,
+    text: [],
+    rows: s.helpElements.map((e) => {
+      const [color, way, place, habit] = w.luck[e]!;
+      return { name: w.luckRow(w.elements[e]!, color, way), habits: [place, habit] };
+    }),
+    tip: w.luckNote,
+    why: w.luckWhy(helps),
+  };
+
+  const at = decadeAt(chart, now);
+  const turns = (['past', 'now', 'next'] as const).flatMap((when, i) => {
+    const d = at < 0 ? undefined : chart.decades[at - 1 + i];
+    if (!d) return [];
+    const t = d.theme;
+    const place = s.order.indexOf(t);
+    const how =
+      chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
+    return [
+      {
+        now: when === 'now',
+        label: w.turnLabels[when],
+        when: span(w, d),
+        title: w.decade[t]![0],
+        text: when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1],
+        why: w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
+      },
+    ];
+  });
+  const time: (Part & { turns: typeof turns }) | null = turns.length
+    ? {
+        id: 'me-time',
+        title: w.ui.timeHead,
+        text: [],
+        turns,
+        why: join(
+          w,
+          turns.map((x) => x.why.trim()),
+        ),
+      }
+    : null;
+  const parts = [
+    core,
+    type,
+    face,
+    pull,
+    stress,
+    blind,
+    help,
+    work,
+    money,
+    love,
+    home,
+    kids,
+    guide,
+    health,
+    luck,
+    time,
+  ];
+  return {
+    core,
+    type,
+    face,
+    pull,
+    stress,
+    blind,
+    help,
+    work,
+    money,
+    love,
+    home,
+    kids,
+    guide,
+    health,
+    luck,
+    time,
+    all: parts.filter((p) => p !== null) as Part[],
+  };
+}
+/** The plain sentences of a part, including the pieces a page draws on their own. */
+export function sayPart(p: Part, w: Words) {
+  const { outer, inner, jobs, rows, turns, line } = p as Partial<
+    SelfPage['face'] & SelfPage['work'] & SelfPage['luck'] & SelfPage['type'] & NonNullable<SelfPage['time']>
+  >;
+  const stop = w.lang === 'zh-Hans' ? '。' : '.';
+  const end = (s: string) => (/[。.？?！!：:]$/.test(s) ? s : s + stop);
+  return join(
+    w,
+    [
+      p.title,
+      line,
+      outer && `${w.ui.faceOut}${w.lang === 'zh-Hans' ? '：' : ': '}${outer}`,
+      inner && `${w.ui.faceIn}${w.lang === 'zh-Hans' ? '：' : ': '}${inner}`,
+      ...p.text,
+      jobs &&
+        `${w.ui.consider}${w.lang === 'zh-Hans' ? '：' : ': '}${jobs.join(w.lang === 'zh-Hans' ? '、' : ', ')}`,
+      ...(rows ?? []).flatMap((r) => [r.name, ...r.habits]),
+      ...(turns ?? []).flatMap((x) => [`${x.label}${w.lang === 'zh-Hans' ? '，' : ', '}${x.title}`, x.text]),
+      p.tip,
+    ]
+      .filter((x) => !!x)
+      .map((x) => end(x!)),
+  );
+}
+
+/** Advice for the reader's present situation. `job` and `love` index w.situations and w.loves. */
+export function adviceNow(chart: Chart, w: Words, now: Date, job: number | null, love: number | null) {
+  const s = readSelf(chart);
+  const d = chart.decades[decadeAt(chart, now)];
+  return {
+    id: 'me-now',
+    lead: d ? w.nowTheme[d.theme]! : null,
+    job: job === null ? null : { name: w.situations[job]!, text: w.advice[job]![s.first]! },
+    love: love === null ? null : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
+    why: w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!),
+  };
+}
+
+export type PairPart = Part & { area: string; tone: PairTone };
+/** `kind` indexes w.pairKinds: partner, child, parent, friend, colleague. */
+export function composePair(a: Chart, b: Chart, name: string, kind: number, w: Words, now: Date) {
+  const f = readPair(a, b, now.getFullYear());
+  const names = w.pairAreas;
+  const helps = (c: Chart) => c.help.map((t) => w.elements[mod(elementOf(c.me) + t, 5)]!);
+  const part = (
+    id: keyof typeof f.tones,
+    [title, text]: readonly [string, string],
+    why: string,
+    more: string[] = [],
+  ): PairPart => ({
+    id: `pair-${id}`,
+    area: names[id],
+    title,
+    text: [text, ...more],
+    why,
+    tone: f.tones[id],
+  });
+  const shareWhy = (t: number) => w.pairShareWhy(w.themes[t]!, a.shares[t]!, b.shares[t]!);
+  const dayA = a.pillars[2]!.branch,
+    dayB = b.pillars[2]!.branch;
+  const animal = (c: Chart) => w.animals[c.pillars[0]!.branch]!;
+  const give = f.fromA && f.fromB ? 'both' : f.fromB ? 'toYou' : f.fromA ? 'toThem' : 'neither';
+  const parts = [
+    part(
+      'core',
+      w.pairStem[f.toA]!,
+      w.pairCoreWhy(w.stem(a.me), w.stem(b.me), name, w.themes[f.toA]!, w.themes[f.toB]!),
+      [w.pairFrom(name, f.toB), ...(f.stem ? [w.pairCombine] : [])],
+    ),
+    part('day', w.pairDay[f.day], w.pairDayWhy(w.branch(dayA), w.branch(dayB), f.day)),
+    part('zodiac', w.pairZodiac[f.year], w.pairZodiacWhy(animal(a), animal(b))),
+    part('give', w.pairGive[give], w.pairGiveWhy(helps(a), helps(b))),
+    part('talk', w.pairTalk[f.talk], shareWhy(1)),
+    // Shared money says little about a parent and a child.
+    ...(kind === 1 || kind === 2 ? [] : [part('money', w.pairMoney[f.money], shareWhy(2))]),
+    part('duty', w.pairDuty[f.duty], shareWhy(3)),
+  ];
+  const count = (tone: PairTone) => parts.filter((p) => p.tone === tone).length;
+  return {
+    summary: w.pairCount(parts.length, count('easy'), count('work')),
+    parts,
+    advice: w.pairAdvice[kind]!,
+    years: f.years.map((y) => ({ ...y, text: w.pairYear[y.state] })),
+    yearsWhy: w.pairYearsWhy,
+    note: w.pairNote,
+    hourKnown: b.hourKnown,
+  };
+}
+export type PairPage = ReturnType<typeof composePair>;

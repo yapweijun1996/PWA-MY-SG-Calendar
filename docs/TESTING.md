@@ -1,5 +1,20 @@
 # Verification and Release Readiness
 
+## BaZi reading (R09)
+
+2026-12-28, macOS with installed Chrome. Rules, tools and commands are in the
+[BaZi reading](BAZI-LIFE.md).
+
+- PASS · 3,996 random births against two independent sources: no pillar or
+  ten-year period differed.
+- PASS · Every sentence for 400 births in Chinese, English and Malay.
+- PASS · 518,400 known-hour and 86,400 unknown-hour theme charts against an
+  independent implementation.
+- PASS · Thirteen browser journeys: three languages at four widths, and one for
+  a lunar birthday, a child, offline use and closing by keyboard.
+- NOT DONE · Review by a practitioner, native Malay and English readers, a
+  screen reader and a physical phone.
+
 ## Guided comparison verification
 
 [R08.30](PRD.md#r08-personal-charts) · [Test commands](DEVELOPMENT.md#guided-comparison-checks) · [Before, target and result](../design/personal-charts/guided-reader/README.md).

@@ -1,27 +1,33 @@
-// BaZi in the ordinary calendar must not be able to keep birth details.
+// Birth details are kept in this browser only: one store module, no network, nothing in the address.
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
-it('keeps storage, export and the other chart methods out of the BaZi entry', () => {
-  const source = readFileSync(resolve(__dirname, 'BaziEntry.tsx'), 'utf8');
-  const imports = [...source.matchAll(/^import\s+(?!type)[^;]*?'([^']+)';/gm)].map((match) => match[1]!);
-  expect(imports.length).toBeGreaterThan(5);
-  expect(imports.filter((path) => /vault|history|report|pair|ziwei|order|repository/i.test(path))).toEqual(
-    [],
-  );
-  expect(source).not.toMatch(/indexedDB|localStorage|sessionStorage/);
+const root = resolve(__dirname, 'life');
+const files = readdirSync(root).filter((name) => /\.tsx?$/.test(name) && !/\.(test|fixture)\./.test(name));
+const read = (name: string) => readFileSync(resolve(root, name), 'utf8');
+
+it('keeps the older vault, history, pair and order code out of the BaZi reading', () => {
+  expect(files.length).toBeGreaterThan(15);
+  for (const name of files) {
+    const imports = [...read(name).matchAll(/from '(\.\.\/[^']+)'/g)].map((m) => m[1]!);
+    expect(
+      imports.filter((path) => /vault|history|report|\/pair|ziwei|order|live/i.test(path)),
+      name,
+    ).toEqual([]);
+  }
 });
 
-it('keeps the lesson free of storage, network and address changes', () => {
-  const root = resolve(__dirname, 'learn');
-  const files = readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
-    (name) => /\.tsx?$/.test(name) && !name.includes('.test.'),
-  );
-  expect(files.length).toBeGreaterThan(10);
+it('stores birth details in one place and never sends them', () => {
   for (const name of files) {
-    expect(readFileSync(resolve(root, name), 'utf8'), name).not.toMatch(
-      /indexedDB|localStorage|sessionStorage|\bfetch\(|history\.|location\./,
+    const source = read(name);
+    if (name !== 'store.ts') expect(source, name).not.toMatch(/indexedDB/);
+    expect(source, name).not.toMatch(
+      /localStorage|sessionStorage|\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|history\.|location\.|https?:/,
     );
   }
+  // Agent tools take birth details from the call and cannot reach the saved record.
+  for (const name of ['agent.ts', 'tools.ts']) expect(read(name)).not.toMatch(/from '\.\/store'/);
+  // Only voices on the device may read a personal text aloud.
+  expect(read('speech.ts')).toContain('localService');
 });

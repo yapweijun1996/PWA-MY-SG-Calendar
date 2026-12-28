@@ -1,0 +1,210 @@
+// @vitest-environment node
+import { describe, expect, test } from 'vitest';
+import { capitals } from '../../domain/capitals';
+import { aiBrief } from './brief';
+import { isBirth } from './birth';
+import { answer, isQuestion, suggestions } from './cards';
+import { adviceNow, cardOf, composePair, composeSelf, sayPart, wordsFor } from './compose';
+import { buildChart, type Birth, type Chart } from './facts';
+import { built, nodeEngine } from './nodeEngine.fixture';
+import { callTool, tools, ToolError } from './tools';
+
+const now = new Date(2026, 11, 28);
+const signal = new AbortController().signal;
+const person = (patch: Partial<Birth> = {}): Birth => ({
+  name: '',
+  sex: 'male',
+  city: 'MY-14',
+  date: '1992-04-17',
+  minute: 870,
+  solar: true,
+  policy: 1,
+  ...patch,
+});
+const agentBirth = { date: '1992-04-17', time: '14:30', sex: 'male', place: 'MY-14' };
+const locales = ['zh-Hans', 'en', 'ms'];
+
+describe.skipIf(!built)('readings from the real engine', () => {
+  const chart = async (b: Birth): Promise<Chart> => buildChart(b, await nodeEngine(), signal);
+  const signs = (c: Chart) => c.pillars.map((p) => wordsFor('zh-Hans').pair(p.stem, p.branch)).join(' ');
+
+  // Checked against lunar-javascript 1.7.7 on 2026-12-28, with 3,996 random births: no pillar or decade differed.
+  test.each([
+    [{}, '壬申 甲辰 癸亥 己未'],
+    [{ date: '1955-10-20', minute: 570, city: 'SG', solar: false }, '乙未 丙戌 甲寅 己巳'],
+  ])('names the pillars of %o', async (patch, expected) => {
+    expect(signs(await chart(person(patch)))).toBe(expected);
+  });
+
+  test('counts the decades forward or back by sex and year', async () => {
+    const [man, woman] = [await chart(person()), await chart(person({ sex: 'female' }))];
+    const first = (c: Chart) => wordsFor('zh-Hans').pair(c.decades[0]!.stem, c.decades[0]!.branch);
+    expect([first(man), first(woman)]).toEqual(['乙巳', '癸卯']);
+    expect(man.decades).toHaveLength(10);
+  });
+
+  test('a solar time beside a change of hour keeps the calculated side and says so', async () => {
+    const engine = await nodeEngine();
+    let edges = 0;
+    for (let minute = 0; minute < 1440; minute++) {
+      const c = await buildChart(person({ minute }), engine, signal);
+      expect(c.pillars).toHaveLength(4);
+      expect(c.pillars[3]!.branch).toBe(Math.floor((c.solar!.minute + 60) / 120) % 12);
+      edges += Number(c.solarEdge);
+    }
+    expect(edges).toBeGreaterThan(30);
+    expect(edges).toBeLessThan(80);
+  });
+
+  test('an unknown time gives three pillars and labelled decades', async () => {
+    const c = await chart(person({ minute: null }));
+    expect([c.pillars.length, c.hourKnown, c.solar, c.noon.decades]).toEqual([3, false, null, true]);
+    expect(composeSelf(c, wordsFor('en'), now).kids).toBeNull();
+  });
+
+  test('every sentence is complete in three languages for many different people', async () => {
+    const engine = await nodeEngine();
+    const cities = Object.keys(capitals);
+    let seed = 11;
+    const pick = (n: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return Math.floor((seed / 2147483648) * n);
+    };
+    const two = (n: number) => String(n).padStart(2, '0');
+    const people: Chart[] = [];
+    while (people.length < 400) {
+      const birth = person({
+        sex: pick(2) ? 'male' : 'female',
+        city: cities[pick(cities.length)]!,
+        date: `${1905 + pick(121)}-${two(1 + pick(12))}-${two(1 + pick(28))}`,
+        minute: pick(5) ? pick(1440) : null,
+        policy: pick(3),
+      });
+      await buildChart(birth, engine, signal).then(
+        (c) => people.push(c),
+        (e: Error) => expect(e.message).toMatch(/^(boundary|clock-)/),
+      );
+    }
+    const seen = new Set<string>();
+    people.forEach((c, i) => {
+      const w = wordsFor(locales[i % 3]!);
+      const self = composeSelf(c, w, now);
+      const other = people[(i + 7) % people.length]!;
+      const output = JSON.stringify([
+        self,
+        self.all.map((p) => sayPart(p, w)),
+        adviceNow(c, w, now, i % 6, i % 2),
+        composePair(c, other, 'A', i % 5, w, now),
+        suggestions(2026).map((q) => answer(q, c, w)),
+        Array.from({ length: 20 }, (_, y) => cardOf(c, 2016 + y, w)),
+        aiBrief(c, w, now),
+      ]);
+      expect(output).not.toMatch(/undefined|NaN|\[object|null,"why"|""(?!,"past")/);
+      if (w.lang !== 'zh-Hans') expect(output.replace(/[甲-鿿]{1,4}/g, '')).not.toMatch(/[，。！？]/);
+      if (w.lang === 'en') self.all.forEach((p) => seen.add(p.title));
+    });
+    // Different people must get different readings.
+    expect(seen.size).toBeGreaterThan(80);
+  });
+
+  test('health never names a year, an age or an illness', async () => {
+    const engine = await nodeEngine();
+    for (const locale of locales) {
+      const w = wordsFor(locale);
+      for (let y = 1930; y < 2020; y += 3) {
+        const c = await buildChart(person({ date: `${y}-06-15` }), engine, signal);
+        const { health } = composeSelf(c, w, now);
+        expect(health.tip).toBe(w.healthNote);
+        expect(health.text).toContain(w.lifespan);
+        expect(health.text.join('')).not.toMatch(/\d/);
+      }
+    }
+  });
+
+  test('an agent gets exactly what the page shows', async () => {
+    const use = { engine: await nodeEngine(), now, signal };
+    const c = await chart(person());
+    for (const lang of locales) {
+      const w = wordsFor(lang);
+      const call = (name: string, args: object = {}) =>
+        callTool(name, { birth: agentBirth, lang, ...args }, use);
+      const plain = (x: unknown) => JSON.parse(JSON.stringify(x)) as object;
+      expect(await call('bazi_reading')).toMatchObject(plain({ parts: composeSelf(c, w, now).all }));
+      expect(await call('bazi_advice_now', { situation: 'business', relationship: 'single' })).toMatchObject(
+        plain(adviceNow(c, w, now, 1, 0)),
+      );
+      expect(await call('bazi_months', { year: 2027 })).toMatchObject(
+        plain(answer({ tool: 'months', year: 2027 }, c, w)),
+      );
+      expect(await call('bazi_compare_years', { years: [2027, 2028] })).toMatchObject(
+        plain(answer({ tool: 'years', years: [2027, 2028] }, c, w)),
+      );
+      expect(await call('bazi_find_years', { topic: 'love' })).toMatchObject(
+        plain(answer({ tool: 'topic', topic: 'love', from: 2026 }, c, w)),
+      );
+      const other = { date: '1994-08-12', time: '09:20', sex: 'female', place: 'SG' };
+      const b = await chart(person({ date: '1994-08-12', minute: 560, sex: 'female', city: 'SG' }));
+      expect(await call('bazi_pair', { other, relation: 'partner' })).toMatchObject(
+        plain(composePair(c, b, w.ui.other, 0, w, now)),
+      );
+      const drawn = await call('bazi_chart');
+      expect(drawn).toMatchObject({
+        clock: { used: 'apparent-solar', civilTime: '14:30' },
+        notice: w.ui.foot,
+      });
+    }
+  });
+
+  test('an agent is told what is wrong instead of getting a wrong chart', async () => {
+    const use = { engine: await nodeEngine(), now, signal };
+    const wrong: [string, object, RegExp][] = [
+      ['bazi_unknown', {}, /Unknown tool/],
+      ['bazi_chart', {}, /birth must be an object/],
+      ['bazi_chart', { birth: { ...agentBirth, date: '1992-02-30' } }, /birth\.date/],
+      ['bazi_chart', { birth: { ...agentBirth, date: '2027-01-01' } }, /birth\.date/],
+      ['bazi_chart', { birth: { ...agentBirth, time: '2pm' } }, /birth\.time/],
+      ['bazi_chart', { birth: { ...agentBirth, place: 'London' } }, /place must be one of/],
+      ['bazi_chart', { birth: { ...agentBirth, name: 'X' } }, /not a known field/],
+      ['bazi_months', { birth: agentBirth, year: '2027' }, /year must be/],
+      ['bazi_timeline', { birth: agentBirth, from: 2020, to: 2090 }, /0 to 29/],
+      ['bazi_chart', { birth: agentBirth, extra: 1 }, /not a known argument/],
+    ];
+    for (const [name, args, message] of wrong) {
+      const failure = await callTool(name, args, use).catch((e: unknown) => e);
+      expect(failure, name).toBeInstanceOf(ToolError);
+      expect((failure as Error).message).toMatch(message);
+    }
+  });
+
+  test('the text for another AI leaves out the birth date and time', async () => {
+    const c = await chart(person());
+    for (const locale of locales) {
+      const text = aiBrief(c, wordsFor(locale), now);
+      expect(text).not.toMatch(/1992|14:30|MY-14|Kuala Lumpur|吉隆坡/);
+      expect(text.length).toBeGreaterThan(1500);
+    }
+  });
+});
+
+test('all languages have the same shape', () => {
+  const shape = (x: unknown): unknown =>
+    Array.isArray(x)
+      ? x.map(shape)
+      : x && typeof x === 'object'
+        ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, shape(v)]))
+        : typeof x;
+  const [zh, en, ms] = locales.map((l) => shape(wordsFor(l)));
+  expect(en).toEqual(zh);
+  expect(ms).toEqual(zh);
+  expect(wordsFor('ta')).toBe(wordsFor('en'));
+});
+
+test('tools describe themselves and saved records are checked', () => {
+  expect(tools.map((t) => t.name)).toHaveLength(8);
+  for (const t of tools) expect(t.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
+  expect(isBirth(person())).toBe(true);
+  expect(isBirth({ ...person(), city: 'constructor' })).toBe(false);
+  expect(isBirth({ ...person(), date: '1992-13-01' })).toBe(false);
+  expect(isQuestion({ tool: 'years', years: [] })).toBe(false);
+  expect(suggestions(2026).every(isQuestion)).toBe(true);
+});
