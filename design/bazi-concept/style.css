@@ -90,3 +90,31 @@ main{max-width:1080px;padding:20px 40px 120px}.entry{max-width:520px}
 .dock{left:auto;right:28px;bottom:24px;width:360px;margin:0;border-radius:24px;padding:10px 14px}
 #year h2{font-size:26px}.next b{font-size:25px}}
 @media (prefers-reduced-motion:no-preference){.speaking .wave i{animation:w .7s ease-in-out infinite alternate}.speaking .wave i:nth-child(even){animation-delay:.25s}@keyframes w{to{height:6px}}}
+.tabs { margin: 8px 0 14px }
+.tell { width: 100% }
+.deep { margin-top: 12px; color: var(--main); font-weight: 600 }
+.core { display: flex; gap: 14px; align-items: center; margin-bottom: 8px }
+.glyph { flex: none; font: 700 68px/1.1 var(--display); color: var(--main) }
+.core h2 { font-size: 24px }
+.lines + .lines { margin-top: 8px }
+.faces { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 10px }
+.faces div { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px }
+.faces .in { background: var(--tint); border-color: transparent }
+.faces small { color: var(--soft) }
+.tug { display: flex; gap: 4px; margin: 8px 0 12px }
+.tug span { background: var(--main); color: var(--on); padding: 6px 12px; border-radius: 12px 4px 4px 12px; font-weight: 600; white-space: nowrap }
+.tug span + span { background: var(--tint); color: var(--ink); border-radius: 4px 12px 12px 4px; text-align: right }
+.turns { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px }
+.turns li { border-left: 3px solid var(--line); padding-left: 14px }
+.turns .on { border-color: var(--main) }
+.turns small { color: var(--soft) }
+@media (min-width: 1000px) {
+  .tabs { max-width: 360px }
+  .tell { width: auto }
+  .me-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px }
+  .me-grid > :first-child:last-child, #me-core { grid-column: 1/-1 }
+  .turns { grid-template-columns: repeat(3, 1fr) }
+}
+.mini { display: flex; gap: 6px; margin-left: auto }
+.mini button { border: 1px solid var(--line); border-radius: 22px; font-size: 15px }
+.mini [aria-pressed='true'] { background: var(--main); color: var(--on) }

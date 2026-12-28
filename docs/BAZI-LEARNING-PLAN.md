@@ -16,6 +16,14 @@ card. AI replies and voice in the concept are scripted. The live app allows
 connections to its own origin only, so real AI needs a same-origin Pomelo
 gateway route or a deliberate change to that rule.
 
+Third round, same day. The owner confirmed the direction and asked for a deeper
+personal reading. The concept has a second page with ten parts: core nature,
+outer and private side, inner pull, stress, blind spot, work, money, love, early
+home, and how each ten-year period changes the person. Each part combines
+season, roots, ten gods, pillar position and branch links, states its reason,
+and can be marked as fitting or not. Wording and the way facts are combined
+still need a practitioner's review.
+
 Earlier status: lesson built and tested locally, 2026-12-28. Not released.
 
 Still open before a release: review by two Zi Ping practitioners, and review by
