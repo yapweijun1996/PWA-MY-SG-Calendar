@@ -83,10 +83,12 @@ export function ask(q: Question, w: Words) {
   if (q.tool === 'months') return w.questions.months(q.year);
   return q.tool === 'shares' ? w.questions.shares : w.questions[q.topic];
 }
-export const suggestions = (year: number): Question[] => [
+export const suggestions = (year: number, child: boolean): Question[] => [
   { tool: 'years', years: [year + 1, year + 2, year + 3] },
   { tool: 'months', year: year + 1 },
-  ...topics.map((topic): Question => ({ tool: 'topic', topic, from: year })),
+  ...topics
+    .filter((t) => !child || t !== 'love')
+    .map((topic): Question => ({ tool: 'topic', topic, from: year })),
   { tool: 'shares' },
 ];
 export const sameQuestion = (a: Question, b: Question) => JSON.stringify(a) === JSON.stringify(b);

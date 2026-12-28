@@ -13,9 +13,10 @@ import { labels } from '../labels';
 import { privateLabels } from '../privateLabels';
 import type { PrivateBazi } from '../privateAdapter';
 import { engine } from './engine';
-import { birthData, type Birth } from './facts';
+import { birthData, solarChart, type Birth } from './facts';
+import { wordsFor } from './compose';
 
-type Loaded = { result: PrivateBazi; offset: number };
+type Loaded = { result: PrivateBazi; solarEdge: boolean; offset: number };
 
 export function FullChart({
   locale,
@@ -38,10 +39,10 @@ export function FullChart({
     const abort = new AbortController();
     const input = birthData(birth);
     Promise.all([
-      engine.chart(input, policy, abort.signal),
+      solarChart(input, policy, engine, abort.signal),
       engine.offset(birth.city, input, abort.signal),
     ]).then(
-      ([result, offset]) => set({ result, offset }),
+      ([chart, offset]) => set({ ...chart, offset }),
       () => abort.signal.aborted || set('failed'),
     );
     return () => abort.abort();
@@ -92,6 +93,7 @@ export function FullChart({
         ) : (
           <>
             <Correction locale={locale} date={birth.date} result={loaded.result} baziOnly />
+            {loaded.solarEdge && <p className="pc-note">{wordsFor(locale).ui.solarEdge}</p>}
             <BaziReading result={loaded.result} locale={locale} interactive />
             <Bazi
               locale={locale}

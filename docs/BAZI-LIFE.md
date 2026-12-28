@@ -19,7 +19,8 @@ payment and nothing for sale. Reasons and terms appear on request.
 
 Advice follows the situation the reader picks (employed, own business, raising
 children, job hunting, studying, retired; single or with a partner). Under 13,
-the page speaks to the parent and leaves out the situation and children parts.
+the page speaks to the parent and leaves out situations, love, partners and own
+children. The agent tools refuse the same requests.
 
 Owner decisions, 2026-12-28:
 
@@ -41,13 +42,14 @@ Pages and agent tools both use `compose.ts`, so they cannot disagree.
 | 23:00 to 23:59 | Same day, hour stem of the next day by default. Two other rules can be chosen |
 | Shares | [BZ-THEME-1](BAZI-THEME-SPEC.md), month branch counted twice |
 | Strength | [BZ-MONTH-1](BAZI-DEPTH.md) when it decides, otherwise peers plus support: 48% and above strong, 38% and below weak |
-| Helpful elements | Strong: expression and wealth. Weak: support and peers. Even: the lowest share |
+| Helpful elements | Strong: expression and wealth. Weak: support and peers. Even: the lowest share. The reason says so when the stricter BZ-MONTH-1 names none |
 | Chart type | The month's hidden stem that shows on top, otherwise its main stem. A month led by the day master's own element keeps its main stem |
 | Ten-year periods | [DY-JIE-1](DAYUN.md), ten periods, by sex and the year stem |
 | Key years | A new period, a clash with the month or day branch, or a combination with the day branch |
 
 Solar time within two minutes of a change of hour or day uses the calculated
-side, and the page says that a small error in the record could change the hour.
+side, and both this page and the complete chart say that a small error in the
+record could change the hour.
 Without a birth time there are three pillars, and the periods assume noon.
 
 ### Independent check, 2026-12-28
@@ -118,4 +120,6 @@ node scripts/test-bazi-life.mjs
 ```
 
 The last one walks every page in Chrome in three languages at 320, 390, 768 and
-1360 pixels, with accessibility checks, clearing, reopening and offline use.
+1360 pixels, with accessibility checks, clearing, reopening and offline use. Add
+an address, widths and `webkit` to run it in the engine that iPhones use:
+`node scripts/test-bazi-life.mjs http://127.0.0.1:4192/ 320,390 webkit`.

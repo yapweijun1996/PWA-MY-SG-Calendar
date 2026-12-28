@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { composePair, join } from './compose';
+import { composePair, isChild, join, pairKind } from './compose';
 import { Bar, Card, Fit, Listen, Reason, useLife } from './bits';
 import { engine } from './engine';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
@@ -18,11 +18,11 @@ const exampleOf = (name: string): Birth => ({
 });
 
 export function PairPage() {
-  const { w, now, saved, update } = useLife();
+  const { w, chart, now, saved, update } = useLife();
   const u = w.ui;
   const [id, choose] = useState(saved.partners[0]?.id ?? '');
   const [form, open] = useState<'new' | 'edit' | null>(saved.partners.length ? null : 'new');
-  const [kind, setKind] = useState(0);
+  const [kind, setKind] = useState(isChild(chart, now) ? 3 : 0);
   const partner = saved.partners.find((p) => p.id === id) ?? saved.partners[0];
   if (form || !partner) {
     const edited = form === 'edit' ? partner : undefined;
@@ -33,6 +33,7 @@ export function PairPage() {
         now={now}
         initial={edited?.birth ?? null}
         relation={{
+          partner: !isChild(chart, now),
           kind: edited?.kind ?? kind,
           change: (k) => (edited ? patch(edited, { kind: k }) : setKind(k)),
         }}
@@ -64,7 +65,7 @@ export function PairPage() {
         {saved.partners.length < most && (
           <button
             onClick={() => {
-              setKind(0);
+              setKind(isChild(chart, now) ? 3 : 0);
               open('new');
             }}
           >
@@ -100,7 +101,7 @@ function PairResult({
   const { w, chart, now, saved } = useLife();
   const u = w.ui;
   const [other, set] = useState<Chart | 'failed' | null>(null);
-  const { birth, kind } = partner;
+  const { birth } = partner;
   useEffect(() => {
     const abort = new AbortController();
     buildChart(birth, engine, abort.signal).then(
@@ -126,6 +127,8 @@ function PairResult({
         {other && tools}
       </section>
     );
+  const kind = pairKind(chart, other, partner.kind, now);
+  const single = pairKind(chart, other, 0, now) !== 0;
   const r = composePair(chart, other, birth.name, kind, w, now);
   const names = [saved.person.name, birth.name];
   const lines = [
@@ -141,11 +144,14 @@ function PairResult({
       <Card id="pair-top">
         <h2>{names.join(w.lang === 'zh-Hans' ? '和' : ' & ')}</h2>
         <div className="chips" role="group" aria-label={u.kind}>
-          {w.pairKinds.map((name, i) => (
-            <button key={name} aria-pressed={kind === i} onClick={() => setKind(i)}>
-              {name}
-            </button>
-          ))}
+          {w.pairKinds.map(
+            (name, i) =>
+              (i > 0 || !single) && (
+                <button key={name} aria-pressed={kind === i} onClick={() => setKind(i)}>
+                  {name}
+                </button>
+              ),
+          )}
         </div>
         <p className="gap">{r.summary}</p>
         {!r.hourKnown && <p className="small soft">{u.timeUnknownPair}</p>}

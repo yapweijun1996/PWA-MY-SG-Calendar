@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { adviceNow, ageIn, composeSelf, sayPart, word, type Part } from './compose';
+import { adviceNow, composeSelf, isChild, sayPart, word, type Part } from './compose';
 import { Card, Fit, Listen, Reason, useLife } from './bits';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
@@ -36,7 +36,7 @@ export function SelfPage({ full }: { full: () => void }) {
   const [health, openHealth] = useState(false);
   const [pillars, openPillars] = useState(false);
   const s = composeSelf(chart, w, now);
-  const child = ageIn(chart, now) < 13;
+  const child = isChild(chart, now);
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
   const targets = [
@@ -46,7 +46,7 @@ export function SelfPage({ full }: { full: () => void }) {
     'me-help',
     'me-work',
     'me-money',
-    'me-love',
+    s.love && 'me-love',
     'me-home',
     'me-health',
     'me-luck',
@@ -182,7 +182,7 @@ export function SelfPage({ full }: { full: () => void }) {
           </p>
         </Body>
         <Body part={s.money} area={u.areas.money} />
-        <Body part={s.love} area={u.areas.love} />
+        {s.love && <Body part={s.love} area={u.areas.love} />}
         <Body part={s.home} area={u.areas.home} />
         {s.kids && <Body part={s.kids} area={u.areas.kids} />}
         <Body part={s.guide} area={u.areas.guide} />

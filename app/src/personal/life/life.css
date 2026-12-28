@@ -60,6 +60,7 @@
     text-wrap: pretty;
   }
   h1 {
+    margin-left: 8px;
     font-size: 22px;
   }
   h2,
@@ -214,6 +215,15 @@
     color: var(--ink);
     font-size: 16px;
     font-weight: 400;
+  }
+  /* Safari keeps a native list button small unless it is drawn here. */
+  select:not([multiple], [size]) {
+    padding-right: 34px;
+    appearance: none;
+    background:
+      linear-gradient(45deg, transparent 50%, var(--soft) 50%) right 19px center / 6px 6px no-repeat,
+      linear-gradient(-45deg, transparent 50%, var(--soft) 50%) right 13px center / 6px 6px no-repeat,
+      var(--card);
   }
   [aria-invalid='true'] {
     border-color: var(--bad);

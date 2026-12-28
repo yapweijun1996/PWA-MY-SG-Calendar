@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
-import { ageIn, cardOf, composeSelf, decadeCard, join, span, yearCard } from './compose';
+import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
 
@@ -165,7 +165,7 @@ export function Timeline({
           {u.deeper}
         </button>
       </article>
-      {ageIn(chart, now) < 13 && <p className="foot">{u.child}</p>}
+      {isChild(chart, now) && <p className="foot">{u.child}</p>}
       <p className="foot small soft">
         {chart.solarEdge && `${u.solarEdge} `}
         {u.foot}

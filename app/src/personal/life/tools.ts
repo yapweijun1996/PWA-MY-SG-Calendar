@@ -7,6 +7,7 @@ import {
   adviceNow,
   cardOf,
   composePair,
+  isChild,
   composeSelf,
   decadeCard,
   word,
@@ -211,6 +212,7 @@ export const tools: Tool[] = [
     },
     [],
     ({ chart, w, args, now }) => {
+      if (isChild(chart, now)) refuse('birth: situations are for people aged 13 and over');
       const job =
         args.situation === undefined ? null : situations.indexOf(choice(args, 'situation', situations));
       const love =
@@ -260,16 +262,19 @@ export const tools: Tool[] = [
       from: { ...years, description: 'First year. Default this year' },
     },
     ['topic'],
-    ({ chart, w, args, now }) =>
-      question(
+    ({ chart, w, args, now }) => {
+      const topic = choice<Topic>(args, 'topic', topics);
+      if (topic === 'love' && isChild(chart, now)) refuse('topic: love is for people aged 13 and over');
+      return question(
         {
           tool: 'topic',
-          topic: choice<Topic>(args, 'topic', topics),
+          topic,
           from: args.from === undefined ? now.getFullYear() : year(args.from, 'from'),
         },
         chart,
         w,
-      ),
+      );
+    },
   ),
   {
     name: 'bazi_pair',

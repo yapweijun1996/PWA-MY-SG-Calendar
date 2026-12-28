@@ -204,7 +204,7 @@ export const zh = {
   typeWhy: (branch: string, stem: string, shown: boolean, g: string, name: string) =>
     `看命格先看出生的月份。月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。`,
   levelWhy: (side: number, level: string, firm: boolean) =>
-    `盘里帮你的力量大约占${side}%，算${level}。${firm ? '用较严格的月令看法，结果也一样。' : '这是按比重估的；较严格的月令看法不下定论，所以不同师傅可能说法不同。'}`,
+    `盘里帮你的力量大约占${side}%，算${level}。${firm ? '这是用较严格的月令看法定的。' : '这是按比重估的；较严格的月令看法不下定论，所以不同师傅可能说法不同。'}`,
 
   work: [
     ['适合自己负责一块、范围清楚的工作', '分不清谁作主时，最容易起摩擦。'],
@@ -310,6 +310,7 @@ export const zh = {
       weak: '你自己的力量不多，适合先补：多学习、多靠近支持你的人。',
       even: '你整体算平衡，补最少的那一块就好。',
     })[level]!,
+  helpOpen: '完整排盘用更严格的规则，这个盘没有定出用神，所以这里只当参考。',
   helpWhy: (side: number, level: string, els: string[]) =>
     `帮你的力量大约占${side}%，算${level}，所以取${both(els)}。师傅说的「用神」和「喜神」，就是这个意思。`,
   guideTitle: (animals: string[]) => `传统上，属${animals.join('、')}的人容易帮到你`,
@@ -713,7 +714,7 @@ export const zh = {
     noonDecades: '没有出生时间，十年运的年月可能差几个月。',
     noonMonth: '你出生那天刚好换月，没有时间，月柱先按中午来排。',
     noDecades: '你出生的时间太靠近换月，算不准十年运从几岁开始，所以这里只看每一年。',
-    child: '这是孩子的盘。工作和感情，说的是长大以后的倾向。',
+    child: '这是孩子的盘。工作和钱，说的是长大以后的倾向。',
     nextKey: (when: string) => `下一个重点，${when}`,
     play: '播放重点',
     now: '现在',

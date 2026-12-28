@@ -35,6 +35,8 @@ export type Chart = {
   level: Level;
   /** True when the stricter month rule (BZ-MONTH-1) reaches the same answer by itself. */
   firm: boolean;
+  /** The full chart page names the same helpful elements. */
+  helpAgreed: boolean;
   /** Helpful themes, most helpful first. */
   help: number[];
   /** Pillars that hide the reader's own element. */
@@ -74,20 +76,26 @@ export function birthData(b: Birth): PrivateBirth {
 const missing = (r: PrivateBazi, i: number) => 'unavailable' in r.pillars[i]!;
 const firstThree = (r: PrivateBazi) => [0, 1, 2].every((i) => !missing(r, i));
 
+/**
+ * The engine names no pillar when solar time is within two minutes of a change of hour or day. Take the side the
+ * calculated time falls on: one degree of longitude is four minutes, so this steps clear of the edge.
+ */
+export async function solarChart(data: PrivateBirth, policy: number, engine: Engine, signal: AbortSignal) {
+  const result = await engine.chart(data, policy, signal);
+  const solarEdge =
+    data.longitude !== null && result.solarMinute !== null && (missing(result, 2) || missing(result, 3));
+  if (!solarEdge) return { result, solarEdge };
+  const away = result.solarMinute! % 60 < 30 ? 1 : -1;
+  const clear = await engine.chart({ ...data, longitude: data.longitude! + away }, policy, signal);
+  return { result: { ...result, pillars: clear.pillars, hourBasis: clear.hourBasis }, solarEdge };
+}
+
 /** Rejects with 'boundary' when the birth is too close to a solar term to name the year or month. */
 export async function buildChart(birth: Birth, engine: Engine, signal: AbortSignal): Promise<Chart> {
   const data = birthData(birth);
   const offset = await engine.offset(birth.city, data, signal);
-  let result = await engine.chart(data, birth.policy, signal);
-  let solarEdge = false;
-  if (data.longitude !== null && result.solarMinute !== null && (missing(result, 2) || missing(result, 3))) {
-    // Within two minutes of a change of hour or day the engine names no pillar. Take the side the
-    // calculated solar time falls on: one degree of longitude is four minutes, so this steps clear of the edge.
-    solarEdge = true;
-    const away = result.solarMinute % 60 < 30 ? 1 : -1;
-    const clear = await engine.chart({ ...data, longitude: data.longitude + away }, birth.policy, signal);
-    result = { ...result, pillars: clear.pillars, hourBasis: clear.hourBasis };
-  }
+  const { result: first, solarEdge } = await solarChart(data, birth.policy, engine, signal);
+  let result = first;
   const noon = { decades: false, month: false };
   let counted = result;
   if (birth.minute === null) {
@@ -145,6 +153,7 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
     level,
     firm: !!natal && (natal.stronger || natal.weaker),
     help,
+    helpAgreed: typeof natal?.use === 'number',
     roots: natalRoots(pillars, me),
     decades,
     born: { year, month, day },

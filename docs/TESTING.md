@@ -11,7 +11,8 @@
 - PASS · 518,400 known-hour and 86,400 unknown-hour theme charts against an
   independent implementation.
 - PASS · Thirteen browser journeys: three languages at four widths, and one for
-  a lunar birthday, a child, offline use and closing by keyboard.
+  a lunar birthday, a child, solar time beside a change of hour, offline use and
+  closing by keyboard. The phone widths also pass in WebKit.
 - NOT DONE · Review by a practitioner, native Malay and English readers, a
   screen reader and a physical phone.
 

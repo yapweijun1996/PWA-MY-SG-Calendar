@@ -1,18 +1,20 @@
 /**
  * Walks the BaZi reading in a real Chrome against a running preview (`npm run preview:bazi`).
- * Usage: node scripts/test-bazi-life.mjs [address] [widths, for example 390,1360]. Pictures go to test-results/bazi-life.
+ * Usage: node scripts/test-bazi-life.mjs [address] [widths, for example 390,1360] [webkit]. Pictures go to test-results/bazi-life.
  */
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import assert from 'node:assert/strict';
 import AxeBuilder from '@axe-core/playwright';
-import { chromium } from '@playwright/test';
+import { chromium, webkit } from '@playwright/test';
 
 const start = process.argv[2] ?? 'http://127.0.0.1:4192/';
 const origin = new URL(start).origin;
-const output = resolve('test-results/bazi-life');
+// WebKit is the engine of every iPhone browser.
+const safari = process.argv[4] === 'webkit';
+const output = resolve(safari ? 'test-results/bazi-life-webkit' : 'test-results/bazi-life');
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await (safari ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
 const languages = [
   { id: 'zh-Hans', browser: 'zh-CN', lang: 'zh-Hans' },
   { id: 'en', browser: 'en-SG', lang: 'en' },
@@ -28,7 +30,7 @@ async function open({ width, language, dark = false, workers = 'block' }) {
     reducedMotion: 'reduce',
     serviceWorkers: workers,
   });
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
+  if (!safari) await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin });
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   const problems = [];
@@ -69,7 +71,8 @@ async function fits(page, name) {
         node.clientWidth
       )
         out.push(`cut text: ${what}`);
-      if (node.matches('button') && box.height < 43.5) out.push(`small button: ${what} ${box.height}`);
+      if (node.matches('button, select, input:not([type=checkbox])') && box.height < 43.5)
+        out.push(`small control: ${what} ${box.height}`);
       const size = parseFloat(getComputedStyle(node).fontSize);
       if (
         node.childNodes.length &&
@@ -145,9 +148,11 @@ async function journey({ width, language, dark }) {
     const panel = app.locator(width < 1000 ? '.layer .panel' : 'aside .panel');
     await panel.waitFor();
     await step('4-ask');
-    await panel.locator('.copy .line').click();
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    assert.ok(copied.length > 1500 && !/1992|Mei/.test(copied), `${name} copied text`);
+    if (!safari) {
+      await panel.locator('.copy .line').click();
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+      assert.ok(copied.length > 1500 && !/1992|Mei/.test(copied), `${name} copied text`);
+    }
     await panel.locator('.chips button').first().click();
     await app.locator('.asked .card').first().waitFor();
     for (let i = 0; i < 12; i++) {
@@ -292,6 +297,33 @@ async function extras() {
     assert.equal(await app.locator('#me-kids').count(), 0);
     await fits(page, 'child reading');
     await page.screenshot({ path: `${output}/extra-child.png` });
+    // The same child with a known time still gets no love, own children or partner.
+    await app.locator('.who').click();
+    await app.locator('.layer .line').first().click();
+    await app.locator('[name=time]').fill('10:00');
+    await app.locator('button.go').click();
+    await app.locator('.tabs button').nth(1).click();
+    for (const id of ['me-now', 'me-kids', 'me-love'])
+      assert.equal(await app.locator(`#${id}`).count(), 0, id);
+    await app.locator('.dock .go').click();
+    assert.equal(await app.locator('.layer .chips button').count(), 6);
+    await app.locator('.layer .text').last().click();
+
+    // Solar time beside a change of hour: the reading and the full chart name the same four pillars.
+    await app.locator('.who').click();
+    await app.locator('.layer .line').first().click();
+    await app.locator('[name=date]').fill('1992-04-17');
+    await app.locator('[name=time]').fill('14:12');
+    await app.locator('button.go').click();
+    await app.locator('.tabs button').nth(1).click();
+    const named = (await app.locator('.pillars b').allTextContents()).join('');
+    assert.match(named, /^[^?]{8}$/);
+    await app.locator('.pillars + .acts .text').nth(1).click();
+    await page.locator('.bz-reading').waitFor();
+    const fullText = await page.locator('dialog.pc').innerText();
+    for (let i = 0; i < 8; i += 2) assert.ok(fullText.includes(named.slice(i, i + 2)), `full chart ${named}`);
+    assert.match(fullText, /两分钟以内/);
+    await page.keyboard.press('Escape');
 
     await context.setOffline(true);
     await page.reload();
@@ -313,7 +345,7 @@ async function extras() {
     assert.equal(await app.count(), 1);
     await page.keyboard.press('Escape');
     await page.locator('dialog.pc').waitFor({ state: 'detached' });
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(150);
     assert.ok(await page.evaluate(() => document.activeElement.classList.contains('pc-entry')));
     assert.deepEqual(
       problems.filter((p) => !/ERR_INTERNET_DISCONNECTED/.test(p)),

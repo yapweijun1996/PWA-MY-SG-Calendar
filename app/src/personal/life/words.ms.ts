@@ -366,7 +366,7 @@ export const ms: Words = {
   typeWhy: (branch, stem, shown, g, name) =>
     `Jenis carta bermula daripada bulan lahir. Dalam ${branch}, ${shown ? `${stem} juga muncul di atas satu tiang` : `${stem} memimpin`}. Bagi anda ia ialah ${g}, jadi dipilih ${name}.`,
   levelWhy: (side, level, firm) =>
-    `Kira-kira ${side}% carta menyokong anda, jadi ia dianggap ${level}. ${firm ? 'Kaedah bulan yang lebih ketat memberi jawapan yang sama.' : 'Ini anggaran daripada peratusan. Kaedah bulan yang lebih ketat tidak membuat keputusan, jadi pendapat pengamal mungkin berbeza.'}`,
+    `Kira-kira ${side}% carta menyokong anda, jadi ia dianggap ${level}. ${firm ? 'Ini mengikut kaedah bulan yang lebih ketat.' : 'Ini anggaran daripada peratusan. Kaedah bulan yang lebih ketat tidak membuat keputusan, jadi pendapat pengamal mungkin berbeza.'}`,
 
   work: [
     [
@@ -515,6 +515,8 @@ export const ms: Words = {
       weak: 'Tenaga anda tidak banyak. Tambah dahulu: belajar dan dekati orang yang menyokong anda.',
       even: 'Anda seimbang secara keseluruhan. Tambah sahaja bahagian yang paling kecil.',
     })[level]!,
+  helpOpen:
+    'Carta penuh guna peraturan lebih ketat dan tidak menetapkan Yong Shen di sini, jadi anggap ini sebagai anggaran.',
   helpWhy: (side, level, els) =>
     `Kira-kira ${side}% carta menyokong anda, dianggap ${level}, jadi dipilih ${both(els)}. Pengamal memanggilnya unsur berguna (用神) dan unsur baik (喜神).`,
   guideTitle: (animals) =>
@@ -1040,7 +1042,7 @@ export const ms: Words = {
     noonMonth: 'Bulan suria bertukar pada hari lahir anda. Tanpa waktu, tiang bulan dikira dari tengah hari.',
     noDecades:
       'Anda lahir terlalu hampir dengan pertukaran bulan suria untuk mengira tempoh sepuluh tahun, jadi hanya tahun ditunjukkan.',
-    child: 'Ini carta kanak-kanak. Hal kerja dan cinta ialah kecenderungan apabila dewasa.',
+    child: 'Ini carta kanak-kanak. Hal kerja dan wang ialah kecenderungan apabila dewasa.',
     nextKey: (when) => `Tumpuan seterusnya, ${when}`,
     play: 'Main tumpuan',
     now: 'Kini',

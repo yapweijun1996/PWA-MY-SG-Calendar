@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { answer, ask as wording, sameQuestion, suggestions, type Question } from './cards';
 import { Bar, Card, Reason, useLife } from './bits';
 import { aiBrief } from './brief';
+import { isChild } from './compose';
 
 export type AskFn = (q: Question) => void;
 export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, '-')}`;
@@ -86,8 +87,10 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
 }
 
 export function Questions({ ask }: { ask: AskFn }) {
-  const { w, now, saved } = useLife();
-  const left = suggestions(now.getFullYear()).filter((q) => !saved.cards.some((c) => sameQuestion(c, q)));
+  const { w, chart, now, saved } = useLife();
+  const left = suggestions(now.getFullYear(), isChild(chart, now)).filter(
+    (q) => !saved.cards.some((c) => sameQuestion(c, q)),
+  );
   return (
     <div className="chips">
       {left.map((q) => (

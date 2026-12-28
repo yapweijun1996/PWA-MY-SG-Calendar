@@ -11,7 +11,7 @@ type Props = {
   now: Date;
   initial: Birth | null;
   /** Present when the form is for the other person. */
-  relation?: { kind: number; change: (kind: number) => void };
+  relation?: { partner: boolean; kind: number; change: (kind: number) => void };
   example: Birth;
   done: (birth: Birth, chart: Chart) => void;
   cancel?: (() => void) | undefined;
@@ -122,16 +122,19 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
         <div className="lab">
           {u.kind}
           <div className="chips" role="group" aria-label={u.kind}>
-            {w.pairKinds.map((k, i) => (
-              <button
-                type="button"
-                key={k}
-                aria-pressed={relation.kind === i}
-                onClick={() => relation.change(i)}
-              >
-                {k}
-              </button>
-            ))}
+            {w.pairKinds.map(
+              (k, i) =>
+                (i > 0 || relation.partner) && (
+                  <button
+                    type="button"
+                    key={k}
+                    aria-pressed={relation.kind === i}
+                    onClick={() => relation.change(i)}
+                  >
+                    {k}
+                  </button>
+                ),
+            )}
           </div>
         </div>
       )}

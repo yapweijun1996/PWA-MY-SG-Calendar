@@ -1,11 +1,12 @@
 // @vitest-environment node
 import { describe, expect, test } from 'vitest';
 import { capitals } from '../../domain/capitals';
+import { natalEvidence } from '../baziStrengthRules';
 import { aiBrief } from './brief';
 import { isBirth } from './birth';
 import { answer, isQuestion, suggestions } from './cards';
 import { adviceNow, cardOf, composePair, composeSelf, sayPart, wordsFor } from './compose';
-import { buildChart, type Birth, type Chart } from './facts';
+import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
 
@@ -47,7 +48,14 @@ describe.skipIf(!built)('readings from the real engine', () => {
     const engine = await nodeEngine();
     let edges = 0;
     for (let minute = 0; minute < 1440; minute++) {
-      const c = await buildChart(person({ minute }), engine, signal);
+      const birth = person({ minute });
+      const c = await buildChart(birth, engine, signal);
+      // The full chart page draws this result, so both pages name the same pillars.
+      const full = await solarChart(birthData(birth), birth.policy, engine, signal);
+      expect(full.solarEdge).toBe(c.solarEdge);
+      expect(full.result.pillars.map((p) => ('branch' in p ? p.branch : null))).toEqual(
+        c.pillars.map((p) => p.branch),
+      );
       expect(c.pillars).toHaveLength(4);
       expect(c.pillars[3]!.branch).toBe(Math.floor((c.solar!.minute + 60) / 120) % 12);
       edges += Number(c.solarEdge);
@@ -60,6 +68,38 @@ describe.skipIf(!built)('readings from the real engine', () => {
     const c = await chart(person({ minute: null }));
     expect([c.pillars.length, c.hourKnown, c.solar, c.noon.decades]).toEqual([3, false, null, true]);
     expect(composeSelf(c, wordsFor('en'), now).kids).toBeNull();
+  });
+
+  test('a child with a known time gets no love, partner, own children or situation', async () => {
+    const use = { engine: await nodeEngine(), now, signal };
+    const c = await chart(person({ date: '2020-05-23' }));
+    const w = wordsFor('en');
+    expect(c.hourKnown).toBe(true);
+    const ids = composeSelf(c, w, now).all.map((p) => p.id);
+    expect(ids).not.toContain('me-love');
+    expect(ids).not.toContain('me-kids');
+    expect(composeSelf(await chart(person()), w, now).all.map((p) => p.id)).toContain('me-kids');
+    expect(suggestions(2026, true).map((q) => 'topic' in q && q.topic)).not.toContain('love');
+    expect(composePair(await chart(person()), c, 'A', 0, w, now).relation).toBe(w.pairKinds[3]);
+    const birth = { ...agentBirth, date: '2020-05-23' };
+    await expect(callTool('bazi_advice_now', { birth, situation: 'employed' }, use)).rejects.toThrow(/13/);
+    await expect(callTool('bazi_find_years', { birth, topic: 'love' }, use)).rejects.toThrow(/13/);
+  });
+
+  test('helpful elements say when the stricter rule names none', async () => {
+    const engine = await nodeEngine();
+    const w = wordsFor('en');
+    let open = 0;
+    for (let year = 1950; year < 2010; year++) {
+      const c = await buildChart(person({ date: `${year}-08-20` }), engine, signal);
+      const natal = natalEvidence(c.result);
+      const { help } = composeSelf(c, w, now);
+      expect(help.why.includes(w.helpOpen)).toBe(natal?.use == null);
+      if (natal?.use != null) expect((Math.floor(c.me / 2) + c.help[0]!) % 5).toBe(natal.use);
+      else open++;
+    }
+    expect(open).toBeGreaterThan(0);
+    expect(open).toBeLessThan(60);
   });
 
   test('every sentence is complete in three languages for many different people', async () => {
@@ -95,7 +135,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
         self.all.map((p) => sayPart(p, w)),
         adviceNow(c, w, now, i % 6, i % 2),
         composePair(c, other, 'A', i % 5, w, now),
-        suggestions(2026).map((q) => answer(q, c, w)),
+        suggestions(2026, false).map((q) => answer(q, c, w)),
         Array.from({ length: 20 }, (_, y) => cardOf(c, 2016 + y, w)),
         aiBrief(c, w, now),
       ]);
@@ -206,5 +246,5 @@ test('tools describe themselves and saved records are checked', () => {
   expect(isBirth({ ...person(), city: 'constructor' })).toBe(false);
   expect(isBirth({ ...person(), date: '1992-13-01' })).toBe(false);
   expect(isQuestion({ tool: 'years', years: [] })).toBe(false);
-  expect(suggestions(2026).every(isQuestion)).toBe(true);
+  expect(suggestions(2026, false).every(isQuestion)).toBe(true);
 });

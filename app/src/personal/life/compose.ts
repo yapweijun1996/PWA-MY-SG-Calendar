@@ -37,6 +37,8 @@ export const monthYear = (w: Words, d: Date) =>
   new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
 export const span = (w: Words, d: { start: Date; end: Date }) =>
   `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
+/** Under 13 the page speaks to the parent and leaves out love, partners and present situations. */
+export const isChild = (chart: Chart, now: Date) => ageIn(chart, now) < 13;
 export const ageIn = (chart: Chart, now: Date) => {
   const { year, month, day } = chart.born;
   const before = now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day) ? 1 : 0;
@@ -186,7 +188,7 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
     id: 'me-help',
     title: w.helpTitle(helps),
     text: [w.helpText(chart.level)],
-    why: w.helpWhy(chart.side, level, helps),
+    why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
   const [workTitle, workText] = w.work[s.workGod]!;
   const work: Part & { jobs: string[]; fields: string } = {
@@ -211,18 +213,20 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
   };
   const adultFrom = Math.max(now.getFullYear(), chart.born.year + 20);
   const loveYears = topicYears(chart, 'love', adultFrom, adultFrom + 23).slice(0, 2);
-  const love: Part = {
-    id: 'me-love',
-    title: w.need[themeOf(s.inner)]!,
-    text: [w.close[s.love.kind], w.loveYears(w.list(loveYears.map((y) => w.yearName(y.year))))],
-    why: w.loveWhy(
-      branch(2),
-      w.gods[s.inner]!,
-      s.love.kind,
-      w.seats[s.love.seat] ?? '',
-      s.love.seat < 0 ? '' : branch(s.love.seat),
-    ),
-  };
+  const love: Part | null = isChild(chart, now)
+    ? null
+    : {
+        id: 'me-love',
+        title: w.need[themeOf(s.inner)]!,
+        text: [w.close[s.love.kind], w.loveYears(w.list(loveYears.map((y) => w.yearName(y.year))))],
+        why: w.loveWhy(
+          branch(2),
+          w.gods[s.inner]!,
+          s.love.kind,
+          w.seats[s.love.seat] ?? '',
+          s.love.seat < 0 ? '' : branch(s.love.seat),
+        ),
+      };
   const home: Part = {
     id: 'me-home',
     title: w.home[themeOf(s.homeGod)]!,
@@ -230,7 +234,7 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =
-    s.childGod === null
+    s.childGod === null || isChild(chart, now)
       ? null
       : {
           id: 'me-kids',
@@ -383,7 +387,12 @@ export function adviceNow(chart: Chart, w: Words, now: Date, job: number | null,
 
 export type PairPart = Part & { area: string; tone: PairTone };
 /** `kind` indexes w.pairKinds: partner, child, parent, friend, colleague. */
-export function composePair(a: Chart, b: Chart, name: string, kind: number, w: Words, now: Date) {
+/** A child has no partner here: the page and the tools treat that choice as a friend. */
+export const pairKind = (a: Chart, b: Chart, kind: number, now: Date) =>
+  kind === 0 && (isChild(a, now) || isChild(b, now)) ? 3 : kind;
+
+export function composePair(a: Chart, b: Chart, name: string, asked: number, w: Words, now: Date) {
+  const kind = pairKind(a, b, asked, now);
   const f = readPair(a, b, now.getFullYear());
   const names = w.pairAreas;
   const helps = (c: Chart) => c.help.map((t) => w.elements[mod(elementOf(c.me) + t, 5)]!);
@@ -422,6 +431,7 @@ export function composePair(a: Chart, b: Chart, name: string, kind: number, w: W
   ];
   const count = (tone: PairTone) => parts.filter((p) => p.tone === tone).length;
   return {
+    relation: w.pairKinds[kind]!,
     summary: w.pairCount(parts.length, count('easy'), count('work')),
     parts,
     advice: w.pairAdvice[kind]!,
