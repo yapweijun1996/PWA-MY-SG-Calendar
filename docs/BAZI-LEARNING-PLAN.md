@@ -1,6 +1,6 @@
 # BaZi for beginners: plan
 
-**Status: proposal, 2026-12-28. No product code written, no worker started.**
+**Status: accepted by the owner and in progress, 2026-12-28. Local only.**
 Extends R09 in the [PRD](PRD.md). Working rule set name: `BZ-THEME-1`.
 
 ## Goal
@@ -72,7 +72,7 @@ on 2026-12-28 and must be reproduced independently in lane D.
 | Adult | 乙亥 甲申 辛未 甲午 | 15.0 moderate, borderline | 16.3 moderate | 42.5 prominent | 12.5 less visible, borderline | 13.8 moderate |
 | Older | 乙卯 壬午 壬辰 乙巳 | 13.8 moderate | 41.3 prominent | 25.0 moderate | 18.8 moderate | 1.3 less visible |
 
-The older example was born in 1975. Phase 0 replaces it with one from the 1950s.
+These trial charts are superseded by the three invented people in `learn/demos.ts`.
 
 The same formula was run on all 518,400 structurally valid combinations of year,
 month, day and two-hour period:
@@ -103,13 +103,13 @@ sentence or show the disagreement.
 
 Phase 0 is done by the manager alone, because every lane depends on it: shared
 types, theme and stage IDs, rule-card format, glossary keys, demonstration
-charts and a written formula specification. Commit it before starting workers.
+charts and the [formula specification](BAZI-THEME-SPEC.md). Commit it before starting workers.
 
 | Lane | Work | Files it owns | Model |
 | --- | --- | --- | --- |
-| A. Engine | Themes, bands, borderline and unknown-hour ranges | `baziThemes.ts` and its test | `gpt-6.3-astra`, `xhigh` |
-| B. Content | Rule cards, glossary and stage wording in three languages | `baziCards/` | `gpt-6.3-astra`, `xhigh` |
-| C. Screens | Lesson flow, demonstration people, language switch, styles | `BaziLearn.tsx`, `baziLearn.css`, `BaziLearn.test.tsx` | `gpt-6.2-sol`, `high` |
+| A. Engine | Themes, bands, borderline and unknown-hour ranges | `learn/themes.ts` and its test | `gpt-6.3-astra`, `xhigh` |
+| B. Content | Rule cards, glossary and stage wording in three languages | `learn/cards/` | `gpt-6.3-astra`, `xhigh` |
+| C. Screens | Lesson flow, demonstration people, language switch, styles | `learn/BaziLearn.tsx`, its parts, styles, labels and test | `gpt-6.2-sol`, `high` |
 | D. Checker | A second implementation written only from the specification, compared with A on every combination | `scripts/check-bazi-themes.mjs` | `gpt-6.2-sol`, `high` |
 | E. Browser tests | Three languages, phone and desktop, keyboard, offline, nothing saved | `scripts/test-bazi-learn.mjs` | `gpt-6.2-sol`, `high` |
 
