@@ -142,16 +142,16 @@ export function useAi(options: Options) {
     const page = latest.current.page();
     if (!page || busy || call.current || access?.access !== 'open') return;
     setTrouble(null);
-    let talked = false;
+    const free = access.left !== undefined;
     // Reading aloud and a call would talk over each other.
     globalThis.speechSynthesis?.cancel();
     call.current = startCall({
       language: page.w.lang.slice(0, 2),
       hello: page.w.ai.hello,
+      free,
       send,
       run,
       phase: (phase, seconds, left) => {
-        talked ||= seconds > 0;
         setLive((live) => ({ phase, seconds, left, muted: live?.muted ?? false }));
       },
       said: (role, words, fresh) =>
@@ -165,7 +165,7 @@ export function useAi(options: Options) {
         setLive(null);
         setTurns((list) => list.filter((t) => t.role === 'card' || t.text.trim()));
         // A call needs a whole minute of points; typing still works with fewer.
-        if (why === 'NO_CREDIT' && !talked) setTrouble('VOICE_CREDIT');
+        if (why === 'NO_CREDIT' && free) setTrouble('VOICE_CREDIT');
         else if (why !== 'done') fail(why);
       },
     });

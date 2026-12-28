@@ -428,6 +428,7 @@ async function conversation({ width, language }) {
     { content: 'ANSWER ONE', tool_calls: [], left: 97 },
     { status: 503, error: 'UNAVAILABLE' },
   ];
+  let seconds = 170;
   const { context, page, problems } = await open({
     width,
     language,
@@ -436,8 +437,8 @@ async function conversation({ width, language }) {
     replies: {
       state: () => ({ access: 'open', voice: true, credit: true, csrf: 'page-token', left: 100, of: 100 }),
       chat: () => chat.shift(),
-      'live-start': () => ({ callId: 'call-1', sdp: 'v=0', maxSeconds: 170, heartbeatSeconds: 1 }),
-      'live-heartbeat': () => ({ ok: true, remainingSeconds: 160 }),
+      'live-start': () => ({ callId: 'call-1', sdp: 'v=0', maxSeconds: seconds, heartbeatSeconds: 1 }),
+      'live-heartbeat': () => ({ ok: true, remainingSeconds: seconds - 10 }),
       'live-end': () => ({ ended: true, left: 61 }),
     },
   });
@@ -552,6 +553,17 @@ async function conversation({ width, language }) {
     await step('7-no-mic');
     assert.equal(said('live-start').length, 1);
 
+    // The time runs out: the call ends by itself, and the page says that typing still works.
+    await page.evaluate(() => (window.voice.refuse = false));
+    seconds = 3;
+    await go.click();
+    await bar.waitFor();
+    await bar.waitFor({ state: 'detached' });
+    await panel.locator('[role=alert]:not(:empty)').waitFor();
+    assert.equal(said('live-end').length, 2);
+    assert.ok(await box.isEnabled());
+    seconds = 170;
+
     // Leaving the page ends a call, and clearing removes the conversation.
     await page.evaluate(() => (window.voice.refuse = false));
     await go.click();
@@ -562,7 +574,7 @@ async function conversation({ width, language }) {
     await app.locator('.layer .go').click();
     await app.locator('form.entry').waitFor();
     await page.waitForTimeout(400);
-    assert.equal(said('live-end').length, 2);
+    assert.equal(said('live-end').length, 3);
     assert.equal(await records(page), 0, `${name} data left after clearing`);
     assert.doesNotMatch(JSON.stringify(seen), /1992|14:30|Qistina|MY-14/, 'birth details sent');
     // The browser reports the refused question by itself.

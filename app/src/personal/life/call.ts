@@ -9,6 +9,8 @@ type Options = {
   hello: string;
   send: Send;
   run: (name: string, args: string) => Promise<string>;
+  /** Paid from free points, so the time ends when they do. */
+  free: boolean;
   /** Seconds so far, and seconds left when the server has said so. */
   phase: (phase: Phase, seconds: number, left: number | null) => void;
   /** Words as they are spoken. `fresh` starts a new turn. */
@@ -67,6 +69,7 @@ export function startCall(o: Options): Call {
   };
   const leave = () => finish('done');
   const paint = () => {
+    if (until && Date.now() >= until) return finish(o.free ? 'NO_CREDIT' : 'VOICE_LIMIT');
     const phase = !since
       ? 'connecting'
       : tools
@@ -165,7 +168,10 @@ export function startCall(o: Options): Call {
       setInterval(() => {
         o.send<Beat>('live-heartbeat', { callId: id }).then(
           (r) => {
-            if (!r.ok) return finish(r.reason === 'credit' ? 'NO_CREDIT' : 'VOICE_LIMIT');
+            if (!r.ok) {
+              id = ''; // the server has already ended and billed it
+              return finish(r.reason === 'credit' ? 'NO_CREDIT' : 'VOICE_LIMIT');
+            }
             if (r.remainingSeconds !== undefined) until = Date.now() + r.remainingSeconds * 1000;
           },
           (e: unknown) => {
