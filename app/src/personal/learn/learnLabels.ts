@@ -55,11 +55,34 @@ export const learnLabels = {
   topics: text('问题', 'Questions', 'Soalan'),
   done: text('已学过', 'Done', 'Selesai'),
   element: text('找哪个五行？', 'Which element should you look for?', 'Unsur mana yang perlu dicari?'),
-  ringRule: text(
-    '顺时针走一格是「生」，跳过一格是「克」。',
-    'One step clockwise means “generates”. Skipping one means “controls”.',
-    'Selangkah ikut arah jam bermaksud “menjana”. Langkau satu bermaksud “mengawal”.',
-  ),
+  /** How to walk the ring clockwise for each theme. */
+  ringRule: {
+    peers: text(
+      '这一题不用走，找跟「我」一样的五行。',
+      'No steps this time. Look for the same element as “Me”.',
+      'Tidak perlu bergerak. Cari unsur yang sama dengan “Saya”.',
+    ),
+    expression: text(
+      '从「我」顺时针走一格，就是「我」生的五行。',
+      'Go one step clockwise from “Me”. That is the element “Me” generates.',
+      'Dari “Saya”, gerak satu langkah ikut arah jam. Itulah unsur yang dijana oleh “Saya”.',
+    ),
+    wealth: text(
+      '从「我」顺时针走两格，就是「我」克的五行。',
+      'Go two steps clockwise from “Me”. That is the element “Me” controls.',
+      'Dari “Saya”, gerak dua langkah ikut arah jam. Itulah unsur yang dikawal oleh “Saya”.',
+    ),
+    work: text(
+      '从「我」逆时针走两格，就是克「我」的五行。',
+      'Go two steps anticlockwise from “Me”. That is the element that controls “Me”.',
+      'Dari “Saya”, gerak dua langkah lawan arah jam. Itulah unsur yang mengawal “Saya”.',
+    ),
+    support: text(
+      '从「我」逆时针走一格，就是生「我」的五行。',
+      'Go one step anticlockwise from “Me”. That is the element that generates “Me”.',
+      'Dari “Saya”, gerak satu langkah lawan arah jam. Itulah unsur yang menjana “Saya”.',
+    ),
+  },
   elementHint: text(
     '从「我」出发，点一下你要找的五行。',
     'Start from “Me” and tap the element you need.',

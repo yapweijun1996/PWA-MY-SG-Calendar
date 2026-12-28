@@ -368,7 +368,7 @@ export function BaziLearn({ locale, content, demos, own, onEnterOwn, onDeeper }:
               </div>
               <div className="pc-panel bl-note">
                 <CardText card={how} lang={lang} />
-                <p>{l.ringRule[lang]}</p>
+                {topic && topic !== 'relationship' && <p>{l.ringRule[topic][lang]}</p>}
               </div>
               <p className="bl-feedback" role="status">
                 {elementTap === target && <strong>{elementRelation(topic!, me, target)} · </strong>}
