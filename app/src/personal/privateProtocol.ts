@@ -13,6 +13,8 @@ export function isLoopback({ protocol, hostname }: Pick<Location, 'protocol' | '
 export function allowsChartOrigin(site: Pick<Location, 'protocol' | 'hostname' | 'origin'>) {
   if (import.meta.env.MODE === 'mobile-charts')
     return site.protocol === 'https:' && site.origin === import.meta.env.VITE_CHART_ORIGIN;
+  // The opt-in BaZi build also calculates on the one origin it was released for.
+  if (__BAZI__ && site.protocol === 'https:' && site.origin === import.meta.env.VITE_BAZI_ORIGIN) return true;
   return isLoopback(site);
 }
 

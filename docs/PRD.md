@@ -159,8 +159,8 @@ source covers; other years stay unavailable rather than computed-and-unchecked.
 
 ## R09 BaZi in the ordinary calendar
 
-Owner decision, 2026-12-28: bring BaZi into the calendar app first. Built and
-checked locally only; not published.
+Owner decision, 2026-12-28: bring BaZi into the calendar app first, then release
+it on the Pomelo application host.
 
 - Off by default. Only a build made with `CALENDAR_BAZI=1` shows the entry, at
   the top of the Almanac panel.
@@ -169,8 +169,8 @@ checked locally only; not published.
 - Birth details are never saved. Closing the BaZi screen or leaving the page
   clears them.
 - The reading keeps the notice that the methods await independent review.
-- Calculation currently runs only on a loopback host. A release needs the
-  production origin allowed explicitly and its content security policy checked.
+- Calculation runs on a loopback host and on the single HTTPS origin named by
+  `VITE_BAZI_ORIGIN` at build time, for example the Pomelo application host.
 
 ## R08 Personal charts
 
