@@ -118,3 +118,13 @@ main{max-width:1080px;padding:20px 40px 120px}.entry{max-width:520px}
 .mini { display: flex; gap: 6px; margin-left: auto }
 .mini button { border: 1px solid var(--line); border-radius: 22px; font-size: 15px }
 .mini [aria-pressed='true'] { background: var(--main); color: var(--on) }
+.jump { display: flex; gap: 8px; overflow: auto; margin: 10px -16px 0; padding: 3px 16px; scrollbar-width: none }
+.jump button { flex: none; border: 1px solid var(--line); border-radius: 22px }
+.chips [aria-pressed='true'] { background: var(--main); color: var(--on) }
+#me-now .chips { margin-top: 8px }
+#me-now .chips button { border-radius: 22px; padding: 0 16px }
+.gap { margin-top: 14px }
+.jobs { margin-top: 10px; display: grid; gap: 6px }
+.tags { display: flex; flex-wrap: wrap; gap: 6px }
+.tags span { background: var(--tint); border-radius: 10px; padding: 4px 12px }
+.msg p { white-space: pre-line }

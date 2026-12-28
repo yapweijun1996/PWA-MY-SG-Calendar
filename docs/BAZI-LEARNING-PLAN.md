@@ -24,6 +24,15 @@ season, roots, ten gods, pillar position and branch links, states its reason,
 and can be marked as fitting or not. Wording and the way facts are combined
 still need a practitioner's review.
 
+Fourth round, 2026-12-28. The owner asked for advice that fits the reader's
+present situation, the chart type and suitable careers. The concept adds a
+situation picker saved on the device, chart type, career examples, helpful
+elements, helpers, and children. On a private test page it can use the
+viewer's own Claude account for real answers after a clear yes; the app itself
+still needs a same-origin Pomelo gateway. Chart type takes the month's hidden
+stem that shows on top, else the main one; strength counts the share of peers
+and support. These are simplified rules and need a practitioner's review.
+
 Earlier status: lesson built and tested locally, 2026-12-28. Not released.
 
 Still open before a release: review by two Zi Ping practitioners, and review by

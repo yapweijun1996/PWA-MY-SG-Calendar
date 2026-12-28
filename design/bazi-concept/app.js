@@ -16,7 +16,7 @@ const ICONS = {
   play: '<path d="M6 3v18l14-9z"/>',
 };
 const pick = { first: 'line', look: 'paper' };
-const blank = () => ({ person: null, chart: null, tab: 'line', fit: {}, cards: [], chat: [], ai: '', open: new Set(), decade: null, year: thisYear, layer: '', page: 0, edit: false, busy: '', draft: '', glow: '', partner: false, error: '' });
+const blank = () => ({ person: null, chart: null, tab: 'line', fit: {}, life: {}, form: null, cards: [], chat: [], ai: '', open: new Set(), decade: null, year: thisYear, layer: '', page: 0, edit: false, busy: '', draft: '', glow: '', partner: false, error: '' });
 const view = { ...blank(), side: wide.matches };
 const call = { id: 0, state: '', line: '', mic: true, sound: true };
 
@@ -52,8 +52,8 @@ function store(mode, work) {
 }
 let saved = true;
 function save() {
-  const { person, fit, cards, chat, ai } = view;
-  return store('readwrite', (s) => s.put({ person, fit, cards, chat, ai, pick }, 'me')).then(() => (saved = true), () => (saved = false));
+  const { person, fit, life, cards, chat, ai } = view;
+  return store('readwrite', (s) => s.put({ person, fit, life, cards, chat, ai, pick }, 'me')).then(() => (saved = true), () => (saved = false));
 }
 
 /* ---------- asking ---------- */
@@ -74,7 +74,7 @@ function addCard(x) {
 function openAi() { view.side = true; draw(); }
 async function ask(x) {
   if (view.busy) return;
-  if (!view.ai) { view.side = true; view.pending = x; draw(); return; }
+  if (!allowed()) { view.side = true; view.pending = x; draw(); return; }
   const person = view.person;
   if (!call.state || !wide.matches) view.side = !call.state;
   if (x.tool === 'pair' && !x.args) { view.chat.push({ role: 'me', text: x.q }, { role: 'ai', text: '可以。告诉我对方的出生日期就行。' }); view.partner = true; view.side = true; draw(); toEnd(); return; }
@@ -90,12 +90,15 @@ async function ask(x) {
   if (call.state) { show(card.id); await speak(result.say, card.id); listen(); }
   else { view.chat.push({ role: 'ai', text: result.say, card: card.id, tool: TOOLS[x.tool].label }); save(); show(card.id); }
 }
-function typed() {
-  const text = view.draft.trim();
-  if (!text) return;
+/** Real AI needs its own yes, because the chart leaves the device. */
+const allowed = () => (claudeAsk ? view.ai === 'claude' : !!view.ai);
+function typed(given) {
+  const text = (given ?? view.draft).trim();
+  if (!text || view.busy) return;
   view.draft = '';
-  if (!view.ai) { draw(); return; }
-  view.chat.push({ role: 'me', text }, { role: 'ai', text: '概念版还没接上真正的 AI，自己打的问题先答不了。正式版会由 AI 决定用哪个算法来算。你可以先点下面的问题。' });
+  if (!allowed()) { view.side = true; view.pending = { typed: text }; draw(); return; }
+  if (claudeAsk) { view.chat.push({ role: 'me', text }); view.partner = false; askClaude(text); return; }
+  view.chat.push({ role: 'me', text }, { role: 'ai', text: '这里还没接上真正的 AI，自己打的问题先答不了。你可以先点下面的问题。' });
   save(); draw(); toEnd();
 }
 function show(id) {
@@ -107,7 +110,13 @@ function show(id) {
 const toEnd = () => { const log = document.querySelector('.log'); if (log) log.scrollTop = log.scrollHeight; };
 
 /* ---------- voice, played from a script ---------- */
-const say = (text) => new Promise((done) => {
+const say = async (text) => {
+  if (claudeVoice && call.sound) {
+    try { await claudeVoice.speak(text, { language: 'zh-CN' }); return; } catch { /* fall back to the device */ }
+  }
+  return localSay(text);
+};
+const localSay = (text) => new Promise((done) => {
   // Only a voice installed on this device, so nothing is sent out.
   const voice = globalThis.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.startsWith('zh'));
   if (!voice || !call.sound) { setTimeout(done, Math.max(1500, text.length * 130)); return; }
@@ -124,10 +133,10 @@ async function speak(text, card) {
   await say(text);
   return id === call.id;
 }
-function listen() { if (!call.state) return; call.state = 'listening'; call.line = '概念版听不到你说话，点一个问题，我会讲给你听。'; save(); draw(); }
-function hangUp() { call.id++; call.state = ''; globalThis.speechSynthesis?.cancel(); save(); draw(); }
+function listen() { if (!call.state) return; call.state = 'listening'; call.line = claudeAsk ? '现在还听不到你说话。打字问我，我会讲给你听。' : '概念版听不到你说话，点一个问题，我会讲给你听。'; save(); draw(); }
+function hangUp() { call.id++; call.state = ''; claudeVoice?.stop(); globalThis.speechSynthesis?.cancel(); save(); draw(); }
 async function startCall(kind = view.tab) {
-  if (!view.ai) {
+  if (!allowed()) {
     view.side = true;
     view.pending = { voice: kind };
     draw();
@@ -182,7 +191,7 @@ function fitPart(id) {
 function goYear(year) { view.year = year; view.decade = null; show('year'); }
 
 function formView() {
-  const p = view.person ?? { name: '', date: '', time: '', sex: '', place: '吉隆坡' };
+  const p = view.form ?? view.person ?? { name: '', date: '', time: '', sex: '', place: '吉隆坡' };
   let sex = p.sex;
   const error = h('p', { class: 'err', id: 'err', 'aria-live': 'polite' });
   const name = h('input', { value: p.name, autocomplete: 'off', placeholder: '例如：家明' });
@@ -196,7 +205,8 @@ function formView() {
     Object.assign(view, { ...blank(), person, chart: readChart(person), cards: view.cards, ai: view.ai, layer: pick.first === 'story' ? 'story' : '' });
     save().then(() => { draw(); scrollTo(0, 0); });
   };
-  return h('form', { novalidate: '', onsubmit: (e) => {
+  const keep = () => { view.form = { name: name.value, date: date.value, time: time.value, sex, place: place.value }; };
+  return h('form', { novalidate: '', oninput: keep, onclick: keep, onsubmit: (e) => {
     e.preventDefault();
     if (!date.value || !date.checkValidity()) { error.textContent = '请填正确的出生日期'; date.focus(); return; }
     if (!sex) { error.textContent = '请选男或女，十年运的走向要用到'; seg.firstChild.focus(); return; }
@@ -206,7 +216,7 @@ function formView() {
     h('label', {}, '称呼', name), h('label', {}, '出生日期', date), h('label', {}, '出生时间（不知道就留空）', time),
     h('div', { class: 'lab' }, '性别', seg), h('label', {}, '出生地点', place), error,
     h('button', { class: 'go' }, '看我的八字'),
-    view.edit ? h('button', { type: 'button', class: 'text', onclick: () => { view.edit = false; draw(); } }, '取消')
+    view.edit ? h('button', { type: 'button', class: 'text', onclick: () => { view.edit = false; view.form = null; draw(); } }, '取消')
       : h('button', { type: 'button', class: 'text', onclick: () => enter({ name: '家明', date: '1992-04-17', time: '14:30', sex: 'male', place: '吉隆坡' }) }, '先看家明的例子'),
     h('p', { class: 'soft small' }, '全部结果免费，不用登录。资料存在这个浏览器里，随时可以清除。'));
 }
@@ -269,6 +279,8 @@ function verdict(p) {
   const mark = (x) => h('button', { 'aria-pressed': view.fit[p.id] === x, onclick: () => { view.fit[p.id] = x; save(); draw(); } }, x);
   return [h('div', { class: 'acts' }, whyPart(p.id, p.why), h('div', { class: 'mini', role: 'group', 'aria-label': '像不像你' }, mark('像'), mark('不太像'))), view.fit[p.id] === '不太像' && h('p', { class: 'small soft', 'aria-live': 'polite' }, WAVER)];
 }
+const AREA = ['me-work', 'me-money', 'me-love', 'me-home', 'me-kids', 'me-guide', 'me-help'];
+const JUMPS = [['me-now', '现在的你'], ['me-type', '命格'], ['me-face', '性格'], ['me-work', '职业'], ['me-money', '钱'], ['me-love', '感情'], ['me-time', '时间']];
 function selfPage() {
   const parts = readSelf(view.chart, now);
   const box = (p, ...kids) => h('article', { class: `card${view.glow === p.id ? ' glow' : ''}`, id: p.id }, kids);
@@ -279,15 +291,25 @@ function selfPage() {
     plain: (p) => box(p, h('p', { class: 'small soft' }, p.head), h('h2', {}, p.title), h('p', {}, p.text), h('p', { class: 'tip' }, p.tip), verdict(p)),
     time: (p) => box(p, h('h2', {}, p.head), h('ol', { class: 'turns' }, p.turns.map((x) => h('li', { class: x.now ? 'on' : '' }, h('p', { class: 'when' }, x.label), h('small', {}, x.when), h('p', {}, x.text)))), verdict(p)),
   };
-  const areas = parts.filter((p) => p.area);
-  const said = parts.filter((p) => view.fit[p.id] === '像').length;
+  const life = readLife(view.chart, now, view.life);
+  const extra = [life.type, life.help, life.guide, life.kids].filter(Boolean);
+  const areas = [...parts.filter((p) => p.area), ...extra.filter((p) => p.area)].sort((a, b) => AREA.indexOf(a.id) - AREA.indexOf(b.id));
+  const every = [...parts, ...extra];
+  const said = every.filter((p) => view.fit[p.id] === '像').length;
+  const choose = (key, list) => h('div', { class: 'chips', role: 'group', 'aria-label': key === 'job' ? '你现在主要在做什么' : '感情' }, list.map((x) => h('button', { 'aria-pressed': view.life[key] === x, onclick: () => { view.life[key] = view.life[key] === x ? '' : x; save(); draw(); } }, x)));
+  const nowCard = box(life.now, h('h2', {}, '给现在的你'), h('p', { class: 'small soft' }, '选一下，建议会跟着变'), choose('job', SITUATIONS), choose('love', LOVE),
+    (life.now.job || life.now.love) && [h('p', { class: 'lines gap' }, life.now.lead), life.now.job && h('p', { class: 'tip' }, h('b', {}, `${view.life.job}：`), life.now.job), life.now.love && h('p', { class: 'tip' }, h('b', {}, `${view.life.love}：`), life.now.love), verdict(life.now)]);
+  const typeCard = box(life.type, h('p', { class: 'small soft' }, '你的命格'), h('h2', {}, life.type.title), h('p', { class: 'when' }, life.type.line), h('p', {}, life.type.text), h('p', { class: 'tip' }, life.type.tip), verdict(life.type));
+  const jobs = h('div', { class: 'jobs' }, h('p', {}, `${life.work.mode}。`), h('p', { class: 'small soft' }, '可以考虑'), h('div', { class: 'tags' }, life.work.jobs.map((x) => h('span', {}, x))), h('p', { class: 'small soft' }, `对你有帮助的行业：${life.work.field.join('；')}`));
   return [
     !call.state && h('button', { class: 'play tell', onclick: () => startCall('me') }, icon('play'), '听 AI 讲我'),
-    h('div', { class: 'me-grid' }, parts.filter((p) => ['core', 'face', 'pull'].includes(p.kind)).map((p) => body[p.kind](p)), parts.filter((p) => p.kind === 'plain').map(body.plain)),
+    h('nav', { class: 'jump', 'aria-label': '跳到' }, JUMPS.map(([id, name]) => h('button', { onclick: () => show(id) }, name))),
+    h('div', { class: 'me-grid top' }, body.core(parts[0]), nowCard, typeCard),
+    h('div', { class: 'me-grid' }, parts.filter((p) => ['face', 'pull'].includes(p.kind)).map((p) => body[p.kind](p)), parts.filter((p) => p.kind === 'plain').map(body.plain)),
     h('h2', { class: 'head' }, '生活里的你'),
-    h('div', { class: 'me-grid' }, areas.map((p) => box(p, h('p', { class: 'when' }, p.area), h('h3', {}, p.title), h('p', {}, p.text), verdict(p)))),
+    h('div', { class: 'me-grid' }, areas.map((p) => box(p, h('p', { class: 'when' }, p.area), h('h3', {}, p.title), h('p', {}, p.text), p.id === 'me-work' && jobs, verdict(p)))),
     parts.filter((p) => p.kind === 'time').map(body.time),
-    said > 0 && h('p', { class: 'foot' }, `${parts.length}个地方里，你说有${said}个像你。`),
+    said > 0 && h('p', { class: 'foot' }, `${every.length}个地方里，你说有${said}个像你。`),
     pillarCard(),
     h('p', { class: 'foot soft small' }, '传统文化的看法，不是预测，也不代替专业意见。'),
   ];
@@ -310,7 +332,10 @@ const tabs = () => h('div', { class: 'seg tabs', role: 'group', 'aria-label': '�
 
 /* ---------- AI panel ---------- */
 function connectPart() {
-  const choose = (kind) => { view.ai = kind; const next = view.pending; view.pending = null; save(); draw(); if (next?.voice) startCall(next.voice); else if (next) ask(next); };
+  const choose = (kind) => { view.ai = kind; const next = view.pending; view.pending = null; save(); draw(); if (next?.voice) startCall(next.voice); else if (next?.typed) typed(next.typed); else if (next) ask(next); };
+  if (claudeAsk) return h('div', { class: 'connect' }, h('h3', {}, '用 Claude 回答你'), h('p', {}, '这个测试版接了真的 AI，会用你自己的 Claude 帐号额度。时间线和所有解读一直免费。'),
+    h('button', { class: 'go', onclick: () => choose('claude') }, '同意，开始问'),
+    h('p', { class: 'small soft' }, '会送出：你的四柱、解读内容、你选的处境，和你在这里打的字。不送名字和生日。不过，从四柱可以推回大概的出生时间。'));
   return h('div', { class: 'connect' }, h('h3', {}, '先选 AI 怎么付费'), h('p', {}, '时间线、重点和原因一直免费。只有问 AI 和语音会用到费用。'),
     h('button', { class: 'go', onclick: () => choose('pomelo') }, '用 Pomelo 点数'), h('button', { class: 'line', onclick: () => choose('own') }, '用自己的 AI 密钥'),
     h('p', { class: 'small soft' }, '问 AI 时，会把你的四柱和问题送给 AI 服务商，不送名字和生日。不过，从四柱可以推回大概的出生时间。'), h('p', { class: 'small soft' }, '概念版不会真的登录、扣点或送出资料。'));
@@ -327,18 +352,18 @@ function voiceStrip() {
   const word = { connecting: '接通中', speaking: '正在讲解', listening: '在听' }[call.state];
   return h('div', { class: `voice ${call.state}` }, h('div', { class: 'vline' }, h('span', { class: 'wave', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(() => h('i'))), h('b', {}, call.mic ? word : '麦克风已关'), h('small', {}, '示范'),
     h('button', { class: 'ic', 'aria-label': call.mic ? '关麦克风' : '开麦克风', onclick: () => { call.mic = !call.mic; draw(); } }, icon(call.mic ? 'mic' : 'micOff')),
-    h('button', { class: 'ic', 'aria-label': call.sound ? '关声音' : '开声音', onclick: () => { call.sound = !call.sound; if (!call.sound) globalThis.speechSynthesis?.cancel(); draw(); } }, icon(call.sound ? 'sound' : 'soundOff')),
+    h('button', { class: 'ic', 'aria-label': call.sound ? '关声音' : '开声音', onclick: () => { call.sound = !call.sound; if (!call.sound) { globalThis.speechSynthesis?.cancel(); claudeVoice?.stop(); } draw(); } }, icon(call.sound ? 'sound' : 'soundOff')),
     h('button', { class: 'ic end', 'aria-label': '挂断', onclick: hangUp }, icon('close'))), h('p', { 'aria-live': 'polite' }, call.line));
 }
 function aiPanel() {
   const left = questions().filter((x) => !view.cards.some((c) => same(c, x)));
   const chips = () => h('div', { class: 'chips' }, (left.length ? left : questions()).map((x) => h('button', { onclick: () => ask(x) }, x.q)));
   return h('aside', { class: 'ai', 'aria-label': '问 AI' },
-    h('div', { class: 'aihead' }, h('b', {}, '问 AI'), h('small', {}, '示范回答'), h('button', { class: 'ic', 'aria-label': '收起 AI', onclick: () => { view.side = false; view.pending = null; draw(); } }, icon('close'))),
+    h('div', { class: 'aihead' }, h('b', {}, '问 AI'), h('small', {}, claudeAsk ? 'Claude 回答' : '示范回答'), h('button', { class: 'ic', 'aria-label': '收起 AI', onclick: () => { view.side = false; view.pending = null; draw(); } }, icon('close'))),
     h('div', { class: 'log' }, !view.ai ? connectPart() : [
       !view.chat.length && h('p', {}, '我可以用你的八字算不同的东西，算好会变成一张卡片。'),
       view.chat.map((m) => h('div', { class: `msg from-${m.role}` }, m.tool && h('small', {}, `用了「${m.tool}」`), m.voice && h('small', {}, '语音'), h('p', {}, m.text), m.card && view.cards.some((c) => c.id === m.card) && h('button', { class: 'text', onclick: () => { if (!wide.matches) view.side = false; show(m.card); } }, '看卡片'))),
-      view.busy ? h('p', { class: 'soft', 'aria-live': 'polite' }, `正在用「${view.busy}」计算`) : view.partner ? partnerForm() : chips()]),
+      view.busy ? h('p', { class: 'soft', 'aria-live': 'polite' }, view.busy === 'AI' ? '正在看你的盘，请等一下' : `正在用「${view.busy}」计算`) : view.partner ? partnerForm() : chips()]),
     view.ai && h('div', { class: 'compose' }, call.state && voiceStrip(),
       h('form', { onsubmit: (e) => { e.preventDefault(); typed(); } }, h('input', { 'aria-label': '输入问题', placeholder: '想问什么？', value: view.draft, enterkeyhint: 'send', oninput: (e) => (view.draft = e.target.value) }),
         !call.state && h('button', { type: 'button', class: 'ic', 'aria-label': '语音讲解', onclick: () => startCall() }, icon('mic')), h('button', { class: 'ic send', 'aria-label': '送出' }, icon('send')))));
@@ -406,7 +431,13 @@ visualViewport?.addEventListener('resize', () => document.body.style.setProperty
 
 store('readonly', (s) => s.get('me')).then((r) => {
   if (!r?.person) return;
-  const { person, fit = {}, cards = [], chat = [], ai = '' } = r;
+  const { person, fit = {}, life = {}, cards = [], chat = [], ai = '' } = r;
   Object.assign(pick, r.pick);
-  Object.assign(view, { person, fit, cards, chat, ai, chart: readChart(person) });
+  Object.assign(view, { person, fit, life, cards, chat, ai, chart: readChart(person) });
 }, () => (saved = false)).then(draw);
+// A new version reloads the page; keep what was typed but not yet saved.
+globalThis.claude?.hot?.snapshot?.(() => ({ form: view.form, draft: view.draft }));
+globalThis.claude?.hot?.ready?.((old) => { if (old?.form || old?.draft) { view.form = old.form ?? null; view.draft = old.draft ?? ''; draw(); } });
+// Started last, so the page is ready even if the answer comes at once.
+useClaude('sample').then((s) => { if (s) { claudeAsk = s; draw(); } });
+useClaude('tts').then((t) => { claudeVoice = t; });

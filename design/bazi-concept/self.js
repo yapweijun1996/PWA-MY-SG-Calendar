@@ -47,9 +47,9 @@ const STRESS = [
   ['你会躲起来想', '想清楚之前你不回应，旁人会以为你不在乎。'],
 ];
 const EASE = {
-  out: ['动一动，做点东西，找人说说话。把力气放出去，你会恢复得比较快。', '出生的月份帮你，自己也有根，传统上适合「泄」，就是把力气用出去。'],
-  in: ['先睡够，再找一个信得过的人陪你。把力气补回来，再做决定。', '出生的月份不帮你，根也少，传统上适合「补」，就是先得到支持。'],
-  mixed: ['先停一停，把手上的事分成两堆：真的要你做的，和别人可以做的。', '你的盘里有帮你的，也有压你的，两边都要看，所以先分清楚轻重。'],
+  out: ['动一动，做点东西，找人说说话。把力气放出去，你会恢复得比较快。', '盘里帮你的力量占得多，传统上适合「泄」，就是把力气用出去。'],
+  in: ['先睡够，再找一个信得过的人陪你。把力气补回来，再做决定。', '盘里帮你的力量占得少，传统上适合「补」，就是先得到支持。'],
+  mixed: ['先停一停，把手上的事分成两堆：真的要你做的，和别人可以做的。', '盘里帮你的和压你的差不多，所以先分清楚轻重。'],
 };
 const BLIND = [
   ['不习惯找人商量', '遇到事情，你第一个反应不是找人。等到想找时，往往已经很累了。', '有事先找一个人聊十分钟。'],
@@ -127,7 +127,8 @@ function readSelf(chart, now) {
   const at = chart.decades.findIndex((d) => now >= d.start && now < d.end);
   const turns = [at - 1, at, at + 1].filter((i) => at >= 0 && chart.decades[i]).map((i) => turn(chart.decades[i], i === at, i > at - 1 ? chart.decades[i - 1] : null));
 
-  const ease = own && steady ? 'out' : own || steady ? 'mixed' : 'in';
+  const side = shares[0] + shares[4];
+  const ease = side >= 48 ? 'out' : side <= 38 ? 'in' : 'mixed';
   const parts = [
     { id: 'me-core', kind: 'core', title: NATURE[me][0], text: NATURE[me][1], more: GROUND[(own ? 'own' : 'out') + (steady ? 'Roots' : 'Light')],
       why: `你的日主是「${STEMS[me]}」，属${ELEMENTS[element]}。你出生的月份以${ELEMENTS[command]}为主，${own ? '对你有帮助' : '不直接帮你'}。${roots.length ? `${roots.map(seatOf).join('、')}里藏着和你同类的字，叫「有根」，所以${steady ? '自己站得稳' : '有一点底子'}。` : '四柱里没有藏着和你同类的字，所以更看环境和身边的人。'}` },
