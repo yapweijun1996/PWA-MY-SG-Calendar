@@ -166,6 +166,9 @@ it on the Pomelo application host.
   the top of the Almanac panel.
 - BaZi only: the Four Pillars, plain-language reading, depth notes and Da Yun.
   Zi Wei, couple comparison, saved profiles, report export and history stay out.
+- The entry opens a beginner lesson in Chinese, English and Malay with three
+  invented people. Readers can then use their own birth date. The plain-language
+  reading sits behind "Go deeper". See the [learning plan](BAZI-LEARNING-PLAN.md).
 - Birth details are never saved. Closing the BaZi screen or leaving the page
   clears them.
 - The reading keeps the notice that the methods await independent review.

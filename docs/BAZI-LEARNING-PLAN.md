@@ -1,6 +1,12 @@
 # BaZi for beginners: plan
 
-**Status: accepted by the owner and in progress, 2026-12-28. Local only.**
+**Status: built and tested locally, 2026-12-28. Not released.**
+
+Still open before a release: review by two Zi Ping practitioners, and review by
+native readers of each language. Every card stays marked as a draft until then.
+
+Try it with `npm run build:bazi` and `npm run preview:bazi`. With the preview
+running, `node scripts/test-bazi-learn.mjs` walks the lesson in Chrome.
 Extends R09 in the [PRD](PRD.md). Working rule set name: `BZ-THEME-1`.
 
 ## Goal
