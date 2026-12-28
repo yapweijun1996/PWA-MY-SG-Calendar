@@ -40,9 +40,13 @@ export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Dire
 const elementOf = (stem: number) => Math.floor(stem / 2);
 const signTone = { smooth: 'good', mixed: 'flat', heavy: 'bad' } as const;
 
+const leading = (j: { stem: Side; branch: Side }) =>
+  Math.abs(j.branch.value) > Math.abs(j.stem.value)
+    ? ([j.branch, j.stem] as const)
+    : ([j.stem, j.branch] as const);
 /** The stronger side leads. The other follows when it adds something. */
 function both(j: { stem: Side; branch: Side }, d: Direct) {
-  const [a, b] = Math.abs(j.branch.value) > Math.abs(j.stem.value) ? [j.branch, j.stem] : [j.stem, j.branch];
+  const [a, b] = leading(j);
   const [title, text] = d.gods[a.god]![a.sign];
   if (a.god === b.god || b.sign === 'flat') return { title, text };
   const [also, more] = d.gods[b.god]![b.sign];
@@ -87,7 +91,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
       ? d.twice.turn(month!)
       : d.turn(month!, sayDecade(chart, y.starts, w, d).title);
   // The year inside a period of the same pair would only repeat the words of the period.
-  const again = y.twice && !y.starts;
+  const lead = leading(y)[0];
+  const again = y.twice && !y.starts && lead.sign !== 'flat' ? d.twice.gods[lead.god]![lead.sign] : null;
   const area = (id: 'work' | 'money' | 'love', [verdict, text]: readonly [string, string]) => ({
     id,
     name: d.areas[id],
@@ -108,6 +113,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
   const love = y.love.signs.length ? d.why.love(y.love.signs.map((s) => d.signs[s]).join('，')) : '';
   const period = [
     y.decade ? d.why.period(w.pair(y.decade.stem, y.decade.branch)) : '',
+    y.twice && !y.starts ? d.twice.why : '',
     y.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + y.trine) % 5]!),
   ].join('');
   return {
@@ -116,8 +122,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
     when: w.yearName(y.year),
     tone: y.tone,
     tag: d.tones[y.tone],
-    title: again ? d.twice.title(said.title) : said.title,
-    text: [again ? d.twice.text : said.text, ...seats, turn].join(''),
+    title: again ? again[0] : said.title,
+    text: [again ? again[1] : said.text, ...seats, turn].join(''),
     /** The first advice of the year, for places that show no areas. */
     tip: areas[0]!.text,
     areas,

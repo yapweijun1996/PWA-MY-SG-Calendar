@@ -168,6 +168,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       if (themeValues(c)[c.help[0]!]! < 0) against++;
       for (const y of yearsOf(c, 2020, 2039)) {
         tones[y.tone]++;
+        // The words name one god, so it pulls the way the verdict goes.
+        for (const { side, sign } of [y.work, y.money])
+          if (sign !== 'flat') expect(side.value > 0).toBe(sign === 'good');
         strongLove += Number(y.love.kind === 'both' || y.love.kind === 'meet');
       }
     }
@@ -190,6 +193,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.past.map((p) => p.year)).toEqual([2018, 2022, 2025]);
     // The job answer gives reasons about work only.
     expect(f.asks[0]!.why).not.toMatch(/感情|红鸾|配偶/);
+    // The year card does not repeat the period card above it, and leaves settling down to the settling years.
+    expect(f.year.title).toBe('最怕大笔开销的一年');
+    expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
     const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w));
     expect(new Set(years.map((y) => y.title)).size).toBe(10);

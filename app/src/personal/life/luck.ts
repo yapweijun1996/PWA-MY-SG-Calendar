@@ -163,7 +163,15 @@ export function judgeYear(chart: Chart, year: number) {
     const [a, b] = [relevance[id][j.stem.theme]!, relevance[id][j.branch.theme]!];
     const mean = (j.stem.value * a + j.branch.value * b) / (a + b);
     const value = inPeriod(mean);
-    return { side: a >= b ? j.stem : j.branch, value, sign: signOf(value) };
+    const sides = [
+      { side: j.stem, weight: a },
+      { side: j.branch, weight: b },
+    ].sort((x, y) => Math.abs(y.side.value * y.weight) - Math.abs(x.side.value * x.weight));
+    // The words name one god, so it must pull the way the verdict goes. When only the period does, the area is mixed.
+    const lead = sides.find(({ side }) => side.value * value > 0);
+    return lead
+      ? { side: lead.side, value, sign: signOf(value) }
+      : { side: sides[0]!.side, value, sign: 'flat' as const };
   };
   const work = { ...area('work'), moves: has('clash', 1) };
   const money = area('money');

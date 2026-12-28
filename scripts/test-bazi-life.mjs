@@ -185,6 +185,13 @@ async function journey({ width, language, dark }) {
       await app.locator('.ten button').first().click();
       assert.equal(await app.locator('#focus').count(), 0);
       await app.getByRole('button', { name: '看一生的十年大运' }).click();
+      // Choosing a year of the ten inside the life view keeps the view and the pressed button.
+      for (const y of [2025, 2027]) {
+        const inside = app.locator('.years button', { hasText: String(y) });
+        await inside.focus();
+        await page.keyboard.press('Enter');
+        assert.ok(await inside.evaluate((node) => node === document.activeElement), `${y} keeps the focus`);
+      }
     }
     // Another decade, a past year and its answer.
     await app.locator('.life button').nth(2).click();
