@@ -40,7 +40,6 @@ async function pageOf(person: Birth, lang = 'en') {
       love: null,
       fit: {},
       cards: [],
-      ai: true,
     },
     keep: (q) => void kept.push(q),
     chartOf: (p) => buildChart(p.birth, engine, signal),

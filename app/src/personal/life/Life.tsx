@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Locale } from '../../data/repository';
 import { Icon } from '../../Icons';
-import { AskPanel, cardId } from './Asked';
+import { cardId } from './Asked';
 import { clockText } from './birth';
 import { addCard } from './aiTools';
-import { Layer, LifeContext, type Life as LifeState } from './bits';
+import { Glyph, Layer, LifeContext, type Life as LifeState } from './bits';
+import { aiBrief } from './brief';
+import { canCall } from './call';
 import type { Question } from './cards';
 import { wordsFor, type Words } from './compose';
 import { engine } from './engine';
@@ -14,7 +16,7 @@ import { PairPage } from './PairPage';
 import { PersonForm } from './PersonForm';
 import { SelfPage } from './SelfPage';
 import { clearAll, load, looks, save, type Saved } from './store';
-import { CallBar, Sorry } from './Talk';
+import { CallStrip, Chat, Sorry } from './Talk';
 import { Story, Timeline } from './Timeline';
 import { useAi } from './useAi';
 import './life.css';
@@ -28,7 +30,6 @@ const blank = (person: Birth): Saved => ({
   love: null,
   fit: {},
   cards: [],
-  ai: false,
 });
 const exampleOf = (name: string): Birth => ({
   name,
@@ -57,6 +58,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [sheet, open] = useState<Sheet | ''>('');
   const [glow, point] = useState('');
   const [failed, fail] = useState('');
+  const [copied, setCopied] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -137,10 +139,25 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       }
     },
   });
-  const phone = () => {
-    open('');
-    ai.phone();
+  /** From the chat: the answer appears there, and its card is kept on the page. */
+  const chatAsk = (q: Question) => {
+    keepCard(q);
+    ai.local(q);
   };
+  const chatYear = (y: number) => {
+    open('');
+    setTab(0);
+    setYear(y);
+    show('year');
+  };
+  function copy() {
+    const done =
+      navigator.clipboard?.writeText(aiBrief(chart!, w, now)) ?? Promise.reject(new Error('No clipboard'));
+    done.then(
+      () => setCopied(u.copied),
+      () => setCopied(u.copyFail),
+    );
+  }
   const ask = (q: Question) => {
     keepCard(q);
     open('');
@@ -220,7 +237,10 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     <button
                       className="who"
                       aria-label={u.data(life.saved.person.name)}
-                      onClick={() => open('menu')}
+                      onClick={() => {
+                        setCopied('');
+                        open('menu');
+                      }}
                     >
                       <span className="seal">{w.stem(life.chart.me).slice(-1)}</span>
                       <span>
@@ -259,23 +279,35 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   {tab === 2 && <PairPage />}
                 </main>
                 <aside aria-label={u.askTitle}>
-                  <AskPanel ask={ask} ai={ai} phone={phone} />
+                  <Chat ai={ai} ask={chatAsk} pickYear={chatYear} />
                 </aside>
               </div>
               {ai.live ? (
-                <CallBar ai={ai} />
+                <CallStrip ai={ai} fixed />
               ) : (
-                (tab < 2 || ai.trouble) && (
-                  <div className="dock">
-                    {/* A call ends with the sheet closed, so its reason is shown here too. */}
-                    {!sheet && <Sorry why={ai.trouble} />}
-                    {tab < 2 && (
-                      <button className="go" onClick={() => open('ask')}>
-                        {u.ask}
+                <div className="dock">
+                  {/* A call can end with the sheet closed, so its reason is shown here too. */}
+                  {!sheet && <Sorry why={ai.trouble} />}
+
+                  <div className="asker">
+                    <button className="line" onClick={() => open('ask')}>
+                      {u.ask}
+                    </button>
+                    {ai.access?.access === 'open' && ai.access.voice && canCall() && (
+                      <button
+                        className="round"
+                        aria-label={w.ai.call}
+                        disabled={!ai.access.credit}
+                        onClick={() => {
+                          open('ask');
+                          ai.phone();
+                        }}
+                      >
+                        <Glyph name="phone" />
                       </button>
                     )}
                   </div>
-                )
+                </div>
               )}
               {sheet === 'story' && (
                 <Layer label={u.story} className="tall" close={() => open('')}>
@@ -283,11 +315,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                 </Layer>
               )}
               {sheet === 'ask' && (
-                <Layer label={u.askTitle} className="sheet" close={() => open('')}>
-                  <AskPanel ask={ask} ai={ai} phone={phone} />
-                  <button className="text" onClick={() => open('')}>
-                    {u.close}
-                  </button>
+                <Layer label={u.askTitle} className="tall talking" close={() => open('')}>
+                  <Chat ai={ai} ask={chatAsk} pickYear={chatYear} close={() => open('')} />
                 </Layer>
               )}
               {sheet === 'menu' && (
@@ -305,6 +334,13 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   >
                     {u.edit}
                   </button>
+                  <button className="line" onClick={copy}>
+                    {u.copy}
+                  </button>
+                  <p className="small soft">{u.copyText}</p>
+                  <p className="small" role="status">
+                    {copied}
+                  </p>
                   <button
                     className="line bad"
                     onClick={() => {

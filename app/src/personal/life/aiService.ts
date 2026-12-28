@@ -1,10 +1,21 @@
-// Talks to the calendar's own AI address on this site, with the reader's existing sign-in. No key or token is kept here.
+// Talks to the calendar's own AI address on this site, for anyone: signed in or not. No key or token is kept here.
+// A visitor is named by a cookie that this code cannot read, and pays from free points.
 const base = '/api/calendar-ai/';
 
 export type Access =
-  | { access: 'open'; voice: boolean; credit: boolean; csrf: string }
-  | { access: 'signed-out' | 'refused' | 'unavailable' | 'offline' };
-export const failures = ['SIGNED_OUT', 'NO_CREDIT', 'BUSY', 'VOICE_LIMIT', 'NOT_FOUND', 'OTHER'] as const;
+  /** `left` is a visitor's free points. A company's own credit has no number here. */
+  | { access: 'open'; voice: boolean; credit: boolean; csrf: string; left?: number }
+  | { access: 'unavailable' | 'offline' };
+export const failures = [
+  'RELOAD',
+  'NO_CREDIT',
+  'FREE_LIMIT',
+  'FREE_USED_UP',
+  'BUSY',
+  'VOICE_LIMIT',
+  'NOT_FOUND',
+  'OTHER',
+] as const;
 export type Failure = (typeof failures)[number];
 export class AiError extends Error {
   constructor(readonly code: Failure) {
@@ -22,17 +33,16 @@ export async function readAccess(signal: AbortSignal): Promise<Access> {
   if (!navigator.onLine) return { access: 'offline' };
   try {
     const reply = await fetch(`${base}state`, { cache: 'no-store', signal });
-    if (reply.status === 403) return { access: 'refused' };
     if (!reply.ok) return { access: 'unavailable' };
     const state = (await reply.json()) as Access;
-    return typeof state?.access === 'string' ? state : { access: 'unavailable' };
+    return state?.access === 'open' ? state : { access: 'unavailable' };
   } catch {
     // Another site without this service answers with a page, not JSON.
     return { access: 'unavailable' };
   }
 }
 export const sender =
-  (csrf: string): Send =>
+  (csrf: string, left: (points: number) => void): Send =>
   async (action, body, signal) => {
     let reply: Response;
     try {
@@ -48,10 +58,11 @@ export const sender =
     } catch {
       throw new AiError('OTHER');
     }
-    const data = (await reply.json().catch(() => null)) as { error?: string } | null;
+    const data = (await reply.json().catch(() => null)) as { error?: string; left?: number } | null;
+    if (typeof data?.left === 'number') left(data.left);
     if (reply.ok && data) return data as never;
-    // 403 here means that the page token no longer belongs to the sign-in.
-    if (reply.status === 401 || reply.status === 403) throw new AiError('SIGNED_OUT');
+    // The page token no longer belongs to whoever pays: signed in or out since, or the cookie is gone.
+    if (reply.status === 403) throw new AiError('RELOAD');
     throw new AiError(failures.find((f) => f === data?.error) ?? 'OTHER');
   };
 

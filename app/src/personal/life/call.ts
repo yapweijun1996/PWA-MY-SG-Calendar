@@ -3,13 +3,14 @@ import { AiError, type Failure, type Send } from './aiService';
 
 export type Phase = 'connecting' | 'listening' | 'thinking' | 'speaking';
 export type End = 'done' | 'lost' | 'noMic' | 'micDenied' | Failure;
-export type Call = { stop: () => void };
+export type Call = { stop: () => void; mute: (on: boolean) => void };
 type Options = {
   language: string;
   hello: string;
   send: Send;
   run: (name: string, args: string) => Promise<string>;
-  phase: (phase: Phase, seconds: number) => void;
+  /** Seconds so far, and seconds left when the server has said so. */
+  phase: (phase: Phase, seconds: number, left: number | null) => void;
   /** Words as they are spoken. `fresh` starts a new turn. */
   said: (role: 'user' | 'assistant', words: string, fresh: boolean) => void;
   ended: (why: End) => void;
@@ -19,7 +20,8 @@ type FromProvider = {
   delta?: unknown;
   event?: { type?: string; item?: { type?: string; name: string; arguments: string; call_id: string } };
 };
-type Started = { callId: string; sdp: string; heartbeatSeconds: number };
+type Started = { callId: string; sdp: string; heartbeatSeconds: number; maxSeconds: number };
+type Beat = { ok: boolean; reason?: string; remainingSeconds?: number };
 
 export const canCall = () =>
   isSecureContext && 'RTCPeerConnection' in globalThis && !!navigator.mediaDevices?.getUserMedia;
@@ -29,6 +31,8 @@ export function startCall(o: Options): Call {
   let over = false;
   let stream: MediaStream | null = null;
   let since = 0;
+  let until = 0;
+  let quiet = false;
   let heard = 0;
   let tools = 0;
   let speaker: 'user' | 'assistant' | null = null;
@@ -70,7 +74,12 @@ export function startCall(o: Options): Call {
         : Date.now() - heard < 1500
           ? 'speaking'
           : 'listening';
-    o.phase(phase, since ? Math.floor((Date.now() - since) / 1000) : 0);
+    const now = Date.now();
+    o.phase(
+      phase,
+      since ? Math.floor((now - since) / 1000) : 0,
+      until ? Math.max(0, Math.round((until - now) / 1000)) : null,
+    );
   };
 
   async function perform(call: { name: string; arguments: string; call_id: string }) {
@@ -137,7 +146,10 @@ export function startCall(o: Options): Call {
       return finish(e instanceof DOMException && e.name === 'NotFoundError' ? 'noMic' : 'micDenied');
     }
     if (over) return stream.getTracks().forEach((t) => t.stop());
-    for (const track of stream.getTracks()) pc.addTrack(track, stream);
+    for (const track of stream.getTracks()) {
+      track.enabled = !quiet;
+      pc.addTrack(track, stream);
+    }
     await pc.setLocalDescription(await pc.createOffer());
     const started = await o.send<Started>('live-start', {
       language: o.language,
@@ -148,10 +160,14 @@ export function startCall(o: Options): Call {
     if (over) return hangUp();
     await pc.setRemoteDescription({ type: 'answer', sdp: started.sdp });
     since = Date.now();
+    until = since + started.maxSeconds * 1000;
     timers.push(
       setInterval(() => {
-        o.send<{ ok: boolean }>('live-heartbeat', { callId: id }).then(
-          (r) => r.ok || finish('VOICE_LIMIT'),
+        o.send<Beat>('live-heartbeat', { callId: id }).then(
+          (r) => {
+            if (!r.ok) return finish(r.reason === 'credit' ? 'NO_CREDIT' : 'VOICE_LIMIT');
+            if (r.remainingSeconds !== undefined) until = Date.now() + r.remainingSeconds * 1000;
+          },
           (e: unknown) => {
             // A lost connection may come back; a sign-out or a call that the server ended does not.
             if (e instanceof AiError && e.code !== 'OTHER') finish(e.code);
@@ -164,5 +180,9 @@ export function startCall(o: Options): Call {
   timers.push(setInterval(paint, 500));
   paint();
   connect().catch((e: unknown) => finish(e instanceof AiError ? e.code : 'lost'));
-  return { stop: leave };
+  const mute = (on: boolean) => {
+    quiet = on;
+    stream?.getAudioTracks().forEach((t) => (t.enabled = !on));
+  };
+  return { stop: leave, mute };
 }

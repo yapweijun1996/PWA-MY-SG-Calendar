@@ -16,8 +16,6 @@ export type Saved = {
   /** Answers to "does it fit?", by part. 0 fits, 1 not really, 2 not sure. */
   fit: Record<string, number>;
   cards: Question[];
-  /** The reader has read what the AI receives and wants to use it. */
-  ai: boolean;
 };
 const name = 'my-sg-calendar-bazi';
 
@@ -58,7 +56,6 @@ export async function load(): Promise<Saved | null> {
     love: within(raw.love, 2),
     fit: Object.fromEntries(fit),
     cards: list(raw.cards, isQuestion),
-    ai: raw.ai === true,
   };
 }
 export const save = (data: Saved) => open('readwrite', (s) => s.put(data, 'me'));

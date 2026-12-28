@@ -77,20 +77,24 @@ reveal an approximate time. Reading aloud uses only voices on the device.
 
 ## Asking the AI
 
-The panel can also answer typed questions and hold a voice call. This needs the
-service at `/api/calendar-ai/` on the same site, which Pomelo provides for people
-who are signed in there. Elsewhere, or when signed out, the panel says so and
-everything else still works.
+The chat is a column beside the reading on a computer and a full-screen sheet on a
+phone. Its ready questions are calculated on the device and need no network. Typed
+questions and voice calls need the service at `/api/calendar-ai/` on the same site,
+which Pomelo provides. No account is needed: each browser has 100 free points there.
+Elsewhere the chat says that the AI is not available and the ready questions still work.
 
 - The server fixes the instructions, the tool list, the limits and who pays. The
-  page keeps no key and no token.
+  page keeps no key and no token. A visitor is a random number in a cookie that the
+  page cannot read. It is not linked to the birth details, so "Clear all" does not
+  start the free points again.
 - The tools in `ai-tools.json` run in the page (`aiTools.ts`), beside the chart.
   The AI receives the typed words or the voice, the calculated pillars and the
   reading, and for two people their relation and the calculated comparison. It never
   receives a name, birth date, birth time or place. A test checks
   every tool in three languages for this.
-- Before the first use the reader is told this, and that pillars can reveal an
-  approximate time of birth. Nothing is sent before they agree.
+- A line under the text box always says what the AI receives, with details one tap
+  away, including that pillars can reveal an approximate time of birth. Nothing is
+  sent until the reader sends a question or starts a call.
 - The conversation is kept in memory only. Closing the page, clearing the data or
   changing the birth details ends a call and removes the words.
 - The AI adds cards by calling the same functions as the buttons, so a card shows
@@ -128,11 +132,6 @@ await window.baziTools.call('bazi_reading', {
 Tools take birth details from the call. They cannot read the saved record. Wrong
 input returns a message that names the field instead of a guess. Agents should
 pass on the `notice` in each result.
-
-## Not included
-
-Typed questions and live voice need the Pomelo AI gateway, which accepts only
-listed sites. Opening it to the calendar is an owner decision.
 
 ## Checks
 

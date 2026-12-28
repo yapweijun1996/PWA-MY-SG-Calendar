@@ -710,103 +710,185 @@
     border-top: 1px solid var(--line);
     background: var(--card);
   }
-  .pick {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: end;
-    gap: 8px;
-    margin-top: 16px;
-  }
-  .talk {
-    display: grid;
+  .asker {
+    display: flex;
     gap: 10px;
-    margin-top: 10px;
-    form {
+    .line {
+      flex: 1;
+      margin: 0;
+      padding: 0 18px;
+      border-radius: 26px;
+      color: var(--soft);
+      text-align: left;
+    }
+  }
+  .round {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--main);
+    color: var(--on);
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
+  .quiet {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+  }
+  .end {
+    background: var(--bad);
+    color: var(--card);
+  }
+  .chat {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    > header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0;
+      h2 {
+        margin: 0;
+      }
+      small {
+        margin-left: auto;
+        padding: 3px 12px;
+        border-radius: 14px;
+        background: var(--tint);
+      }
+      .ic {
+        flex: none;
+      }
+      h2:nth-last-child(2) {
+        margin-right: auto;
+      }
+    }
+    > footer {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      padding-top: 10px;
+    }
+    form {
+      display: flex;
       align-items: end;
       gap: 8px;
     }
-    form .go {
-      width: auto;
-      padding: 0 20px;
+    .told {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.4;
+      .text {
+        flex: 0 0 auto;
+        max-width: 40%;
+        padding: 0;
+        font-size: inherit;
+      }
     }
-    .go,
-    .line {
-      margin: 0;
-    }
-    a.line {
-      display: grid;
-      place-items: center;
-      min-height: 48px;
-      color: var(--ink);
-      text-decoration: none;
+    .more {
+      max-height: 30dvh;
+      overflow: auto;
     }
     [role='alert']:empty {
       display: none;
     }
-    :disabled {
-      opacity: 0.6;
-    }
   }
   textarea {
+    flex: 1;
     width: 100%;
     min-width: 0;
-    padding: 10px 14px;
+    min-height: 48px;
+    max-height: 160px;
+    padding: 11px 16px;
     border: 1px solid var(--line);
-    border-radius: 12px;
-    background: var(--card);
+    border-radius: 24px;
+    background: var(--bg);
     color: var(--ink);
     font: inherit;
     font-size: 16px;
-    resize: vertical;
+    line-height: 1.5;
+    field-sizing: content;
+    resize: none;
   }
   .log {
-    display: grid;
-    gap: 8px;
-    max-height: 44dvh;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 0;
+    padding: 8px 2px;
     overflow: auto;
     overscroll-behavior: contain;
+    > * {
+      flex: none;
+      max-width: 100%;
+    }
     p {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
     }
     .user {
-      justify-self: end;
+      align-self: flex-end;
       max-width: 88%;
-      padding: 8px 14px;
-      border-radius: 16px 16px 4px;
+      padding: 9px 15px;
+      border-radius: 18px 18px 4px;
       background: var(--tint);
     }
     .made {
-      display: grid;
-      justify-items: start;
-      padding: 8px 14px;
-      border: 1px solid var(--main);
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--main);
       border-radius: 14px;
-      background: var(--card);
-      text-align: left;
-      small {
+      > small {
+        display: block;
+        margin-top: 8px;
         color: var(--soft);
       }
+      .months {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+    .talk {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: auto;
+      margin: 0;
+      padding: 0 20px;
+      border-color: var(--main);
+      color: var(--main);
+      font-weight: 600;
+    }
+    .chips {
+      display: grid;
+      justify-items: start;
+      gap: 8px;
+      margin-top: 4px;
     }
   }
   .callbar {
-    position: fixed;
-    inset: auto 0 0;
-    z-index: 2;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: var(--card);
-    .go {
-      width: auto;
-      margin: 0 0 0 auto;
-      padding: 0 24px;
-      background: var(--bad);
-      color: var(--card);
+    padding: 8px 10px 8px 16px;
+    border-radius: 32px;
+    background: var(--tint);
+    small {
+      display: block;
+    }
+    .quiet {
+      margin-left: auto;
     }
     .dot {
       flex: none;
@@ -820,15 +902,16 @@
       background: var(--main);
     }
     .speaking {
-      box-shadow: 0 0 0 4px var(--tint);
+      box-shadow: 0 0 0 4px var(--card);
     }
-  }
-  .copy {
-    margin-top: 12px;
-    padding-top: 8px;
-    border-top: 1px solid var(--line);
-    p {
-      margin-top: 6px;
+    &.fixed {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 2;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) 18px;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--card);
     }
   }
 
@@ -857,6 +940,9 @@
       height: 100%;
       padding: max(14px, env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
     }
+  }
+  .talking .layer-body {
+    padding: max(8px, env(safe-area-inset-top)) 16px calc(10px + env(safe-area-inset-bottom));
   }
   .story {
     display: flex;
@@ -952,8 +1038,8 @@
   @media (min-width: 1000px) {
     .columns {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 360px;
-      max-width: 1360px;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      max-width: 1440px;
       margin: auto;
     }
     .columns > main {
@@ -967,13 +1053,13 @@
       position: sticky;
       top: 0;
       height: 100dvh;
-      padding: 26px 22px;
-      overflow: auto;
+      padding: 18px 20px 14px;
       border-left: 1px solid var(--line);
       background: var(--card);
     }
-    /* The column beside the page already lists the questions. */
+    /* The chat beside the page has the questions and the call. */
     .dock,
+    .callbar.fixed,
     .empty .chips {
       display: none;
     }

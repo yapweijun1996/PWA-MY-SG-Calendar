@@ -30,7 +30,7 @@ async function serve(page, replies = {}, seen = []) {
     const action = new URL(request.url()).pathname.split('/').pop();
     const body = request.postDataJSON();
     if (action !== 'state') seen.push({ action, body, csrf: request.headers()['x-csrf-token'] });
-    const reply = replies[action]?.(body) ?? (action === 'state' ? { access: 'signed-out' } : { ok: true });
+    const reply = replies[action]?.(body) ?? (action === 'state' ? { access: 'unavailable' } : { ok: true });
     return route.fulfill({
       status: reply.status ?? 200,
       json: reply.status ? { error: reply.error } : reply,
@@ -165,30 +165,25 @@ async function journey({ width, language, dark }) {
     await step('3-past', false);
 
     // Ask for cards.
-    if (width < 1000) await app.locator('.dock .go').click();
-    const panel = app.locator(width < 1000 ? '.layer .panel' : 'aside .panel');
+    if (width < 1000) await app.locator('.dock .line').click();
+    const panel = app.locator(width < 1000 ? '.layer .chat' : 'aside .chat');
     await panel.waitFor();
-    await panel.locator('.talk a').waitFor();
+    // The AI is away in this walk. The ready questions still answer, right in the conversation.
+    await panel.locator('footer > .soft').first().waitFor();
     await step('4-ask');
+    for (let i = 0; i < 12 && (await panel.locator('.chips button').count()); i++) {
+      await panel.locator('.chips button').first().click();
+      await panel.locator('.made').nth(i).waitFor();
+    }
+    await page.screenshot({ path: `${output}/${name}-4-answers.png` });
+    if (width < 1000) await panel.locator('header .ic').click();
     if (!safari) {
-      await panel.locator('.copy .line').click();
+      await app.locator('.who').click();
+      await app.locator('.layer .line').nth(1).click();
+      await app.locator('.layer [role=status]:not(:empty)').waitFor();
       const copied = await page.evaluate(() => navigator.clipboard.readText());
       assert.ok(copied.length > 1500 && !/1992|Mei/.test(copied), `${name} copied text`);
-    }
-    await panel.locator('.chips button').first().click();
-    await app.locator('.asked .card').first().waitFor();
-    for (let i = 0; i < 12; i++) {
-      const chips = app.locator('aside .chips button');
-      if (width < 1000) {
-        await app.locator('.dock .go').click();
-        const sheet = app.locator('.layer .chips button');
-        if (!(await sheet.count())) {
-          await app.locator('.layer > div > .text').click();
-          break;
-        }
-        await sheet.first().click();
-      } else if (await chips.count()) await chips.first().click();
-      else break;
+      await app.locator('.layer > div > .text').last().click();
     }
     assert.ok((await app.locator('.asked .card').count()) >= 5, `${name} cards`);
     for (const why of await app.locator('.asked .acts .text:first-child').all()) await why.click();
@@ -327,9 +322,9 @@ async function extras() {
     await app.locator('.tabs button').nth(1).click();
     for (const id of ['me-now', 'me-kids', 'me-love'])
       assert.equal(await app.locator(`#${id}`).count(), 0, id);
-    await app.locator('.dock .go').click();
-    assert.equal(await app.locator('.layer .chips button').count(), 6);
-    await app.locator('.layer .text').last().click();
+    await app.locator('.dock .line').click();
+    assert.equal(await app.locator('.layer .chips button').count(), 3);
+    await app.locator('.layer header .ic').click();
 
     // Solar time beside a change of hour: the reading and the full chart name the same four pillars.
     await app.locator('.who').click();
@@ -430,26 +425,27 @@ async function conversation({ width, language }) {
         toolCall('b', { card: 'compare_years', years: [2027, 2030] }),
       ],
     },
-    { content: 'ANSWER ONE', tool_calls: [] },
-    { status: 402, error: 'NO_CREDIT' },
+    { content: 'ANSWER ONE', tool_calls: [], left: 97 },
+    { status: 503, error: 'UNAVAILABLE' },
   ];
-  let signedIn = false;
   const { context, page, problems } = await open({
     width,
     language,
     seen,
     before: fakeVoice,
     replies: {
-      state: () => (signedIn ? { access: 'open', voice: true, credit: true, csrf: 'page-token' } : undefined),
+      state: () => ({ access: 'open', voice: true, credit: true, csrf: 'page-token', left: 100, of: 100 }),
       chat: () => chat.shift(),
-      'live-start': () => ({ callId: 'call-1', sdp: 'v=0', maxSeconds: 600, heartbeatSeconds: 1 }),
+      'live-start': () => ({ callId: 'call-1', sdp: 'v=0', maxSeconds: 170, heartbeatSeconds: 1 }),
+      'live-heartbeat': () => ({ ok: true, remainingSeconds: 160 }),
+      'live-end': () => ({ ended: true, left: 61 }),
     },
   });
   const app = page.locator('.life-app');
   const phone = width < 1000;
-  const panel = app.locator(phone ? '.layer .panel' : 'aside .panel');
+  const panel = app.locator(phone ? '.layer .chat' : 'aside .chat');
   const openPanel = async () => {
-    if (phone) await app.locator('.dock .go').click();
+    if (phone) await app.locator('.dock .line').click();
     await panel.waitFor();
   };
   const step = async (label) => {
@@ -465,48 +461,43 @@ async function conversation({ width, language }) {
     await app.locator('button.go').click();
     await app.locator('.tabs').waitFor();
     await openPanel();
-    assert.match(await panel.locator('.talk a').getAttribute('href'), /^\/login\?next=%2F/);
-    // Coming back from the sign-in page is noticed without a reload.
-    signedIn = true;
-    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await panel.locator('.talk .go').waitFor();
-    await step('1-offer');
-    await readable(page, `${name} offer`);
-    assert.equal(seen.length, 0, 'nothing is sent before the reader agrees');
-    await panel.locator('.talk .go').click();
+    await panel.getByText('100').first().waitFor();
+    await step('1-chat');
+    await readable(page, `${name} chat`);
+    assert.equal(seen.length, 0, 'opening the chat sends nothing');
+    // A ready question is answered on this device.
+    await panel.locator('.chips button').first().click();
+    await panel.locator('.made').waitFor();
+    assert.equal(seen.length, 0, 'a ready question sends nothing');
 
     const box = panel.locator('textarea');
+    const go = panel.locator('form .round');
     await box.fill('QUESTION ONE');
     await step('2-box');
-    await panel.locator('form .go').first().click();
+    await go.click();
     await panel.getByText('ANSWER ONE').waitFor();
-    assert.equal(await panel.locator('.made').count(), 2);
-    assert.equal(await app.locator('.asked .card').count(), 2, 'both cards of one answer are kept');
+    assert.equal(await panel.locator('.made').count(), 3);
+    await panel.getByText('97').first().waitFor();
+    assert.equal(await app.locator('.asked .card').count(), 3, 'all cards are kept');
     await step('3-answer');
     await readable(page, `${name} answer`);
     assert.equal(said('chat')[0].csrf, 'page-token');
     assert.deepEqual(
       said('chat')[1].body.messages.map((m) => m.role),
-      ['user', 'assistant', 'tool', 'tool'],
+      ['user', 'assistant', 'user', 'assistant', 'tool', 'tool'],
     );
-    await panel.locator('.made').first().click();
-    if (phone) assert.equal(await app.locator('.layer').count(), 0);
-    await page.waitForTimeout(100);
-    await page.screenshot({ path: `${output}/${name}-4-card.png` });
-
     // A refused question is not lost.
-    await openPanel();
     await box.fill('QUESTION TWO');
-    await panel.locator('form .go').first().click();
+    await go.click();
     await panel.locator('[role=alert]:not(:empty)').waitFor();
     assert.equal(await box.inputValue(), 'QUESTION TWO');
     await step('5-refused');
 
     // The call: spoken words, a tool that moves the page, a heartbeat, and hanging up.
-    await panel.locator('.talk > .line').click();
-    const bar = app.locator('.callbar');
+    await box.fill('');
+    await go.click();
+    const bar = panel.locator('.callbar');
     await bar.waitFor();
-    if (phone) assert.equal(await app.locator('.layer').count(), 0);
     await page.waitForFunction(() => window.voice.say);
     const say = (message) => page.evaluate((m) => window.voice.say(m), message);
     await say({ type: 'session.output_transcript.delta', delta: 'HELLO ' });
@@ -520,7 +511,7 @@ async function conversation({ width, language }) {
         item: { type: 'function_call', name: 'read_person', arguments: '{"part":"work"}', call_id: 'c1' },
       },
     });
-    await app.locator('#me-work.glow').waitFor();
+    if (!phone) await app.locator('#me-work.glow').waitFor();
     await page.waitForFunction(() => window.voice.sent.some((m) => m.type === 'response.create'));
     await step('6-call');
     await readable(page, `${name} call`);
@@ -534,12 +525,21 @@ async function conversation({ width, language }) {
     assert.deepEqual(said('live-tool')[0].body, { callId: 'call-1', name: 'read_person' });
     await page.waitForTimeout(1200);
     assert.ok(said('live-heartbeat').length > 0);
-    await bar.locator('button').click();
+    await bar.getByText('2:').waitFor();
+    await bar.locator('.quiet').click();
+    assert.equal(await bar.locator('.quiet').getAttribute('aria-pressed'), 'true');
+    if (phone) {
+      // The call goes on, with its own bar, when the chat is closed.
+      await panel.locator('header .ic').click();
+      await step('6-call-page');
+      await app.locator('.callbar.fixed .end').click();
+      await openPanel();
+    } else await bar.locator('.end').click();
     await bar.waitFor({ state: 'detached' });
+    await panel.getByText('61').first().waitFor();
     await page.waitForFunction(() => window.voice.open === 0);
     assert.equal(said('live-end').length, 1);
     assert.equal(await page.locator('body > audio').count(), 0);
-    await openPanel();
     assert.deepEqual((await panel.locator('.log p').allTextContents()).slice(-2), [
       'HELLO THERE',
       'WORK PLEASE',
@@ -547,16 +547,16 @@ async function conversation({ width, language }) {
 
     // No permission for the microphone: the reason is on screen, and typing still works.
     await page.evaluate(() => (window.voice.refuse = true));
-    await panel.locator('.talk > .line').click();
-    await app.locator(phone ? '.dock [role=alert]:not(:empty)' : 'aside [role=alert]:not(:empty)').waitFor();
+    await go.click();
+    await panel.locator('[role=alert]:not(:empty)').waitFor();
     await step('7-no-mic');
     assert.equal(said('live-start').length, 1);
 
     // Leaving the page ends a call, and clearing removes the conversation.
     await page.evaluate(() => (window.voice.refuse = false));
-    if (phone) await app.locator('.dock .go').click();
-    await panel.locator('.talk > .line').click();
+    await go.click();
     await page.waitForFunction(() => /0:0[1-9]/.test(document.querySelector('.callbar')?.textContent));
+    if (phone) await panel.locator('header .ic').click();
     await app.locator('.who').click();
     await app.locator('.layer .line.bad').click();
     await app.locator('.layer .go').click();
@@ -567,7 +567,7 @@ async function conversation({ width, language }) {
     assert.doesNotMatch(JSON.stringify(seen), /1992|14:30|Qistina|MY-14/, 'birth details sent');
     // The browser reports the refused question by itself.
     assert.deepEqual(
-      problems.filter((p) => !/402/.test(p)),
+      problems.filter((p) => !/503/.test(p)),
       [],
     );
     return `ok ${name}`;

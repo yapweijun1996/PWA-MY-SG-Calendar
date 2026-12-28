@@ -804,28 +804,27 @@ export const ms: Words = {
       'Dua belas tahun mulai tahun ini dibandingkan satu demi satu dengan empat tiang anda, dan tahun yang sepadan disenaraikan.',
   },
   ai: {
-    offer:
-      'Taip soalan, atau berbual dengan AI seperti panggilan telefon. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
-    offerText: 'Taip soalan. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
+    greet: (name, next) =>
+      `Helo ${name}. Carta anda sudah siap. ${next ? `Titik perubahan seterusnya yang jelas ialah ${next.when}: ${next.title}. ` : ''}Apa yang anda mahu bualkan dahulu?`,
+    left: (points) => `${points} mata percuma`,
+    timeLeft: (time) => `baki ${time}`,
+    mute: 'Senyapkan mikrofon',
+    unmute: 'Hidupkan mikrofon',
+    notice:
+      'AI boleh tersilap. Ia menerima kata-kata anda dan tiang yang telah dikira, bukan nama atau tarikh lahir anda.',
+    more: 'Apa yang AI terima?',
     privacy:
-      'Sebelum bermula: AI menerima apa yang anda taip, suara anda semasa panggilan, serta tiang dan bacaan yang telah dikira. Syarikat AI luar memprosesnya. Jika anda bertanya tentang dua orang, ia juga menerima hubungan anda dan perbandingan yang telah dikira. Halaman ini tidak menghantar nama, tarikh lahir atau tempat lahir sesiapa, tetapi empat tiang boleh mendedahkan anggaran masa lahir. Perbualan tidak disimpan dan hilang apabila halaman ini ditutup. Ia menggunakan kredit AI akaun Pomelo anda.',
-    privacyShort:
-      'AI boleh tersilap, jadi buat pertimbangan sendiri. Ia tidak perlu nama atau tarikh lahir anda.',
-    agree: 'Saya faham, mula',
-    signIn: 'Log masuk ke Pomelo',
+      'AI menerima apa yang anda taip, suara anda semasa panggilan, serta tiang dan bacaan yang telah dikira. Syarikat AI luar memprosesnya. Jika anda bertanya tentang dua orang, ia juga menerima hubungan anda dan perbandingan yang telah dikira. Halaman ini tidak menghantar nama, tarikh lahir atau tempat lahir sesiapa, tetapi empat tiang boleh mendedahkan anggaran masa lahir. Perbualan tidak disimpan dan hilang apabila halaman ini ditutup. Anda tidak perlu akaun: setiap pelayar ada 100 mata percuma. Satu soalan bertaip biasanya menggunakan beberapa mata, dan seminit perbualan kira-kira 35 mata. Mata itu disimpan pada nombor rawak yang tiada kaitan dengan data BaZi anda, jadi memadam data tidak memulakannya semula.',
     closed: {
-      'signed-out':
-        'Log masuk ke Pomelo untuk menaip soalan kepada AI atau berbual dengannya. Soalan di bawah boleh digunakan tanpa log masuk.',
-      refused: 'Akaun ini tidak boleh menggunakan AI. Soalan di bawah masih boleh digunakan.',
-      unavailable: 'AI tidak tersedia sekarang. Soalan di bawah masih boleh digunakan.',
-      offline: 'Anda di luar talian, jadi AI tidak tersedia. Soalan di bawah masih boleh digunakan.',
+      unavailable: 'AI tidak tersedia sekarang. Soalan sedia ada di atas masih boleh digunakan.',
+      offline: 'Anda di luar talian, jadi AI tidak tersedia. Soalan sedia ada di atas masih boleh digunakan.',
     },
     log: 'Perbualan dengan AI',
     box: 'Tanya AI',
     hint: 'Contoh: tukar kerja tahun depan?',
     send: 'Tanya',
     thinking: 'AI sedang membaca carta anda',
-    made: 'Kad baharu sudah siap. Buka',
+    made: 'Disimpan bersama kad di halaman',
     call: 'Berbual dengan AI',
     callName: 'Panggilan dengan AI',
     hangUp: 'Tamatkan',
@@ -838,8 +837,13 @@ export const ms: Words = {
       speaking: 'Bercakap',
     },
     trouble: {
-      SIGNED_OUT: 'Log masuk anda telah berubah. Cuba lagi, atau log masuk semula.',
-      NO_CREDIT: 'Kredit AI sudah habis. Soalan di bawah masih boleh digunakan.',
+      RELOAD: 'Halaman ini telah berubah. Sila cuba lagi.',
+      NO_CREDIT: 'Mata AI sudah habis. Soalan sedia ada masih boleh digunakan tanpa mata.',
+      FREE_LIMIT:
+        'Terlalu banyak peranti di rangkaian ini mendapat mata percuma hari ini. Cuba esok, atau guna rangkaian lain.',
+      FREE_USED_UP:
+        'Mata percuma bulan ini sudah habis diagihkan. Akan ada lagi bulan depan. Soalan sedia ada masih boleh digunakan.',
+      VOICE_CREDIT: 'Baki mata tidak cukup untuk seminit perbualan. Anda masih boleh menaip.',
       BUSY: 'Terlalu banyak permintaan sekarang. Sila cuba sebentar lagi.',
       VOICE_LIMIT: 'Panggilan tamat: masa atau kredit telah mencapai had, atau AI ditutup buat sementara.',
       NOT_FOUND: 'Panggilan telah tamat. Sila panggil sekali lagi.',
@@ -1160,10 +1164,8 @@ export const ms: Words = {
     pillarsHide: 'Tutup penjelasan',
     pillarsWhy: (me) =>
       `Tahun, bulan, hari dan jam lahir masing-masing ditulis dengan dua aksara. Bahagian atas tiang hari, ${me}, melambangkan anda. Bacaan di atas membandingkannya dengan yang lain.`,
-    ask: 'Tanya BaZi atau AI',
+    ask: 'Ada soalan? Tanya AI',
     askTitle: 'Tanya BaZi',
-    askSub: 'Soalan di bawah dijawab pada peranti ini, tanpa internet dan percuma.',
-    pickYear: 'Tahun mana?',
     copy: 'Salin untuk tanya AI lain',
     copyText:
       'Menyalin isi penting carta supaya boleh ditampal ke dalam AI yang anda guna. Tiada nama atau tarikh lahir, tetapi empat tiang boleh mendedahkan anggaran waktu lahir.',

@@ -778,27 +778,26 @@ export const en: Words = {
       'The twelve years from this year are compared one by one with your four pillars, and the matching years are listed.',
   },
   ai: {
-    offer:
-      'Type a question, or talk to the AI like a phone call. It reads your chart to answer and makes cards for you.',
-    offerText: 'Type a question. The AI reads your chart to answer and makes cards for you.',
+    greet: (name, next) =>
+      `Hello ${name}. Your chart is ready. ${next ? `Your next clear turning point is ${next.when}: ${next.title}. ` : ''}What would you like to talk about first?`,
+    left: (points) => `${points} free points`,
+    timeLeft: (time) => `${time} left`,
+    mute: 'Mute',
+    unmute: 'Unmute',
+    notice: 'AI can be wrong. It receives your words and the calculated pillars, not your name or birthday.',
+    more: 'What does the AI receive?',
     privacy:
-      'Before you start: the AI receives what you type, your voice during a call, and your calculated pillars and reading. An outside AI company processes them. If you ask about two people, it also receives your relationship and the calculated comparison. This page does not send anyone’s name, birthday or place of birth, but the four pillars can reveal the approximate time of birth. The conversation is not saved and is gone when you close this page. It uses the AI credit of your Pomelo account.',
-    privacyShort: 'AI can be wrong, so use your own judgement. It does not need your name or birthday.',
-    agree: 'I understand, start',
-    signIn: 'Sign in to Pomelo',
+      'The AI receives what you type, your voice during a call, and your calculated pillars and reading. An outside AI company processes them. If you ask about two people, it also receives your relationship and the calculated comparison. This page does not send anyone’s name, birthday or place of birth, but the four pillars can reveal the approximate time of birth. The conversation is not saved and is gone when you close this page. You do not need an account: every browser has 100 free points. A typed question usually takes a few points, and a minute of talking about 35. The points belong to a random number that has nothing to do with your BaZi data, so clearing your data does not start them again.',
     closed: {
-      'signed-out':
-        'Sign in to Pomelo to type questions to the AI or talk to it. The questions below work without signing in.',
-      refused: 'This account cannot use the AI. The questions below still work.',
-      unavailable: 'The AI is not available now. The questions below still work.',
-      offline: 'You are offline, so the AI is not available. The questions below still work.',
+      unavailable: 'The AI is not available now. The ready questions above still work.',
+      offline: 'You are offline, so the AI is not available. The ready questions above still work.',
     },
     log: 'Conversation with the AI',
     box: 'Ask the AI',
     hint: 'Example: change jobs next year?',
     send: 'Ask',
     thinking: 'The AI is reading your chart',
-    made: 'A new card is ready. Open it',
+    made: 'Saved with the cards on the page',
     call: 'Talk to the AI',
     callName: 'Call with the AI',
     hangUp: 'Hang up',
@@ -811,8 +810,13 @@ export const en: Words = {
       speaking: 'Speaking',
     },
     trouble: {
-      SIGNED_OUT: 'Your sign-in has changed. Try again, or sign in again.',
-      NO_CREDIT: 'The AI credit is used up. The questions below still work.',
+      RELOAD: 'This page changed in the meantime. Please try again.',
+      NO_CREDIT: 'The AI points are used up. The ready questions still work and need no points.',
+      FREE_LIMIT:
+        'Too many devices on this network got free points today. Please try tomorrow, or use another network.',
+      FREE_USED_UP:
+        'The free points for this month have all been given out. There will be more next month. The ready questions still work.',
+      VOICE_CREDIT: 'The points left are not enough for a minute of talking. You can still type.',
       BUSY: 'Too many requests right now. Please try again shortly.',
       VOICE_LIMIT:
         'The call ended: the time or credit reached its limit, or the AI was switched off for now.',
@@ -1139,10 +1143,8 @@ export const en: Words = {
     pillarsHide: 'Hide explanation',
     pillarsWhy: (me) =>
       `The year, month, day and hour of birth are each written as two characters. The top of the day pillar, ${me}, stands for you. The readings compare it with the others.`,
-    ask: 'Ask your BaZi or the AI',
+    ask: 'Any question? Ask the AI',
     askTitle: 'Ask your BaZi',
-    askSub: 'The questions below are answered on this device, offline and free.',
-    pickYear: 'Which year?',
     copy: 'Copy to ask another AI',
     copyText:
       'Copies the key points of your chart so you can paste them into the AI you use. It has no name or birthday, but the four pillars can reveal the approximate time of birth.',
