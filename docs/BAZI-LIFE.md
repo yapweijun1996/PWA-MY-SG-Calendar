@@ -1,6 +1,6 @@
 # BaZi reading: past, present and future
 
-**R09 · BZ-LIFE-1 · built and checked by machine, 2026-12-28.** The pillars and
+**R09 · BZ-LIFE-2 · built and checked by machine, 2026-12-29. Not released: the owner reviews it first.** The pillars and
 dates are checked calculations. The interpretations are simplified tradition: no
 practitioner and no native Malay or English reader has reviewed them. Every page
 says that the reading is for reference and entertainment.
@@ -12,7 +12,8 @@ payment and nothing for sale. Reasons and terms appear on request.
 
 | Page | Contents |
 | --- | --- |
-| Timeline | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
+| Timeline, Chinese, ages 18 to 64 | Now, the coming year with work, money and love, the next period, ten years as smooth, mixed or heavy, three common questions, a check of past years |
+| Timeline, English, Malay and other ages | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
 | About me | Character, chart type, helpful elements, career, money, love, parents, children, helpers, health, habits and feng shui, how each period changes the person |
 | Two people | Partner, child, parent, friend or colleague: seven areas, ten years, advice |
 | Questions | Tapped questions become cards that are calculated on the device and can be saved or removed |
@@ -46,6 +47,26 @@ Pages and agent tools both use `compose.ts`, so they cannot disagree.
 | Chart type | The month's hidden stem that shows on top, otherwise its main stem. A month led by the day master's own element keeps its main stem |
 | Ten-year periods | [DY-JIE-1](DAYUN.md), ten periods, by sex and the year stem |
 | Key years | A new period, a clash with the month or day branch, or a combination with the day branch |
+
+### Smooth or heavy (`luck.ts`)
+
+These are design choices on top of traditional rules. Schools differ, and no
+practitioner has reviewed them. The weights were set before any chart was read.
+
+| Fact | Rule |
+| --- | --- |
+| Value of a theme | Two votes, averaged. Support or restrain: a weak chart wants support and peers, a strong one the other three. Illness and remedy: the heaviest theme and what feeds it burden, what drains or controls it helps. An element named as helpful never counts as a burden |
+| Unsure strength | When a lighter month weight would change the level, the first vote counts half and the reason says that masters may differ |
+| Ten-year period | Stem 40%, branch with its hidden stems 60% |
+| Year | Stem and branch 50% each. A clash or combination changes an area, not the verdict |
+| Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed |
+| Love years | Partner star (wealth for men, duty for women), combination with the day branch, red phoenix, joy and peach blossom years, counted together. At most three years in ten |
+| First year shown | The running solar year, or the next one from 4 November |
+| Past years to check | Adult years in the last ten, each for a different reason. "No" is an answer |
+
+Heavy means workload, money or pressure. It never means illness, and a test
+keeps such words out. `direct.zh.ts` holds the direct wording. English and Malay
+keep the earlier wording until the owner approves the Chinese.
 
 Solar time within two minutes of a change of hour or day uses the calculated
 side, and both this page and the complete chart say that a small error in the

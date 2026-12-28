@@ -263,7 +263,7 @@ export const tools: Tool[] = [
   ),
   single(
     'bazi_find_years',
-    'Find the years about love, money, work or study within twelve years.',
+    'Find the years about love, money, work or study within ten years.',
     {
       topic: text('What to look for', { enum: topics }),
       from: { ...years, description: 'First year. Default this year' },

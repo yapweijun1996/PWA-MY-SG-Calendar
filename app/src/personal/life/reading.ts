@@ -4,7 +4,7 @@ import { hidden } from '../baziStrengthRules';
 import { stemRelation } from '../protocol';
 import { mod, theme, type Chart, type Decade, type Pair } from './facts';
 
-export const READING_VERSION = 'BZ-LIFE-1';
+export const READING_VERSION = 'BZ-LIFE-2';
 export type Link = 'clash' | 'combine' | 'harm' | 'none';
 const mainOf = (p: Pair) => hidden[p.branch]![0]!;
 /** Index 0 to 9: peer, rob wealth, eating god, hurting officer, indirect and direct wealth, killings, officer, resources. */
@@ -134,12 +134,10 @@ export function keyYears(chart: Chart, from: number, to: number, count: number) 
     .slice(0, count)
     .sort((a, b) => a.year - b.year);
 }
-/** Years about one topic: a theme, or 'love' for years that join the partner pillar. */
-export function topicYears(chart: Chart, topic: number | 'love', from: number, to: number) {
+/** Years whose stem brings one theme. */
+export function topicYears(chart: Chart, topic: number, from: number, to: number) {
   const all = Array.from({ length: to - from + 1 }, (_, i) => readYear(chart, from + i));
-  return all.filter((y) =>
-    topic === 'love' ? link(y.branch, chart.pillars[2]!.branch) === 'combine' : y.theme === topic,
-  );
+  return all.filter((y) => y.theme === topic);
 }
 
 /** Twelve solar months from February (about the 5th) to the next January. */

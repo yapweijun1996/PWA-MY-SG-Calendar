@@ -10,6 +10,7 @@ import { canCall } from './call';
 import type { Question } from './cards';
 import { wordsFor, type Words } from './compose';
 import { engine } from './engine';
+import { focusYear } from './luck';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
 import { FullChart } from './FullChart';
 import { PairPage } from './PairPage';
@@ -54,7 +55,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [editing, edit] = useState(false);
   const [full, showFull] = useState(false);
   const [tab, setTab] = useState(0);
-  const [year, setYear] = useState(now.getFullYear());
+  const [year, setYear] = useState(() => focusYear(now));
   const [sheet, open] = useState<Sheet | ''>('');
   const [glow, point] = useState('');
   const [failed, fail] = useState('');
@@ -170,7 +171,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     setSaved(saved ? { ...saved, person, fit: {} } : blank(person));
     setChart(next);
     edit(false);
-    setYear(now.getFullYear());
+    setYear(focusYear(now));
     go(0);
   }
   async function clear() {

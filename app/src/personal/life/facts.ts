@@ -33,6 +33,9 @@ export type Chart = {
   /** Percent on the reader's side: peers plus support. */
   side: number;
   level: Level;
+  sex: Sex;
+  /** The strict rule decides, or every month weight that the shares allow gives the same strength. */
+  sure: boolean;
   /** True when the stricter month rule (BZ-MONTH-1) reaches the same answer by itself. */
   firm: boolean;
   /** The full chart page names the same helpful elements. */
@@ -120,16 +123,20 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
   const shares = points.map((p) => Math.round((100 * p) / total));
   const natal = natalEvidence(result);
   const side = shares[0]! + shares[4]!;
+  const byShare = (percent: number): Level => (percent >= 48 ? 'strong' : percent <= 38 ? 'weak' : 'even');
   // The full chart page uses the stricter month rule. Where it decides, it decides here too.
-  const level: Level = natal?.stronger
-    ? 'strong'
-    : natal?.weaker
-      ? 'weak'
-      : side >= 48
-        ? 'strong'
-        : side <= 38
-          ? 'weak'
-          : 'even';
+  const level: Level = natal?.stronger ? 'strong' : natal?.weaker ? 'weak' : byShare(side);
+  // The month counts double in the shares. Counting it once or one and a half times must not change the answer.
+  const own = (t: number) => t === 0 || t === 4;
+  const monthly = analysis.themes.map((t) =>
+    t.evidence.reduce((sum, e) => sum + (e.pillar === 1 && e.part === 'branch' ? e.points : 0), 0),
+  );
+  const sideAt = (cut: number) => {
+    const left = points.map((p, t) => p - cut * monthly[t]!);
+    return (100 * left.reduce((sum, p, t) => sum + (own(t) ? p : 0), 0)) / left.reduce((a, b) => a + b, 0);
+  };
+  const sure =
+    !!natal && (natal.stronger || natal.weaker || [0.5, 0.25].every((c) => byShare(sideAt(c)) === level));
   const help =
     level === 'strong' ? [1, 2] : level === 'weak' ? [4, 0] : [shares.indexOf(Math.min(...shares))];
 
@@ -151,6 +158,8 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
     shares,
     side,
     level,
+    sex: birth.sex,
+    sure,
     firm: !!natal && (natal.stronger || natal.weaker),
     help,
     helpAgreed: typeof natal?.use === 'number',

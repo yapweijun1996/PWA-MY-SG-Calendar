@@ -478,7 +478,7 @@ export const ms: Words = {
   loveYears: (years) => `Mengikut tradisi, ${years} lebih sesuai untuk mengikat atau memulihkan hubungan.`,
   linkWords: { clash: 'bertembung', harm: 'mengganggu', combine: 'berpasangan', none: 'tiada kaitan khas' },
   loveWhy: (branch, g, kind, seat, other) =>
-    `Cabang hari melambangkan anda dan pasangan. Cabang anda, ${branch}, dipimpin oleh ${g}. ${kind === 'none' ? 'Tiada pertembungan, pasangan atau gangguan dengan cabang lain.' : `Ia ${link[kind]} ${other} dalam ${seat}.`} Tahun yang sesuai ialah tahun yang berpasangan dengan cabang hari anda.`,
+    `Cabang hari melambangkan anda dan pasangan. Cabang anda, ${branch}, dipimpin oleh ${g}. ${kind === 'none' ? 'Tiada pertembungan, pasangan atau gangguan dengan cabang lain.' : `Ia ${link[kind]} ${other} dalam ${seat}.`} Tahun yang sesuai dilihat daripada bintang pasangan, padanan dengan cabang hari, dan tahun Hong Luan atau Tian Xi.`,
 
   home: [
     'Anda awal belajar berdikari, dan kawan banyak mempengaruhi anda',
@@ -795,13 +795,13 @@ export const ms: Words = {
       study: 'Tahun sesuai belajar dan berehat',
     },
     topicSay: {
-      love: 'Tahun-tahun ini berpasangan dengan cabang hari anda, sesuai untuk mengikat atau memulihkan hubungan.',
+      love: 'Tahun-tahun ini membawa lebih banyak petanda hubungan, sesuai untuk mengikat atau memulihkannya. Ini bukan jaminan perkahwinan.',
       money: 'Tahun-tahun ini membawa unsur wang anda. Pendapatan dan belanja mungkin berubah.',
       work: 'Tahun-tahun ini membawa unsur tanggungjawab. Kerja baik mudah dilihat.',
       study: 'Tahun-tahun ini membawa unsur sokongan, sesuai untuk belajar dan berehat.',
     },
     topicWhy:
-      'Dua belas tahun mulai tahun ini dibandingkan satu demi satu dengan empat tiang anda, dan tahun yang sepadan disenaraikan.',
+      'Sepuluh tahun dibandingkan satu demi satu dengan empat tiang anda, dan tahun yang sepadan disenaraikan.',
   },
   ai: {
     greet: (name, next) =>

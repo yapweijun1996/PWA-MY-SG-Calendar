@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
+import { directFor } from './direct';
+import { Areas, Front } from './Front';
+import { focusYear } from './luck';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
 
 export function Timeline({
@@ -19,6 +22,9 @@ export function Timeline({
 }) {
   const { w, chart, now, show } = useLife();
   const u = w.ui;
+  const focus = focusYear(now);
+  const direct = directFor(w, chart, focus);
+  const [more, openMore] = useState(false);
   const thisYear = now.getFullYear();
   const first = chart.decades[0]?.start.getUTCFullYear();
   // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
@@ -51,20 +57,24 @@ export function Timeline({
     setYear(y);
     show('year');
   };
-  return (
+  // The direct first screen holds ten years. Any other year opens the whole life below it.
+  const outside = direct !== null && (year < focus || year > focus + 9);
+  const life = (
     <>
-      <div className="lead">
-        {nextCard && (
-          <button className="next" onClick={() => pickYear(nextCard.year)}>
-            <small>{u.nextKey(nextCard.when)}</small>
-            <b>{nextCard.title}</b>
+      {!direct && (
+        <div className="lead">
+          {nextCard && (
+            <button className="next" onClick={() => pickYear(nextCard.year)}>
+              <small>{u.nextKey(nextCard.when)}</small>
+              <b>{nextCard.title}</b>
+            </button>
+          )}
+          <button className="play" onClick={story}>
+            <Glyph name="play" />
+            {u.play}
           </button>
-        )}
-        <button className="play" onClick={story}>
-          <Glyph name="play" />
-          {u.play}
-        </button>
-      </div>
+        </div>
+      )}
       {spans.length > 1 && (
         <Decades
           label={u.eachDecade}
@@ -134,25 +144,58 @@ export function Timeline({
           <p className="small soft">{u.dot}</p>
         </div>
       </div>
-      <Card id="year">
-        <span className="tag">{card.tag}</span>
-        <p className="when">{card.when}</p>
-        <h2>{card.title}</h2>
-        <p>{card.text}</p>
-        {year >= thisYear && <p className="tip">{card.tip}</p>}
-        <div className="acts">
-          <Reason key={year}>{card.why}</Reason>
-          <button className="text" onClick={() => ask({ tool: 'months', year })}>
-            {u.monthly}
+      {(!direct || outside) && (
+        <Card id="year">
+          <span className="tag">{card.tag}</span>
+          <p className="when">{card.when}</p>
+          <h2>{card.title}</h2>
+          <p>{card.text}</p>
+          {card.areas && year >= thisYear && <Areas areas={card.areas} />}
+          {year >= thisYear && <p className="tip">{card.tip}</p>}
+          <div className="acts">
+            <Reason key={year}>{card.why}</Reason>
+            <button className="text" onClick={() => ask({ tool: 'months', year })}>
+              {u.monthly}
+            </button>
+          </div>
+          {year < thisYear && (
+            <>
+              <p className="small soft">{u.fitAsk}</p>
+              <Fit id={card.id} full />
+            </>
+          )}
+        </Card>
+      )}
+    </>
+  );
+  return (
+    <>
+      {direct ? (
+        <>
+          <Front
+            d={direct}
+            focus={focus}
+            year={year}
+            setYear={(y) => (y === year || y === focus ? pickYear(y) : setYear(y))}
+            months={(y) => ask({ tool: 'months', year: y })}
+          />
+          <button
+            className="line"
+            aria-expanded={more || outside}
+            onClick={() => {
+              if (more || outside) {
+                openMore(false);
+                if (outside) setYear(focus);
+              } else openMore(true);
+            }}
+          >
+            {more || outside ? direct.ui.lifeHide : direct.ui.lifeShow}
           </button>
-        </div>
-        {year < thisYear && (
-          <>
-            <p className="small soft">{u.fitAsk}</p>
-            <Fit id={card.id} full />
-          </>
-        )}
-      </Card>
+          {(more || outside) && life}
+        </>
+      ) : (
+        life
+      )}
       <Asked ask={ask} pickYear={pickYear} />
       <h2 className="head">{u.who}</h2>
       <article className="card">

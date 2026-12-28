@@ -158,6 +158,26 @@ async function journey({ width, language, dark }) {
     await app.locator('.tabs').waitFor();
     await step('2-timeline');
     await readable(page, `${name} timeline`);
+    // Working ages read the direct first screen in Chinese. Its verdicts, a chosen year and the check of the past.
+    const direct = language.id === 'zh-Hans';
+    if (direct) {
+      assert.match(await app.locator('#now').innerText(), /累/);
+      assert.equal(await app.locator('#year .areas > div').count(), 3);
+      const shut = app.locator('main .acts > .text[aria-expanded=false]');
+      await page.screenshot({ path: `${output}/${name}-2-front.png` });
+      while (await shut.count()) await shut.first().click();
+      await step('2-front-open');
+      await page.screenshot({ path: `${output}/${name}-2-front-full.png` });
+      await app.locator('.ten button').nth(4).click();
+      await app.locator('#focus').waitFor();
+      assert.match(await app.locator('#year .when').innerText(), /2031/);
+      for (const row of await app.locator('.recall').all()) await row.locator('button').first().click();
+      assert.match(await app.locator('#past [role=status]').innerText(), /对得上/);
+      await step('2-front-past');
+      await app.locator('.ten button').first().click();
+      assert.equal(await app.locator('#focus').count(), 0);
+      await app.getByRole('button', { name: '看一生的十年大运' }).click();
+    }
     // Another decade, a past year and its answer.
     await app.locator('.life button').nth(2).click();
     await app.locator('.years button').nth(3).click();
@@ -193,9 +213,9 @@ async function journey({ width, language, dark }) {
 
     // The story.
     await page.evaluate(() => (document.querySelector('dialog.pc').scrollTop = 0));
-    await app.locator('.lead .play').click();
-    const pages = await app.locator('.bars i').count();
-    assert.ok(pages >= 4);
+    if (!direct) await app.locator('.lead .play').click();
+    const pages = direct ? 0 : await app.locator('.bars i').count();
+    assert.ok(direct || pages >= 4);
     for (let i = 0; i < pages; i++) {
       await step(`6-story${i}`, i < 2);
       await app.locator('.story .move .go').click();

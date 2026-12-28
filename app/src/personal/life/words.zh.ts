@@ -275,7 +275,7 @@ export const zh = {
   loveYears: (years: string) => `传统上，${years}比较适合谈定感情或修补关系。`,
   linkWords: { clash: '相冲', harm: '相害', combine: '相合', none: '没有特别的关系' } as Record<Link, string>,
   loveWhy: (branch: string, g: string, kind: Link, seat: string, other: string) =>
-    `日支代表自己和伴侣。你的日支「${branch}」以${g}为主。${kind === 'none' ? '它和其他三支没有冲、合或害。' : `它和${seat}的「${other}」${zhLink(kind)}。`}适合的年份，是和日支相合的年份。`,
+    `日支代表自己和伴侣。你的日支「${branch}」以${g}为主。${kind === 'none' ? '它和其他三支没有冲、合或害。' : `它和${seat}的「${other}」${zhLink(kind)}。`}适合的年份，看配偶星、和日支的相合，还有红鸾、天喜和桃花。`,
 
   home: [
     '你比较早就学会自己来，同伴对你影响很深',
@@ -536,12 +536,12 @@ export const zh = {
       study: '适合学习休整的年份',
     },
     topicSay: {
-      love: '这些年份和你的日支相合，比较适合谈定或修补感情。',
+      love: '这些年份的感情讯号比较多，适合谈定或修补感情。讯号多不等于一定结婚。',
       money: '这些年份带来属于钱的字，收入和开销都容易变动。',
       work: '这些年份带来属于责任的字，做好了也容易被看见。',
       study: '这些年份带来属于学习的字，适合进修和休息。',
     },
-    topicWhy: '逐年比较今年起十二年的字和你的四柱，再挑出符合的年份。',
+    topicWhy: '逐年比较往后十年的字和你的四柱，再挑出符合的年份。',
   },
   ai: {
     greet: (name: string, next: { when: string; title: string } | null) =>

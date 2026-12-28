@@ -1,6 +1,7 @@
 import { answer, ask as wording, sameQuestion, suggestions, type Question } from './cards';
 import { Bar, Card, Reason, useLife } from './bits';
 import { isChild } from './compose';
+import { focusYear } from './luck';
 
 export type AskFn = (q: Question) => void;
 export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, '-')}`;
@@ -93,7 +94,7 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
 
 export function Questions({ ask }: { ask: AskFn }) {
   const { w, chart, now, saved } = useLife();
-  const left = suggestions(now.getFullYear(), isChild(chart, now)).filter(
+  const left = suggestions(now.getFullYear(), isChild(chart, now), focusYear(now)).filter(
     (q) => !saved.cards.some((c) => sameQuestion(c, q)),
   );
   return (

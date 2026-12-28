@@ -3,7 +3,9 @@ import { Result } from './Asked';
 import { Glyph, useLife } from './bits';
 import { canCall } from './call';
 import { ask as wording, sameQuestion, suggestions, type Question } from './cards';
-import { isChild, yearCard } from './compose';
+import { cardOf, isChild, yearCard } from './compose';
+import { directFor } from './direct';
+import { focusYear } from './luck';
 import { keyYears } from './reading';
 import type { Ai, Trouble } from './useAi';
 
@@ -34,8 +36,11 @@ export function Chat({
   const open = state?.access === 'open' ? state : null;
   const calls = open?.voice && canCall();
   const next = keyYears(chart, now.getFullYear() + 1, now.getFullYear() + 10, 1)[0];
+  const focus = focusYear(now);
+  const direct = directFor(w, chart, focus);
+  const first = direct && cardOf(chart, focus, w);
   const turn = next ? yearCard(chart, next, w) : null;
-  const ready = suggestions(now.getFullYear(), isChild(chart, now))
+  const ready = suggestions(now.getFullYear(), isChild(chart, now), focusYear(now))
     .filter((q) => !saved.cards.some((c) => sameQuestion(c, q)))
     .slice(0, 3);
   const off = ai.busy || !open?.credit;
@@ -56,7 +61,9 @@ export function Chat({
       </header>
       <div className="log" role="log" aria-label={t.log} tabIndex={0} ref={log}>
         <p className="assistant">
-          {t.greet(saved.person.name, turn && { when: turn.when, title: turn.title })}
+          {direct && first
+            ? direct.ui.greet(saved.person.name, first.when, first.title)
+            : t.greet(saved.person.name, turn && { when: turn.when, title: turn.title })}
         </p>
         {ai.turns.map((turn) =>
           turn.role === 'card' ? (

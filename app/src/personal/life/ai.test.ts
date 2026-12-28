@@ -93,7 +93,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     await run('make_card', { card: 'energy' });
     expect(kept).toEqual([
       { tool: 'years', years: [2027, 2029] },
-      { tool: 'topic', topic: 'work', from: 2026 },
+      { tool: 'topic', topic: 'work', from: 2027 },
       { tool: 'shares' },
     ]);
     const cards = kept.reduce(addCard, [] as Question[]);

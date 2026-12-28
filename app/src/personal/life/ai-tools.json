@@ -65,7 +65,7 @@
   },
   {
     "name": "make_card",
-    "description": "Calculate a card, save it on the reader's page and return its content. compare_years needs years; months needs year; find_years needs topic and looks twelve years ahead from the year in from (default this year); energy needs nothing else.",
+    "description": "Calculate a card, save it on the reader's page and return its content. compare_years needs years; months needs year; find_years needs topic and looks at ten years from the year in from (default the year that the page starts with); energy needs nothing else.",
     "parameters": {
       "type": "object",
       "properties": {

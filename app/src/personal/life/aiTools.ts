@@ -3,6 +3,7 @@ import definitions from './ai-tools.json';
 import { answer, sameQuestion, topics, type Question } from './cards';
 import { adviceNow, cardOf, composePair, composeSelf, isChild, type Words } from './compose';
 import type { Chart } from './facts';
+import { focusYear } from './luck';
 import type { Partner, Saved } from './store';
 import { choice, describeChart, loves, refuse, situations, ToolError, year } from './tools';
 
@@ -32,7 +33,7 @@ function questionOf(args: Args, { chart, now }: AiPage): Question {
     return {
       tool: 'topic',
       topic,
-      from: args.from === undefined ? now.getFullYear() : year(args.from, 'from'),
+      from: args.from === undefined ? focusYear(now) : year(args.from, 'from'),
     };
   }
   if (!Array.isArray(args.years) || !args.years.length || args.years.length > 12)

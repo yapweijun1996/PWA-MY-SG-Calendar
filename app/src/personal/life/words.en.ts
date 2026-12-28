@@ -457,7 +457,7 @@ export const en: Words = {
     `Traditionally, ${years} ${years.includes('and') ? 'are' : 'is'} better for settling or repairing a relationship.`,
   linkWords: { clash: 'clash', harm: 'harm', combine: 'pairing', none: 'no special link' },
   loveWhy: (branch, g, kind, seat, other) =>
-    `The day branch stands for you and your partner. Yours, ${branch}, is led by ${g}. ${kind === 'none' ? 'It has no clash, pairing or harm with the other branches.' : `It ${link[kind]} ${other} in the ${seat}.`} The suitable years are those that pair with your day branch.`,
+    `The day branch stands for you and your partner. Yours, ${branch}, is led by ${g}. ${kind === 'none' ? 'It has no clash, pairing or harm with the other branches.' : `It ${link[kind]} ${other} in the ${seat}.`} Suitable years are judged by the partner star, a pairing with the day branch, and the red phoenix, joy and peach blossom years.`,
 
   home: [
     'You learned to manage by yourself early, and friends shaped you deeply',
@@ -769,13 +769,12 @@ export const en: Words = {
       study: 'Years for learning and rest',
     },
     topicSay: {
-      love: 'These years pair with your day branch and are better for settling or repairing a relationship.',
+      love: 'These years carry more relationship signs and are better for settling or repairing one. That is no promise of marriage.',
       money: 'These years bring your money element. Income and spending may both change.',
       work: 'These years bring your duty element. Good work is noticed more easily.',
       study: 'These years bring your support element and suit study and rest.',
     },
-    topicWhy:
-      'The twelve years from this year are compared one by one with your four pillars, and the matching years are listed.',
+    topicWhy: 'Ten years are compared one by one with your four pillars, and the matching years are listed.',
   },
   ai: {
     greet: (name, next) =>

@@ -1,11 +1,13 @@
 // Question cards. Each one is an algorithm with small inputs; the page and outside agents run the same function.
 import type { Chart } from './facts';
 import { cardOf, word, type Words, type YearCard } from './compose';
+import { directFor, whyLevel, yearRuns } from './direct';
+import { areaSign, judgeYear, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
 export const topics = ['love', 'money', 'work', 'study'] as const;
 export type Topic = (typeof topics)[number];
-const topicTheme = { love: 'love', money: 2, work: 3, study: 4 } as const;
+const topicTheme = { money: 2, work: 3, study: 4 } as const;
 
 export type Question =
   | { tool: 'years'; years: number[] }
@@ -37,6 +39,20 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
         why: only!.why,
         years,
         top: null,
+      };
+    }
+    const d = directFor(w, chart, q.years[0]!);
+    if (d && q.years.every((y) => directFor(w, chart, y))) {
+      const ranked = q.years
+        .map((y) => judgeYear(chart, y))
+        .sort((a, b) => b.score - a.score || a.year - b.year);
+      const [high, low] = [ranked[0]!, ranked.at(-1)!];
+      return {
+        title: d.compare.title(w.yearName(high.year), w.yearName(low.year), high.tone === low.tone),
+        say: years.map((y) => d.compare.line(y.when, y.tag, y.title)).join(''),
+        why: whyLevel(chart, w, d),
+        years,
+        top: high.year,
       };
     }
     if (best.weight < 1)
@@ -77,9 +93,38 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
       shares: order.map((i) => ({ name: w.themes[i]!, percent: chart.shares[i]! })),
     };
   }
-  const years = topicYears(chart, topicTheme[q.topic], q.from, q.from + 11).map((y) =>
-    cardOf(chart, y.year, w),
-  );
+  const d = directFor(w, chart, q.from);
+  if (d && (q.topic === 'work' || q.topic === 'money')) {
+    // Good and hard years for this area, not every year that only touches it.
+    const { topic } = q;
+    const all = yearsOf(chart, q.from, q.from + 9)
+      .filter((y) => directFor(w, chart, y.year))
+      .map((y) => ({ year: y.year, sign: areaSign(y, topic) }));
+    const of = (sign: string) => all.filter((y) => y.sign === sign).map((y) => y.year);
+    const [good, bad] = [of('good'), of('bad')];
+    const parts = [
+      good.length && `${d.span.good}${yearRuns(good, w)}`,
+      bad.length && `${d.span.bad}${yearRuns(bad, w)}`,
+    ].filter(Boolean);
+    return {
+      title: `${d.areas[topic]}：${parts.join('，') || d.span.none}`,
+      say: d.topicSay[topic],
+      why: whyLevel(chart, w, d),
+      years: [...good, ...bad]
+        .sort((a, b) => a - b)
+        .map((y) => {
+          const card = cardOf(chart, y, w);
+          const area = card.areas!.find((a) => a.id === topic)!;
+          return { ...card, title: area.verdict };
+        }),
+      top: null,
+    };
+  }
+  const years = (
+    q.topic === 'love'
+      ? loveYears(chart, q.from, q.from + 9, 3).sort((a, b) => a.year - b.year)
+      : topicYears(chart, topicTheme[q.topic], q.from, q.from + 9)
+  ).map((y) => cardOf(chart, y.year, w));
   return {
     title: t.topicTitle(t.topics[q.topic], w.list(years.map((y) => w.yearName(y.year)))),
     say: t.topicSay[q.topic],
@@ -96,12 +141,13 @@ export function ask(q: Question, w: Words) {
   if (q.tool === 'months') return w.questions.months(q.year);
   return q.tool === 'shares' ? w.questions.shares : w.questions[q.topic];
 }
-export const suggestions = (year: number, child: boolean): Question[] => [
+/** `focus` is the year that the page talks about first. */
+export const suggestions = (year: number, child: boolean, focus = year): Question[] => [
   { tool: 'years', years: [year + 1, year + 2, year + 3] },
   { tool: 'months', year: year + 1 },
   ...topics
     .filter((t) => !child || t !== 'love')
-    .map((topic): Question => ({ tool: 'topic', topic, from: year })),
+    .map((topic): Question => ({ tool: 'topic', topic, from: focus })),
   { tool: 'shares' },
 ];
 export const sameQuestion = (a: Question, b: Question) => JSON.stringify(a) === JSON.stringify(b);

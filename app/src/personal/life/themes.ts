@@ -5,7 +5,7 @@ import type { BaziResult } from '../protocol';
 import { themeIds, type Analyse, type Band, type Evidence, type Relation, type Theme } from './contract';
 
 type Pair = { stem: number; branch: number };
-const splits = [[], [10], [7, 3], [6, 3, 1]];
+export const splits = [[], [10], [7, 3], [6, 3, 1]];
 const mainWeight = 2;
 
 export function band(points: number, total: number): Band {

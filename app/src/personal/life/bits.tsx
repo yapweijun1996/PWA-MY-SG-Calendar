@@ -31,11 +31,11 @@ export function Reason({ children }: { children: ReactNode }) {
 }
 
 /** "Does it fit?" Two answers inside a reading, three for a past year. */
-export function Fit({ id, full = false }: { id: string; full?: boolean }) {
+export function Fit({ id, full = false, names }: { id: string; full?: boolean; names?: string[] }) {
   const { w, saved, update } = useLife();
   return (
     <div className={full ? 'fit' : 'mini'} role="group" aria-label={w.ui.fitAsk}>
-      {w.ui.fits.slice(0, full ? 3 : 2).map((name, i) => (
+      {(names ?? w.ui.fits).slice(0, full ? 3 : 2).map((name, i) => (
         <button
           key={name}
           aria-pressed={saved.fit[id] === i}

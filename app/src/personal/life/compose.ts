@@ -1,16 +1,9 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
 import { mod, theme, type Chart, type Decade } from './facts';
-import {
-  decadeAt,
-  isKey,
-  readPair,
-  readSelf,
-  readYear,
-  topicYears,
-  type PairTone,
-  type YearFacts,
-} from './reading';
+import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { hidden } from '../baziStrengthRules';
+import { directFor, sayDecade, yearOf } from './direct';
+import { focusYear, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { zh, type Words } from './words.zh';
@@ -27,6 +20,8 @@ export type YearCard = Omit<Part, 'text'> & {
   tip: string;
   tag: string;
   key: boolean;
+  /** Work, money and love, where the direct wording has them. */
+  areas?: { id: string; name: string; verdict: string; text: string }[];
 };
 
 export const join = (w: Words, parts: string[]) => parts.join(w.lang === 'zh-Hans' ? '' : ' ');
@@ -54,6 +49,11 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
   );
 
 export function yearCard(chart: Chart, y: YearFacts, w: Words): YearCard {
+  const d = directFor(w, chart, y.year);
+  if (d) {
+    const { id, year, when, title, text, tip, tag, why, areas } = yearOf(chart, y.year, w, d);
+    return { id, year, when, key: isKey(y), title, text, tip, tag, why, areas };
+  }
   const { lead } = y;
   const base = {
     id: `year-${y.year}`,
@@ -101,6 +101,11 @@ export function decadeCard(
   d: Decade,
   w: Words,
 ): Omit<Part, 'text'> & { when: string; text: string } {
+  const plain = directFor(w, chart, d.start.getUTCFullYear());
+  if (plain) {
+    const { id, title, text, tip, why } = sayDecade(chart, d, w, plain);
+    return { id, when: span(w, d), title, text, tip, why };
+  }
   const [title, text, tip] = w.decade[d.theme]!;
   return {
     id: `decade-${d.start.getUTCFullYear()}`,
@@ -211,14 +216,17 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
       s.moneySeats.map((i) => w.seats[i]!),
     ),
   };
-  const adultFrom = Math.max(now.getFullYear(), chart.born.year + 20);
-  const loveYears = topicYears(chart, 'love', adultFrom, adultFrom + 23).slice(0, 2);
+  const adultFrom = Math.max(focusYear(now), chart.born.year + 20);
+  const loveYears = strongest(chart, adultFrom, adultFrom + 9, 3).sort((a, b) => a.year - b.year);
   const love: Part | null = isChild(chart, now)
     ? null
     : {
         id: 'me-love',
         title: w.need[themeOf(s.inner)]!,
-        text: [w.close[s.love.kind], w.loveYears(w.list(loveYears.map((y) => w.yearName(y.year))))],
+        text: [
+          w.close[s.love.kind],
+          ...(loveYears.length ? [w.loveYears(w.list(loveYears.map((y) => w.yearName(y.year))))] : []),
+        ],
         why: w.loveWhy(
           branch(2),
           w.gods[s.inner]!,
@@ -282,6 +290,8 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
     const d = at < 0 ? undefined : chart.decades[at - 1 + i];
     if (!d) return [];
     const t = d.theme;
+    const wording = directFor(w, chart, d.start.getUTCFullYear());
+    const plain = wording && sayDecade(chart, d, w, wording);
     const place = s.order.indexOf(t);
     const how =
       chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
@@ -290,8 +300,8 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
         now: when === 'now',
         label: w.turnLabels[when],
         when: span(w, d),
-        title: w.decade[t]![0],
-        text: when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1],
+        title: plain?.title ?? w.decade[t]![0],
+        text: plain?.text ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
         why: w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
       },
     ];
@@ -376,9 +386,10 @@ export function sayPart(p: Part, w: Words) {
 export function adviceNow(chart: Chart, w: Words, now: Date, job: number | null, love: number | null) {
   const s = readSelf(chart);
   const d = chart.decades[decadeAt(chart, now)];
+  const wording = directFor(w, chart, now.getFullYear());
   return {
     id: 'me-now',
-    lead: d ? w.nowTheme[d.theme]! : null,
+    lead: !d ? null : wording ? sayDecade(chart, d, w, wording).text : w.nowTheme[d.theme]!,
     job: job === null ? null : { name: w.situations[job]!, text: w.advice[job]![s.first]! },
     love: love === null ? null : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
     why: w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!),
