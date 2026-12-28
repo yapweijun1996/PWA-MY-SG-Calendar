@@ -1,6 +1,12 @@
 # BaZi for beginners: plan
 
-**Status: built and tested locally, 2026-12-28. Not released.**
+**Superseded, 2026-12-28.** The owner rejected the lesson flow after trying it.
+New direction: save the birth details once in this browser (IndexedDB) with a
+way to clear all BaZi data, then show the key points of the past, present and
+future at once. Explanations open on request. The clickable concept is in
+`design/bazi-concept/`; the owner has not chosen a layout yet.
+
+Earlier status: lesson built and tested locally, 2026-12-28. Not released.
 
 Still open before a release: review by two Zi Ping practitioners, and review by
 native readers of each language. Every card stays marked as a draft until then.
