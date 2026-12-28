@@ -48,7 +48,8 @@ An absent theme is never borderline. Both ends of `share` are equal.
 
 `share` holds the lowest and highest share at weight 2 over the candidates. The
 state is the common band when all candidates at weights 1, 1.5 and 2 agree. It is
-`absent` only when every candidate has zero points. Otherwise it is `open`.
+`absent` only when every candidate has zero points. A single candidate with zero
+points counts as low in this comparison. Otherwise the state is `open`.
 `borderline` is always false.
 
 ## Leading theme
@@ -70,3 +71,10 @@ Relations list every pair of known branches with `a < b`, ordered by `a`, then
 
 丙子 乙未 丙午, hour unknown: peers 23, expression 15, wealth 0, work 10,
 support 12 before the hour is considered, 60 in total.
+
+## Independent check
+
+`node scripts/check-bazi-themes.mjs` holds a second implementation written from
+this page alone. It compares all 518,400 known-hour charts and 86,400 charts with
+an unknown hour. Result on 2026-12-28: no difference. With an unknown hour, a given
+theme stays `open` in 87% of three-pillar sets.
