@@ -35,7 +35,11 @@ async function open({ width, language, dark = false, workers = 'block' }) {
   page.setDefaultTimeout(8000);
   const problems = [];
   page.on('pageerror', (e) => problems.push(e.message));
-  page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
+  page.on('console', (m) => {
+    // Playwright adds a style for each WebKit screenshot, and a strict site policy refuses it.
+    const ownStyle = safari && m.text().startsWith('Refused to apply a stylesheet because its hash');
+    if (m.type() === 'error' && !ownStyle) problems.push(m.text());
+  });
   page.on('request', (r) => {
     if (!r.url().startsWith(origin) && !/^(blob|data):/.test(r.url())) problems.push(`outside: ${r.url()}`);
     if (/1992|1994|14%3A30/.test(r.url())) problems.push(`birth in address: ${r.url()}`);
