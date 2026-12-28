@@ -798,6 +798,46 @@ Use the [development commands](DEVELOPMENT.md) to reproduce the Rust checks.
 NOT RUN · Independent practitioner review, rights clearance, personal browser
 session tests, installed-device and screen-reader checks, hosted CI. No release.
 
+## Mobile month fit (2026-12-27)
+
+In Fit mode the mobile month grid reserves room for the selected date and, in stacked
+views, the upcoming holiday heading when 62 px rows still fit. Smaller viewports scroll.
+The minimum date target height remains 44 px. At 641–960 px wide and up to 500 px high,
+the bottom bar uses horizontal icon/label pairs. Bottom inset space is part of the controls.
+Check 360 × 740, 390 × 844, 768 × 1024 and 912 × 381 with the viewport-fit browser test.
+
+Before this adjustment, the deployed build was installed as a WebAPK on a Sony SOG02
+(Android 12, Chrome 159). With the app target offline and HTTP cache disabled, a reload
+retained Christmas Day, lunar month 11 day 17 and the selected date. A second navigation
+worked offline. The online probe returned 200 after restoration. The device remained
+connected and a fully disconnected OS boot was not tested.
+
+## Shared host, 2026-12-27
+
+With an existing root worker, the first calendar visit showed an update despite identical page
+and worker builds. The regression reproduced the banner before the fix. The hook now distinguishes
+the calendar script from the broader host controller. All 13 PWA scenarios passed locally after
+the fix. Settings also explains that clearing origin storage may affect other tools.
+
+## Standalone calendar candidate 2026-12-27
+
+Local build `v1-986f1f5-300eaae1` uses base `986f1f5` plus the calendar patch.
+The last eight characters identify the first eight hex digits of SHA-256 over
+`git diff HEAD -- app scripts` before committing. No personal chart code or local school dates
+were used. Node 24.21.0, macOS 27.3.1, Chrome 159.0.8154.113.
+
+- Reproduced T32 in Chrome with two tabs and a cache-bypassing reload. The tab had an
+  active registration but no controller. Accepting the update left it on N instead of N+1.
+  With the fix, `npm run test:pwa` passed all 12 scenarios, including exactly one navigation
+  after acceptance while the other tab stayed on N. The first installation still requires no reload.
+- Settings now explains browser storage and clearing offline copies in all four languages.
+  Verified the notice at 390, 768 and 1440 CSS pixels with no horizontal dialog overflow.
+  A warm offline restart at the root path retained Johor, Malay and the privacy notice.
+  Chrome reported no manifest or installability errors on the local candidate.
+- The manual checks in [Manual verification](MANUAL-VERIFICATION.md) remain open. Chrome
+  emulation does not verify an installed phone, screen readers or language accuracy.
+  Hosted CI and publication were not run.
+
 ## Layout and UX pass 2026-12-25
 
 macOS, installed Chrome, `main` with the layout commits; not published to the live preview. Other work kept
@@ -1328,3 +1368,11 @@ The owner separately authorized GitHub Actions/Pages for the introduction and
 documentation site. Its workflow and checks are described in [deployment](DEPLOYMENT.md).
 This does not establish calendar/PWA release readiness. The T01 evidence covers only the historical foundation. Current domain/PWA results
 are recorded above; human/device/live gates remain NOT RUN.
+
+### Holiday filters and state notices (2026-12-27)
+
+The phone case in foundation.spec.ts checks school groups, newest official link, switching between states, past and upcoming holidays, year-specific warnings and overflow. Domain cases assert the exact subdivision for each new observed record. The year selector is for browsing only. Long-weekend suggestions remain forward-looking.
+
+### Compact month labels (2026-12-27)
+
+In a single-region Fit month with enough height, the first unconditional holiday or festival may replace its marker with a short label. A provisional date keeps its question mark. A translation that does not fit leaves the marker intact. The full name, status and secondary events remain in the date description and day details. The phone viewport case exercises the secondary phase, a substitution, a festival, four locales and the short landscape fallback. Dense, compact and comparison modes retain their markers.

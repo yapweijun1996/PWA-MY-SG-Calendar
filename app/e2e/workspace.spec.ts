@@ -89,8 +89,12 @@ test('switch views and layers, compare independent regions and navigate from pla
     'View',
     'Calendar layers',
     'Other calendars',
+    'Privacy',
     'About this calendar',
   ]);
+  await expect(page.getByRole('dialog')).toContainText(
+    'Clearing site data removes these settings and offline copies.',
+  );
   // A press inside the dialog keeps it open; a click on the backdrop closes it.
   await page.locator('dialog h2').click();
   await expect(page.locator('dialog')).toHaveCount(1);

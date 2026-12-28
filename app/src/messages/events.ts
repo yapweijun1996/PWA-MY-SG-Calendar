@@ -216,3 +216,28 @@ export function eventName(key: string, locale: Locale): string {
   const suffix = { en: `day ${day}`, 'zh-Hans': `第${day}天`, ms: `hari ke-${day}`, ta: `நாள் ${day}` };
   return day ? `${label} (${suffix[locale]})` : label;
 }
+
+// Only compact labels differ. Event identity, descriptions and details use the full catalogue.
+const shortNames: Record<string, Partial<Record<Locale, string>>> = {
+  'chinese-new-year': { en: 'CNY', 'zh-Hans': '春节', ms: 'CNY' },
+  'chinese-new-year-day-2': { en: 'CNY 2', 'zh-Hans': '年初二', ms: 'CNY 2' },
+  'chinese-new-year-eve': { en: 'CNY Eve', ms: 'Mlm CNY' },
+  'hari-raya-puasa': { en: 'Raya', ms: 'Raya' },
+  'hari-raya-puasa-day-2': { en: 'Raya 2', 'zh-Hans': '开斋次日', ms: 'Raya 2' },
+  'hari-raya-haji': { en: 'Haji', ms: 'Haji' },
+  'new-year': { en: 'NYD', ms: 'Thn Baru' },
+  'labour-day': { en: 'Labour', ms: 'Pekerja' },
+  'sg-national-day': { en: 'Nat’l', 'zh-Hans': '国庆日', ms: 'Nasional' },
+  'my-national-day': { en: 'Merdeka', 'zh-Hans': '国庆日', ms: 'Merdeka' },
+  'malaysia-day': { 'zh-Hans': '大马日' },
+  vesak: { en: 'Vesak', ms: 'Wesak' },
+  christmas: { en: 'Xmas', ms: 'Krismas' },
+  'good-friday': { 'zh-Hans': '受难日' },
+  'maulidur-rasul': { 'zh-Hans': '先知诞辰' },
+  'mid-autumn': { 'zh-Hans': '中秋' },
+};
+
+export function compactEventName(key: string, locale: Locale, observed: boolean) {
+  if (observed) return { en: 'Obs.', 'zh-Hans': '补假', ms: 'Ganti', ta: 'மாற்று' }[locale];
+  return shortNames[key]?.[locale] ?? eventName(key, locale);
+}

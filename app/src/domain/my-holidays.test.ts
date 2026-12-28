@@ -110,6 +110,10 @@ const states = (date: string, key: string) =>
     .join(' ');
 
 test.each([
+  ['2026-03-24', 'johor-sultan-birthday', '01', undefined],
+  ['2027-02-08', 'chinese-new-year', '07', undefined],
+  ['2027-06-08', 'awal-muharram', '07', undefined],
+  ['2027-08-16', 'maulidur-rasul', '07', undefined],
   ['2026-06-02', 'vesak', '01 04 05 06 07 08 09 10 14 15 16', undefined],
   ['2026-06-03', 'vesak', '13', undefined],
   ['2026-06-04', 'gawai', '13', undefined],
@@ -137,7 +141,7 @@ test('a source read from an archive says so', () => {
 
 test('annual coverage is explicitly incomplete and all record names exist in four locales', () => {
   const mine = pack.records.filter((row) => row.country === 'MY');
-  expect(mine.filter((row) => row.kind !== 'cultural-observance')).toHaveLength(117);
+  expect(mine.filter((row) => row.kind !== 'cultural-observance')).toHaveLength(121);
   expect(mine.filter((row) => row.kind === 'cultural-observance')).toHaveLength(18);
   const coverage = pack.coverage.filter(
     (row) => row.region.startsWith('MY-') && row.category === 'public-holiday',

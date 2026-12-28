@@ -1,5 +1,34 @@
 # Holiday Research 2026-2027
 
+## Recheck on 2026-12-27
+
+The production holiday pack matched the local build byte for byte. All 26 Singapore
+rows in the [live MOM dataset](https://data.gov.sg/datasets/d_8ef23381f9417e4d4254ee8b4dcdb176/view)
+matched the pinned rows for both years. The [2026](https://www.mom.gov.sg/newsroom/press-releases/2025/0616-public-holidays-for-2026)
+and [2027](https://www.mom.gov.sg/newsroom/press-releases/2026/0618-public-holidays-for-2027)
+notices give 11 holidays each year, with three and one additional observed dates respectively.
+
+For Malaysia the [2026](https://www.kabinet.gov.my/storage/2025/08/HKA-2026.pdf) and
+[2027](https://www.kabinet.gov.my/storage/2026/08/HKA_2027.pdf) BKPP PDF hashes matched.
+The combined tables on pages 4–6 were extracted again. The dates and state columns
+of all 49 and 52 rows agreed with the 99 normalized base records, including the two
+merged pairs in 2027. The effective pack contains 66 records for 2026 and 50 for 2027,
+including six and zero explicit observed records respectively. These counts are across
+jurisdictions, not days off for any one person.
+
+Of 21 Malaysian source references, 14 matched the stored fingerprint, four were
+checked by date on live pages and three original URLs could not be revalidated.
+Alternative official references corroborate [Kelantan on 19 March](https://ecukai.kelantan.gov.my/index.php/arahan-psuk/96-2026?download=554%3Acutiraya2026),
+[Selangor on 1 September](https://jtksm.gov.my/ms/kenyataan-media/cuti-peristiwa-negeri-selangor-pada-1-september-2026)
+and [the Selangor jubilee notice](https://jtksm.gov.my/ms/media/kenyataan-media).
+The [private-sector notice](https://jtksm.gov.my/sites/default/files/2025-12/251218-%20Kenyataan%20Cuti%20Am%201%20Feb%202026%20%281%29.pdf)
+describes employer-specific conditions. Do not infer a universal additional day.
+Two 2026 and six 2027 base dates remain provisional. All 32 Malaysian region-year
+coverage entries remain incomplete pending the jurisdictional reviews in DATA-SOURCES.md.
+No dates or eligibility rules were changed.
+
+## Historical research on 2026-12-23
+
 Status: research of 2026-12-23. C1-C9 were ingested the same day after the documents were read again
 and their SHA-256 matched; see [the register](DATA-SOURCES.md#my-annual-schedules-and-selected-amendments).
 School holiday dates are not in this repository; the app links to the official pages. Everything else stays outside the data.
@@ -196,3 +225,11 @@ School holidays need a new record kind and coverage category, preferably a separ
 
 A minimal shape: `id`, `startDate`, `endDate`, `country`, `subdivisionIds`, `schoolSystem`,
 `levels`, `kind: school-break`, `status`, `sourceRefs`, `datasetVersion`.
+
+## Follow-up evidence, 2026-12-27
+
+- The [JPA circular](https://docs.jpa.gov.my/docs/akhbar/2026/siaran_media08012026.pdf) identifies one day for federal territory public servants. The [labour department statement](https://jtksm.gov.my/sites/default/files/2025-12/251218-%20Kenyataan%20Cuti%20Am%201%20Feb%202026%20%281%29.pdf) ties the private-sector substitute to rest days and whether Thaipusam was selected. Do not assign an unconditional second day.
+- The [Sabah portal](https://sabah.gov.my/ms/public-holidays) lists overlapping dates but does not resolve the 2026 replacements. Its 2027 display repeats 31 May and includes a KPM entry. Keep the state gazette and annual table separate from that display.
+- [Sarawak's legislative report](https://ukas.sarawak.gov.my/web/subpage/news_view/50706) describes passage of an amendment. It does not establish the commencement date for applying it retrospectively. [Kelantan's 2027 circular](https://jksnk.kelantan.gov.my/images/Pekeliling/kelepasanAm/HariKelepasanAMKerajaanNegeriBagiTahun2027.pdf) gives a local rule, not a dated list of substitutions.
+- The [Ipoh municipal notice](https://www.mbi.gov.my/sumber/utc-perak?catid=3%3Ainfo-terkini&id=3677%3Amakluman-penutupan-operasi-utc-perak) concerns a particular service centre. No new statewide record was ingested. Perlis New Year and Melaka post-election declarations still need matching original documents.
+- The [Singapore terms](https://www.moe.gov.sg/terms-of-use) address commercial reuse of site material. The [Malaysian portal](https://www.moe.gov.my/penafian) reserves rights. No explicit open licence specific to the six linked school publications was located. Keep the links-only release gate pending written clarification of factual extraction, translations, local caching, redistribution and updates.

@@ -41,7 +41,7 @@ function installServiceWorker() {
   };
   const listeners = new Set<(event: Event) => void>();
   const serviceWorker = {
-    controller: {},
+    controller: { scriptURL: new URL('sw.js', new URL(import.meta.env.BASE_URL, location.href)).href },
     register: vi.fn(async () => registration),
     addEventListener: vi.fn((type: string, listener: (event: Event) => void) => {
       if (type === 'controllerchange') listeners.add(listener);

@@ -135,6 +135,16 @@ try {
   server = createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      if (pathname === '/sw.js') {
+        res.writeHead(200, { 'Content-Type': 'text/javascript' });
+        res.end("self.addEventListener('activate', event => event.waitUntil(self.clients.claim()))");
+        return;
+      }
+      if (pathname === '/') {
+        res.writeHead(200, { 'Content-Type': 'text/html' });
+        res.end('<title>Host</title>');
+        return;
+      }
       if (!pathname.startsWith('/calendar/')) {
         res.writeHead(404);
         res.end();
@@ -175,6 +185,23 @@ try {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const shared = await browser.newContext();
+  const host = await shared.newPage();
+  await host.goto(origin);
+  await host.evaluate(() => navigator.serviceWorker.register('/sw.js'));
+  await host.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  const nested = await shared.newPage();
+  await nested.goto(origin + '/calendar/');
+  await nested.waitForFunction(() =>
+    navigator.serviceWorker.controller?.scriptURL.endsWith('/calendar/sw.js'),
+  );
+  await expect(nested.getByText('Saved on this device', { exact: true })).toBeVisible();
+  await expect(nested.locator('.update-banner')).toHaveCount(0);
+  await expect(nested.locator('footer')).not.toContainText('Update now');
+  assert.equal(await host.evaluate(() => navigator.serviceWorker.controller?.scriptURL), origin + '/sw.js');
+  await shared.close();
+  passed.push('A root worker does not turn the first calendar install into an update');
+
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -270,6 +297,22 @@ try {
   const other = await context.newPage();
   await other.goto(origin + '/calendar/');
   await expect(other.getByText('Saved on this device', { exact: true })).toBeVisible();
+  // A hard reload bypasses the active worker. Keep N alive in another tab.
+  const bypass = await browser.newContext();
+  const keeper = await bypass.newPage();
+  await keeper.goto(origin + '/calendar/');
+  await keeper.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  const hard = await bypass.newPage();
+  await hard.goto(origin + '/calendar/');
+  const cdp = await bypass.newCDPSession(hard);
+  await Promise.all([hard.waitForEvent('load'), cdp.send('Page.reload', { ignoreCache: true })]);
+  await expect(hard.getByText('Saved on this device', { exact: true })).toBeVisible();
+  assert.equal(await hard.evaluate(() => navigator.serviceWorker.controller), null);
+  assert.equal(
+    await hard.evaluate(async () => (await navigator.serviceWorker.ready).active?.state),
+    'activated',
+  );
+
   directory = join(temporary, 'N1');
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   try {
@@ -324,6 +367,22 @@ try {
   await checkDayWorker(page, directory);
   await context.setOffline(false);
   passed.push('Fresh offline D60, A2–A4 and A5 worker starts after the accepted N+1 update');
+  await hard.getByRole('button', { name: 'Check app update', exact: true }).click();
+  await expect(hard.getByText('A new app version is available.', { exact: true })).toBeVisible();
+  await expect(hard.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
+  let navigations = 0;
+  hard.on('framenavigated', (frame) => {
+    if (frame === hard.mainFrame()) navigations++;
+  });
+  await hard
+    .getByRole('region', { name: 'A new app version is available.' })
+    .getByRole('button', { name: 'Update now', exact: true })
+    .click();
+  await expect(hard.locator('[data-build]')).toHaveAttribute('data-build', builds[1]);
+  assert.equal(navigations, 1);
+  await expect(keeper.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
+  await bypass.close();
+  passed.push('Hard reload with an active worker still discovers N+1 and reloads once on acceptance');
   failWorker = true;
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Update could not complete');

@@ -395,3 +395,36 @@ test('school holiday dates stay on this computer, the app links to the official 
     await expect(page.locator('.school-day, .school-list li')).toHaveCount(0);
   }
 });
+
+test('phone holiday filters keep state substitutions and school groups separate', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.clock.setFixedTime(new Date('2026-12-27T04:00:00Z'));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Holidays', exact: true }).click();
+  const dialog = page.locator('dialog');
+  const region = dialog.locator('.region-label select');
+  const summary = dialog.locator('.school-list summary');
+  await region.selectOption('MY-07');
+  await expect(summary).toContainText('Group B');
+  await summary.click();
+  await expect(dialog.locator('.school-list a').first()).toContainText('2027');
+  await expect(dialog.locator('.school-list a').first()).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.moe\.gov\.my\//,
+  );
+  await summary.click();
+  const filter = dialog.locator('.holiday-period');
+  await filter.getByText('2027').click();
+  const dates = dialog.locator('.plans .holiday-row');
+  await expect(dates.filter({ hasText: /Jun 8, 2027/ })).toHaveCount(1);
+  await region.selectOption('MY-02');
+  await expect(summary).toContainText('Group A');
+  await expect(dates.filter({ hasText: /Jun 8, 2027/ })).toHaveCount(0);
+  await region.selectOption('MY-01');
+  await filter.getByText('2026').click();
+  await expect(dates.filter({ hasText: /Mar 24, 2026/ })).toHaveCount(1);
+  await expect(dialog.locator('.plans')).not.toContainText('2027');
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await filter.locator('button').first().click();
+  await expect(dates.filter({ hasText: /Mar 24, 2026/ })).toHaveCount(0);
+});

@@ -160,7 +160,7 @@ test('fit names events where cells have room and keeps the legend and one toolba
   await expect(page.locator('h1')).toHaveText('Februari 2026');
   expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThan(64);
   await page.locator('.language-label select').selectOption('en');
-  // Compact shows dots by design, and so does a phone, whose cells are too narrow for names.
+  // Compact retains dots. A phone can fit a short label but never the full desktop block.
   await layout(page, /Compact/);
   await expect(grid).not.toHaveAttribute('data-names');
   await expect(name).toBeHidden();
@@ -318,4 +318,87 @@ test('print does not clip the calendar pane to one viewport on wide paper', asyn
   });
   expect(clipped).toEqual([]);
   expect((await page.locator('main').boundingBox())!.height).toBeGreaterThan(794);
+});
+
+test('mobile fit keeps selected date and the next heading above the bottom bar when space allows', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  for (const [width, height] of [
+    [360, 740],
+    [390, 844],
+    [768, 1024],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const bottom = document.querySelector('nav')!.getBoundingClientRect().top;
+          const date = document.querySelector('.day-detail .date-head')!.getBoundingClientRect();
+          const next = document.querySelector('.upcoming > .plain')!.getBoundingClientRect();
+          return date.bottom <= bottom && (next.top >= bottom || next.bottom <= bottom);
+        }),
+      )
+      .toBe(true);
+    expect((await dimensions(page)).target).toBeGreaterThanOrEqual(44);
+  }
+  await page.setViewportSize({ width: 912, height: 381 });
+  await expect
+    .poll(() => page.locator('nav').evaluate((n) => n.getBoundingClientRect().height))
+    .toBeLessThan(55);
+  expect((await dimensions(page)).target).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('phone month labels fit beside secondary markers and keep complete date descriptions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await start(page);
+  await page.locator('.region-label select').selectOption('MY-07');
+  const day = page.locator('[data-date="2026-02-17"]');
+  await expect(day.locator('.brief')).toBeVisible();
+  await expect(day.locator('.brief')).toHaveText('CNY');
+  await expect(day.locator('.phase i')).toBeVisible();
+  await expect(day).toHaveAccessibleName(/Chinese New Year.*New Moon/);
+  const observed = page.locator('[data-date="2026-02-02"]');
+  await expect(observed.locator('.brief')).toHaveText('Obs.');
+  await expect(observed).toHaveAccessibleName(/Thaipusam.*Observed public holiday/);
+  const lang = page.locator('.language-label select');
+  await lang.selectOption('zh-Hans');
+  await expect(observed.locator('.brief')).toHaveText('补假');
+  await expect(day.locator('.brief')).toHaveText('春节');
+  await expect(page.locator('[data-date="2026-02-16"] .brief')).toHaveText('除夕');
+  for (const locale of ['zh-Hans', 'ms', 'ta', 'en']) {
+    await lang.selectOption(locale);
+    for (const [width, height] of [
+      [320, 700],
+      [390, 844],
+      [430, 932],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await expect
+        .poll(() =>
+          page.evaluate(() =>
+            [...document.querySelectorAll<HTMLElement>('.month[data-brief] .brief[data-visible]')].every(
+              (el) => {
+                const rect = el.getBoundingClientRect(),
+                  box = el.closest('.day')!.getBoundingClientRect();
+                return (
+                  rect.left >= box.left &&
+                  rect.right <= box.right &&
+                  rect.bottom <= box.bottom &&
+                  el.scrollWidth <= el.clientWidth
+                );
+              },
+            ),
+          ),
+        )
+        .toBe(true);
+    }
+  }
+  await page.setViewportSize({ width: 912, height: 381 });
+  await expect(day.locator('.brief')).toBeHidden();
+  await expect(day.locator('.holidays i')).toBeVisible();
 });

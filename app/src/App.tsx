@@ -397,7 +397,7 @@ export function App() {
   );
   // Wait for stored preferences so the first paint is not the default language, theme and layout.
   if (!data.loaded || !language.loaded)
-    return <main id="calendar-main">{launch ?? <p role="status">{t.loading}</p>}</main>;
+    return <main id="calendar-main">{launch ?? <CalendarProgress label={t.loading} />}</main>;
   return (
     <>
       <div
@@ -511,7 +511,7 @@ export function App() {
               {t.offline}
             </p>
           )}
-          {!data.ready && <p role="status">{t.loading}</p>}
+          {!data.ready && <CalendarProgress label={t.loading} />}
           {data.ready && !pack && (
             <p className="notice" role="status">
               {t.missing}
@@ -857,11 +857,11 @@ export function App() {
                     <Icon name="right" />
                   </button>
                 )}
-                <Planner {...plannerProps} planning={panel === 'planner'} />
                 {panel === 'holidays' &&
                   scope.map((id) => (
                     <SchoolList key={id} pack={school} region={id} locale={locale} today={today} />
                   ))}
+                <Planner {...plannerProps} planning={panel === 'planner'} />
               </>
             )}
             {launch ? reading : <Suspense fallback={null}>{reading}</Suspense>}
@@ -887,5 +887,13 @@ export function App() {
         </div>
       )}
     </>
+  );
+}
+
+function CalendarProgress({ label }: { label: string }) {
+  return (
+    <p role="status">
+      <progress aria-label={label} /> {label}
+    </p>
   );
 }

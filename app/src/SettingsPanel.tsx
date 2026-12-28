@@ -86,6 +86,8 @@ export function SettingsPanel({ preferences, setPreferences, jump, children }: P
         />
         {tongSheng[locale].toggle}
       </label>
+      <h3>{t.privacy}</h3>
+      <p>{t.privacyNote}</p>
       <h3>{t.about}</h3>
       <p>{t.license}</p>
       <p>{t.translation}</p>

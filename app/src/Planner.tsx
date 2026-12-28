@@ -75,6 +75,13 @@ export function Upcoming({ locale, today, regions, pack, pick, open }: Props & {
   );
 }
 export function Planner({ locale, today, regions, pack, pick, planning }: Props & { planning: boolean }) {
+  const [period, setPeriod] = useState('');
+  const available = [
+    ...new Set(
+      pack?.coverage.filter((row) => row.category === 'public-holiday').map((row) => String(row.year)),
+    ),
+  ].sort();
+  const yearFilter = !planning && available.includes(period) ? period : '';
   // null follows each region's own rest days; a choice overrides it for every region shown.
   const [weekend, setWeekend] = useState<number | null>(null);
   const w = words(locale),
@@ -104,10 +111,21 @@ export function Planner({ locale, today, regions, pack, pick, planning }: Props 
           <p>{w.planNote}</p>
         </>
       )}
+      {!planning && available.length > 0 && (
+        <div className="holiday-period" role="group" aria-label={t.year}>
+          {['', ...available].map((year) => (
+            <button key={year} aria-pressed={yearFilter === year} onClick={() => setPeriod(year)}>
+              {year || w.upcoming}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="plans">
         {regions.map((region) => {
-          const rows = schedule(pack, region).filter((r) => r.date >= today);
-          const years = new Set([today.slice(0, 4), ...rows.map((r) => r.date.slice(0, 4))]);
+          const rows = schedule(pack, region).filter((r) =>
+            yearFilter ? r.date.startsWith(yearFilter + '-') : r.date >= today,
+          );
+          const years = new Set([yearFilter || today.slice(0, 4), ...rows.map((r) => r.date.slice(0, 4))]);
           const opportunities = breaks(
             new Set(rows.filter(dependable).map((r) => r.date)),
             weekend ?? weekendStart(region),
