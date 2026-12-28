@@ -1091,6 +1091,9 @@ export const ms: Words = {
     solarClock: (clock, sun) => `Jam ${clock}, suria ${sun}`,
     solarEdge:
       'Waktu suria anda kurang dua minit dari pertukaran jam atau hari. Carta mengikut waktu yang dikira, tetapi rekod yang tersasar beberapa minit boleh mengubah tiang jam.',
+    afterDecades: 'Tahun ini selepas tempoh sepuluh tahun yang terakhir, jadi hanya tahun itu dibaca.',
+    noonTurn:
+      'Bulan atau tahun suria bertukar pada hari lahir anda. Tanpa waktu, tempoh sepuluh tahun dikira dari tengah hari, jadi aksara, urutan dan tarikhnya mungkin berbeza.',
     noonDecades: 'Tanpa waktu lahir, tarikh tempoh sepuluh tahun mungkin tersasar beberapa bulan.',
     noonMonth: 'Bulan suria bertukar pada hari lahir anda. Tanpa waktu, tiang bulan dikira dari tengah hari.',
     noDecades:

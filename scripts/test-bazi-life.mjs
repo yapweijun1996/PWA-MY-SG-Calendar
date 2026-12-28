@@ -168,6 +168,14 @@ async function journey({ width, language, dark }) {
       while (await shut.count()) await shut.first().click();
       await step('2-front-open');
       await page.screenshot({ path: `${output}/${name}-2-front-full.png` });
+      // Each part of life has its own ten years.
+      const run = app.locator('#ten > [role=status]');
+      const seen = new Set();
+      for (const view of await app.locator('.lens button').all()) {
+        await view.click();
+        seen.add(await run.innerText());
+      }
+      assert.equal(seen.size, 4);
       await app.locator('.ten button').nth(4).click();
       await app.locator('#focus').waitFor();
       assert.match(await app.locator('#year .when').innerText(), /2031/);

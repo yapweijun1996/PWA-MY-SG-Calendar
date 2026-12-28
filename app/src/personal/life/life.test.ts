@@ -180,7 +180,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
         plain(answer({ tool: 'years', years: [2027, 2028] }, c, w)),
       );
       expect(await call('bazi_find_years', { topic: 'love' })).toMatchObject(
-        plain(answer({ tool: 'topic', topic: 'love', from: 2026 }, c, w)),
+        plain(answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w)),
       );
       const other = { date: '1994-08-12', time: '09:20', sex: 'female', place: 'SG' };
       const b = await chart(person({ date: '1994-08-12', minute: 560, sex: 'female', city: 'SG' }));

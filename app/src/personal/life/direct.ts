@@ -1,128 +1,144 @@
 // Puts the verdicts of luck.ts into sentences. The page, the cards and the agent tools share these results.
-import type { Chart, Decade } from './facts';
+import { hidden } from '../baziStrengthRules';
 import { direct as zh, type Direct } from './direct.zh';
+import type { Chart, Decade } from './facts';
 import {
-  areaSign,
+  focusYear,
   judgeDecade,
   judgeYear,
   loveYears,
   pastYears,
   themeValues,
   yearsOf,
-  signOf,
+  type AreaId,
   type Side,
+  type Sign,
   type YearLuck,
 } from './luck';
-import { hidden } from '../baziStrengthRules';
-import { decadeAt, readSelf } from './reading';
+import { decadeAt, god, readSelf } from './reading';
 import type { Words } from './words.zh';
 
-/** Only for working ages, because the wording speaks of jobs and partners. Other ages keep the general text. */
+/** The wording speaks of jobs, money and partners, so it is for adult years only. Every page and tool asks here. */
+const adult = 18;
+const old = 65;
 export const directFor = (w: Words, chart: Chart, year: number): Direct | null => {
   const age = year - chart.born.year;
-  return w.lang === 'zh-Hans' && age >= 18 && age < 65 ? zh : null;
+  return w.lang === 'zh-Hans' && age >= adult && age < old ? zh : null;
 };
-const elementOf = (stem: number) => Math.floor(stem / 2);
-const lead = (j: { stem: Side; branch: Side }) =>
-  (Math.abs(j.branch.value) > Math.abs(j.stem.value) ? [j.branch, j.stem] : [j.stem, j.branch]) as [
-    Side,
-    Side,
-  ];
+/** The last year of the ten from `from` that this wording may speak about. */
+export const lastDirect = (chart: Chart, from: number) => Math.min(from + 9, chart.born.year + old - 1);
+/**
+ * One period reads the same on every page. An adult reader gets this wording for each period that touches the adult
+ * years; a child gets it only for the periods that start in them.
+ */
+export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Direct | null => {
+  const from = d.start.getUTCFullYear() - chart.born.year;
+  const grown = focusYear(now) - chart.born.year >= adult;
+  return w.lang === 'zh-Hans' && from + (grown ? 9 : 0) >= adult && from < old ? zh : null;
+};
 
-function whyChars(
-  w: Words,
-  d: Direct,
-  p: { stem: number; branch: number; stemSide: Side; branchSide: Side },
-) {
-  const main = hidden[p.branch]![0]!;
+const elementOf = (stem: number) => Math.floor(stem / 2);
+const signTone = { smooth: 'good', mixed: 'flat', heavy: 'bad' } as const;
+
+/** The stronger side leads. The other follows when it adds something. */
+function both(j: { stem: Side; branch: Side }, d: Direct) {
+  const [a, b] = Math.abs(j.branch.value) > Math.abs(j.stem.value) ? [j.branch, j.stem] : [j.stem, j.branch];
+  const [title, text] = d.gods[a.god]![a.sign];
+  if (a.god === b.god || b.sign === 'flat') return { title, text };
+  const [also, more] = d.gods[b.god]![b.sign];
+  const but = a.sign !== b.sign && a.sign !== 'flat';
+  return { title: d.title(title, also, but), text: `${text}${but ? d.but : ''}${more}` };
+}
+function whyChars(w: Words, d: Direct, p: { stem: number; branch: number }, j: { stem: Side; branch: Side }) {
+  const char = (name: string, s: Side) =>
+    d.why.char(name, w.elements[elementOf(s.stem)]!, w.gods[s.god]!, s.sign);
+  const inner = j.branch.stem === hidden[p.branch]![0]!;
   return (
-    d.why.char(w.stem(p.stem), w.elements[elementOf(p.stem)]!, w.themes[p.stemSide.theme]!, p.stemSide.sign) +
-    d.why.char(
-      w.branch(p.branch),
-      w.elements[elementOf(main)]!,
-      w.themes[p.branchSide.theme]!,
-      p.branchSide.sign,
-    )
+    char(w.stem(p.stem), j.stem) +
+    (inner ? '' : d.why.inside(w.branch(p.branch), w.stem(j.branch.stem))) +
+    char(inner ? w.branch(p.branch) : w.stem(j.branch.stem), j.branch)
   );
 }
 export function whyLevel(chart: Chart, w: Words, d: Direct) {
   const name = (t: number) => w.elements[(elementOf(chart.me) + t) % 5]!;
-  const pick = (sign: 'good' | 'bad') =>
-    themeValues(chart).flatMap((v, t) => (Math.abs(v) >= 0.5 && signOf(v) === sign ? [name(t)] : []));
+  const burden = themeValues(chart).flatMap((v, t) => (v <= -0.5 ? [name(t)] : []));
   return (
-    d.why.level(w.levels[chart.level], w.list(chart.help.map(name)), w.list(pick('bad'))) +
+    d.why.level(w.levels[chart.level], chart.side, w.list(chart.help.map(name)), w.list(burden)) +
     (chart.sure ? '' : d.why.unsure)
   );
 }
 
+function sayArea(y: YearLuck, id: AreaId, d: Direct): [string, string] {
+  if (id === 'work' && y.work.moves) return d.moves[y.work.sign];
+  const { side, sign } = y[id];
+  if (sign === 'flat') return d.mixed[id][side.god]!;
+  return d[id][side.god]![sign];
+}
+
+const monthName = (w: Words, date: Date) =>
+  new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
 export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
-  const [a, b] = lead(y);
-  const words = d.year[a.theme]![a.sign];
+  const said = both(y, d);
   const seats = y.seats.map((s) => d.seats[s.kind][s.seat]!).filter(Boolean);
-  const turn =
-    y.decade && d.turn(`${y.decade.start.getUTCMonth() + 1}月`, sayDecade(chart, y.decade, w, d).title);
-  const love = d.love[y.love.kind];
-  const busy = y.tone === 'heavy' && (y.love.kind === 'strong' || y.love.kind === 'near');
-  const area = (id: 'work' | 'money' | 'love', [verdict, text]: readonly [string, string], more = '') => ({
+  const month = y.starts && monthName(w, y.starts.start);
+  const turn = !y.starts
+    ? ''
+    : y.twice
+      ? d.twice.turn(month!)
+      : d.turn(month!, sayDecade(chart, y.starts, w, d).title);
+  // The year inside a period of the same pair would only repeat the words of the period.
+  const again = y.twice && !y.starts;
+  const area = (id: 'work' | 'money' | 'love', [verdict, text]: readonly [string, string]) => ({
     id,
     name: d.areas[id],
     verdict,
-    text: text + more,
+    text,
   });
+  const areas = [
+    area('work', sayArea(y, 'work', d)),
+    area('money', sayArea(y, 'money', d)),
+    area('love', d.love[y.love.kind]),
+  ];
   const clashes = y.seats
     .filter((s) => s.kind === 'clash')
     .map((s) =>
       d.why.clash(w.branch(y.pair.branch), w.branch(chart.pillars[s.seat]!.branch), w.places[s.seat]!),
     );
+  const base = w.yearWhy(y.year, w.pair(y.pair.stem, y.pair.branch)) + whyChars(w, d, y.pair, y);
+  const love = y.love.signs.length ? d.why.love(y.love.signs.map((s) => d.signs[s]).join('，')) : '';
+  const period = [
+    y.decade ? d.why.period(w.pair(y.decade.stem, y.decade.branch)) : '',
+    y.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + y.trine) % 5]!),
+  ].join('');
   return {
     id: `year-${y.year}`,
     year: y.year,
     when: w.yearName(y.year),
     tone: y.tone,
     tag: d.tones[y.tone],
-    title: d.yearTitle(a, words.title, b, d.year[b.theme]![b.sign].short),
-    text: [d.yearText(a, words.text, b, d.year[b.theme]![b.sign].short), ...seats, turn ?? ''].join(''),
-    tip: words.tip,
-    areas: [
-      area('work', d.work[y.work]),
-      area('money', d.money[y.money]),
-      area('love', love, busy ? d.loveBusy : ''),
-    ],
-    why: [
-      w.yearWhy(y.year, w.pair(y.pair.stem, y.pair.branch)),
-      whyChars(w, d, {
-        stem: y.pair.stem,
-        branch: y.pair.branch,
-        stemSide: y.stem,
-        branchSide: y.branch,
-      }),
-      ...clashes,
-      y.love.signs.length ? `${d.why.love}${y.love.signs.map((s) => d.signs[s]).join('，')}。` : '',
-      whyLevel(chart, w, d),
-      w.liChun,
-    ].join(''),
+    title: again ? d.twice.title(said.title) : said.title,
+    text: [again ? d.twice.text : said.text, ...seats, turn].join(''),
+    /** The first advice of the year, for places that show no areas. */
+    tip: areas[0]!.text,
+    areas,
+    /** Without the signs of love, for a question about work. */
+    whyWork: base + clashes.join('') + period,
+    why: base + clashes.join('') + period + love + w.liChun,
   };
 }
 export type SaidYear = ReturnType<typeof sayYear>;
+export const yearOf = (chart: Chart, year: number, w: Words, d: Direct) =>
+  sayYear(chart, judgeYear(chart, year), w, d);
 
 export function sayDecade(chart: Chart, x: Decade, w: Words, d: Direct) {
   const j = judgeDecade(chart, x);
-  const { stem, branch, tone } = j;
-  const [a, at] = d.decade[stem.theme]![stem.sign];
-  const [b, bt] = d.decade[branch.theme]![branch.sign];
-  const same = stem.theme === branch.theme && stem.sign === branch.sign;
-  const turns = stem.sign !== branch.sign && stem.sign !== 'flat' && branch.sign !== 'flat';
   return {
     id: `decade-${x.start.getUTCFullYear()}`,
-    tone,
-    tag: d.tones[tone],
-    title: j.backed && stem.sign === 'bad' ? d.backed : same ? a : d.decadeBoth(a, b, turns),
-    text: d.decadeText(at, bt, same ? 'same' : turns ? 'turn' : 'more'),
-    tip: d.decadeTip[tone],
-    why:
-      w.decadeWhy(w.pair(x.stem, x.branch)) +
-      whyChars(w, d, { ...x, stemSide: stem, branchSide: branch }) +
-      whyLevel(chart, w, d),
+    tone: j.tone,
+    tag: d.tones[j.tone],
+    ...both(j, d),
+    tip: d.decadeTip[j.branch.god]!,
+    why: w.decadeWhy(w.pair(x.stem, x.branch)) + whyChars(w, d, x, j) + whyLevel(chart, w, d),
   };
 }
 
@@ -141,86 +157,107 @@ export function yearRuns(years: number[], w: Words) {
   );
 }
 
+export const views = ['all', 'work', 'money', 'love'] as const;
+export type View = (typeof views)[number];
+/** The verdict of one year for the whole or for one part of life. */
+export const viewSign = (y: YearLuck, view: View): Sign =>
+  view === 'all'
+    ? signTone[y.tone]
+    : view === 'love'
+      ? y.love.kind === 'clash'
+        ? 'bad'
+        : y.love.kind === 'quiet' || y.love.kind === 'some'
+          ? 'flat'
+          : 'good'
+      : y[view].sign;
+/** Ten years for one view: a sign for each, and one sentence that names the best and the hardest. */
+export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct) {
+  const signs = years.map((y) => ({ year: y.year, sign: viewSign(y, view) }));
+  const named = (sign: Sign) => signs.filter((y) => y.sign === sign).map((y) => y.year);
+  const [good, bad, none] = d.ui.run[view];
+  const parts = (
+    [
+      [good, named('good')],
+      [bad, named('bad')],
+    ] as const
+  ).flatMap(([lead, list]) => (list.length ? [`${lead}${yearRuns(list, w)}。`] : []));
+  return {
+    text: parts.join('') || none,
+    years: signs.map((y) => ({ ...y, tag: d.ui.tenTags[view][y.sign] })),
+  };
+}
+
+/** The answer about relationship years. Meeting someone and settling down are two questions. */
+export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Direct) {
+  const { meet, settle, all } = loveYears(chart, from, to);
+  const [one, two] = [yearRuns(meet, w), yearRuns(settle, w)];
+  const parts = (
+    one === two ? [one && d.ask.either(one)] : [one && d.ask.single(one), two && d.ask.paired(two)]
+  ).filter(Boolean);
+  return {
+    years: all,
+    title: parts.length ? `${parts.join('；')}。` : d.ask.loveNone,
+    text: parts.length ? d.ask.loveNote : d.ask.loveNoneNote,
+    why:
+      all
+        .map((y) => judgeYear(chart, y))
+        .map((y) => `${w.yearName(y.year)}：${y.love.signs.map((s) => d.signs[s]).join('，')}。`)
+        .join('') || whyLevel(chart, w, d),
+  };
+}
+
 /** The first page: now, the coming year, the next turn, ten years at a glance, common questions and a check of the past. */
 export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus: number) {
-  const ten = yearsOf(chart, focus, focus + 9);
+  const last = lastDirect(chart, focus);
+  const ten = yearsOf(chart, focus, last);
   const at = decadeAt(chart, now);
   const current = chart.decades[at];
   const next = chart.decades[at + 1];
-  const best = [...ten].sort((a, b) => b.score - a.score || a.year - b.year);
-  const named = (tone: YearLuck['tone']) => ten.filter((y) => y.tone === tone).map((y) => y.year);
-  const smooth = named('smooth');
-  const heavy = named('heavy');
   const year = ten[0]!;
-  const [jobVerdict, jobText] = d.work[year.work];
+  const said = sayYear(chart, year, w, d);
   const good = ten
-    .filter((y) => y.year > focus && areaSign(y, 'work') === 'good')
+    .filter((y) => y.year > focus && y.work.sign === 'good')
     .slice(0, 3)
     .map((y) => y.year);
-  const love = loveYears(chart, focus, focus + 9, 3);
-  const top = love.filter((y) => y.love.score === love[0]!.love.score).map((y) => y.year);
-  const rest = love.filter((y) => !top.includes(y.year)).map((y) => y.year);
+  const love = sayLove(chart, focus, last, w, d);
   const style = readSelf(chart).workStyle;
-  const start = best
-    .filter((y) => y.tone === 'smooth')
+  const partners = ten
+    .filter((y) => y.tone !== 'heavy' && [y.stem, y.branch].some((s) => s.theme === 0 && s.sign === 'good'))
     .slice(0, 2)
-    .map((y) => y.year)
-    .sort((a, b) => a - b);
+    .map((y) => y.year);
+  const month = chart.pillars[1]!.stem;
+  const manner = god(chart.me, month);
   return {
     now: current ? { ...sayDecade(chart, current, w, d), decade: current } : null,
-    year: sayYear(chart, year, w, d),
+    year: said,
     turn: next ? { ...sayDecade(chart, next, w, d), decade: next } : null,
-    ten: ten.map((y) => ({ year: y.year, tone: y.tone, tag: d.tones[y.tone] })),
-    run: d.ui.run(yearRuns(smooth, w), yearRuns(heavy, w)),
+    temper: { id: 'temper', text: d.temper[manner]!, why: d.temperWhy(w.stem(month), w.gods[manner]!) },
+    ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d) })),
     asks: [
       {
         id: 'job',
         q: d.ask.job(focus),
-        a: jobVerdict,
+        a: { good: d.ask.jobYes, flat: d.ask.jobMaybe, bad: d.ask.jobNo }[year.work.sign],
         text:
-          jobText +
-          (areaSign(year, 'work') === 'good' || !good.length ? '' : d.ask.better(yearRuns(good, w))),
-        why: sayYear(chart, year, w, d).why,
+          d.ask.jobHow + (year.work.sign === 'good' || !good.length ? '' : d.ask.better(yearRuns(good, w))),
+        why: said.whyWork,
       },
-      {
-        id: 'love',
-        q: d.ask.love,
-        a: love.length
-          ? d.ask.loveBest(
-              yearRuns(top, w),
-              rest.length
-                ? yearRuns(
-                    [...rest].sort((a, b) => a - b),
-                    w,
-                  )
-                : '',
-            )
-          : d.ask.loveNone,
-        text: d.ask.loveNote,
-        why:
-          love
-            .map((y) => `${w.yearName(y.year)}：${y.love.signs.map((s) => d.signs[s]).join('，')}。`)
-            .join('') || whyLevel(chart, w, d),
-      },
+      { id: 'love', q: d.ask.love, a: love.title, text: love.text, why: love.why },
       {
         id: 'boss',
         q: d.ask.boss,
-        a: style === 'steady' ? d.ask.employed : style === 'free' ? d.ask.own : d.ask.both,
+        a: d.ask[style],
         text:
-          w.workStyle[style] +
-          (start.length ? d.ask.start(yearRuns(start, w)) : d.ask.startNone) +
-          (heavy.length ? d.ask.calm(yearRuns(heavy.slice(0, 3), w)) : ''),
-        why: whyLevel(chart, w, d),
+          w.workStyle[style] + d.ask.bossHow + (partners.length ? d.ask.partner(yearRuns(partners, w)) : ''),
+        why: d.ask.bossWhy(chart.shares[3]! + chart.shares[4]!, chart.shares[1]! + chart.shares[2]!),
       },
     ],
-    past: pastYears(chart, now.getFullYear()).map((y) => ({
+    past: pastYears(chart, now).map((y) => ({
       id: `past-${y.year}-${y.ask}`,
       year: y.year,
       when: w.yearName(y.year),
       q: d.past[y.ask],
-      why: sayYear(chart, y, w, d).why,
+      why: sayYear(chart, y, w, d).whyWork,
     })),
   };
 }
-export const yearOf = (chart: Chart, year: number, w: Words, d: Direct) =>
-  sayYear(chart, judgeYear(chart, year), w, d);

@@ -1,4 +1,5 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
+import { focusYear } from './luck';
 import { addDays, civilParts } from '../../domain/civil-date';
 import { capitals } from '../../domain/capitals';
 import { clockText } from './birth';
@@ -133,7 +134,7 @@ export function chartNotes(chart: Chart, w: Words) {
   return [
     chart.solarEdge && w.ui.solarEdge,
     chart.decades.length === 0 && w.ui.noDecades,
-    chart.noon.decades && chart.decades.length > 0 && w.ui.noonDecades,
+    chart.noon.decades && chart.decades.length > 0 && (chart.noon.month ? w.ui.noonTurn : w.ui.noonDecades),
     chart.noon.month && w.ui.noonMonth,
   ].filter((x) => x !== false);
 }
@@ -232,12 +233,12 @@ export const tools: Tool[] = [
     'Every ten-year period and each single year between two years (at most 30).',
     { from: years, to: years },
     ['from', 'to'],
-    ({ chart, w, args }) => {
+    ({ chart, w, args, now }) => {
       const from = year(args.from, 'from'),
         to = year(args.to, 'to');
       if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
       return {
-        decades: chart.decades.map((d) => decadeCard(chart, d, w)),
+        decades: chart.decades.map((d) => decadeCard(chart, d, w, now)),
         years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w)),
       };
     },
@@ -266,7 +267,7 @@ export const tools: Tool[] = [
     'Find the years about love, money, work or study within ten years.',
     {
       topic: text('What to look for', { enum: topics }),
-      from: { ...years, description: 'First year. Default this year' },
+      from: { ...years, description: 'First year. Default the year that the page starts with' },
     },
     ['topic'],
     ({ chart, w, args, now }) => {
@@ -276,7 +277,7 @@ export const tools: Tool[] = [
         {
           tool: 'topic',
           topic,
-          from: args.from === undefined ? now.getFullYear() : year(args.from, 'from'),
+          from: args.from === undefined ? focusYear(now) : year(args.from, 'from'),
         },
         chart,
         w,

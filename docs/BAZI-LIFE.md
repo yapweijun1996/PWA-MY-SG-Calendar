@@ -55,14 +55,22 @@ practitioner has reviewed them. The weights were set before any chart was read.
 
 | Fact | Rule |
 | --- | --- |
-| Value of a theme | Two votes, averaged. Support or restrain: a weak chart wants support and peers, a strong one the other three. Illness and remedy: the heaviest theme and what feeds it burden, what drains or controls it helps. An element named as helpful never counts as a burden |
+| Value of a theme | Two votes, averaged. Support or restrain: a weak chart wants support and peers, a strong one the other three. Illness and remedy: the heaviest theme and what feeds it burden, what drains or controls it helps. The second vote stays out when the heaviest theme is itself the help that the chart needs. An element named as helpful never counts as a burden |
 | Unsure strength | When a lighter month weight would change the level, the first vote counts half and the reason says that masters may differ |
-| Ten-year period | Stem 40%, branch with its hidden stems 60% |
-| Year | Stem and branch 50% each. A clash or combination changes an area, not the verdict |
-| Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed |
-| Love years | Partner star (wealth for men, duty for women), combination with the day branch, red phoenix, joy and peach blossom years, counted together. At most three years in ten |
-| First year shown | The running solar year, or the next one from 4 November |
-| Past years to check | Adult years in the last ten, each for a different reason. "No" is an answer |
+| Ten-year period | Stem 40%, branch with its hidden stems 60%. The hidden stem that decides the branch also chooses its words |
+| Year | Stem and branch 50% each, then seven parts year and three parts the period that runs for most of the year. When the year completes a three-branch group with the chart or the period, the element of the group gives a quarter of the year |
+| Same pair | A year with the pair of a period that runs in it (岁运并临) says that the subject of the period returns. It is no omen |
+| Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed. Equal years are shown as equal |
+| Work, money | Each has its own verdict, from the themes that speak about it. A clash with the month pillar means a move, and the verdict says whether to ask for it |
+| Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination with the day branch) are counted apart, at most two years each. A clash with the day branch is never recommended |
+| Solar year | From about 4 February. A period that starts in January belongs to the year before |
+| First year shown | The running solar year, or the next one from 4 November. Pages and tools share it |
+| Past years to check | Finished adult years in the last ten, each for one reason and with one question. "No" is an answer |
+| Who reads this wording | Years at age 18 to 64. An adult reads every period that touches those years in it |
+
+Left out on purpose: whether a stem combination (such as 丁壬) really changes its
+element, punishments and harms. Schools disagree about their conditions, so the
+page does not judge by them.
 
 Heavy means workload, money or pressure. It never means illness, and a test
 keeps such words out. `direct.zh.ts` holds the direct wording. English and Malay

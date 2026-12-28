@@ -1069,6 +1069,9 @@ export const en: Words = {
     solarClock: (clock, sun) => `Clock ${clock}, solar ${sun}`,
     solarEdge:
       'Your true solar time is within two minutes of a change of hour or day. The calculated side is used, but a record that is a few minutes off could change the hour pillar.',
+    afterDecades: 'This year is after the last ten-year period, so only the single year is read.',
+    noonTurn:
+      'The solar month or year changed on your birthday. Without a time, the ten-year periods assume noon, so their characters, order and dates may all differ.',
     noonDecades: 'Without a birth time, the dates of the ten-year periods may be off by a few months.',
     noonMonth: 'The solar month changed on your birthday. Without a time, the month pillar is set from noon.',
     noDecades:

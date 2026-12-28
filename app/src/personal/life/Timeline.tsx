@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
-import { directFor } from './direct';
+import { directFor, lastDirect } from './direct';
 import { Areas, Front } from './Front';
-import { focusYear } from './luck';
+import { focusYear, solarYear } from './luck';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
 
 export function Timeline({
@@ -25,7 +25,7 @@ export function Timeline({
   const focus = focusYear(now);
   const direct = directFor(w, chart, focus);
   const [more, openMore] = useState(false);
-  const thisYear = now.getFullYear();
+  const thisYear = solarYear(now);
   const first = chart.decades[0]?.start.getUTCFullYear();
   // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
   const spans = [
@@ -39,6 +39,9 @@ export function Timeline({
       return { from, to: from + 9, decade: d };
     }),
   ];
+  // The periods end about age 100. Later years get a span of their own, without a period.
+  const end = spans.at(-1)!.to;
+  if (year > end) spans.push({ from: end + 1, to: Math.max(year, end + 10), decade: null });
   const current = decadeAt(chart, now);
   const at = Math.max(
     0,
@@ -51,14 +54,16 @@ export function Timeline({
   const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
   const nextCard = next && yearCard(chart, next, w);
   const self = composeSelf(chart, w, now);
-  const head = d ? decadeCard(chart, d, w) : null;
+  const head = d ? decadeCard(chart, d, w, now) : null;
   const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i);
   const pickYear = (y: number) => {
     setYear(y);
     show('year');
   };
   // The direct first screen holds ten years. Any other year opens the whole life below it.
-  const outside = direct !== null && (year < focus || year > focus + 9);
+  const outside = direct !== null && (year < focus || year > lastDirect(chart, focus));
+  // It stays open until the reader closes it, so choosing a year inside it never removes the pressed button.
+  if (outside && !more) openMore(true);
   const life = (
     <>
       {!direct && (
@@ -112,14 +117,16 @@ export function Timeline({
                   </p>
                 </>
               )}
-              {chart.noon.decades && <p className="small soft">{u.noonDecades}</p>}
+              {chart.noon.decades && (
+                <p className="small soft">{chart.noon.month ? u.noonTurn : u.noonDecades}</p>
+              )}
             </>
           ) : first === undefined ? (
             <p>{u.noDecades}</p>
           ) : (
             <>
-              <h2>{w.before[0]}</h2>
-              <p>{w.before[1]}</p>
+              <h2>{year < first ? w.before[0] : u.afterDecades}</h2>
+              {year < first && <p>{w.before[1]}</p>}
             </>
           )}
         </section>
@@ -151,7 +158,7 @@ export function Timeline({
           <h2>{card.title}</h2>
           <p>{card.text}</p>
           {card.areas && year >= thisYear && <Areas areas={card.areas} />}
-          {year >= thisYear && <p className="tip">{card.tip}</p>}
+          {!card.areas && year >= thisYear && <p className="tip">{card.tip}</p>}
           <div className="acts">
             <Reason key={year}>{card.why}</Reason>
             <button className="text" onClick={() => ask({ tool: 'months', year })}>
@@ -181,17 +188,15 @@ export function Timeline({
           />
           <button
             className="line"
-            aria-expanded={more || outside}
+            aria-expanded={more}
             onClick={() => {
-              if (more || outside) {
-                openMore(false);
-                if (outside) setYear(focus);
-              } else openMore(true);
+              openMore(!more);
+              if (more && outside) setYear(focus);
             }}
           >
-            {more || outside ? direct.ui.lifeHide : direct.ui.lifeShow}
+            {more ? direct.ui.lifeHide : direct.ui.lifeShow}
           </button>
-          {(more || outside) && life}
+          {more && life}
         </>
       ) : (
         life
@@ -259,7 +264,7 @@ export function useStory() {
   const thisYear = now.getFullYear();
   const self = composeSelf(chart, w, now);
   const d = chart.decades[decadeAt(chart, now)];
-  const today = d ? decadeCard(chart, d, w) : cardOf(chart, thisYear, w);
+  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w);
   const comma = w.lang === 'zh-Hans' ? '，' : ', ';
   return [
     {

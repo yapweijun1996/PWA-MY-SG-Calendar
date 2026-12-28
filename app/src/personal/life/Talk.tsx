@@ -5,7 +5,7 @@ import { canCall } from './call';
 import { ask as wording, sameQuestion, suggestions, type Question } from './cards';
 import { cardOf, isChild, yearCard } from './compose';
 import { directFor } from './direct';
-import { focusYear } from './luck';
+import { focusYear, solarYear } from './luck';
 import { keyYears } from './reading';
 import type { Ai, Trouble } from './useAi';
 
@@ -35,7 +35,7 @@ export function Chat({
   const state = ai.access;
   const open = state?.access === 'open' ? state : null;
   const calls = open?.voice && canCall();
-  const next = keyYears(chart, now.getFullYear() + 1, now.getFullYear() + 10, 1)[0];
+  const next = keyYears(chart, solarYear(now) + 1, solarYear(now) + 10, 1)[0];
   const focus = focusYear(now);
   const direct = directFor(w, chart, focus);
   const first = direct && cardOf(chart, focus, w);

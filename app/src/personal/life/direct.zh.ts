@@ -1,220 +1,280 @@
 // Direct Chinese wording for verdicts, in the manner of a master who says what is good and what is hard.
 // English and Malay follow after the owner approves this wording. Not reviewed by a practitioner.
-import type { LoveSign, Side, Sign, Tone, YearLuck } from './luck';
+import type { AreaId, LoveSign, Sign, Tone, YearLuck } from './luck';
 
-type Said = { title: string; text: string; tip: string; short: string };
-const said = (title: string, text: string, tip: string, short: string): Said => ({ title, text, tip, short });
-const flat = (what: string) =>
-  said(
-    `${what}这一块，平平稳稳`,
-    `好坏都不算强，照自己的计划走就好。`,
-    '把手上的事做完，不用急着变。',
-    `${what}上没有大起落`,
-  );
+type Pick = Record<Sign, [string, string]>;
+type Advice = Record<'good' | 'bad', [string, string]>;
 
 export const direct = {
   tones: { smooth: '顺', mixed: '平', heavy: '累' } satisfies Record<Tone, string>,
-  toneLong: { smooth: '比较顺', mixed: '有好有坏', heavy: '比较累' } satisfies Record<Tone, string>,
-  /** By theme: peers, output, wealth, duty, support. */
-  year: [
+  /**
+   * What each of the ten gods brings, in a few words and in one sentence: peer, rob wealth, eating god,
+   * hurting officer, indirect and direct wealth, killings, officer, indirect and direct resource.
+   */
+  gods: [
     {
-      good: said(
-        '有人帮你的一年',
-        '朋友、同事和同行是你的助力，一起做比一个人扛更快。',
-        '主动找人合作，别什么都自己来。',
-        '身边有人肯帮你',
-      ),
-      bad: said(
-        '人多，抢的也多',
-        '竞争变多。熟人之间，最容易为钱伤感情。',
-        '不借大钱，也不替人担保。',
-        '有人来分你的钱和机会',
-      ),
-      flat: flat('人际'),
+      good: ['同辈肯帮', '同事和同辈肯帮忙，一个人扛的事可以分出去。'],
+      bad: ['竞争多', '同样的机会很多人抢，你要比别人早一步。'],
+      flat: ['靠自己', '没有人拉你，也没有人拖你。'],
     },
     {
-      good: said(
-        '拿得出成绩的一年',
-        '你的想法有人要，做出来就有人看见。',
-        '把一件事做到完，拿出来给人看。',
-        '你的本事有机会亮出来',
-      ),
-      bad: said(
-        '心多，力气散',
-        '想做的太多，做到一半就没力了。说话也比较容易得罪人。',
-        '只留一件最重要的，其他先放下。',
-        '力气容易分散',
-      ),
-      flat: flat('想法和表达'),
+      good: ['朋友拉一把', '有人带你进新圈子，一起做比单打快。但怎么分钱，要先写下来。'],
+      bad: ['钱被分走', '熟人来借钱、拉你合伙，最后多半是你吃亏。'],
+      flat: ['人情多', '见的人多了，花的也多一点。'],
     },
     {
-      good: said(
-        '赚得到，也留得住',
-        '付出有回报，钱进来以后留得住。',
-        '该谈价就谈价，再存下一部分。',
-        '钱财上有收获',
-      ),
-      bad: said(
-        '钱来得快，去得也快',
-        '机会和开销一起来。看起来很忙，真正留下的不多。',
-        '先定好每个月存多少，再决定其他怎么花。',
-        '开销也跟着变大',
-      ),
-      flat: flat('钱财'),
+      good: ['有口碑', '你最拿手的事刚好有人要，做好了会有人介绍下一个。'],
+      bad: ['进度拖', '你会想休息、想换口味，该交的东西拖到最后。'],
+      flat: ['日子松', '不赶不急，适合把一门手艺练熟。'],
     },
     {
-      good: said(
-        '往上走的一年',
-        '重要的事会交到你手上，做好了就有位置。',
-        '主动争取，把职位和待遇一起谈。',
-        '有位置等你坐',
-      ),
-      bad: said(
-        '责任压下来的一年',
-        '别人要的比给的多，做完一件又来一件。',
-        '接事情前先问清楚：谁拍板，谁帮忙。',
-        '别人对你的要求也变高',
-      ),
-      flat: flat('工作'),
+      good: ['想法被看见', '你的想法够新，讲出来有人肯听，也有人肯用。'],
+      bad: ['说话得罪人', '你看不惯的会直接讲，道理对了，人却得罪了。'],
+      flat: ['想法多', '点子不少，先挑一个做出样子。'],
     },
     {
-      good: said(
-        '有靠山的一年',
-        '有人肯教、肯扶你。进修、考证、换跑道，都比较顺。',
-        '去找那个愿意教你的人，别自己闷着做。',
-        '有人肯教你、扶你',
-      ),
-      bad: said(
-        '想得多，动得慢',
-        '你会一直准备，却迟迟不出手，机会就过了。',
-        '定一个日期，到了就做。',
-        '容易想太多',
-      ),
-      flat: flat('学习'),
+      good: ['赚钱机会多', '奖金、生意和人脉都动起来，你抓得住。'],
+      bad: ['开销多', '机会看起来很多，钱还没进来，已经先花出去。'],
+      flat: ['钱进出多', '没有大赚，也没有大亏。'],
     },
-  ] satisfies Record<Sign, Said>[],
-  /** A year that pulls two ways says both in its title. */
-  yearTitle: (lead: Side, main: string, other: Side, short: string) =>
-    lead.sign !== other.sign && lead.sign !== 'flat' && other.sign !== 'flat'
-      ? `${main.replace(/的一年$/, '')}，但${short}`
-      : main,
-  yearText: (lead: Side, main: string, other: Side | null, short: string) =>
-    !other || other.theme === lead.theme || other.sign === 'flat'
-      ? main
-      : `${main}${other.sign === lead.sign ? '同时，' : '不过，'}${short}。`,
+    {
+      good: ['存得住钱', '付出多少拿多少，收入踏实。'],
+      bad: ['固定支出重', '房、车、家里的费用加上来，收入跟着紧。'],
+      flat: ['收入平稳', '收入照旧，照预算过就好。'],
+    },
+    {
+      good: ['扛得住大事', '别人不敢接的事你接得下，做成了，位置就不同。'],
+      bad: ['压力大', '目标变高，期限变短，出了问题先找你。'],
+      flat: ['要求变高', '忙一点，但还应付得来。'],
+    },
+    {
+      good: ['往上走', '上面的人看重你，职位和头衔比较好谈。'],
+      bad: ['责任重', '要交代的人多了，自己能决定的却少了。'],
+      flat: ['照规矩走', '规矩多一点，照着做就没事。'],
+    },
+    {
+      good: ['学到本事', '适合钻一门专长，越冷门越有用。'],
+      bad: ['想多动少', '你会一直研究、一直怀疑，机会就过了。'],
+      flat: ['心思往里收', '比较想一个人静静做事。'],
+    },
+    {
+      good: ['有人扶', '有长辈、上司或前辈肯教你，也肯替你说话。'],
+      bad: ['太依赖人', '有人照顾是好事，但什么都等安排，就慢了。'],
+      flat: ['慢慢累积', '看不到大变化，底子却在长。'],
+    },
+  ] satisfies Pick[],
+  title: (a: string, b: string | null, but: boolean) => (b === null ? a : `${a}，${but ? '但' : ''}${b}`),
+  but: '不过，',
+
+  work: [
+    {
+      good: ['找人一起做', '有合作的项目就加入，分工先讲好。'],
+      bad: ['竞争多，要早一步', '同一个位置很多人要，想升想换，先开口的人占便宜。'],
+    },
+    {
+      good: ['先问朋友', '想换工作，旧同事和朋友介绍，比自己投履历快。'],
+      bad: ['提防别人抢功', '做了什么，用邮件或讯息留个记录。'],
+    },
+    {
+      good: ['把拿手的做出口碑', '主动要那件你最会做的事，做好它，下一件会自己来。'],
+      bad: ['先把旧事交掉', '手上拖最久的那件先完成，再谈新的机会。'],
+    },
+    {
+      good: ['拿新做法给人看', '做一个小样本给上司看，比口头说有用。'],
+      bad: ['别和上司硬碰', '不同意，就私下说。想辞职，先放一个星期再决定。'],
+    },
+    {
+      good: ['适合谈业绩', '跑业务、接项目的，这一年看得到数字。'],
+      bad: ['别只看钱就跳', '看起来加薪的工作，先比底薪，奖金不要算进去。'],
+    },
+    {
+      good: ['适合谈加薪', '拿做出来的成绩去谈，比较容易成。'],
+      bad: ['事情加，薪水没跟上', '有人加你工作，就当场问薪水怎么算。'],
+    },
+    {
+      good: ['敢接难的', '接一件别人不敢接的，做成了就有位置。'],
+      bad: ['可以看，别急着跳', '接新职责前先问三件事：加不加薪、给不给人、谁拍板。没有答案，就先别接。'],
+    },
+    {
+      good: ['有机会升', '职位和头衔，可以主动开口谈。'],
+      bad: ['先弄清楚听谁的', '管你的人变多。想换工作，先打听直属上司是怎样的人。'],
+    },
+    {
+      good: ['学一门专长', '考证或转专业，这一年学得进去。'],
+      bad: ['别一直准备', '定一个日期，到了就投履历或开口。'],
+    },
+    {
+      good: ['请前辈替你开口', '想调动，就找那个看重你的人帮你说一句。'],
+      bad: ['别只等安排', '想做什么，自己先提一次。'],
+    },
+  ] satisfies Advice[],
+  money: [
+    {
+      good: ['一起赚', '合作的收入多一点，账要分开记。'],
+      bad: ['分的人多', '同一笔钱要分给更多人，先讲好比例。'],
+    },
+    {
+      good: ['靠朋友带来的钱', '有人介绍生意或差事，先说好怎么分。'],
+      bad: ['最怕借钱和合伙', '熟人开口，只借你输得起的数目，也别替人担保。'],
+    },
+    {
+      good: ['手艺换得到钱', '你的技能可以收费，先从熟客开始。'],
+      bad: ['花在享受上', '吃喝玩乐，先定一个上限。'],
+    },
+    {
+      good: ['点子能变钱', '先收小钱试，有人肯付再做大。'],
+      bad: ['冲动花钱', '大件的东西，隔三天再决定买不买。'],
+    },
+    {
+      good: ['有外快', '奖金或额外收入进来，先存一半。'],
+      bad: ['看得到，拿不稳', '奖金和外快没进户口前，先不要花掉。'],
+    },
+    {
+      good: ['收入稳，存得住', '发薪当天先转一笔去存，再花其他。'],
+      bad: ['固定支出变重', '签房贷、车贷前，先算少一份收入撑不撑得住。'],
+    },
+    {
+      good: ['难的事，价钱也高', '接难的项目，价钱先谈好。'],
+      bad: ['临时要用钱', '留一笔应急钱，大约三个月的开销。'],
+    },
+    {
+      good: ['加薪跟着职位来', '谈职位的时候，把薪水一起谈。'],
+      bad: ['该交的钱多', '税、保险和各种费用早点交，别拖到被罚。'],
+    },
+    {
+      good: ['靠专长加价', '多一张证书或一门技术，就多一个谈价的理由。'],
+      bad: ['容易被说动买单', '听起来很特别的投资，先放一个月。'],
+    },
+    {
+      good: ['有人帮你省钱', '公司或家里给的福利，先用足。'],
+      bad: ['别靠别人的钱', '先把自己那份收入顾好。'],
+    },
+  ] satisfies Advice[],
+  /** When an area pulls both ways, by god. */
+  mixed: {
+    work: [
+      ['可以合作，先讲清楚', '谁做什么、谁拿多少，先写下来。'],
+      ['人多，机会也多', '多认识同行。别把还没谈成的事先讲出去。'],
+      ['做得出，也要讲得出', '每个月让上司看一次你做了什么。'],
+      ['点子好，先问时机', '提新做法之前，先找一个支持你的人。'],
+      ['可以动，看条件', '底薪更高、直属上司也合得来，再动。'],
+      ['稳稳地做', '现在的工作没有大问题，就先把成绩累积起来。'],
+      ['难事可以接，先要人手', '一个人扛不完的，接之前就说清楚谁来帮。'],
+      ['可以接，但要谈条件', '责任加了，人手和薪水也要一起加。'],
+      ['先补一样本事', '看你想去的职位缺哪一样，今年就补那一样。'],
+      ['先铺路', '先学、先认识人，机会来了再动。'],
+    ],
+    money: [
+      ['有来有去', '和别人一起的账，每个月对一次。'],
+      ['人情开销多', '请客、礼金先留一笔，花完就停。'],
+      ['收入看作品', '做得多就多，先别算进固定开销。'],
+      ['赚得快，花得也快', '每赚一笔，先转一部分去存。'],
+      ['有进有出', '先定存款数目，再看能花多少。'],
+      ['照预算走', '固定的收入管固定的开销，别互相挪用。'],
+      ['赚得辛苦', '加班换来的钱，先算清楚值不值得。'],
+      ['收入稳，开销也稳', '薪水谈好之前，先别加新的固定支出。'],
+      ['适合清旧账', '把利息最高的那一笔先还掉。'],
+      ['不多不少', '不急着投资，先把应急钱存够。'],
+    ],
+  } satisfies Record<AreaId, [string, string][]>,
+  moves: {
+    good: ['会动，可以主动', '岗位或住处容易有变。先想好要去哪里，早点开口。'],
+    bad: ['会动，未必是你想动', '岗位或住处容易有变。先存几个月的开销，履历也先更新。'],
+    flat: ['会动，好坏看条件', '岗位或住处容易有变。把两边的底薪、上司和工时摆出来比，再决定。'],
+  } satisfies Pick,
+  love: {
+    both: ['遇得到，也谈得定', '单身的，认真去认识人。有对象的，可以谈婚事。'],
+    settle: ['关系会走近', '有对象的，适合谈以后住哪里、钱怎么出。单身的，先看身边已经认识的人。'],
+    meet: ['容易遇到人', '单身的，主动去认识，别等人介绍。有对象的，可以把婚事提上桌，谈得拢再定日子。'],
+    some: ['有一点机会', '有人约就去，不必急着定下来。'],
+    clash: ['关系有变动', '容易争吵，或者见面变少。有话当天讲清楚，别在气头上做决定。'],
+    quiet: ['比较平', '没有特别的讯号，照平常相处。'],
+  } satisfies Record<YearLuck['love']['kind'], [string, string]>,
+  areas: { work: '工作', money: '钱', love: '感情' },
   seats: {
     clash: ['老家或长辈的事，会要你多费心。', '', '', '原本的长远计划，可能要改。'],
-    combine: [
-      '和长辈、老朋友会走得更近。',
-      '工作上比较容易找到合作的人。',
-      '',
-      '孩子或长远计划的事，比较容易谈拢。',
-    ],
+    combine: ['和长辈、老朋友会走得更近。', '工作上容易找到合作的人。', '', '长远的计划，比较容易谈拢。'],
   },
-  turn: (month: string, title: string) =>
-    `这一年${month}换十年大运，之后进入「${title}」。前后几个月变动比较多。`,
-
-  areas: { work: '工作', money: '钱', love: '感情' },
-  /** Verdict and explanation. */
-  work: {
-    smooth: ['适合动', '换工作、谈升职、谈加薪，这一年开口比较有人听。'],
-    mixed: ['可以动，但要挑', '条件没有明显更好，就先留着。'],
-    heavy: ['可以看，别急着跳', '不要只为了加薪就走，更不要裸辞。'],
-    press: ['可以看，别急着跳', '事情和要求都变多，先守住位置。新工作的分工和支援真的比现在好，才值得换。'],
-    rise: ['有机会升', '主动争取，比等人提拔好。'],
-    move: ['会动，而且值得动', '工作或住的地方容易有变。提早准备，就能挑好的走。'],
-    pushed: ['会动，但未必是你想动', '工作或住的地方容易有变。先存好几个月的开销，再看下一步。'],
-  } satisfies Record<YearLuck['work'], [string, string]>,
-  money: {
-    smooth: ['收入稳', '可以谈价，也适合多存一点。'],
-    mixed: ['有进有出', '打平就算不错，别算得太乐观。'],
-    heavy: ['守住比冲重要', '不是赚大钱的一年，先把开销管好。'],
-    gain: ['赚得到，也留得住', '付出的有回报，记得存下来。'],
-    leak: ['进得多，出得更多', '大笔开销、合伙和担保，都先缓一缓。'],
-    shared: ['容易被分走', '借钱、合伙最容易出问题。熟人之间也要写清楚。'],
-  } satisfies Record<YearLuck['money'], [string, string]>,
-  love: {
-    strong: ['讯号很强', '单身的，容易认识认真的人。有伴侣的，容易谈到结婚或定下来。'],
-    near: ['有机会靠近', '但要你主动。单身的多出门认识人，有伴侣的把以后谈清楚。'],
-    clash: ['容易起冲突', '和最亲近的人，不是吵就是聚少离多。重要的话，别在气头上说。'],
-    storm: ['会有大动静', '可能定下来，也可能大吵一场。把心里的话早点说清楚。'],
-    quiet: ['比较平', '没有特别的讯号，照平常相处就好。'],
-  } satisfies Record<YearLuck['love']['kind'], [string, string]>,
-  loveBusy: '只是你会很忙，记得留时间给对方。',
-
-  /** Short phrases for a ten-year period, then one sentence each. */
-  decade: [
-    {
-      good: ['有人一起扛', '朋友、伙伴和同行，是你最大的助力。'],
-      bad: ['竞争多', '身边的人会分走你的钱和机会，合作要先写清楚。'],
-      flat: ['人来人往', '身边的人变多，好坏都有。'],
-    },
-    {
-      good: ['做出成绩', '你的本事变成看得见的成绩。'],
-      bad: ['力气分散', '想做的事太多，常常做到一半就累了。'],
-      flat: ['慢慢表达自己', '有想法就试，不必急着见效。'],
-    },
-    {
-      good: ['赚得到也存得住', '付出和收入对得上，存得下钱。'],
-      bad: ['忙钱又留不住', '机会和开销一起来。钱经过你的手，却不容易留下。'],
-      flat: ['钱有进有出', '收入平稳，没有大起大落。'],
-    },
-    {
-      good: ['升上去', '有人把位置交给你，你也坐得住。'],
-      bad: ['责任重', '别人要的比给的多，做完一件又来一件。'],
-      flat: ['照规矩走', '工作平稳，没有太大压力。'],
-    },
-    {
-      good: ['有人扶', '有人教、有人扶，你站得比以前稳。'],
-      bad: ['想多动少', '日子安稳，却容易只准备、不出手。'],
-      flat: ['慢慢累积', '适合一点一点学，不急着要结果。'],
-    },
-  ] satisfies Record<Sign, [string, string]>[],
-  decadeBoth: (a: string, b: string, turns: boolean) => (turns ? `先${a}，后${b}` : `${a}，${b}`),
-  decadeText: (a: string, b: string, how: 'same' | 'turn' | 'more') =>
-    how === 'same' ? a : how === 'turn' ? `前几年：${a}后几年开始不同：${b}` : `${a}再加上，${b}`,
-  backed: '责任变重，但开始有人扶你',
-  decadeTip: {
-    smooth: '这十年可以放胆一点，想做的事排进来。',
-    mixed: '压力和机会都有。挑对的事接，不要全部都接。',
-    heavy: '这十年先求稳：存钱、推掉不必要的事、少替人扛。',
-  } satisfies Record<Tone, string>,
+  /** The year repeats the pair of the running period, or of the period that starts in it. */
+  twice: {
+    title: (title: string) => `${title}，这年最集中`,
+    text: '这一年和你的十年大运是同一组字，十年里的主题会集中在这一年。',
+    turn: (month: string) => `${month}左右，你的十年大运也换成同一组字。这一年，就是往后十年的样子。`,
+  },
+  turn: (month: string, title: string) => `${month}左右，你的十年大运也会换，换成「${title}」。`,
+  /** One lasting piece of advice for a ten-year period, by its deciding god. */
+  decadeTip: [
+    '找两三个可以长期合作的人。',
+    '钱的事一律写下来，再熟也一样。',
+    '把一门手艺练到有人指名找你。',
+    '多留下作品，让成果替你说话。',
+    '每有一笔额外收入，先存再花。',
+    '早点把固定支出压低，手上才有余地。',
+    '学会说：「这件我接，那件不行。」',
+    '跟对一个上司，比换三份工作有用。',
+    '选一门专长，学到能收费为止。',
+    '和肯教你的人保持联络，别等有事才找。',
+  ],
+  temper: [
+    '你自己的事，不喜欢别人插手。帮忙可以，替你决定不行。',
+    '你对朋友大方，抢着付钱，过后才心疼。',
+    '你不爱争。气氛一紧张，你会想讲个笑话带过去。',
+    '规矩不合理时，你会忍不住说出来，或者干脆用自己的方法做。',
+    '你看到机会就心动，常常先答应了，再想怎么做。',
+    '你买东西会比价，答应过的日子一定记得。',
+    '你性子急。别人慢一点，你就想自己来。',
+    '你怕被人说闲话，做事前会先想合不合规矩。',
+    '你想了很多，才肯说一句。别人常说猜不到你。',
+    '别人有难处会先找你，你不太会拒绝。',
+  ],
+  temperWhy: (stem: string, god: string) =>
+    `你的月干是「${stem}」，对你来说是${god}。月干常用来看一个人做事的样子。`,
 
   why: {
-    level: (level: string, help: string, burden: string) =>
-      `你的盘${level}，${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。`,
-    char: (name: string, element: string, what: string, sign: Sign) =>
-      `「${name}」主要属${element}，代表${what}，对你${{ good: '有帮助', bad: '是负担', flat: '影响不大' }[sign]}。`,
-    unsure: '你的强弱接近分界线，不同的师傅可能看法不同，所以把它当大方向就好。',
-    love: '感情方面：',
+    level: (level: string, side: number, help: string, burden: string) =>
+      `你的盘里，帮你的力量占${side}%，消耗你的占${100 - side}%，所以算${level}。${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。`,
+    char: (name: string, element: string, god: string, sign: Sign) =>
+      `「${name}」属${element}，对你来说是${god}，${{ good: '是助力', bad: '是负担', flat: '影响不大' }[sign]}。`,
+    inside: (branch: string, name: string) => `「${branch}」里主要起作用的是「${name}」。`,
+    period: (word: string) => `那时你走「${word}」大运，也算了进来。`,
+    trine: (element: string) => `加上盘里和大运的字，刚好凑成三合${element}局。`,
+    unsure: '你的强弱接近分界线，不同的师傅可能看法不同，所以年份的好坏请当大方向看。',
+    love: (signs: string) => `感情方面，${signs}。`,
     clash: (a: string, b: string, place: string) => `「${a}」冲你的「${b}」，这一柱代表${place}。`,
   },
   signs: {
+    bond: '这一年的天干是你的配偶星，还和你自己相合',
     star: '这一年的天干是你的配偶星',
-    starInside: '地支里有你的配偶星',
-    join: '和你的夫妻宫相合',
-    half: '和你的夫妻宫半合',
-    arch: '和你的夫妻宫有一点牵连',
+    starInside: '地支里也有你的配偶星',
     phoenix: '是你的红鸾年，传统上主喜事',
     joy: '是你的天喜年，传统上主喜事',
     blossom: '是你的桃花年，人缘比较好',
+    join: '和你的夫妻宫相合',
+    half: '和你的夫妻宫半合',
   } satisfies Record<LoveSign, string>,
 
   ui: {
-    tab: '重点',
-    age: (n: number) => `${n}岁`,
-    now: '你现在',
-    next: (y: number) => `${y}年`,
+    now: (age: number) => `你现在${age}岁`,
+    until: (when: string, months: number) => `这步十年大运走到${when}，还剩约${months}个月。`,
     then: (when: string) => `下一个转折，${when}`,
-    left: (m: number) => `这十年还剩${m}个月。`,
-    ten: '往后十年，哪年顺，哪年累',
-    tenSub: '点一年，看那年的工作、钱和感情。',
-    run: (best: string, hard: string) =>
-      [best && `最好的是${best}。`, hard && `要守的是${hard}。`].filter(Boolean).join(''),
-    do: '你可以这样做',
+    ten: (n: number) => (n === 10 ? '往后十年' : `往后${n}年`),
+    tenViews: ['整体', '工作', '钱', '感情'],
+    tenTags: {
+      all: { good: '顺', flat: '平', bad: '累' },
+      work: { good: '进', flat: '平', bad: '守' },
+      money: { good: '进', flat: '平', bad: '守' },
+      love: { good: '近', flat: '平', bad: '动' },
+    } satisfies Record<string, Record<Sign, string>>,
+    tenSub: '点一年，看那年的详细内容。',
+    run: {
+      all: ['最省力的是', '最累的是', '每年都平平，没有特别顺或特别累的年份。'],
+      work: ['适合往前走的是', '要先稳住的是', '每年都平平，看实际条件决定。'],
+      money: ['比较容易存钱的是', '要看紧钱包的是', '每年都平平，照预算过就好。'],
+      love: ['容易认识人或走近的是', '容易有变动的是', '没有特别明显的年份。'],
+    } satisfies Record<string, [string, string, string]>,
     asks: '大家最常问的',
     past: '对一对过去，看准不准',
-    pastSub: '这几年盘上比较明显。你回想一下，有没有？',
+    pastSub: '每年只问一件事。没有就选没有。',
     pastFits: ['有', '没有', '不记得'],
     pastGood: '多数对得上。后面的年份，你可以多参考一点。',
     pastBad: '多数对不上。先检查出生时间对不对，后面的看看就好。',
@@ -223,42 +283,47 @@ export const direct = {
       `${name}，你好。你的盘已经算好了。先说${when}：${title}。你想先聊什么？`,
     lifeShow: '看一生的十年大运',
     lifeHide: '收起一生的十年大运',
+    temper: '你的脾气',
   },
   past: {
-    clash: '你和最亲近的人，有没有大吵、分开，或者聚少离多？',
-    moved: '你有没有换工作、换部门，或者搬家？',
-    join: '感情或家里，有没有一段关系变近、定下来，或者和好？',
-    smooth: '这一年有没有人拉你一把，事情比前后几年顺？',
-    heavy: '这一年是不是特别忙，却存不到钱，或者压力很大？',
-  },
-  span: {
-    good: '比较顺的是',
-    bad: '要小心的是',
-    none: '往后没有特别突出的年份',
+    clash: '你和最亲近的人，有没有一段时间分开，或者很少见面？',
+    moved: '你的工作岗位有没有变动？',
+    join: '有没有一段关系明显变近？',
+    smooth: '有没有一位上司、前辈或朋友，实实在在帮过你？',
+    heavy: '这一年存下来的钱，是不是比前一年少？',
   },
   topicSay: {
-    work: '顺的年份适合换工作、谈升职。要小心的年份，先守住位置。',
-    money: '顺的年份适合谈价和存钱。要小心的年份，少做大笔开销，也别替人担保。',
+    work: '进的年份，可以开口谈升职或换工作。守的年份，先把条件问清楚。',
+    money: '进的年份多存一点。守的年份少做大笔开销，也别替人担保。',
+    love: '近的年份适合认识人或谈以后。这不代表一定会结婚。',
   },
   compare: {
-    title: (best: string, hard: string, same: boolean) =>
-      same ? `这几年差不多，${best}稍微好一点` : `${best}最顺，${hard}最累`,
+    title: (best: string, hard: string) => `${best}最省力，${hard}最累`,
+    even: (years: string) => `${years}差不多，没有哪一年特别突出`,
     line: (when: string, tag: string, title: string) => `${when}${tag}：${title}。`,
   },
   ask: {
     job: (y: number) => `${y}年适合换工作吗？`,
-    love: '我什么时候会结婚？',
+    jobYes: '适合。想好要去哪里，可以主动谈。',
+    jobMaybe: '可以谈，条件明显更好才换。',
+    jobNo: '可以去谈，但别急着签。',
+    jobHow: '先比三样：底薪、谁是直属上司、有没有人帮你。职责变多，却没有加人加薪，就先别签。',
+    better: (years: string) => `想等顺一点的年份，看${years}。`,
+    love: '感情和婚事，看哪几年？',
+    single: (years: string) => `单身的，先看${years}`,
+    either: (years: string) => `单身或有对象，都看${years}`,
+    paired: (years: string) => `有对象的，看${years}`,
+    loveNone: '往后这些年，没有特别明显的年份。',
+    loveNote: '这只能说哪几年比较容易认识人，或者谈到以后。盘上看不出你会在哪一年登记结婚。',
+    loveNoneNote: '这不代表没有姻缘，只是盘上看不出哪一年特别容易。',
     boss: '打工好，还是自己创业？',
-    better: (years: string) => `想换得更顺，可以等${years}。`,
-    loveBest: (first: string, rest: string) => `最有机会的是${first}${rest ? `，其次是${rest}` : ''}。`,
-    loveNone: '往后十年没有特别强的讯号，不代表不会结婚，只是盘上看不出哪一年。',
-    loveNote: '八字只能看哪年比较容易成，不能保证一定结婚。',
-    employed: '打工比较适合你。',
-    own: '你适合自己做。',
-    both: '两样都可以，看时机。',
-    start: (years: string) => `真的想试，${years}比较合适，先从小的做起。`,
-    startNone: '往后十年没有特别顺的创业年份，先当副业试。',
-    calm: (years: string) => `${years}先不要投大钱。`,
+    steady: '先保住正职，再试自己的。',
+    free: '你适合自己作主，但先试再辞。',
+    both: '两样都可以，先试了再决定。',
+    bossHow: '先接一两单收费的，看有没有人肯付钱，客人会不会再来。',
+    bossWhy: (steady: number, free: number) =>
+      `你的盘里，和制度、支援有关的力量占${steady}%，和表达、赚钱有关的占${free}%。前一种多，适合有底薪；后一种多，适合自己作主；差不多就两样都行。`,
+    partner: (years: string) => `想找人合作，${years}比较有人肯帮。`,
   },
 };
 export type Direct = typeof direct;

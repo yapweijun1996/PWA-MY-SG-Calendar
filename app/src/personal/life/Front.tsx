@@ -1,10 +1,10 @@
 // The first screen in direct words: now, the coming year, the next turn, ten years at a glance, common questions, and a check of the past.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Card, Fit, Listen, Reason, useLife } from './bits';
-import { monthYear, type YearCard } from './compose';
-import { composeFront, sayYear } from './direct';
+import { ageIn, monthYear, type YearCard } from './compose';
+import { composeFront, yearOf, type SaidYear, type View } from './direct';
 import type { Direct } from './direct.zh';
-import { judgeYear, type Tone } from './luck';
+import type { Tone } from './luck';
 
 const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
   <span className={`tone ${tone}`}>{children}</span>
@@ -27,7 +27,7 @@ export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
   );
 }
 
-type Point = { tone: Tone; tag: string; title: string; text: string; tip: string; why: string };
+type Point = { tone: Tone; tag: string; title: string; text: string; tip?: string | undefined; why: string };
 function Verdict({
   id,
   when,
@@ -50,7 +50,7 @@ function Verdict({
       <h2 className={first ? 'big' : ''}>{p.title}</h2>
       <p>{p.text}</p>
       {children}
-      <p className="tip">{p.tip}</p>
+      {p.tip && <p className="tip">{p.tip}</p>}
       <div className="acts">
         <Reason>{p.why}</Reason>
         {more}
@@ -73,57 +73,72 @@ export function Front({
   months: (y: number) => void;
 }) {
   const { w, chart, now, saved } = useLife();
+  const [view, setView] = useState<View>('all');
   const u = d.ui;
   const f = composeFront(chart, w, d, now, focus);
-  const picked = year === focus ? null : f.ten.find((y) => y.year === year);
-  const other = picked && sayYear(chart, judgeYear(chart, year), w, d);
+  const shown = f.ten.find((x) => x.view === view)!;
+  const picked = year !== focus && shown.years.some((y) => y.year === year);
+  const other = picked ? yearOf(chart, year, w, d) : null;
   const answers = f.past.map((p) => saved.fit[p.id]).filter((x) => x === 0 || x === 1);
   const yes = answers.filter((x) => x === 0).length;
   const left = f.now && Math.max(1, Math.round((f.now.decade.end.getTime() - now.getTime()) / 2629800000));
+  const until = f.now && u.until(monthYear(w, f.now.decade.end), left!);
+  const noon = chart.noon.decades && (chart.noon.month ? w.ui.noonTurn : w.ui.noonDecades);
+  const ten = u.ten(shown.years.length);
   const monthly = (y: number) => (
     <button className="text" onClick={() => months(y)}>
       {w.ui.monthly}
     </button>
   );
+  const point = (y: SaidYear) => ({ ...y, tip: undefined });
   const lines = [
-    f.now && { id: 'now', text: `${u.now}，${f.now.title}。${f.now.text}${f.now.tip}` },
+    f.now && { id: 'now', text: `${u.now(ageIn(chart, now))}，${f.now.title}。${f.now.text}${until}` },
     {
       id: year === focus ? 'year' : 'focus',
-      text: `${f.year.when}，${f.year.title}。${f.year.text}${f.year.areas.map((a) => `${a.name}：${a.verdict}。${a.text}`).join('')}${f.year.tip}`,
+      text: `${f.year.when}，${f.year.title}。${f.year.text}${f.year.areas.map((a) => `${a.name}：${a.verdict}。${a.text}`).join('')}`,
     },
     f.turn && {
       id: 'turn',
       text: `${u.then(monthYear(w, f.turn.decade.start))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
     },
-    { id: 'ten', text: `${u.ten}。${f.run}` },
+    { id: 'ten', text: `${ten}。${f.ten[0]!.text}` },
   ].filter((x) => !!x);
   return (
     <>
       {f.now && (
-        <Verdict
-          id="now"
-          first
-          when={`${u.now}，${u.age(f.now.decade.age)}到${u.age(f.now.decade.age + 9)}`}
-          p={f.now}
-        >
-          <p className="small soft gap">{u.left(left!)}</p>
+        <Verdict id="now" first when={u.now(ageIn(chart, now))} p={{ ...f.now, tip: undefined }}>
+          <p className="small soft gap">
+            {until} {noon}
+          </p>
         </Verdict>
       )}
-      <Listen key={focus} lines={lines} />
       <div className="grid">
-        <Verdict id={year === focus ? 'year' : 'focus'} when={u.next(focus)} p={f.year} more={monthly(focus)}>
+        <Verdict
+          id={year === focus ? 'year' : 'focus'}
+          when={f.year.when}
+          p={point(f.year)}
+          more={monthly(focus)}
+        >
           <Areas areas={f.year.areas} />
         </Verdict>
         {f.turn && <Verdict id="turn" when={u.then(monthYear(w, f.turn.decade.start))} p={f.turn} />}
       </div>
+      <Listen key={focus} lines={lines} />
       <Card id="ten">
-        <h2>{u.ten}</h2>
-        <p>{f.run}</p>
-        <div className="ten" role="group" aria-label={u.ten}>
-          {f.ten.map((y) => (
+        <h2>{ten}</h2>
+        <div className="lens" role="group" aria-label={ten}>
+          {f.ten.map((x, i) => (
+            <button key={x.view} aria-pressed={x.view === view} onClick={() => setView(x.view)}>
+              {u.tenViews[i]}
+            </button>
+          ))}
+        </div>
+        <p role="status">{shown.text}</p>
+        <div className="ten" role="group" aria-label={ten}>
+          {shown.years.map((y) => (
             <button
               key={y.year}
-              className={y.tone}
+              className={y.sign}
               aria-pressed={y.year === year}
               onClick={() => setYear(y.year)}
             >
@@ -135,10 +150,17 @@ export function Front({
         <p className="small soft">{u.tenSub}</p>
       </Card>
       {other && (
-        <Verdict key={year} id="year" when={other.when} p={other} more={monthly(year)}>
+        <Verdict key={year} id="year" when={other.when} p={point(other)} more={monthly(year)}>
           <Areas areas={other.areas} />
         </Verdict>
       )}
+      <Card id={f.temper.id}>
+        <p className="when">{u.temper}</p>
+        <p>{f.temper.text}</p>
+        <div className="acts">
+          <Reason>{f.temper.why}</Reason>
+        </div>
+      </Card>
       <h2 className="head">{u.asks}</h2>
       <div className="grid">
         {f.asks.map((a) => (
