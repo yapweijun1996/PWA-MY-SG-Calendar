@@ -86,7 +86,8 @@ everything else still works.
   page keeps no key and no token.
 - The tools in `ai-tools.json` run in the page (`aiTools.ts`), beside the chart.
   The AI receives the typed words or the voice, the calculated pillars and the
-  reading. It never receives a name, birth date, birth time or place. A test checks
+  reading, and for two people their relation and the calculated comparison. It never
+  receives a name, birth date, birth time or place. A test checks
   every tool in three languages for this.
 - Before the first use the reader is told this, and that pillars can reveal an
   approximate time of birth. Nothing is sent before they agree.

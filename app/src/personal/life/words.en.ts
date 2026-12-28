@@ -782,7 +782,7 @@ export const en: Words = {
       'Type a question, or talk to the AI like a phone call. It reads your chart to answer and makes cards for you.',
     offerText: 'Type a question. The AI reads your chart to answer and makes cards for you.',
     privacy:
-      'Before you start: the AI receives what you type, your voice during a call, and your calculated pillars and reading. An outside AI company processes them. This page does not send your name, birthday or place of birth, but the four pillars can reveal the approximate time of birth. The conversation is not saved and is gone when you close this page. It uses the AI credit of your Pomelo account.',
+      'Before you start: the AI receives what you type, your voice during a call, and your calculated pillars and reading. An outside AI company processes them. If you ask about two people, it also receives your relationship and the calculated comparison. This page does not send anyone’s name, birthday or place of birth, but the four pillars can reveal the approximate time of birth. The conversation is not saved and is gone when you close this page. It uses the AI credit of your Pomelo account.',
     privacyShort: 'AI can be wrong, so use your own judgement. It does not need your name or birthday.',
     agree: 'I understand, start',
     signIn: 'Sign in to Pomelo',
@@ -815,7 +815,7 @@ export const en: Words = {
       NO_CREDIT: 'The AI credit is used up. The questions below still work.',
       BUSY: 'Too many requests right now. Please try again shortly.',
       VOICE_LIMIT:
-        'The call ended because the call time or credit reached its limit. You can still type questions.',
+        'The call ended: the time or credit reached its limit, or the AI was switched off for now.',
       NOT_FOUND: 'The call has ended. Please call again.',
       OTHER: 'That did not work. Please try again.',
       lost: 'The call dropped. Check your connection and call again.',

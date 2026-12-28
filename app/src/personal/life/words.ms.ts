@@ -808,7 +808,7 @@ export const ms: Words = {
       'Taip soalan, atau berbual dengan AI seperti panggilan telefon. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
     offerText: 'Taip soalan. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
     privacy:
-      'Sebelum bermula: AI menerima apa yang anda taip, suara anda semasa panggilan, serta tiang dan bacaan yang telah dikira. Syarikat AI luar memprosesnya. Halaman ini tidak menghantar nama, tarikh lahir atau tempat lahir anda, tetapi empat tiang boleh mendedahkan anggaran masa lahir. Perbualan tidak disimpan dan hilang apabila halaman ini ditutup. Ia menggunakan kredit AI akaun Pomelo anda.',
+      'Sebelum bermula: AI menerima apa yang anda taip, suara anda semasa panggilan, serta tiang dan bacaan yang telah dikira. Syarikat AI luar memprosesnya. Jika anda bertanya tentang dua orang, ia juga menerima hubungan anda dan perbandingan yang telah dikira. Halaman ini tidak menghantar nama, tarikh lahir atau tempat lahir sesiapa, tetapi empat tiang boleh mendedahkan anggaran masa lahir. Perbualan tidak disimpan dan hilang apabila halaman ini ditutup. Ia menggunakan kredit AI akaun Pomelo anda.',
     privacyShort:
       'AI boleh tersilap, jadi buat pertimbangan sendiri. Ia tidak perlu nama atau tarikh lahir anda.',
     agree: 'Saya faham, mula',
@@ -841,8 +841,7 @@ export const ms: Words = {
       SIGNED_OUT: 'Log masuk anda telah berubah. Cuba lagi, atau log masuk semula.',
       NO_CREDIT: 'Kredit AI sudah habis. Soalan di bawah masih boleh digunakan.',
       BUSY: 'Terlalu banyak permintaan sekarang. Sila cuba sebentar lagi.',
-      VOICE_LIMIT:
-        'Panggilan tamat kerana masa panggilan atau kredit telah mencapai had. Anda masih boleh menaip soalan.',
+      VOICE_LIMIT: 'Panggilan tamat: masa atau kredit telah mencapai had, atau AI ditutup buat sementara.',
       NOT_FOUND: 'Panggilan telah tamat. Sila panggil sekali lagi.',
       OTHER: 'Tidak berjaya. Sila cuba lagi.',
       lost: 'Panggilan terputus. Semak sambungan anda dan panggil sekali lagi.',
