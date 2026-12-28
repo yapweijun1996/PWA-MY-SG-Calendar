@@ -45,7 +45,7 @@ The local UI supports month/day navigation, four locales and explicit range limi
 
 Keep the four-language architecture and eventual platform/offline requirements.
 Chinese-first specifies calendar priority, not permission to remove other languages.
-R01 extension: the red tear-off shows the [D60 v1 daily stem and branch](TONG-SHENG.md), its source, limits and unavailable fields. By the owner's decision of 2026-12-23 all [sheet fields](TONG-SHENG.md#sheet-fields) are published, 宜, 忌 and 吉时 included, marked as a traditional reference that nobody has reviewed and, for health topics, as not medical advice. It works offline and has its own saved visibility setting. By default the ordinary PWA has no personal BaZi or fortune readings; [R09](#r09-bazi-in-the-ordinary-calendar) adds an opt-in BaZi entry. User-facing results require verified sources and methods. For daily 宜忌, the preferred development path is our own [Rust/WASM Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). An annual commercial dataset or external API is not a prerequisite for research or implementation. Removing the "not reviewed" note still requires independent validation and local review.
+R01 extension: the red tear-off shows the [D60 v1 daily stem and branch](TONG-SHENG.md), its source, limits and unavailable fields. By the owner's decision of 2026-12-23 all [sheet fields](TONG-SHENG.md#sheet-fields) are published, 宜, 忌 and 吉时 included, marked as a traditional reference that nobody has reviewed and, for health topics, as not medical advice. It works offline and has its own saved visibility setting. By default the ordinary PWA has no personal BaZi or fortune readings; R09 adds an opt-in BaZi entry. User-facing results require verified sources and methods. For daily 宜忌, the preferred development path is our own [Rust/WASM Tong Sheng engine](TONG-SHENG.md#proposed-in-house-rustwasm-engine). An annual commercial dataset or external API is not a prerequisite for research or implementation. Removing the "not reviewed" note still requires independent validation and local review.
 
 **Selected roadmap: [Option D — full Tong Sheng and optional personal modules](TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap).** Build A through D incrementally in Rust/WASM. The general calendar must remain usable offline without a birth profile. Personal calculation, storage and cultural interpretation are separate opt-ins. Selection sets development scope, not approval of any method or release.
 
@@ -181,7 +181,7 @@ an origin-bound mobile PWA accept local birth details for research. All three
 variants offer optional chart details and an on-device [report](CHART-REPORT.md).
 The private and mobile variants also have a [two-person view](PAIR-CHARTS.md)
 with optional cultural reading, Zi Wei, date comparison and a separate report.
-The ordinary calendar has no chart entry unless built with the [R09](#r09-bazi-in-the-ordinary-calendar) switch. Production release remains open.
+The ordinary calendar has no chart entry unless built with the R09 switch. Production release remains open.
 This section extends [Option D](TONG-SHENG-ENGINE-PLAN.md#option-d-roadmap)
 with a second chart. It does not change the daily almanac's rules, settle a
 school of interpretation or authorize release. The [technical design](PERSONAL-CHARTS-ARCHITECTURE.md),

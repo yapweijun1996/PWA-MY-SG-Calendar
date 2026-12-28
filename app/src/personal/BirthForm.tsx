@@ -31,6 +31,7 @@ export function Form({
   clearIssue,
   privacy,
   submit,
+  baziOnly,
 }: {
   locale: Locale;
   initial: RecordInput | null;
@@ -42,6 +43,8 @@ export function Form({
   clearIssue: () => void;
   privacy?: string;
   submit?: string;
+  /** Leaves out the note about methods this screen does not offer. */
+  baziOnly?: boolean;
 }) {
   const l = labels(locale),
     p = privateLabels(locale);
@@ -178,7 +181,7 @@ export function Form({
                   {p.longitude} · {site.longitude}° E<br />
                 </strong>
               )}
-              {p.adjustment} {p.civil}
+              {p.adjustment} {!baziOnly && p.civil}
             </p>
           )}
         </>
@@ -200,7 +203,17 @@ export function Form({
   );
 }
 
-export function Correction({ result, locale, date }: { result: PrivateBazi; locale: Locale; date: string }) {
+export function Correction({
+  result,
+  locale,
+  date,
+  baziOnly,
+}: {
+  result: PrivateBazi;
+  locale: Locale;
+  date: string;
+  baziOnly?: boolean;
+}) {
   if (result.solarMinute === null || result.correction === null) return null;
   const l = privateLabels(locale);
   return (
@@ -211,7 +224,7 @@ export function Correction({ result, locale, date }: { result: PrivateBazi; loca
         {result.correction.toFixed(1)} min)
       </strong>
       <p>
-        {l.adjustment} {l.civil}
+        {l.adjustment} {!baziOnly && l.civil}
       </p>
     </div>
   );

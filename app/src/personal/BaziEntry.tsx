@@ -184,6 +184,7 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
               review={submit}
               privacy={privacy}
               submit={p.bazi}
+              baziOnly
             />
             {busy && <p role="status">{l.busy}</p>}
           </div>
@@ -221,8 +222,12 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
                 </select>
               </label>
             )}
+            {(chart.birth.data.date < '1982-01-01' || chart.birth.data.date > '2025-12-31') && (
+              <p className="pc-conditional">{p.historic}</p>
+            )}
+            {ruleApplies && <p className="pc-conditional">{p.limits}</p>}
             {time === null && <p className="pc-note">{p.partial}</p>}
-            <Correction locale={locale} date={chart.birth.data.date} result={chart.result} />
+            <Correction locale={locale} date={chart.birth.data.date} result={chart.result} baziOnly />
             <BaziReading result={chart.result} locale={locale} interactive />
             <Bazi
               locale={locale}
