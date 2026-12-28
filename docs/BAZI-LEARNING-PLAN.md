@@ -4,7 +4,17 @@
 New direction: save the birth details once in this browser (IndexedDB) with a
 way to clear all BaZi data, then show the key points of the past, present and
 future at once. Explanations open on request. The clickable concept is in
-`design/bazi-concept/`; the owner has not chosen a layout yet.
+`design/bazi-concept/`.
+
+Second round, same day. The owner rejected the card list and liked the life
+timeline and the one-point-per-page story, so the concept now joins them. New
+decisions: phone first, with a wider layout on computers; no paywall on
+results; an AI panel modelled on Pomelo Data Analysis (side panel on computers,
+bottom sheet on phones); live voice that explains and creates cards. The AI
+picks a tool and its inputs, code calculates, and each result becomes a saved
+card. AI replies and voice in the concept are scripted. The live app allows
+connections to its own origin only, so real AI needs a same-origin Pomelo
+gateway route or a deliberate change to that rule.
 
 Earlier status: lesson built and tested locally, 2026-12-28. Not released.
 

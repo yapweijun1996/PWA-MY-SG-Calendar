@@ -1,12 +1,24 @@
 const now = new Date();
 const thisYear = now.getFullYear();
-const choices = {
-  layout: ['版面', [['cards', 'A 重点卡片', '往下滑，重点一张一张看'], ['line', 'B 人生时间线', '点任何一年，看那年的重点'], ['story', 'C 一页一重点', '像看故事，按下一页']]],
-  look: ['风格', [['paper', '暖纸', '跟现在的日历一致'], ['clean', '清爽', '白底绿字，像一般工具'], ['night', '夜空', '深色，安静一点']]],
-  first: ['先看', [['now', '现在', ''], ['next', '未来', ''], ['past', '过去', '']]],
+const wide = matchMedia('(min-width: 1000px)');
+const OPTIONS = {
+  first: ['第一次打开，先看', [['line', '人生时间线'], ['story', '重点故事']]],
+  look: ['风格', [['paper', '暖纸'], ['clean', '清爽'], ['night', '夜空']]],
 };
-const pick = { layout: 'cards', look: 'paper', first: 'now' };
-const view = { person: null, chart: null, open: new Set(), fit: {}, page: 0, decade: null, year: thisYear, sheet: '', edit: false };
+// Icon shapes from Lucide (ISC licence).
+const ICONS = {
+  mic: '<path d="M12 19v3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><rect x="9" y="2" width="6" height="13" rx="3"/>',
+  micOff: '<path d="M12 19v3"/><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/><path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/><path d="m2 2 20 20"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12"/>',
+  sound: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  soundOff: '<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+  close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  send: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+  play: '<path d="M6 3v18l14-9z"/>',
+};
+const pick = { first: 'line', look: 'paper' };
+const blank = () => ({ person: null, chart: null, fit: {}, cards: [], chat: [], ai: '', open: new Set(), decade: null, year: thisYear, layer: '', page: 0, edit: false, busy: '', draft: '', glow: '', partner: false, error: '' });
+const view = { ...blank(), side: wide.matches };
+const call = { id: 0, state: '', line: '', mic: true, sound: true };
 
 function h(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
@@ -14,12 +26,17 @@ function h(tag, props = {}, ...kids) {
     if (k.startsWith('on')) node[k] = v;
     else if (v !== false && v != null) node.setAttribute(k, v);
   }
-  node.append(...kids.flat(Infinity).filter((x) => x != null && x !== false));
+  node.append(...kids.flat(Infinity).filter((x) => x != null && x !== false && x !== ''));
   return node;
 }
-const $ = (id) => document.getElementById(id);
+function icon(name) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  return t.content.firstChild;
+}
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// One small record in this browser. Nothing leaves the device.
+// One record in this browser. The first concept's record can still be read.
 function store(mode, work) {
   return new Promise((done, fail) => {
     const ask = indexedDB.open('bazi-concept', 1);
@@ -29,19 +46,120 @@ function store(mode, work) {
       const tx = ask.result.transaction('data', mode);
       const request = work(tx.objectStore('data'));
       tx.oncomplete = () => (ask.result.close(), done(request.result));
-      tx.onerror = () => (ask.result.close(), fail(tx.error));
+      tx.onerror = tx.onabort = () => (ask.result.close(), fail(tx.error));
     };
   });
 }
 let saved = true;
-const save = () => store('readwrite', (s) => s.put({ person: view.person, fit: view.fit }, 'me')).then(() => (saved = true), () => (saved = false));
-
-function panel() {
-  const group = (key) => h('fieldset', {}, h('legend', {}, choices[key][0]), choices[key][1].map(([id, name, note]) =>
-    h('button', { type: 'button', 'aria-pressed': pick[key] === id, onclick: () => { pick[key] = id; view.page = 0; draw(true); } }, name, note && h('small', {}, note))));
-  $('panel').replaceChildren(h('h1', {}, '你来选'), ...Object.keys(choices).map(group),
-    h('p', { class: 'small long' }, '选好后告诉我，例如「A、暖纸、先看现在」。文字是示例，计算是简化版。'));
+function save() {
+  const { person, fit, cards, chat, ai } = view;
+  return store('readwrite', (s) => s.put({ person, fit, cards, chat, ai, pick }, 'me')).then(() => (saved = true), () => (saved = false));
 }
+
+/* ---------- asking ---------- */
+const questions = () => [
+  { q: '未来三年，哪一年最重要？', tool: 'years', args: { years: [1, 2, 3].map((n) => thisYear + n) } },
+  { q: '明年每个月怎么样？', tool: 'months', args: { year: thisYear + 1 } },
+  { q: '我的心力放在哪里？', tool: 'shares', args: {} },
+  { q: '我和另一半合得来吗？', tool: 'pair' },
+];
+const same = (card, x) => card.tool === x.tool && (x.args ? JSON.stringify(card.args) === JSON.stringify(x.args) : true);
+function addCard(x) {
+  const old = view.cards.find((c) => x.args && same(c, x));
+  if (old) return old;
+  const card = { id: `c${Date.now()}`, tool: x.tool, args: x.args, q: x.q };
+  view.cards.unshift(card);
+  return card;
+}
+function openAi() { view.side = true; draw(); }
+async function ask(x) {
+  if (view.busy) return;
+  if (!view.ai) { view.side = true; view.pending = x; draw(); return; }
+  const person = view.person;
+  if (!call.state || !wide.matches) view.side = !call.state;
+  if (x.tool === 'pair' && !x.args) { view.chat.push({ role: 'me', text: x.q }, { role: 'ai', text: '可以。告诉我对方的出生日期就行。' }); view.partner = true; view.side = true; draw(); toEnd(); return; }
+  view.partner = false;
+  view.chat.push({ role: 'me', text: x.q });
+  view.busy = TOOLS[x.tool].label;
+  draw(); toEnd();
+  await wait(700);
+  if (view.person !== person) return;
+  view.busy = '';
+  const card = addCard(x);
+  const result = TOOLS[x.tool].run(view.chart, card.args);
+  if (call.state) { show(card.id); await speak(result.say, card.id); listen(); }
+  else { view.chat.push({ role: 'ai', text: result.say, card: card.id, tool: TOOLS[x.tool].label }); save(); show(card.id); }
+}
+function typed() {
+  const text = view.draft.trim();
+  if (!text) return;
+  view.draft = '';
+  if (!view.ai) { draw(); return; }
+  view.chat.push({ role: 'me', text }, { role: 'ai', text: '概念版还没接上真正的 AI，自己打的问题先答不了。正式版会由 AI 决定用哪个算法来算。你可以先点下面的问题。' });
+  save(); draw(); toEnd();
+}
+function show(id) {
+  view.glow = id;
+  draw(); toEnd();
+  document.getElementById(id)?.scrollIntoView({ block: 'start' });
+}
+const toEnd = () => { const log = document.querySelector('.log'); if (log) log.scrollTop = log.scrollHeight; };
+
+/* ---------- voice, played from a script ---------- */
+const say = (text) => new Promise((done) => {
+  // Only a voice installed on this device, so nothing is sent out.
+  const voice = globalThis.speechSynthesis?.getVoices().find((v) => v.localService && v.lang.startsWith('zh'));
+  if (!voice || !call.sound) { setTimeout(done, Math.max(1500, text.length * 130)); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.voice = voice; u.lang = voice.lang; u.onend = u.onerror = done;
+  setTimeout(done, text.length * 450 + 3000);
+  speechSynthesis.speak(u);
+});
+async function speak(text, card) {
+  const id = call.id;
+  call.state = 'speaking'; call.line = text;
+  view.chat.push({ role: 'ai', voice: true, text, card });
+  draw(); toEnd();
+  await say(text);
+  return id === call.id;
+}
+function listen() { if (!call.state) return; call.state = 'listening'; call.line = '概念版听不到你说话，点一个问题，我会讲给你听。'; save(); draw(); }
+function hangUp() { call.id++; call.state = ''; globalThis.speechSynthesis?.cancel(); save(); draw(); }
+async function startCall() {
+  if (!view.ai) { view.side = true; view.pending = 'voice'; draw(); return; }
+  if (call.state) return;
+  const id = ++call.id;
+  call.state = 'connecting'; call.line = '正在接通';
+  view.side = wide.matches;
+  draw();
+  await wait(700);
+  if (id !== call.id) return;
+  if (!(await speak(`${view.person.name}，你好。我先讲你接下来几年的重点。`))) return;
+  const card = addCard(questions()[0]);
+  const result = TOOLS.years.run(view.chart, card.args);
+  show(card.id);
+  if (!(await speak(result.say, card.id))) return;
+  if (result.top) {
+    view.year = result.top; view.decade = null;
+    const y = yearCard(view.chart, readYear(view.chart, result.top));
+    show('year');
+    if (!(await speak(`${y.text}我的建议是，${y.tip}`))) return;
+  }
+  if (await speak('想知道别的，可以继续问我。')) listen();
+}
+
+/* ---------- pieces ---------- */
+const layer = (name) => { view.layer = name; view.error = ''; view.page = 0; draw(); };
+const toggle = (id) => { view.open.has(id) ? view.open.delete(id) : view.open.add(id); draw(); };
+function whyPart(id, text) {
+  const open = view.open.has(id);
+  return [h('button', { class: 'text', 'aria-expanded': open, onclick: () => toggle(id) }, open ? '收起原因' : '为什么这样说'), open && h('p', { class: 'why' }, text)];
+}
+function fitPart(id) {
+  return h('div', {}, h('p', { class: 'small soft' }, '回想一下，像不像？'), h('div', { class: 'fit' }, ['像', '不太像', '不记得'].map((x) =>
+    h('button', { 'aria-pressed': view.fit[id] === x, onclick: () => { view.fit[id] = x; save(); draw(); } }, x))));
+}
+function goYear(year) { view.year = year; view.decade = null; show('year'); }
 
 function formView() {
   const p = view.person ?? { name: '', date: '', time: '', sex: '', place: '吉隆坡' };
@@ -53,139 +171,188 @@ function formView() {
   const place = h('select', {}, ['吉隆坡', '新加坡', '槟城', '新山', '怡保', '古晋', '亚庇'].map((x) => h('option', x === p.place ? { selected: '' } : {}, x)));
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': '性别' }, [['male', '男'], ['female', '女']].map(([id, label]) =>
     h('button', { type: 'button', 'aria-pressed': sex === id, onclick: (e) => { sex = id; for (const b of seg.children) b.setAttribute('aria-pressed', b === e.currentTarget); error.textContent = ''; } }, label)));
-  const enter = (person) => { Object.assign(view, { person, chart: readChart(person), edit: false, page: 0, decade: null, year: thisYear, fit: {}, open: new Set() }); save().then(() => draw(true)); };
-  return h('div', { class: 'scroll in' }, h('form', { novalidate: '', onsubmit: (e) => {
+  const enter = (person) => {
+    // Cards are worked out again from the new chart; old answers would be wrong.
+    Object.assign(view, { ...blank(), person, chart: readChart(person), cards: view.cards, ai: view.ai, layer: pick.first === 'story' ? 'story' : '' });
+    save().then(() => { draw(); scrollTo(0, 0); });
+  };
+  return h('form', { novalidate: '', onsubmit: (e) => {
     e.preventDefault();
     if (!date.value || !date.checkValidity()) { error.textContent = '请填正确的出生日期'; date.focus(); return; }
     if (!sex) { error.textContent = '请选男或女，十年运的走向要用到'; seg.firstChild.focus(); return; }
     enter({ name: name.value.trim() || '我', date: date.value, time: time.value, sex, place: place.value });
   } },
-    h('div', {}, h('h2', {}, '看看你的过去、现在和未来'), h('p', { class: 'soft' }, '填一次就好，下次打开直接看。')),
+    h('div', {}, h('h1', {}, '看看你的过去、现在和未来'), h('p', { class: 'soft' }, '填一次就好，下次打开直接看。')),
     h('label', {}, '称呼', name), h('label', {}, '出生日期', date), h('label', {}, '出生时间（不知道就留空）', time),
     h('div', { class: 'lab' }, '性别', seg), h('label', {}, '出生地点', place), error,
     h('button', { class: 'go' }, '看我的八字'),
-    h('button', { type: 'button', class: 'quiet', onclick: () => enter({ name: '家明（例子）', date: '1992-04-17', time: '14:30', sex: 'male', place: '吉隆坡' }) }, '先看家明的例子'),
-    h('p', { class: 'soft small' }, '资料只存在这个浏览器里，随时可以清除。')));
+    view.edit ? h('button', { type: 'button', class: 'text', onclick: () => { view.edit = false; draw(); } }, '取消')
+      : h('button', { type: 'button', class: 'text', onclick: () => enter({ name: '家明', date: '1992-04-17', time: '14:30', sex: 'male', place: '吉隆坡' }) }, '先看家明的例子'),
+    h('p', { class: 'soft small' }, '全部结果免费，不用登录。资料存在这个浏览器里，随时可以清除。'));
 }
 
-function topBar() {
+function header() {
   const p = view.person;
-  return h('button', { class: 'top', 'aria-label': `${p.name}的资料`, onclick: () => { view.sheet = 'menu'; draw(); } },
-    h('span', { class: 'seal' }, STEMS[view.chart.me]), h('span', {}, h('b', {}, p.name), h('small', {}, `${p.date.replaceAll('-', '.')} ${p.time || '时间未知'} · ${p.place}`)), h('i', {}, '资料'));
+  return h('header', {}, h('button', { class: 'who', 'aria-label': `${p.name}的资料`, onclick: () => layer('menu') },
+    h('span', { class: 'seal' }, STEMS[view.chart.me]), h('span', {}, h('b', {}, p.name), h('small', {}, `${p.date.replaceAll('-', '.')} ${p.time || '时间未知'}`))),
+    h('button', { class: 'text', onclick: () => layer('options') }, '换样子'));
 }
-const toggle = (id) => { view.open.has(id) ? view.open.delete(id) : view.open.add(id); draw(); };
-function whyPart(card) {
-  const open = view.open.has(card.id);
-  return [h('button', { class: 'quiet', 'aria-expanded': open, onclick: () => toggle(card.id) }, open ? '收起原因' : '为什么这样说'), open && h('p', { class: 'why' }, card.why)];
-}
-function fitPart(card) {
-  return h('div', {}, h('p', { class: 'small soft' }, '回想一下，像不像？'), h('div', { class: 'fit' }, ['像', '不太像', '不记得'].map((x) =>
-    h('button', { 'aria-pressed': view.fit[card.id] === x, onclick: () => { view.fit[card.id] = x; save(); draw(); } }, x))));
-}
-function ring({ part, left }) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 76 76'); svg.setAttribute('class', 'ring'); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `还剩${left}个月`);
-  const size = 2 * Math.PI * 34, big = left >= 24;
-  svg.innerHTML = `<circle cx="38" cy="38" r="34"/><circle cx="38" cy="38" r="34" stroke-dasharray="${part * size} ${size}" transform="rotate(-90 38 38)"/><text x="38" y="40">${big ? Math.round(left / 12) : left}</text><text x="38" y="55">${big ? '年' : '个月'}后结束</text>`;
-  return svg;
-}
-const card = (c, past) => h('article', { class: 'card' }, h('span', { class: 'tag' }, c.tag), h('p', { class: 'when' }, c.when), h('h3', {}, c.title), h('p', {}, c.text), !past && h('p', { class: 'tip' }, c.tip), whyPart(c), past && fitPart(c));
-
-function pieces() {
-  const { chart } = view;
-  const current = chart.decades.find((d) => now >= d.start && now < d.end);
-  const year = yearCard(chart, readYear(chart, thisYear));
-  const next = keyYears(chart, thisYear + 1, thisYear + 10, 3).map((y) => yearCard(chart, y));
-  const past = keyYears(chart, thisYear - 12, thisYear - 1, 3).map((y) => yearCard(chart, y));
-  return { now: current ? decadeCard(chart, current, now) : null, year, next, past };
-}
-function selfPart() {
-  const { chart } = view;
-  const level = (v) => (v < 13 ? 0 : v <= 25 ? 1 : 2);
-  return [h('h2', { class: 'head' }, '你是怎样的人'),
-    h('article', { class: 'card' }, h('h3', {}, SELF[chart.top][0]), h('p', {}, SELF[chart.top][1])),
-    h('div', { class: 'card care' }, [3, 2, 0, 4, 1].map((t) => {
-      const id = `t${t}`, open = view.open.has(id);
-      return h('button', { 'aria-expanded': open, onclick: () => toggle(id) }, h('b', {}, THEMES[t]), h('span', {}, CARE[t][level(chart.shares[t])]), h('em', {}, open ? '收起' : '细看'),
-        open && h('span', {}, `你盘里和「${THEMES[t]}」有关的字，占${chart.shares[t]}%。${['比较少', '份量中等', '比较多'][level(chart.shares[t])]}。`));
-    }))];
-}
-function chartPart() {
-  const open = view.open.has('chart');
-  return [h('h2', { class: 'head' }, '你的八字'), h('article', { class: 'card' },
-    h('div', { class: 'pillars' }, ['年', '月', '日', '时'].map((n, i) => { const p = view.chart.pillars[i]; return h('div', { class: i === 2 ? 'me' : '' }, h('small', {}, n), h('b', {}, p ? STEMS[p[0]] : '?'), h('b', {}, p ? BRANCHES[p[1]] : '?')); })),
-    h('button', { class: 'quiet', 'aria-expanded': open, onclick: () => toggle('chart') }, open ? '收起说明' : '这八个字是什么'),
-    open && h('p', { class: 'why' }, `出生的年、月、日、时，各写成两个字。日柱上面的「${STEMS[view.chart.me]}」代表你，传统上用${IMAGES[view.chart.me]}来比喻。上面的重点，都是拿它和其他字比较出来的。`))];
-}
-const foot = () => h('p', { class: 'foot soft small' }, '传统文化的看法，不是预测，也不代替专业意见。');
-
-function heroPart(c, year) {
-  return h('section', { class: 'hero' }, h('p', {}, '你现在的阶段'), h('h2', {}, c.title), h('p', {}, c.text),
-    h('div', { class: 'row' }, ring(c.ring), h('div', {}, h('b', {}, c.when), h('p', {}, `今年：${year.title}`))), whyPart(c));
-}
-function cardsView() {
-  const p = pieces();
-  const parts = {
-    now: p.now ? [heroPart(p.now, p.year)] : [h('h2', { class: 'head' }, '今年'), card(p.year)],
-    next: [h('h2', { class: 'head' }, '接下来的重点'), p.next.map((c) => card(c))],
-    past: p.past.length ? [h('h2', { class: 'head' }, '过去这些年'), p.past.map((c) => card(c, true))] : [],
-  };
-  const order = { now: ['now', 'next', 'past'], next: ['next', 'now', 'past'], past: ['past', 'now', 'next'] }[pick.first];
-  return h('div', { class: 'scroll' }, topBar(), order.map((k) => parts[k]), selfPart(), chartPart(), foot());
-}
-function lineView() {
+function timeline() {
   const { chart } = view;
   const shown = view.decade ?? Math.max(0, chart.decades.findIndex((d) => view.year < d.end.getUTCFullYear()));
   const d = chart.decades[shown];
   const from = d.start.getUTCFullYear();
-  const y = readYear(chart, view.year);
-  const c = yearCard(chart, y);
-  const life = h('div', { class: 'life' }, chart.decades.map((x, i) => h('button', { class: x.end < now ? 'past' : '', 'aria-pressed': i === shown, onclick: () => { view.decade = i; view.year = now >= x.start && now < x.end ? thisYear : x.start.getUTCFullYear(); draw(); } }, `${x.age}–${x.age + 9}岁`, h('b', {}, SHORT[x.theme]), String(x.start.getUTCFullYear()))));
-  queueMicrotask(() => { const on = life.querySelector('[aria-pressed=true]'); life.scrollLeft = on.offsetLeft - life.offsetLeft - 120; });
-  return h('div', { class: 'scroll' }, topBar(), h('h2', { class: 'head' }, '你的人生时间线'), life,
-    h('article', { class: 'card' }, h('p', { class: 'when' }, `${ym(d.start)} – ${ym(d.end)}`), h('h3', {}, DECADE[d.theme][0]), h('p', {}, DECADE[d.theme][1])),
-    h('p', { class: 'small soft', style: 'margin-top:14px' }, '有圆点的年份比较重要，点一下看看。'),
-    h('div', { class: 'years' }, Array.from({ length: 10 }, (_, i) => from + i).map((n) => { const key = readYear(chart, n).weight >= 2.5; return h('button', { class: n === thisYear ? 'now' : '', 'aria-pressed': n === view.year, 'aria-label': `${n}年${key ? '，重点' : ''}`, onclick: () => { view.year = n; view.decade = shown; draw(); } }, h('span', {}, key ? '●' : ''), String(n)); })),
-    card(c, view.year < thisYear), selfPart(), chartPart(), foot());
+  const current = now >= d.start && now < d.end;
+  const c = yearCard(chart, readYear(chart, view.year));
+  const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
+  const nextCard = next && yearCard(chart, next);
+  return [
+    h('div', { class: 'lead' },
+      nextCard && h('button', { class: 'next', onclick: () => goYear(next.year) }, h('small', {}, `下一个重点，${nextCard.when}`), h('b', {}, nextCard.title)),
+      h('button', { class: 'play', onclick: () => layer('story') }, icon('play'), '播放重点')),
+    h('div', { class: 'life', role: 'group', 'aria-label': '每十年' }, chart.decades.map((x, i) => {
+      const here = now >= x.start && now < x.end;
+      return h('button', { class: x.end < now ? 'past' : '', 'aria-pressed': i === shown, onclick: () => { view.decade = i; view.year = here ? thisYear : x.start.getUTCFullYear(); draw(); } }, h('span', {}, here ? '现在' : `${x.age}岁`), h('b', {}, SHORT[x.theme]), h('span', {}, String(x.start.getUTCFullYear())));
+    })),
+    h('div', { class: 'duo' },
+      h('section', { class: 'card stage' }, h('p', { class: 'when' }, `${ym(d.start)} – ${ym(d.end)}`), h('h2', {}, DECADE[d.theme][0]), h('p', {}, DECADE[d.theme][1]),
+        current && h('div', { class: 'left' }, h('i', { style: `width:${((now - d.start) / (d.end - d.start)) * 100}%` })), current && h('p', { class: 'small soft' }, `还有${Math.max(1, Math.round((d.end - now) / 2629800000))}个月，就换到下一个十年`),
+        !view.person.time && h('p', { class: 'small soft' }, '没有出生时间，年月可能差几个月。')),
+      h('div', {}, h('div', { class: 'years', role: 'group', 'aria-label': '这十年' }, Array.from({ length: 10 }, (_, i) => from + i).map((n) => {
+        const key = readYear(chart, n).weight >= 2.5;
+        return h('button', { class: n === thisYear ? 'now' : '', 'aria-pressed': n === view.year, 'aria-label': `${n}年${key ? '，重点' : ''}`, onclick: () => { view.year = n; view.decade = shown; draw(); } }, h('span', {}, key ? '●' : ''), String(n));
+      })), h('p', { class: 'small soft' }, '有圆点的是重点年份'))),
+    h('article', { class: `card${view.glow === 'year' ? ' glow' : ''}`, id: 'year' }, h('span', { class: 'tag' }, c.tag), h('p', { class: 'when' }, c.when), h('h2', {}, c.title), h('p', {}, c.text),
+      view.year >= thisYear && h('p', { class: 'tip' }, c.tip),
+      h('div', { class: 'acts' }, whyPart(c.id, c.why), h('button', { class: 'text', onclick: () => ask({ q: `${view.year}年每个月怎么样？`, tool: 'months', args: { year: view.year } }) }, '逐月细看')),
+      view.year < thisYear && fitPart(c.id)),
+  ];
 }
-function storyView() {
-  const p = pieces();
-  const turn = [p.now ?? p.year];
-  const page = (label, c, past) => [h('p', { class: 'when' }, label), h('h2', {}, c.title), h('p', {}, c.text), !past && h('p', { class: 'tip' }, c.tip), whyPart(c), past && fitPart(c)];
-  const blocks = {
-    now: turn.map((c) => () => page(`现在 · ${c.when}`, c)),
-    next: p.next.map((c) => () => page(`未来 · ${c.when}`, c)),
-    past: p.past.slice(-2).map((c) => () => page(`过去 · ${c.when}`, c, true)),
-  };
-  const order = { now: ['now', 'next', 'past'], next: ['next', 'now', 'past'], past: ['past', 'now', 'next'] }[pick.first];
-  const pages = [
-    () => [h('p', { class: 'big' }, STEMS[view.chart.me]), h('h2', {}, SELF[view.chart.top][0]), h('p', {}, SELF[view.chart.top][1])],
-    ...order.flatMap((k) => blocks[k]), () => [selfPart(), chartPart(), foot()]];
+const bar = (value, max) => h('span', { class: 'bar' }, h('i', { style: `width:${(value / max) * 100}%` }));
+const DRAW = {
+  years: (r) => h('div', { class: 'rows' }, r.rows.map((y) => h('button', { class: y.year === r.top ? 'top' : '', onclick: () => goYear(y.year) }, h('b', {}, String(y.year)), h('span', {}, y.title), h('small', {}, y.tag)))),
+  months: (r) => h('div', { class: 'months' }, r.cells.map((c) => h('div', { class: c.kind }, h('b', {}, `${c.month}月`), h('span', {}, MONTH_WORD[c.kind] ?? SHORT[c.theme])))),
+  shares: (r) => h('div', { class: 'shares' }, r.order.map((t) => h('div', {}, h('span', {}, THEMES[t]), bar(view.chart.shares[t], 50), h('b', {}, `${view.chart.shares[t]}%`)))),
+  pair: (r) => [h('p', {}, r.text), h('div', { class: 'shares two' }, h('div', { class: 'key' }, h('span', {}, ''), h('span', {}, view.person.name), h('span', {}, r.name)),
+    THEMES.map((name, t) => h('div', {}, h('span', {}, name), bar(view.chart.shares[t], 50), bar(r.other.shares[t], 50))))],
+};
+function askedPart() {
+  if (!view.cards.length) return h('section', { class: 'empty' }, h('h2', {}, '你问出来的卡片'), h('p', { class: 'soft' }, '问 AI 一个问题，算出来的结果会放在这里。'), h('div', { class: 'chips' }, questions().map((x) => h('button', { onclick: () => ask(x) }, x.q))));
+  return h('section', {}, h('h2', { class: 'head' }, '你问出来的卡片'), h('div', { class: 'asked' }, view.cards.map((c) => {
+    const r = TOOLS[c.tool].run(view.chart, c.args);
+    return h('article', { class: `card${view.glow === c.id ? ' glow' : ''}`, id: c.id }, h('p', { class: 'small soft q' }, c.q), h('h3', {}, r.title), DRAW[c.tool](r),
+      h('div', { class: 'acts' }, whyPart(c.id, `算法：${TOOLS[c.tool].label}。${r.why}`), h('button', { class: 'text', 'aria-label': `移除卡片：${c.q}`, onclick: () => { view.cards = view.cards.filter((o) => o !== c); save(); draw(); } }, '移除')));
+  })));
+}
+function selfPart() {
+  const { chart } = view;
+  const open = view.open.has('chart');
+  return h('section', {}, h('h2', { class: 'head' }, '你是怎样的人'), h('div', { class: 'duo' },
+    h('article', { class: 'card' }, h('h3', {}, SELF[chart.top][0]), h('p', {}, SELF[chart.top][1])),
+    h('article', { class: 'card' }, h('div', { class: 'pillars' }, ['年', '月', '日', '时'].map((n, i) => { const p = chart.pillars[i]; return h('div', { class: i === 2 ? 'me' : '' }, h('small', {}, n), h('b', {}, p ? STEMS[p[0]] : '?'), h('b', {}, p ? BRANCHES[p[1]] : '?')); })),
+      h('button', { class: 'text', 'aria-expanded': open, onclick: () => toggle('chart') }, open ? '收起说明' : '这八个字是什么'),
+      open && h('p', { class: 'why' }, `出生的年、月、日、时，各写成两个字。日柱上面的「${STEMS[chart.me]}」代表你，传统上用${IMAGES[chart.me]}来比喻。上面的重点，都是拿它和其他字比较出来的。`))),
+    h('p', { class: 'foot soft small' }, '传统文化的看法，不是预测，也不代替专业意见。'));
+}
+
+/* ---------- AI panel ---------- */
+function connectPart() {
+  const choose = (kind) => { view.ai = kind; const next = view.pending; view.pending = null; save(); draw(); if (next === 'voice') startCall(); else if (next) ask(next); };
+  return h('div', { class: 'connect' }, h('h3', {}, '先选 AI 怎么付费'), h('p', {}, '时间线、重点和原因一直免费。只有问 AI 和语音会用到费用。'),
+    h('button', { class: 'go', onclick: () => choose('pomelo') }, '用 Pomelo 点数'), h('button', { class: 'line', onclick: () => choose('own') }, '用自己的 AI 密钥'),
+    h('p', { class: 'small soft' }, '问 AI 时，会把你的四柱和问题送给 AI 服务商，不送名字和生日。不过，从四柱可以推回大概的出生时间。'), h('p', { class: 'small soft' }, '概念版不会真的登录、扣点或送出资料。'));
+}
+function partnerForm() {
+  const name = h('input', { placeholder: '对方的称呼', 'aria-label': '对方的称呼', autocomplete: 'off' });
+  const date = h('input', { type: 'date', min: '1920-01-01', max: now.toISOString().slice(0, 10), 'aria-label': '对方的出生日期' });
+  const err = h('p', { class: 'err', 'aria-live': 'polite' });
+  const go = (n, d) => ask({ q: `我和${n}合得来吗？`, tool: 'pair', args: { name: n, date: d } });
+  return h('form', { class: 'partner', novalidate: '', onsubmit: (e) => { e.preventDefault(); if (!date.value || !date.checkValidity()) { err.textContent = '请填正确的出生日期'; date.focus(); return; } go(name.value.trim() || '对方', date.value); } },
+    name, date, err, h('button', { class: 'go' }, '开始合盘'), h('button', { type: 'button', class: 'text', onclick: () => go('美玲', '1994-08-12') }, '用例子：美玲'));
+}
+function voiceStrip() {
+  const word = { connecting: '接通中', speaking: '正在讲解', listening: '在听' }[call.state];
+  return h('div', { class: `voice ${call.state}` }, h('div', { class: 'vline' }, h('span', { class: 'wave', 'aria-hidden': 'true' }, [1, 2, 3, 4].map(() => h('i'))), h('b', {}, call.mic ? word : '麦克风已关'), h('small', {}, '示范'),
+    h('button', { class: 'ic', 'aria-label': call.mic ? '关麦克风' : '开麦克风', onclick: () => { call.mic = !call.mic; draw(); } }, icon(call.mic ? 'mic' : 'micOff')),
+    h('button', { class: 'ic', 'aria-label': call.sound ? '关声音' : '开声音', onclick: () => { call.sound = !call.sound; if (!call.sound) globalThis.speechSynthesis?.cancel(); draw(); } }, icon(call.sound ? 'sound' : 'soundOff')),
+    h('button', { class: 'ic end', 'aria-label': '挂断', onclick: hangUp }, icon('close'))), h('p', { 'aria-live': 'polite' }, call.line));
+}
+function aiPanel() {
+  const left = questions().filter((x) => !view.cards.some((c) => same(c, x)));
+  const chips = () => h('div', { class: 'chips' }, (left.length ? left : questions()).map((x) => h('button', { onclick: () => ask(x) }, x.q)));
+  return h('aside', { class: 'ai', 'aria-label': '问 AI' },
+    h('div', { class: 'aihead' }, h('b', {}, '问 AI'), h('small', {}, '示范回答'), h('button', { class: 'ic', 'aria-label': '收起 AI', onclick: () => { view.side = false; view.pending = null; draw(); } }, icon('close'))),
+    h('div', { class: 'log' }, !view.ai ? connectPart() : [
+      !view.chat.length && h('p', {}, '我可以用你的八字算不同的东西，算好会变成一张卡片。'),
+      view.chat.map((m) => h('div', { class: `msg from-${m.role}` }, m.tool && h('small', {}, `用了「${m.tool}」`), m.voice && h('small', {}, '语音'), h('p', {}, m.text), m.card && view.cards.some((c) => c.id === m.card) && h('button', { class: 'text', onclick: () => { if (!wide.matches) view.side = false; show(m.card); } }, '看卡片'))),
+      view.busy ? h('p', { class: 'soft', 'aria-live': 'polite' }, `正在用「${view.busy}」计算`) : view.partner ? partnerForm() : chips()]),
+    view.ai && h('div', { class: 'compose' }, call.state && voiceStrip(),
+      h('form', { onsubmit: (e) => { e.preventDefault(); typed(); } }, h('input', { 'aria-label': '输入问题', placeholder: '想问什么？', value: view.draft, enterkeyhint: 'send', oninput: (e) => (view.draft = e.target.value) }),
+        !call.state && h('button', { type: 'button', class: 'ic', 'aria-label': '语音讲解', onclick: startCall }, icon('mic')), h('button', { class: 'ic send', 'aria-label': '送出' }, icon('send')))));
+}
+const dock = () => h('div', { class: 'dock' }, call.state ? voiceStrip() : null, h('div', {}, h('button', { class: 'askbar', onclick: openAi }, '问 AI，算一张新卡片'), !call.state && h('button', { class: 'ic send', 'aria-label': '语音讲解', onclick: startCall }, icon('mic'))));
+
+/* ---------- layers ---------- */
+function storyPages() {
+  const { chart } = view;
+  const d = chart.decades.find((x) => now >= x.start && now < x.end);
+  const page = (label, c, past) => [h('p', { class: 'when' }, label), h('h2', {}, c.title), h('p', {}, c.text), !past && h('p', { class: 'tip' }, c.tip), whyPart(c.id, c.why), past && fitPart(c.id)];
+  const nowCard = d ? decadeCard(chart, d, now) : yearCard(chart, readYear(chart, thisYear));
+  return [
+    () => [h('p', { class: 'big' }, STEMS[chart.me]), h('h2', {}, SELF[chart.top][0]), h('p', {}, SELF[chart.top][1])],
+    ...keyYears(chart, thisYear - 12, thisYear - 1, 1).map((y) => () => page(`过去，${y.year}年`, yearCard(chart, y), true)),
+    () => page(`现在，${nowCard.when}`, nowCard),
+    ...keyYears(chart, thisYear + 1, thisYear + 10, 2).map((y) => () => { const c = yearCard(chart, y); return page(`未来，${c.when}`, c); }),
+  ];
+}
+function story() {
+  const pages = storyPages();
   const at = Math.min(view.page, pages.length - 1);
-  const go = (n) => { view.page = n; draw(true); };
-  return h('div', { class: 'story' }, topBar(), h('div', { class: 'bars', role: 'img', 'aria-label': `第${at + 1}页，共${pages.length}页` }, pages.map((_, i) => h('i', { class: i <= at ? 'on' : '' }))),
-    h('div', { class: 'page in' }, pages[at]()), h('div', { class: 'move' }, h('button', { onclick: () => go(Math.max(0, at - 1)) }, '上一页'), h('button', { class: 'go', onclick: () => go(at === pages.length - 1 ? 0 : at + 1) }, at === pages.length - 1 ? '从头再看' : '下一页')));
+  const last = at === pages.length - 1;
+  const go = (n) => { view.page = n; draw(); };
+  return h('div', { class: 'story', role: 'dialog', 'aria-modal': 'true', 'aria-label': '重点故事' },
+    h('div', { class: 'bars', role: 'img', 'aria-label': `第${at + 1}页，共${pages.length}页` }, pages.map((_, i) => h('i', { class: i <= at ? 'on' : '' }))),
+    h('button', { class: 'ic shut', 'aria-label': '关闭', onclick: () => layer('') }, icon('close')),
+    h('div', { class: 'page' }, pages[at]()),
+    h('div', { class: 'move' }, at > 0 ? h('button', { class: 'line', onclick: () => go(at - 1) }, '上一页') : h('span'), h('button', { class: 'go', onclick: () => (last ? layer('') : go(at + 1)) }, last ? '看完整时间线' : '下一页')));
 }
 function sheet() {
-  const close = () => { view.sheet = ''; draw(); };
-  const clear = () => store('readwrite', (s) => s.clear()).catch(() => {}).then(() => { Object.assign(view, { person: null, chart: null, fit: {}, sheet: '', open: new Set(), page: 0 }); draw(true); });
-  const body = view.sheet === 'menu'
-    ? [h('b', {}, `${view.person.name}的资料`), h('p', { class: 'soft small' }, saved ? '已存在这个浏览器里。' : '这个浏览器不让保存，关掉就会消失。'), h('button', { onclick: () => { view.sheet = ''; view.edit = true; draw(true); } }, '修改出生资料'), h('button', { class: 'bad', onclick: () => { view.sheet = 'clear'; draw(); } }, '清除全部八字资料'), h('button', { onclick: close }, '关闭')]
-    : [h('b', {}, '清除全部八字资料？'), h('p', { class: 'soft' }, '生日和你选过的「像不像」都会删除，不能恢复。日历的其他设置不受影响。'), h('button', { class: 'go', onclick: clear }, '清除'), h('button', { onclick: close }, '保留')];
-  return h('div', { class: 'shade', onclick: (e) => e.target === e.currentTarget && close(), onkeydown: (e) => e.key === 'Escape' && close() }, h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': '资料' }, body));
+  const clear = () => store('readwrite', (s) => s.clear()).then(() => { if (call.state) hangUp(); Object.assign(view, blank()); draw(); scrollTo(0, 0); }, () => { view.error = '清除失败，请再试一次。'; draw(); });
+  const body = {
+    menu: () => [h('h2', {}, `${view.person.name}的资料`), h('p', { class: 'soft small' }, saved ? '已存在这个浏览器里。' : '这个浏览器不让保存，关掉就会消失。'), h('button', { class: 'line', onclick: () => { view.edit = true; layer(''); } }, '修改出生资料'), h('button', { class: 'line bad', onclick: () => layer('clear') }, '清除全部八字资料'), h('button', { class: 'text', onclick: () => layer('') }, '关闭')],
+    clear: () => [h('h2', {}, '清除全部八字资料？'), h('p', {}, '生日、合盘对象、卡片和 AI 对话都会删除，不能恢复。'), h('p', { class: 'err', 'aria-live': 'polite' }, view.error), h('button', { class: 'go', onclick: clear }, '清除'), h('button', { class: 'text', onclick: () => layer('') }, '保留')],
+    options: () => [h('h2', {}, '换样子'), Object.keys(OPTIONS).map((k) => h('div', { class: 'lab' }, OPTIONS[k][0], h('div', { class: 'seg', role: 'group', 'aria-label': OPTIONS[k][0] }, OPTIONS[k][1].map(([id, name]) => h('button', { 'aria-pressed': pick[k] === id, onclick: () => { pick[k] = id; save(); draw(); } }, name))))), h('button', { class: 'go', onclick: () => layer('') }, '好了')],
+  }[view.layer]();
+  return h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true' }, body);
 }
-function draw(fresh) {
+
+/* ---------- drawing ---------- */
+const label = (n) => n.getAttribute('aria-label') || n.placeholder || n.textContent;
+function draw() {
   document.body.dataset.look = pick.look;
-  const old = $('phone').querySelector('.scroll, .page');
-  const top = fresh || !old ? 0 : old.scrollTop, page = window.scrollY;
-  const mark = document.activeElement && $('phone').contains(document.activeElement) ? [...$('phone').querySelectorAll('button')].indexOf(document.activeElement) : -1;
-  panel();
-  const main = !view.person || view.edit ? formView() : { cards: cardsView, line: lineView, story: storyView }[pick.layout]();
-  $('phone').replaceChildren(main, ...(view.sheet ? [sheet()] : []));
-  const area = $('phone').querySelector('.scroll, .page');
-  if (area) area.scrollTop = top;
-  if (!fresh) window.scrollTo(0, page);
-  if (view.sheet) $('phone').querySelector('.sheet button').focus();
-  else if (!fresh && mark >= 0) $('phone').querySelectorAll('button')[mark]?.focus({ preventScroll: true });
+  const app = document.getElementById('app');
+  const active = app.contains(document.activeElement) ? document.activeElement : null;
+  const name = active && label(active);
+  const keep = ['.life', '.log', '.page'].map((s) => [s, app.querySelector(s)?.scrollTop, app.querySelector(s)?.scrollLeft]);
+  const y = scrollY, hadLayer = app.querySelector('.shade');
+  const ready = view.person && !view.edit;
+  app.className = ready ? `ready${view.side ? ' side' : ''}` : '';
+  const base = ready ? [h('main', {}, header(), timeline(), askedPart(), selfPart()), view.side ? aiPanel() : dock()] : [h('main', { class: 'entry' }, formView())];
+  if (view.layer) for (const n of base) n.inert = true;
+  app.replaceChildren(...base, ...(view.layer ? [h('div', { class: 'shade', onclick: (e) => e.target === e.currentTarget && layer('') }, view.layer === 'story' ? story() : sheet())] : []));
+  scrollTo(0, y);
+  for (const [s, top, left] of keep) { const n = app.querySelector(s); if (n && top != null) { n.scrollTop = top; n.scrollLeft = left; } }
+  const on = app.querySelector('.life [aria-pressed=true]');
+  if (on && (on.offsetLeft < on.parentNode.scrollLeft || on.offsetLeft + on.offsetWidth > on.parentNode.scrollLeft + on.parentNode.clientWidth)) on.parentNode.scrollLeft = on.offsetLeft - 110;
+  if (view.layer && !hadLayer) app.querySelector('.shade button').focus({ preventScroll: true });
+  else if (name) [...app.querySelectorAll('button, input')].find((n) => !n.closest('[inert]') && label(n) === name)?.focus({ preventScroll: true });
 }
-store('readonly', (s) => s.get('me')).then((r) => { if (r?.person) Object.assign(view, { person: r.person, fit: r.fit ?? {}, chart: readChart(r.person) }); }, () => (saved = false)).then(() => draw(true));
+addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (view.layer) layer(''); else if (view.side && !wide.matches) { view.side = false; draw(); } });
+visualViewport?.addEventListener('resize', () => document.body.style.setProperty('--kb', `${Math.max(0, innerHeight - visualViewport.height)}px`));
+
+store('readonly', (s) => s.get('me')).then((r) => {
+  if (!r?.person) return;
+  const { person, fit = {}, cards = [], chat = [], ai = '' } = r;
+  Object.assign(pick, r.pick);
+  Object.assign(view, { person, fit, cards, chat, ai, chart: readChart(person) });
+}, () => (saved = false)).then(draw);
