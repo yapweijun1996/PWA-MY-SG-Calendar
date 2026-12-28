@@ -856,6 +856,7 @@ export const ms: Words = {
 
   questions: {
     compare: (years) => `Bandingkan ${years}`,
+    one: (year) => `Bagaimana dengan ${year}?`,
     next3: 'Antara tiga tahun akan datang, yang mana paling penting?',
     months: (y) => `Bagaimana setiap bulan pada ${y}?`,
     shares: 'Ke mana tenaga saya pergi?',

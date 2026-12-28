@@ -29,6 +29,16 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
     const facts = q.years.map((y) => readYear(chart, y));
     const best = facts.reduce((a, b) => (b.weight > a.weight ? b : a));
     const years = q.years.map((y) => cardOf(chart, y, w));
+    if (years.length === 1) {
+      const [only] = years;
+      return {
+        title: only!.title,
+        say: `${only!.text}${w.lang === 'zh-Hans' ? '' : ' '}${only!.tip}`,
+        why: only!.why,
+        years,
+        top: null,
+      };
+    }
     if (best.weight < 1)
       return { title: t.yearsCalm, say: t.yearsCalmSay, why: t.yearsWhy, years, top: null };
     const top = years.find((y) => y.year === best.year)!;
@@ -79,7 +89,10 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
   };
 }
 export function ask(q: Question, w: Words) {
-  if (q.tool === 'years') return w.questions.compare(w.list(q.years.map(w.yearName)));
+  if (q.tool === 'years') {
+    const names = q.years.map(w.yearName);
+    return names.length === 1 ? w.questions.one(names[0]!) : w.questions.compare(w.list(names));
+  }
   if (q.tool === 'months') return w.questions.months(q.year);
   return q.tool === 'shares' ? w.questions.shares : w.questions[q.topic];
 }

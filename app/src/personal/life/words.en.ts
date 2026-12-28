@@ -830,6 +830,7 @@ export const en: Words = {
 
   questions: {
     compare: (years) => `Compare ${years}`,
+    one: (year) => `How is ${year}?`,
     next3: 'Which of the next three years matters most?',
     months: (y) => `How is each month of ${y}?`,
     shares: 'Where does my energy go?',

@@ -8,7 +8,8 @@ const seats = ['年柱', '月柱', '日柱', '时柱'];
 const elements = ['木', '火', '土', '金', '水'];
 const gods = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
 const themes = ['朋友与竞争', '表达与创作', '钱与资源', '工作与责任', '学习与支持'];
-const both = (list: string[]) => list.join('和');
+const both = (list: string[]) =>
+  list.length > 1 ? `${list.slice(0, -1).join('、')}和${list.at(-1)}` : (list[0] ?? '');
 
 export const zh = {
   lang: 'zh-Hans',
@@ -586,6 +587,7 @@ export const zh = {
 
   questions: {
     compare: (years: string) => `比较${years}`,
+    one: (year: string) => `${year}怎么样？`,
     next3: '未来三年，哪一年最重要？',
     months: (y: number) => `${y}年每个月怎么样？`,
     shares: '我的心力放在哪里？',

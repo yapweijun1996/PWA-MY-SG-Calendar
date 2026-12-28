@@ -3,8 +3,8 @@ import { describe, expect, test, vi } from 'vitest';
 import definitions from './ai-tools.json';
 import { AiError, converse, recent, type Message, type Send } from './aiService';
 import { addCard, runAiTool, type AiPage } from './aiTools';
-import type { Question } from './cards';
-import { composeSelf, wordsFor } from './compose';
+import { ask, type Question } from './cards';
+import { cardOf, composeSelf, wordsFor } from './compose';
 import { buildChart, usualPolicy, type Birth } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
@@ -98,6 +98,17 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     ]);
     const cards = kept.reduce(addCard, [] as Question[]);
     expect(addCard(cards, { tool: 'shares' })).toBe(cards);
+  });
+
+  test('a card about one year is about that year, not about "these years"', async () => {
+    const { run, page } = await pageOf(mei);
+    const { result } = await run('make_card', { card: 'compare_years', years: [2027] });
+    const year = cardOf(page.chart, 2027, page.w);
+    expect(result).toMatchObject({ title: year.title, why: year.why });
+    expect(ask({ tool: 'years', years: [2027] }, wordsFor('zh-Hans'))).toBe('2027年怎么样？');
+    expect(ask({ tool: 'years', years: [2027, 2028, 2029] }, wordsFor('zh-Hans'))).toBe(
+      '比较2027年、2028年和2029年',
+    );
   });
 
   test('a child gets no love, partner or work advice', async () => {
