@@ -1,0 +1,108 @@
+// The tools the built-in AI may use. They run here, beside the chart, so birth details and names never leave the page.
+import definitions from './ai-tools.json';
+import { answer, sameQuestion, topics, type Question } from './cards';
+import { adviceNow, cardOf, composePair, composeSelf, isChild, type Words } from './compose';
+import type { Chart } from './facts';
+import type { Partner, Saved } from './store';
+import { choice, describeChart, loves, refuse, situations, ToolError, year } from './tools';
+
+export type AiPage = {
+  w: Words;
+  chart: Chart;
+  now: Date;
+  saved: Saved;
+  /** Saves a card on the page. */
+  keep: (q: Question) => void;
+  chartOf: (partner: Partner) => Promise<Chart>;
+};
+/** What a tool changed or read, so the page can point at it. */
+export type Shown = { card?: Question; part?: string };
+type Args = Record<string, unknown>;
+
+const cardKinds = ['compare_years', 'months', 'find_years', 'energy'] as const;
+
+function questionOf(args: Args, { chart, now }: AiPage): Question {
+  const card = choice(args, 'card', cardKinds);
+  if (card === 'energy') return { tool: 'shares' };
+  if (card === 'months') return { tool: 'months', year: year(args.year, 'year') };
+  if (card === 'find_years') {
+    const topic = choice(args, 'topic', topics);
+    if (topic === 'love' && isChild(chart, now))
+      refuse('This chart belongs to a child. Do not discuss love.');
+    return {
+      tool: 'topic',
+      topic,
+      from: args.from === undefined ? now.getFullYear() : year(args.from, 'from'),
+    };
+  }
+  if (!Array.isArray(args.years) || !args.years.length || args.years.length > 12)
+    return refuse('years must list 1 to 12 years');
+  return {
+    tool: 'years',
+    years: [...new Set(args.years.map((y) => year(y, 'years')))].sort((a, b) => a - b),
+  };
+}
+
+async function perform(name: string, args: Args, page: AiPage): Promise<{ result: unknown; shown?: Shown }> {
+  const { w, chart, now, saved } = page;
+  if (name === 'read_chart') {
+    // The clock holds the birth date and time, so it stays here.
+    const facts: Partial<ReturnType<typeof describeChart>> = describeChart(saved.person, chart, w);
+    delete facts.clock;
+    return { result: { ...facts, readerIsChild: isChild(chart, now) } };
+  }
+  if (name === 'read_person') {
+    const parts = composeSelf(chart, w, now).all;
+    if (args.part === undefined) return { result: { parts } };
+    const id = `me-${String(args.part)}`;
+    const part = parts.find((p) => p.id === id);
+    return part
+      ? { result: part, shown: { part: id } }
+      : refuse('This chart has no such part, because of age or an unknown birth time.');
+  }
+  if (name === 'advice_now') {
+    if (isChild(chart, now))
+      refuse('This chart belongs to a child. Speak to the parent about habits instead.');
+    const job =
+      args.situation === undefined ? saved.job : situations.indexOf(choice(args, 'situation', situations));
+    const love =
+      args.relationship === undefined ? saved.love : loves.indexOf(choice(args, 'relationship', loves));
+    return { result: adviceNow(chart, w, now, job, love), shown: { part: 'me-now' } };
+  }
+  if (name === 'read_years') {
+    const from = year(args.from, 'from'),
+      to = year(args.to, 'to');
+    if (to < from || to - from > 11) refuse('to must be 0 to 11 years after from');
+    return { result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w)) };
+  }
+  if (name === 'make_card') {
+    const card = questionOf(args, page);
+    const result = answer(card, chart, w);
+    page.keep(card);
+    return { result: { saved: true, ...result }, shown: { card } };
+  }
+  if (name === 'read_pair') {
+    const people = saved.partners;
+    if (args.number === undefined)
+      return { result: people.map((p, i) => ({ number: i + 1, relation: w.pairKinds[p.kind] })) };
+    const partner = people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`);
+    return { result: composePair(chart, await page.chartOf(partner), w.ui.other, partner.kind, w, now) };
+  }
+  return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
+}
+
+/** Never throws: the model gets a reason that it can act on. */
+export async function runAiTool(name: string, json: string, page: AiPage) {
+  try {
+    const args: unknown = JSON.parse(json || '{}');
+    if (!args || typeof args !== 'object' || Array.isArray(args))
+      return refuse('Arguments must be an object');
+    const { result, shown } = await perform(name, args as Args, page);
+    return { output: JSON.stringify(result), shown };
+  } catch (e) {
+    const known = e instanceof ToolError || e instanceof SyntaxError;
+    return { output: JSON.stringify({ error: known ? e.message : 'The calculation did not finish.' }) };
+  }
+}
+export const addCard = (cards: Question[], q: Question) =>
+  cards.some((c) => sameQuestion(c, q)) ? cards : [q, ...cards].slice(0, 30);

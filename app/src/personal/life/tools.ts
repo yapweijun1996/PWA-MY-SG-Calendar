@@ -28,20 +28,27 @@ type Tool = {
 };
 type Use = { engine: Engine; now: Date; signal: AbortSignal };
 
-const situations = ['employed', 'business', 'parenting', 'job-hunting', 'studying', 'retired'] as const;
-const loves = ['single', 'partnered'] as const;
+export const situations = [
+  'employed',
+  'business',
+  'parenting',
+  'job-hunting',
+  'studying',
+  'retired',
+] as const;
+export const loves = ['single', 'partnered'] as const;
 const kinds = ['partner', 'child', 'parent', 'friend', 'colleague'] as const;
 const languages = ['zh-Hans', 'en', 'ms'] as const;
 
 export class ToolError extends Error {}
-const refuse = (message: string): never => {
+export const refuse = (message: string): never => {
   throw new ToolError(message);
 };
-function choice<T extends string>(args: Json, key: string, list: readonly T[], fallback?: T): T {
+export function choice<T extends string>(args: Json, key: string, list: readonly T[], fallback?: T): T {
   const value = args[key] ?? fallback;
   return list.includes(value as T) ? (value as T) : refuse(`${key} must be one of: ${list.join(', ')}`);
 }
-function year(value: unknown, key: string): number {
+export function year(value: unknown, key: string): number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 1900 && value <= 2200
     ? value
     : refuse(`${key} must be a whole year from 1900 to 2200`);

@@ -777,7 +777,55 @@ export const en: Words = {
     topicWhy:
       'The twelve years from this year are compared one by one with your four pillars, and the matching years are listed.',
   },
+  ai: {
+    offer:
+      'Type a question, or talk to the AI like a phone call. It reads your chart to answer and makes cards for you.',
+    offerText: 'Type a question. The AI reads your chart to answer and makes cards for you.',
+    privacy:
+      'Before you start: the AI receives what you type, your voice during a call, and your calculated pillars and reading. An outside AI company processes them. This page does not send your name, birthday or place of birth, but the four pillars can reveal the approximate time of birth. The conversation is not saved and is gone when you close this page. It uses the AI credit of your Pomelo account.',
+    privacyShort: 'AI can be wrong, so use your own judgement. It does not need your name or birthday.',
+    agree: 'I understand, start',
+    signIn: 'Sign in to Pomelo',
+    closed: {
+      'signed-out':
+        'Sign in to Pomelo to type questions to the AI or talk to it. The questions below work without signing in.',
+      refused: 'This account cannot use the AI. The questions below still work.',
+      unavailable: 'The AI is not available now. The questions below still work.',
+      offline: 'You are offline, so the AI is not available. The questions below still work.',
+    },
+    log: 'Conversation with the AI',
+    box: 'Ask the AI',
+    hint: 'Example: change jobs next year?',
+    send: 'Ask',
+    thinking: 'The AI is reading your chart',
+    made: 'A new card is ready. Open it',
+    call: 'Talk to the AI',
+    callName: 'Call with the AI',
+    hangUp: 'Hang up',
+    hello:
+      'Hello, I am the voice assistant here, and I can explain your BaZi. What would you like to know most?',
+    phases: {
+      connecting: 'Connecting',
+      listening: 'Listening',
+      thinking: 'Reading your chart',
+      speaking: 'Speaking',
+    },
+    trouble: {
+      SIGNED_OUT: 'Your sign-in has changed. Try again, or sign in again.',
+      NO_CREDIT: 'The AI credit is used up. The questions below still work.',
+      BUSY: 'Too many requests right now. Please try again shortly.',
+      VOICE_LIMIT:
+        'The call ended because the call time or credit reached its limit. You can still type questions.',
+      NOT_FOUND: 'The call has ended. Please call again.',
+      OTHER: 'That did not work. Please try again.',
+      lost: 'The call dropped. Check your connection and call again.',
+      noMic: 'No microphone was found. You can type instead.',
+      micDenied: 'The microphone is not allowed. Allow it in your browser settings, or type instead.',
+    },
+  },
+
   questions: {
+    compare: (years) => `Compare ${years}`,
     next3: 'Which of the next three years matters most?',
     months: (y) => `How is each month of ${y}?`,
     shares: 'Where does my energy go?',
@@ -986,7 +1034,8 @@ export const en: Words = {
     example: 'Try Jia Ming’s example first',
     cancel: 'Cancel',
     exampleName: 'Jia Ming',
-    privacy: 'Free, with no sign-in. Your details stay in this browser and can be cleared any time.',
+    privacy:
+      'The reading is free, with no sign-in. Birth details stay in this browser and can be cleared any time.',
     birthPlaces: { SG: 'Singapore', MY: 'Peninsular Malaysia', EAST: 'East Malaysia' },
     errDate: 'Enter a valid date of birth (from 1900, not in the future)',
     errSex: 'Choose male or female. The ten-year periods depend on it',
@@ -1090,11 +1139,11 @@ export const en: Words = {
     pillarsHide: 'Hide explanation',
     pillarsWhy: (me) =>
       `The year, month, day and hour of birth are each written as two characters. The top of the day pillar, ${me}, stands for you. The readings compare it with the others.`,
-    ask: 'Ask a question, get a new card',
+    ask: 'Ask your BaZi or the AI',
     askTitle: 'Ask your BaZi',
-    askSub: 'Answers are calculated on this device, offline and free.',
+    askSub: 'The questions below are answered on this device, offline and free.',
     pickYear: 'Which year?',
-    copy: 'Copy to ask your own AI',
+    copy: 'Copy to ask another AI',
     copyText:
       'Copies the key points of your chart so you can paste them into the AI you use. It has no name or birthday, but the four pillars can reveal the approximate time of birth.',
     copied: 'Copied',

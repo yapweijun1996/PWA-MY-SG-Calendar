@@ -1,0 +1,176 @@
+// @vitest-environment node
+import { describe, expect, test, vi } from 'vitest';
+import definitions from './ai-tools.json';
+import { AiError, converse, recent, type Message, type Send } from './aiService';
+import { addCard, runAiTool, type AiPage } from './aiTools';
+import type { Question } from './cards';
+import { composeSelf, wordsFor } from './compose';
+import { buildChart, usualPolicy, type Birth } from './facts';
+import { built, nodeEngine } from './nodeEngine.fixture';
+
+const now = new Date('2026-12-28T04:00:00Z');
+const signal = new AbortController().signal;
+const mei: Birth = {
+  name: 'Mei-Secret',
+  sex: 'female',
+  city: 'MY-14',
+  date: '1992-04-17',
+  minute: 870,
+  solar: true,
+  policy: usualPolicy,
+};
+async function pageOf(person: Birth, lang = 'en') {
+  const engine = await nodeEngine();
+  const kept: Question[] = [];
+  const page: AiPage = {
+    w: wordsFor(lang),
+    chart: await buildChart(person, engine, signal),
+    now,
+    saved: {
+      person,
+      partners: [
+        {
+          id: 'x',
+          kind: 3,
+          birth: { ...mei, name: 'Ali-Secret', city: 'SG', date: '1994-08-12', minute: 560 },
+        },
+      ],
+      look: null,
+      job: 1,
+      love: null,
+      fit: {},
+      cards: [],
+      ai: true,
+    },
+    keep: (q) => void kept.push(q),
+    chartOf: (p) => buildChart(p.birth, engine, signal),
+  };
+  const run = async (name: string, args: object = {}) => {
+    const { output, shown } = await runAiTool(name, JSON.stringify(args), page);
+    return { result: JSON.parse(output) as Record<string, unknown>, output, shown };
+  };
+  return { page, kept, run };
+}
+
+describe.skipIf(!built)('tools of the built-in AI', () => {
+  test('no tool gives away a name, birth date, birth time or place', async () => {
+    for (const lang of ['zh-Hans', 'en', 'ms']) {
+      const { run } = await pageOf(mei, lang);
+      const all = await Promise.all([
+        run('read_chart'),
+        run('read_person'),
+        run('advice_now'),
+        run('read_years', { from: 2026, to: 2037 }),
+        run('make_card', { card: 'months', year: 2027 }),
+        run('read_pair'),
+        run('read_pair', { number: 1 }),
+      ]);
+      expect(all.map((x) => x.result.error)).toEqual(all.map(() => undefined));
+      for (const { output } of all) {
+        expect(output).not.toMatch(
+          /Secret|1992|1994|14:30|09:20|MY-14|Kuala Lumpur|吉隆坡|civilTime|solarTime/,
+        );
+        expect(output.length).toBeLessThan(40_000);
+      }
+    }
+  });
+
+  test('every part in the list can be read and says what the page says', async () => {
+    const { page, run } = await pageOf(mei);
+    const parts = definitions.find((d) => d.name === 'read_person')!.parameters.properties.part!.enum;
+    const shown = composeSelf(page.chart, page.w, now).all;
+    expect(shown.map((p) => p.id)).toEqual(expect.arrayContaining(parts.map((p) => `me-${p}`)));
+    for (const part of parts) {
+      const { result, shown: at } = await run('read_person', { part });
+      expect(result).toEqual(JSON.parse(JSON.stringify(shown.find((p) => p.id === `me-${part}`))));
+      expect(at).toEqual({ part: `me-${part}` });
+    }
+  });
+
+  test('cards are saved in a clean form', async () => {
+    const { kept, run } = await pageOf(mei);
+    await run('make_card', { card: 'compare_years', years: [2029, 2027, 2029] });
+    await run('make_card', { card: 'find_years', topic: 'work' });
+    await run('make_card', { card: 'energy' });
+    expect(kept).toEqual([
+      { tool: 'years', years: [2027, 2029] },
+      { tool: 'topic', topic: 'work', from: 2026 },
+      { tool: 'shares' },
+    ]);
+    const cards = kept.reduce(addCard, [] as Question[]);
+    expect(addCard(cards, { tool: 'shares' })).toBe(cards);
+  });
+
+  test('a child gets no love, partner or work advice', async () => {
+    const { kept, run } = await pageOf({ ...mei, date: '2020-05-23' });
+    expect((await run('read_chart')).result.readerIsChild).toBe(true);
+    for (const [name, args] of [
+      ['make_card', { card: 'find_years', topic: 'love' }],
+      ['advice_now', {}],
+      ['read_person', { part: 'love' }],
+    ] as const)
+      expect((await run(name, args)).result.error, name).toBeTruthy();
+    expect(kept).toEqual([]);
+  });
+
+  test('wrong arguments come back as a reason, never as a crash', async () => {
+    const { page, run } = await pageOf(mei);
+    for (const [name, args] of [
+      ['make_card', { card: 'lottery' }],
+      ['make_card', { card: 'compare_years', years: [] }],
+      ['make_card', { card: 'months', year: '2027' }],
+      ['read_years', { from: 2026, to: 2060 }],
+      ['read_pair', { number: 9 }],
+      ['read_person', { part: 'constructor' }],
+      ['delete_all', {}],
+    ] as const)
+      expect((await run(name, args)).result.error, name).toBeTruthy();
+    for (const json of ['{', '[]', 'null'])
+      expect(JSON.parse((await runAiTool('read_chart', json, page)).output)).toHaveProperty('error');
+  });
+});
+
+describe('a typed question', () => {
+  const call = (id: string, name = 'read_chart') => ({
+    id,
+    type: 'function' as const,
+    function: { name, arguments: '{}' },
+  });
+  test('runs the tools in order and returns the answer', async () => {
+    const sent: Message[][] = [];
+    const replies = [
+      { content: null, tool_calls: [call('a'), call('b', 'make_card')] },
+      { content: 'Done', tool_calls: [] },
+    ];
+    const send = vi.fn((_: string, body: object) => {
+      sent.push([...(body as { messages: Message[] }).messages]);
+      return Promise.resolve(replies.shift());
+    }) as unknown as Send;
+    const used: string[] = [];
+    const run = (name: string) => Promise.resolve(String(used.push(name)));
+    expect(await converse([{ role: 'user', content: 'Hi' }], 'en', send, run, signal)).toBe('Done');
+    expect(used).toEqual(['read_chart', 'make_card']);
+    expect(sent[1]!.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'tool']);
+    expect(sent[1]!.slice(2)).toEqual([
+      { role: 'tool', tool_call_id: 'a', content: '1' },
+      { role: 'tool', tool_call_id: 'b', content: '2' },
+    ]);
+  });
+  test('gives up when the model never answers', async () => {
+    const send = (() => Promise.resolve({ content: null, tool_calls: [call('a')] })) as unknown as Send;
+    await expect(
+      converse([{ role: 'user', content: 'Hi' }], 'en', send, () => Promise.resolve('1'), signal),
+    ).rejects.toBeInstanceOf(AiError);
+  });
+  test('sends only the last turns, starting with the reader', () => {
+    const turns = Array.from({ length: 31 }, (_, i) => ({
+      role: i % 2 ? ('assistant' as const) : ('user' as const),
+      text: `${i}`,
+    }));
+    const kept = recent(turns);
+    expect(kept.length).toBeLessThanOrEqual(20);
+    expect(kept[0]!.role).toBe('user');
+    expect(kept.at(-1)).toEqual({ role: 'user', content: '30' });
+    expect(recent([{ role: 'assistant', text: 'Hello' }])).toEqual([]);
+  });
+});

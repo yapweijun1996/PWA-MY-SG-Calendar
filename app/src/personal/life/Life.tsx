@@ -3,8 +3,9 @@ import type { Locale } from '../../data/repository';
 import { Icon } from '../../Icons';
 import { AskPanel, cardId } from './Asked';
 import { clockText } from './birth';
+import { addCard } from './aiTools';
 import { Layer, LifeContext, type Life as LifeState } from './bits';
-import { sameQuestion, type Question } from './cards';
+import type { Question } from './cards';
 import { wordsFor, type Words } from './compose';
 import { engine } from './engine';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
@@ -13,7 +14,9 @@ import { PairPage } from './PairPage';
 import { PersonForm } from './PersonForm';
 import { SelfPage } from './SelfPage';
 import { clearAll, load, looks, save, type Saved } from './store';
+import { CallBar, Sorry } from './Talk';
 import { Story, Timeline } from './Timeline';
+import { useAi } from './useAi';
 import './life.css';
 
 type Sheet = 'menu' | 'clear' | 'look' | 'story' | 'ask';
@@ -25,6 +28,7 @@ const blank = (person: Birth): Saved => ({
   love: null,
   fit: {},
   cards: [],
+  ai: false,
 });
 const exampleOf = (name: string): Birth => ({
   name,
@@ -41,6 +45,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const u = w.ui;
   const [now] = useState(() => new Date());
   const [saved, setSaved] = useState<Saved | null>(null);
+  /** What the database already holds. */
+  const stored = useRef<Saved | null>(null);
   const [chart, setChart] = useState<Chart | null>(null);
   const [ready, setReady] = useState(false);
   const [kept, keep] = useState(true);
@@ -61,11 +67,12 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   useEffect(() => {
     const abort = new AbortController();
     load()
-      .then(async (record) => {
-        if (!record || abort.signal.aborted) return;
-        setSaved(record);
+      .then(async (found) => {
+        if (!found || abort.signal.aborted) return;
+        stored.current = found;
+        setSaved(found);
         // A chart that no longer calculates leaves the details in the form for the reader to check.
-        setChart(await buildChart(record.person, engine, abort.signal));
+        setChart(await buildChart(found.person, engine, abort.signal));
       })
       .catch(() => {
         if (!abort.signal.aborted) edit(true);
@@ -76,13 +83,19 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     return () => abort.abort();
   }, []);
 
-  const write = useCallback((next: Saved) => {
-    setSaved(next);
-    save(next).then(
+  useEffect(() => {
+    if (!saved || saved === stored.current) return;
+    stored.current = saved;
+    save(saved).then(
       () => keep(true),
       () => keep(false),
     );
-  }, []);
+  }, [saved]);
+  // Builds on the newest data, because tools may change it several times before the page draws again.
+  const update = useCallback(
+    (patch: Partial<Saved>) => setSaved((data) => data && { ...data, ...patch }),
+    [],
+  );
   const show = useCallback((id: string) => {
     point(id);
     // Two frames: the tab or card may still have to appear.
@@ -90,10 +103,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })),
     );
   }, []);
-  const life: LifeState | null =
-    saved && chart
-      ? { w, chart, now, saved, glow, show, update: (patch) => write({ ...saved, ...patch }) }
-      : null;
+  const life: LifeState | null = saved && chart ? { w, chart, now, saved, glow, show, update } : null;
   const top = () => {
     point('');
     dialog.current!.scrollTop = 0;
@@ -102,23 +112,52 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     setTab(next);
     top();
   };
+  const keepCard = (q: Question) => setSaved((data) => data && { ...data, cards: addCard(data.cards, q) });
+  const ai = useAi({
+    page: () =>
+      saved && chart
+        ? {
+            w,
+            chart,
+            now,
+            saved,
+            keep: keepCard,
+            chartOf: (p) => buildChart(p.birth, engine, AbortSignal.timeout(20_000)),
+          }
+        : null,
+    point: ({ card, part }, calling) => {
+      // An open sheet covers the page, and the conversation shows the card there.
+      if (sheet) return;
+      if (card) {
+        setTab(0);
+        show(cardId(card));
+      } else if (part && calling) {
+        setTab(1);
+        show(part);
+      }
+    },
+  });
+  const phone = () => {
+    open('');
+    ai.phone();
+  };
   const ask = (q: Question) => {
-    if (!saved) return;
-    if (!saved.cards.some((c) => sameQuestion(c, q)))
-      write({ ...saved, cards: [q, ...saved.cards].slice(0, 30) });
+    keepCard(q);
     open('');
     setTab(0);
     show(cardId(q));
   };
   function enter(person: Birth, next: Chart) {
     // Answers about "does it fit" belong to the old chart. Other people's answers stay out too, for the same reason.
-    write(saved ? { ...saved, person, fit: {} } : blank(person));
+    ai.reset();
+    setSaved(saved ? { ...saved, person, fit: {} } : blank(person));
     setChart(next);
     edit(false);
     setYear(now.getFullYear());
     go(0);
   }
   async function clear() {
+    ai.reset();
     try {
       await clearAll();
       setSaved(null);
@@ -209,19 +248,34 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                       deeper={() => go(1)}
                     />
                   )}
-                  {tab === 1 && <SelfPage full={() => showFull(true)} />}
+                  {tab === 1 && (
+                    <SelfPage
+                      full={() => {
+                        ai.hangUp();
+                        showFull(true);
+                      }}
+                    />
+                  )}
                   {tab === 2 && <PairPage />}
                 </main>
                 <aside aria-label={u.askTitle}>
-                  <AskPanel ask={ask} />
+                  <AskPanel ask={ask} ai={ai} phone={phone} />
                 </aside>
               </div>
-              {tab < 2 && (
-                <div className="dock">
-                  <button className="go" onClick={() => open('ask')}>
-                    {u.ask}
-                  </button>
-                </div>
+              {ai.live ? (
+                <CallBar ai={ai} />
+              ) : (
+                (tab < 2 || ai.trouble) && (
+                  <div className="dock">
+                    {/* A call ends with the sheet closed, so its reason is shown here too. */}
+                    {!sheet && <Sorry why={ai.trouble} />}
+                    {tab < 2 && (
+                      <button className="go" onClick={() => open('ask')}>
+                        {u.ask}
+                      </button>
+                    )}
+                  </div>
+                )
               )}
               {sheet === 'story' && (
                 <Layer label={u.story} className="tall" close={() => open('')}>
@@ -230,7 +284,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
               )}
               {sheet === 'ask' && (
                 <Layer label={u.askTitle} className="sheet" close={() => open('')}>
-                  <AskPanel ask={ask} />
+                  <AskPanel ask={ask} ai={ai} phone={phone} />
                   <button className="text" onClick={() => open('')}>
                     {u.close}
                   </button>
@@ -244,6 +298,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     className="line"
                     onClick={() => {
                       open('');
+                      ai.hangUp();
                       edit(true);
                       top();
                     }}

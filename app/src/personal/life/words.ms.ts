@@ -803,7 +803,56 @@ export const ms: Words = {
     topicWhy:
       'Dua belas tahun mulai tahun ini dibandingkan satu demi satu dengan empat tiang anda, dan tahun yang sepadan disenaraikan.',
   },
+  ai: {
+    offer:
+      'Taip soalan, atau berbual dengan AI seperti panggilan telefon. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
+    offerText: 'Taip soalan. AI membaca carta anda untuk menjawab dan membuat kad untuk anda.',
+    privacy:
+      'Sebelum bermula: AI menerima apa yang anda taip, suara anda semasa panggilan, serta tiang dan bacaan yang telah dikira. Syarikat AI luar memprosesnya. Halaman ini tidak menghantar nama, tarikh lahir atau tempat lahir anda, tetapi empat tiang boleh mendedahkan anggaran masa lahir. Perbualan tidak disimpan dan hilang apabila halaman ini ditutup. Ia menggunakan kredit AI akaun Pomelo anda.',
+    privacyShort:
+      'AI boleh tersilap, jadi buat pertimbangan sendiri. Ia tidak perlu nama atau tarikh lahir anda.',
+    agree: 'Saya faham, mula',
+    signIn: 'Log masuk ke Pomelo',
+    closed: {
+      'signed-out':
+        'Log masuk ke Pomelo untuk menaip soalan kepada AI atau berbual dengannya. Soalan di bawah boleh digunakan tanpa log masuk.',
+      refused: 'Akaun ini tidak boleh menggunakan AI. Soalan di bawah masih boleh digunakan.',
+      unavailable: 'AI tidak tersedia sekarang. Soalan di bawah masih boleh digunakan.',
+      offline: 'Anda di luar talian, jadi AI tidak tersedia. Soalan di bawah masih boleh digunakan.',
+    },
+    log: 'Perbualan dengan AI',
+    box: 'Tanya AI',
+    hint: 'Contoh: tukar kerja tahun depan?',
+    send: 'Tanya',
+    thinking: 'AI sedang membaca carta anda',
+    made: 'Kad baharu sudah siap. Buka',
+    call: 'Berbual dengan AI',
+    callName: 'Panggilan dengan AI',
+    hangUp: 'Tamatkan',
+    hello:
+      'Helo, saya pembantu suara di sini dan boleh menerangkan BaZi anda. Apa yang paling anda ingin tahu?',
+    phases: {
+      connecting: 'Menyambung',
+      listening: 'Mendengar',
+      thinking: 'Membaca carta anda',
+      speaking: 'Bercakap',
+    },
+    trouble: {
+      SIGNED_OUT: 'Log masuk anda telah berubah. Cuba lagi, atau log masuk semula.',
+      NO_CREDIT: 'Kredit AI sudah habis. Soalan di bawah masih boleh digunakan.',
+      BUSY: 'Terlalu banyak permintaan sekarang. Sila cuba sebentar lagi.',
+      VOICE_LIMIT:
+        'Panggilan tamat kerana masa panggilan atau kredit telah mencapai had. Anda masih boleh menaip soalan.',
+      NOT_FOUND: 'Panggilan telah tamat. Sila panggil sekali lagi.',
+      OTHER: 'Tidak berjaya. Sila cuba lagi.',
+      lost: 'Panggilan terputus. Semak sambungan anda dan panggil sekali lagi.',
+      noMic: 'Mikrofon tidak ditemui. Anda boleh menaip.',
+      micDenied: 'Mikrofon tidak dibenarkan. Benarkan dalam tetapan pelayar, atau taip soalan.',
+    },
+  },
+
   questions: {
+    compare: (years) => `Bandingkan ${years}`,
     next3: 'Antara tiga tahun akan datang, yang mana paling penting?',
     months: (y) => `Bagaimana setiap bulan pada ${y}?`,
     shares: 'Ke mana tenaga saya pergi?',
@@ -1008,7 +1057,7 @@ export const ms: Words = {
     cancel: 'Batal',
     exampleName: 'Jia Ming',
     privacy:
-      'Percuma, tanpa log masuk. Maklumat disimpan dalam pelayar ini sahaja dan boleh dipadam bila-bila masa.',
+      'Bacaan ini percuma, tanpa log masuk. Maklumat lahir disimpan dalam pelayar ini sahaja dan boleh dipadam bila-bila masa.',
     birthPlaces: { SG: 'Singapura', MY: 'Semenanjung Malaysia', EAST: 'Malaysia Timur' },
     errDate: 'Isi tarikh lahir yang betul (dari 1900, bukan masa depan)',
     errSex: 'Pilih lelaki atau perempuan. Tempoh sepuluh tahun bergantung padanya',
@@ -1112,11 +1161,11 @@ export const ms: Words = {
     pillarsHide: 'Tutup penjelasan',
     pillarsWhy: (me) =>
       `Tahun, bulan, hari dan jam lahir masing-masing ditulis dengan dua aksara. Bahagian atas tiang hari, ${me}, melambangkan anda. Bacaan di atas membandingkannya dengan yang lain.`,
-    ask: 'Tanya soalan, dapat kad baharu',
+    ask: 'Tanya BaZi atau AI',
     askTitle: 'Tanya BaZi',
-    askSub: 'Jawapan dikira pada peranti ini, tanpa internet dan percuma.',
+    askSub: 'Soalan di bawah dijawab pada peranti ini, tanpa internet dan percuma.',
     pickYear: 'Tahun mana?',
-    copy: 'Salin untuk tanya AI anda',
+    copy: 'Salin untuk tanya AI lain',
     copyText:
       'Menyalin isi penting carta supaya boleh ditampal ke dalam AI yang anda guna. Tiada nama atau tarikh lahir, tetapi empat tiang boleh mendedahkan anggaran waktu lahir.',
     copied: 'Sudah disalin',

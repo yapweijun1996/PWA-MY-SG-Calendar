@@ -3,6 +3,8 @@ import { answer, ask as wording, sameQuestion, suggestions, type Question } from
 import { Bar, Card, Reason, useLife } from './bits';
 import { aiBrief } from './brief';
 import { isChild } from './compose';
+import { Talk } from './Talk';
+import type { Ai } from './useAi';
 
 export type AskFn = (q: Question) => void;
 export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, '-')}`;
@@ -95,7 +97,7 @@ export function Questions({ ask }: { ask: AskFn }) {
     <div className="chips">
       {left.map((q) => (
         <button key={cardId(q)} onClick={() => ask(q)}>
-          {wording(q, w)}
+          {q.tool === 'years' ? w.questions.next3 : wording(q, w)}
         </button>
       ))}
     </div>
@@ -103,7 +105,7 @@ export function Questions({ ask }: { ask: AskFn }) {
 }
 
 /** The asking panel: a side column on a computer, a bottom sheet on a phone. */
-export function AskPanel({ ask }: { ask: AskFn }) {
+export function AskPanel({ ask, ai, phone }: { ask: AskFn; ai: Ai; phone: () => void }) {
   const { w, chart, now } = useLife();
   const u = w.ui;
   const from = now.getFullYear();
@@ -112,7 +114,8 @@ export function AskPanel({ ask }: { ask: AskFn }) {
   return (
     <div className="panel">
       <h2>{u.askTitle}</h2>
-      <p className="small soft">{u.askSub}</p>
+      <Talk ai={ai} open={ask} phone={phone} />
+      <p className="small soft gap">{u.askSub}</p>
       <Questions ask={ask} />
       <form
         className="pick"

@@ -1,0 +1,96 @@
+[
+  {
+    "name": "read_chart",
+    "description": "The reader's calculated chart: pillars, day master, strength, helpful elements, shares and ten-year periods.",
+    "parameters": { "type": "object", "properties": {}, "additionalProperties": false }
+  },
+  {
+    "name": "read_person",
+    "description": "The personal reading with its reasons. Name one part, or leave it out for all parts.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "part": {
+          "type": "string",
+          "enum": [
+            "core",
+            "type",
+            "face",
+            "pull",
+            "stress",
+            "blind",
+            "help",
+            "work",
+            "money",
+            "love",
+            "home",
+            "kids",
+            "guide",
+            "health",
+            "luck",
+            "time"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "advice_now",
+    "description": "Advice for the present. Leave out a value to use what the reader already picked on the page.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "situation": {
+          "type": "string",
+          "enum": ["employed", "business", "parenting", "job-hunting", "studying", "retired"]
+        },
+        "relationship": { "type": "string", "enum": ["single", "partnered"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_years",
+    "description": "What each year is about, from one year to another, at most 12 years.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from": { "type": "integer", "minimum": 1900, "maximum": 2200 },
+        "to": { "type": "integer", "minimum": 1900, "maximum": 2200 }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "make_card",
+    "description": "Calculate a card, save it on the reader's page and return its content. compare_years needs years; months needs year; find_years needs topic and looks twelve years ahead from the year in from (default this year); energy needs nothing else.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card": { "type": "string", "enum": ["compare_years", "months", "find_years", "energy"] },
+        "years": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1900, "maximum": 2200 },
+          "minItems": 1,
+          "maxItems": 12
+        },
+        "year": { "type": "integer", "minimum": 1900, "maximum": 2200 },
+        "topic": { "type": "string", "enum": ["love", "money", "work", "study"] },
+        "from": { "type": "integer", "minimum": 1900, "maximum": 2200 }
+      },
+      "required": ["card"],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "read_pair",
+    "description": "Compare the reader with a person saved on the Two people page. Leave out number to list the saved people.",
+    "parameters": {
+      "type": "object",
+      "properties": { "number": { "type": "integer", "minimum": 1, "maximum": 50 } },
+      "additionalProperties": false
+    }
+  }
+]

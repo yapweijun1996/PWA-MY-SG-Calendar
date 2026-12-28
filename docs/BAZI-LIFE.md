@@ -71,9 +71,33 @@ three languages, and a check that tools and pages give the same result.
 ## Privacy
 
 `store.ts` keeps one record in the browser database `my-sg-calendar-bazi`. "Clear
-all" removes it. Nothing is sent, logged or put in an address. "Copy for AI"
-leaves out the name and birth date, and tells the reader that four pillars can
+all" removes it. Birth details are never sent, logged or put in an address. "Copy
+for AI" leaves out the name and birth date, and tells the reader that four pillars can
 reveal an approximate time. Reading aloud uses only voices on the device.
+
+## Asking the AI
+
+The panel can also answer typed questions and hold a voice call. This needs the
+service at `/api/calendar-ai/` on the same site, which Pomelo provides for people
+who are signed in there. Elsewhere, or when signed out, the panel says so and
+everything else still works.
+
+- The server fixes the instructions, the tool list, the limits and who pays. The
+  page keeps no key and no token.
+- The tools in `ai-tools.json` run in the page (`aiTools.ts`), beside the chart.
+  The AI receives the typed words or the voice, the calculated pillars and the
+  reading. It never receives a name, birth date, birth time or place. A test checks
+  every tool in three languages for this.
+- Before the first use the reader is told this, and that pillars can reveal an
+  approximate time of birth. Nothing is sent before they agree.
+- The conversation is kept in memory only. Closing the page, clearing the data or
+  changing the birth details ends a call and removes the words.
+- The AI adds cards by calling the same functions as the buttons, so a card shows
+  calculated text, never text written by the AI.
+- A copy of `ai-tools.json` belongs to the server. Change both together.
+
+`scripts/test-bazi-life.mjs` walks both ways with a scripted AI. It cannot show how
+well a real model answers.
 
 ## Tools for AI agents
 

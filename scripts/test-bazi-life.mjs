@@ -1,5 +1,6 @@
 /**
  * Walks the BaZi reading in a real Chrome against a running preview (`npm run preview:bazi`).
+ * The AI service is always a stand-in here.
  * Usage: node scripts/test-bazi-life.mjs [address] [widths, for example 390,1360] [webkit]. Pictures go to test-results/bazi-life.
  */
 import { mkdir } from 'node:fs/promises';
@@ -22,7 +23,21 @@ const languages = [
 ];
 const agentBirth = { date: '1992-04-17', time: '14:30', sex: 'male', place: 'MY-14' };
 
-async function open({ width, language, dark = false, workers = 'block' }) {
+/** Stands in for the AI service, so the walk never needs an account and never spends credit. */
+async function serve(page, replies = {}, seen = []) {
+  await page.route('**/api/calendar-ai/**', (route) => {
+    const request = route.request();
+    const action = new URL(request.url()).pathname.split('/').pop();
+    const body = request.postDataJSON();
+    if (action !== 'state') seen.push({ action, body, csrf: request.headers()['x-csrf-token'] });
+    const reply = replies[action]?.(body) ?? (action === 'state' ? { access: 'signed-out' } : { ok: true });
+    return route.fulfill({
+      status: reply.status ?? 200,
+      json: reply.status ? { error: reply.error } : reply,
+    });
+  });
+}
+async function open({ width, language, dark = false, workers = 'block', replies, seen, before }) {
   const context = await browser.newContext({
     viewport: { width, height: width < 700 ? 844 : 900 },
     colorScheme: dark ? 'dark' : 'light',
@@ -44,6 +59,8 @@ async function open({ width, language, dark = false, workers = 'block' }) {
     if (!r.url().startsWith(origin) && !/^(blob|data):/.test(r.url())) problems.push(`outside: ${r.url()}`);
     if (/1992|1994|14%3A30/.test(r.url())) problems.push(`birth in address: ${r.url()}`);
   });
+  await serve(page, replies, seen);
+  if (before) await page.addInitScript(before);
   await page.goto(start);
   await enter(page);
   return { context, page, problems };
@@ -151,6 +168,7 @@ async function journey({ width, language, dark }) {
     if (width < 1000) await app.locator('.dock .go').click();
     const panel = app.locator(width < 1000 ? '.layer .panel' : 'aside .panel');
     await panel.waitFor();
+    await panel.locator('.talk a').waitFor();
     await step('4-ask');
     if (!safari) {
       await panel.locator('.copy .line').click();
@@ -364,9 +382,210 @@ async function extras() {
   }
 }
 
+/** A microphone and a call without a network: the test plays the voice provider through window.voice. */
+function fakeVoice() {
+  window.voice = { sent: [], open: 0, refuse: false };
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: () =>
+        window.voice.refuse
+          ? Promise.reject(new DOMException('no', 'NotAllowedError'))
+          : Promise.resolve(new MediaStream()),
+    },
+  });
+  window.RTCPeerConnection = class {
+    connectionState = 'new';
+    constructor() {
+      window.voice.open++;
+    }
+    createDataChannel() {
+      const channel = { readyState: 'open', send: (text) => window.voice.sent.push(JSON.parse(text)) };
+      window.voice.say = (message) => channel.onmessage({ data: JSON.stringify(message) });
+      return channel;
+    }
+    addTrack() {}
+    createOffer = async () => ({ type: 'offer', sdp: 'v=0' });
+    setLocalDescription = async (d) => void (this.localDescription = d);
+    setRemoteDescription = async () => {};
+    close() {
+      window.voice.open--;
+    }
+  };
+}
+const toolCall = (id, args) => ({
+  id,
+  type: 'function',
+  function: { name: 'make_card', arguments: JSON.stringify(args) },
+});
+
+/** Typed questions and a voice call, with a scripted AI. */
+async function conversation({ width, language }) {
+  const name = `ai-${language.id}-${width}`;
+  const seen = [];
+  const chat = [
+    {
+      content: null,
+      tool_calls: [
+        toolCall('a', { card: 'months', year: 2027 }),
+        toolCall('b', { card: 'compare_years', years: [2027, 2030] }),
+      ],
+    },
+    { content: 'ANSWER ONE', tool_calls: [] },
+    { status: 402, error: 'NO_CREDIT' },
+  ];
+  let signedIn = false;
+  const { context, page, problems } = await open({
+    width,
+    language,
+    seen,
+    before: fakeVoice,
+    replies: {
+      state: () => (signedIn ? { access: 'open', voice: true, credit: true, csrf: 'page-token' } : undefined),
+      chat: () => chat.shift(),
+      'live-start': () => ({ callId: 'call-1', sdp: 'v=0', maxSeconds: 600, heartbeatSeconds: 1 }),
+    },
+  });
+  const app = page.locator('.life-app');
+  const phone = width < 1000;
+  const panel = app.locator(phone ? '.layer .panel' : 'aside .panel');
+  const openPanel = async () => {
+    if (phone) await app.locator('.dock .go').click();
+    await panel.waitFor();
+  };
+  const step = async (label) => {
+    await fits(page, `${name} ${label}`);
+    await page.screenshot({ path: `${output}/${name}-${label}.png` });
+  };
+  const said = (action) => seen.filter((x) => x.action === action);
+  try {
+    await app.locator('[name=name]').fill('Qistina');
+    await app.locator('[name=date]').fill('1992-04-17');
+    await app.locator('[name=time]').fill('14:30');
+    await app.locator('[name=sex]').first().click();
+    await app.locator('button.go').click();
+    await app.locator('.tabs').waitFor();
+    await openPanel();
+    assert.match(await panel.locator('.talk a').getAttribute('href'), /^\/login\?next=%2F/);
+    // Coming back from the sign-in page is noticed without a reload.
+    signedIn = true;
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await panel.locator('.talk .go').waitFor();
+    await step('1-offer');
+    await readable(page, `${name} offer`);
+    assert.equal(seen.length, 0, 'nothing is sent before the reader agrees');
+    await panel.locator('.talk .go').click();
+
+    const box = panel.locator('textarea');
+    await box.fill('QUESTION ONE');
+    await step('2-box');
+    await panel.locator('form .go').first().click();
+    await panel.getByText('ANSWER ONE').waitFor();
+    assert.equal(await panel.locator('.made').count(), 2);
+    assert.equal(await app.locator('.asked .card').count(), 2, 'both cards of one answer are kept');
+    await step('3-answer');
+    await readable(page, `${name} answer`);
+    assert.equal(said('chat')[0].csrf, 'page-token');
+    assert.deepEqual(
+      said('chat')[1].body.messages.map((m) => m.role),
+      ['user', 'assistant', 'tool', 'tool'],
+    );
+    await panel.locator('.made').first().click();
+    if (phone) assert.equal(await app.locator('.layer').count(), 0);
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: `${output}/${name}-4-card.png` });
+
+    // A refused question is not lost.
+    await openPanel();
+    await box.fill('QUESTION TWO');
+    await panel.locator('form .go').first().click();
+    await panel.locator('[role=alert]:not(:empty)').waitFor();
+    assert.equal(await box.inputValue(), 'QUESTION TWO');
+    await step('5-refused');
+
+    // The call: spoken words, a tool that moves the page, a heartbeat, and hanging up.
+    await panel.locator('.talk > .line').click();
+    const bar = app.locator('.callbar');
+    await bar.waitFor();
+    if (phone) assert.equal(await app.locator('.layer').count(), 0);
+    await page.waitForFunction(() => window.voice.say);
+    const say = (message) => page.evaluate((m) => window.voice.say(m), message);
+    await say({ type: 'session.output_transcript.delta', delta: 'HELLO ' });
+    await say({ type: 'session.output_transcript.delta', delta: 'THERE' });
+    await say({ type: 'session.input_transcript.delta', delta: 'WORK PLEASE' });
+    await page.waitForFunction(() => /0:0[1-9]/.test(document.querySelector('.callbar').textContent));
+    await say({
+      type: 'response.event',
+      event: {
+        type: 'response.output_item.done',
+        item: { type: 'function_call', name: 'read_person', arguments: '{"part":"work"}', call_id: 'c1' },
+      },
+    });
+    await app.locator('#me-work.glow').waitFor();
+    await page.waitForFunction(() => window.voice.sent.some((m) => m.type === 'response.create'));
+    await step('6-call');
+    await readable(page, `${name} call`);
+    const sent = await page.evaluate(() => window.voice.sent);
+    assert.deepEqual(
+      sent.map((m) => m.type),
+      ['response.item.create', 'response.create'],
+    );
+    assert.equal(sent[0].item.call_id, 'c1');
+    assert.ok(JSON.parse(sent[0].item.output).title);
+    assert.deepEqual(said('live-tool')[0].body, { callId: 'call-1', name: 'read_person' });
+    await page.waitForTimeout(1200);
+    assert.ok(said('live-heartbeat').length > 0);
+    await bar.locator('button').click();
+    await bar.waitFor({ state: 'detached' });
+    await page.waitForFunction(() => window.voice.open === 0);
+    assert.equal(said('live-end').length, 1);
+    assert.equal(await page.locator('body > audio').count(), 0);
+    await openPanel();
+    assert.deepEqual((await panel.locator('.log p').allTextContents()).slice(-2), [
+      'HELLO THERE',
+      'WORK PLEASE',
+    ]);
+
+    // No permission for the microphone: the reason is on screen, and typing still works.
+    await page.evaluate(() => (window.voice.refuse = true));
+    await panel.locator('.talk > .line').click();
+    await app.locator(phone ? '.dock [role=alert]:not(:empty)' : 'aside [role=alert]:not(:empty)').waitFor();
+    await step('7-no-mic');
+    assert.equal(said('live-start').length, 1);
+
+    // Leaving the page ends a call, and clearing removes the conversation.
+    await page.evaluate(() => (window.voice.refuse = false));
+    if (phone) await app.locator('.dock .go').click();
+    await panel.locator('.talk > .line').click();
+    await page.waitForFunction(() => /0:0[1-9]/.test(document.querySelector('.callbar')?.textContent));
+    await app.locator('.who').click();
+    await app.locator('.layer .line.bad').click();
+    await app.locator('.layer .go').click();
+    await app.locator('form.entry').waitFor();
+    await page.waitForTimeout(400);
+    assert.equal(said('live-end').length, 2);
+    assert.equal(await records(page), 0, `${name} data left after clearing`);
+    assert.doesNotMatch(JSON.stringify(seen), /1992|14:30|Qistina|MY-14/, 'birth details sent');
+    // The browser reports the refused question by itself.
+    assert.deepEqual(
+      problems.filter((p) => !/402/.test(p)),
+      [],
+    );
+    return `ok ${name}`;
+  } catch (e) {
+    await page.screenshot({ path: `${output}/FAILED-${name}.png` });
+    return `FAILED ${name}: ${e.message.slice(0, 900)}\n${problems.join('\n')}`;
+  } finally {
+    await context.close();
+  }
+}
+
 const widths = process.argv[3]?.split(',').map(Number) ?? [320, 390, 768, 1360];
 const jobs = [
   { name: 'extras', run: extras },
+  ...languages.map((language, i) => ({
+    name: `ai-${language.id}`,
+    run: () => conversation({ width: [390, 1360, 320][i], language }),
+  })),
   ...widths.flatMap((width) =>
     languages.map((language, i) => ({
       name: `${language.id}-${width}`,

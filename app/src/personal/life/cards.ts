@@ -79,7 +79,7 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
   };
 }
 export function ask(q: Question, w: Words) {
-  if (q.tool === 'years') return w.questions.next3;
+  if (q.tool === 'years') return w.questions.compare(w.list(q.years.map(w.yearName)));
   if (q.tool === 'months') return w.questions.months(q.year);
   return q.tool === 'shares' ? w.questions.shares : w.questions[q.topic];
 }
