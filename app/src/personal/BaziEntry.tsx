@@ -1,6 +1,6 @@
 // BaZi alone inside the ordinary calendar. Birth details live in component state
 // only: no vault, history, export or preference write. Closing removes them.
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Locale } from '../data/repository';
 import { formatter } from '../messages/presentation';
@@ -14,6 +14,11 @@ import { Correction, Form, cityName, clock } from './BirthForm';
 import { offsetLabel, resolveBirth, type CalendarKind, type ReviewedBirth } from './birthCalendar';
 import { tr } from './common';
 import { labels } from './labels';
+import { BaziLearn } from './learn/BaziLearn';
+import { content } from './learn/cards';
+import { learnLocales, type LearnLocale, type Person, type Text } from './learn/contract';
+import { demos } from './learn/demos';
+import { analyse } from './learn/themes';
 import { calculatePrivate, type PrivateBazi } from './privateAdapter';
 import type { RecordInput } from './privateInput';
 import { privateLabels } from './privateLabels';
@@ -23,7 +28,21 @@ import './ink.css';
 import './private.css';
 
 type Props = { locale: Locale; dark: boolean };
-type Chart = { birth: ReviewedBirth; result: PrivateBazi };
+type Chart = { birth: ReviewedBirth; result: PrivateBazi; policy: number };
+type View = 'learn' | 'form' | 'report';
+
+const people: readonly Person[] = demos.map(({ id, stage, name, birth, result }) => ({
+  id,
+  stage,
+  name,
+  birth,
+  chart: analyse(result, 0)!,
+}));
+
+function birthLine({ city, data }: ReviewedBirth, locale: Locale) {
+  const date = formatter(locale)(data.date, { year: 'numeric', month: 'long', day: 'numeric' });
+  return `${cityName(city, locale)} · ${date} · ${clock(data.minute) ?? labels(locale).unknown}`;
+}
 
 export default function BaziEntry({ locale, dark }: Props) {
   const [open, show] = useState(false);
@@ -62,6 +81,7 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
   const [draft, setDraft] = useState<BirthDraft | null>(null);
   const [birth, setBirth] = useState<ReviewedBirth | null>(null);
   const [chart, setChart] = useState<Chart | null>(null);
+  const [view, show] = useState<View>('learn');
   const [policy, setPolicy] = useState(0);
   const [selected, select] = useState(2);
   const [busy, working] = useState(false);
@@ -79,7 +99,19 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
     };
   }, []);
   useLayoutEffect(() => {
-    if (chart) heading.current?.focus({ preventScroll: true });
+    if (view !== 'learn') dialog.current!.scrollTop = 0;
+    if (view === 'report' && chart) heading.current?.focus({ preventScroll: true });
+  }, [view, chart]);
+  const own = useMemo(() => {
+    const reading = chart && analyse(chart.result, chart.policy);
+    if (!reading) return null;
+    const lines = learnLocales.map((id) => [id, birthLine(chart.birth, id)]);
+    return {
+      id: 'own',
+      name: { 'zh-Hans': '我的命盘', en: 'My chart', ms: 'Carta saya' },
+      birth: Object.fromEntries(lines) as Record<LearnLocale, string> satisfies Text,
+      chart: reading,
+    };
   }, [chart]);
 
   async function run(work: (signal: AbortSignal) => Promise<Chart>) {
@@ -93,6 +125,8 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
       if (request.signal.aborted) return;
       setBirth(next.birth);
       setChart(next);
+      // Without a certain day pillar the lesson has no starting point. The full page explains why.
+      if (view === 'form') show(analyse(next.result, next.policy) ? 'learn' : 'report');
     } catch (e) {
       if (!request.signal.aborted) fail(e instanceof Error ? e.message : 'engine-failed');
     } finally {
@@ -105,7 +139,7 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
   const calculate = async (from: ReviewedBirth, rule: number, signal: AbortSignal) => {
     const result = await calculatePrivate('bazi', from.data, rule, signal);
     if (!('pillars' in result)) throw new Error('invalid-reply');
-    return { birth: from, result };
+    return { birth: from, result, policy: rule };
   };
   function submit(record: RecordInput, kind: CalendarKind) {
     select(2);
@@ -122,8 +156,7 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
     pending.current = null;
     working(false);
     fail('');
-    setChart(null);
-    dialog.current?.scrollTo(0, 0);
+    show('form');
   }
 
   const time = birth && clock(birth.data.minute);
@@ -165,8 +198,22 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
           </div>
         </div>
       </div>
-      <div className="pc-width">
-        {!chart ? (
+      <div className="pc-width" hidden={view !== 'learn'}>
+        <BaziLearn
+          locale={locale}
+          content={content}
+          demos={people}
+          own={own}
+          onEnterOwn={edit}
+          onDeeper={() => show('report')}
+        />
+      </div>
+      <div className="pc-width" hidden={view === 'learn'}>
+        <button className="pc-text" onClick={() => show('learn')}>
+          <Icon name="left" />
+          {tr(locale, '返回课程', 'Back to the lesson', 'Kembali ke pelajaran', 'பாடத்திற்குத் திரும்பு')}
+        </button>
+        {view === 'form' ? (
           <div className="pc-review pc-panel">
             {birth && error && !draft ? (
               <p role="alert" className="pc-note">
@@ -188,6 +235,8 @@ function Session({ locale, dark, close }: Props & { close: () => void }) {
             />
             {busy && <p role="status">{l.busy}</p>}
           </div>
+        ) : !chart ? (
+          <p role="status">{error ? l.failed : l.busy}</p>
         ) : (
           <>
             <div className="pc-result-head">

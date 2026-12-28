@@ -116,6 +116,6 @@ export type BaziLearnProps = {
   /** Set after the reader entered their own birth details. */
   own: Omit<Person, 'stage'> | null;
   onEnterOwn: () => void;
-  /** Opens the existing full reading. Null when there is none to open. */
+  /** Opens the full reading of `own`. Offered only while the reader studies their own chart. */
   onDeeper: (() => void) | null;
 };
