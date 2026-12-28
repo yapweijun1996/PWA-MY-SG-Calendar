@@ -16,6 +16,9 @@ const buildId = process.env.CALENDAR_BUILD_ID ?? `local-${new Date().toISOString
 export default defineConfig(({ mode }) => {
   const mobile = mode === 'mobile-charts';
   const live = process.env.PAIR_LIVE === '1';
+  // BaZi inside the ordinary calendar. Never combined with a chart preview mode.
+  const bazi =
+    process.env.CALENDAR_BAZI === '1' && !['charts', 'private-charts', 'mobile-charts'].includes(mode);
   const rehearsal = mode === 'private-charts' && process.env.PAIR_ORDER_LAB === '1';
   if (live && (mode !== 'private-charts' || rehearsal))
     throw new Error('Live guide requires its separate loopback build');
@@ -38,6 +41,7 @@ export default defineConfig(({ mode }) => {
       __PAIR_REHEARSAL__: rehearsal,
       __PAIR_LIVE__: live,
       __MOBILE_CHARTS__: mobile,
+      __BAZI__: bazi,
       __CHART_WASM_INTEGRITY__: JSON.stringify(mobile ? wasmIntegrity() : {}),
     },
     plugins: [
@@ -101,6 +105,16 @@ export default defineConfig(({ mode }) => {
             '<head>',
             `<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'"><meta name="referrer" content="no-referrer">`,
           );
+        },
+      },
+      bazi && {
+        name: 'calendar-bazi',
+        buildStart() {
+          this.emitFile({
+            type: 'asset',
+            fileName: 'wasm/private.wasm',
+            source: readFileSync(new URL('./target/private-assets/wasm/private.wasm', import.meta.url)),
+          });
         },
       },
       {

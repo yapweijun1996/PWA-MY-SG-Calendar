@@ -36,6 +36,8 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run test:charts` | Rebuild and run the separate synthetic scenarios in installed Chrome, on a temporary loopback origin |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
+| `npm run build:bazi` | Build the calendar with the R09 BaZi entry ([requirements](PRD.md)) into `target/bazi-preview/` (needs Rust) |
+| `npm run preview:bazi` | Serve that build at `http://127.0.0.1:4192` |
 | `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
 | `npm run test:pwa` | Offline, update and persistence scenarios |
 | `npm run test:pwa` | Run `npm run wasm:build` first. Build N/N+1 in temporary directories; verify immediate offline touch reload, astronomy, D60 worker startup before and after update, planning, subpath updates, failure and multi-tab behavior |

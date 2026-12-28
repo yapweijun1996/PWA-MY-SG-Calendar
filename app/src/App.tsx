@@ -57,6 +57,9 @@ const ChartEntry =
       ? lazy(() => import('./personal/PrivateEntry').catch(chartsUnavailable))
       : null;
 
+// Opt-in BaZi for the ordinary build. The chart previews keep their own entry.
+const BaziEntry = __BAZI__ ? lazy(() => import('./personal/BaziEntry').catch(chartsUnavailable)) : null;
+
 const narrowDesktop = window.matchMedia?.('(min-width:961px) and (max-width:1359px)');
 // Used until the user picks a theme; the stored choice then wins.
 const systemDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
@@ -865,6 +868,11 @@ export function App() {
               </>
             )}
             {launch ? reading : <Suspense fallback={null}>{reading}</Suspense>}
+            {panel === 'sky' && BaziEntry && (
+              <Suspense fallback={null}>
+                <BaziEntry locale={locale} dark={dark} />
+              </Suspense>
+            )}
             {panel === 'sky' && <SkyPanel {...{ sky, month, monthTitle, locale, pick }} />}
             {panel === 'settings' && (
               <SettingsPanel

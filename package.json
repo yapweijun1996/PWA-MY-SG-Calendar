@@ -22,6 +22,8 @@
     "test:distribution": "node --test scripts/chart-distribution.test.mjs",
     "check:distribution": "node scripts/chart-distribution.mjs",
     "build:mobile": "node scripts/build-personal-wasm.mjs && node scripts/build-private-wasm.mjs && vite build --config vite.app.config.ts --mode mobile-charts",
+    "build:bazi": "node scripts/build-wasm.mjs && node scripts/build-private-wasm.mjs && CALENDAR_BAZI=1 vite build --config vite.app.config.ts --outDir ../target/bazi-preview",
+    "preview:bazi": "vite preview --config vite.app.config.ts --outDir ../target/bazi-preview --host 127.0.0.1 --port 4192",
     "build:private": "node scripts/build-personal-wasm.mjs && node scripts/build-private-wasm.mjs && vite build --config vite.app.config.ts --mode private-charts",
     "preview:private": "vite preview --config vite.app.config.ts --outDir ../target/private-preview --host 127.0.0.1 --port 4189",
     "test:private": "npm run build:private && node scripts/test-private-charts.mjs",

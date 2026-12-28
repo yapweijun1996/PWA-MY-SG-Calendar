@@ -29,6 +29,8 @@ export function Form({
   busy,
   issue,
   clearIssue,
+  privacy,
+  submit,
 }: {
   locale: Locale;
   initial: RecordInput | null;
@@ -38,6 +40,8 @@ export function Form({
   busy: boolean;
   issue: string;
   clearIssue: () => void;
+  privacy?: string;
+  submit?: string;
 }) {
   const l = labels(locale),
     p = privateLabels(locale);
@@ -94,7 +98,7 @@ export function Form({
       }}
     >
       <h2>{p.enter}</h2>
-      <p className="pc-privacy">{p.privacy}</p>
+      <p className="pc-privacy">{privacy ?? p.privacy}</p>
       <label>
         {p.city}
         <select
@@ -190,7 +194,7 @@ export function Form({
         </p>
       )}
       <button type="submit" disabled={busy} className="pc-go">
-        {p.next} <Icon name="right" />
+        {submit ?? p.next} <Icon name="right" />
       </button>
     </form>
   );
