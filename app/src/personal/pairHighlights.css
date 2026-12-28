@@ -1,0 +1,200 @@
+.pair-highlights {
+  min-width: 0;
+  line-height: 1.6;
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.ph-head {
+  display: flex;
+  gap: var(--xs) var(--md);
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+.pair-overview .pair-highlights h3 {
+  font: 650 1.24rem/1.5 var(--pc-serif);
+  color: var(--pc-ink);
+  margin: 0;
+}
+.pair-highlights p {
+  margin: var(--xs) 0;
+  color: var(--pc-muted);
+}
+.pair-highlights .ph-scope,
+.pair-highlights .ph-limit {
+  margin: 0;
+  color: var(--pc-muted);
+  font-size: 0.91em;
+}
+.ph-topics {
+  margin: var(--sm) 0 var(--xs);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--pc-line);
+}
+.ph-topics > div {
+  min-width: 0;
+  padding: var(--sm) var(--md);
+  border-inline-start: 1px solid var(--pc-line);
+}
+.ph-topics > div:first-child {
+  border: none;
+}
+.ph-topics dt {
+  color: var(--pc-ink);
+  font-weight: 620;
+  line-height: 1.5;
+}
+.ph-topics dt strong {
+  color: var(--pc-seal);
+  font: 700 1em/1.5 var(--pc-serif);
+}
+.ph-topics dd {
+  margin: var(--xs) 0 0;
+  font-size: 0.94em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.ph-topics small:not(:empty) {
+  font-weight: 400;
+  display: block;
+  font-size: 0.91em;
+  color: var(--pc-muted);
+}
+@container (max-width: 49rem) {
+  .ph-topics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ph-topics > div:nth-child(odd) {
+    border-inline-start: 0;
+  }
+  .ph-topics > div:nth-child(n + 3) {
+    border-block-start: 1px solid var(--pc-line);
+  }
+}
+@container (max-width: 30rem) {
+  .ph-topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ph-topics > div {
+    padding-inline: 0;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--pc-line);
+  }
+  .ph-topics dd {
+    margin: 0;
+  }
+}
+@container (min-width: 16rem) and (max-width: 30rem) {
+  .ph-topics:lang(zh-Hans) > div {
+    display: grid;
+    grid-template-columns: 7.9em minmax(0, 1fr);
+    gap: var(--sm);
+  }
+}
+.ph-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  gap: var(--md);
+  margin-top: var(--sm);
+}
+.ph-side {
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-line);
+  border-top: 3px solid var(--pc-ink);
+  border-radius: var(--pc-card);
+  padding: var(--pc-padding);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ph-side[data-kind='friction'] {
+  border-top-color: var(--pc-seal);
+}
+.ph-side h4 {
+  margin: 0 0 var(--xs);
+  display: flex;
+  gap: var(--sm);
+  align-items: center;
+  color: var(--pc-ink);
+  font: 650 1.13em/1.5 var(--pc-serif);
+}
+.ph-side[data-kind='friction'] h4 {
+  color: var(--pc-seal);
+}
+.ph-side h4 svg {
+  flex: none;
+}
+.ph-topic {
+  display: block;
+  color: var(--pc-ink);
+}
+.ph-topic::first-letter {
+  text-transform: uppercase;
+}
+.ph-side .ph-meaning {
+  color: var(--ink);
+  max-width: 58ch;
+  margin: 0 0 var(--sm);
+}
+.ph-side .ph-reference {
+  font-size: 0.91em;
+  color: var(--pc-muted);
+}
+.ph-actions {
+  border-top: 1px solid var(--pc-line);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--xs);
+  margin-top: auto;
+}
+.pc .ph-actions button {
+  white-space: normal;
+  gap: 3px;
+  padding: 3px 0;
+}
+.pc .ph-actions button svg {
+  flex: none;
+  width: 16px;
+}
+@media print {
+  .pair-highlights.is-print {
+    container-type: normal;
+    margin-top: 3mm;
+    font-size: 9pt;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  .pair-highlights.is-print .ph-topics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0 0 1mm;
+  }
+  .pair-highlights.is-print .ph-topics > div {
+    display: block;
+    padding: 1mm;
+  }
+  .pair-highlights.is-print .ph-topics dd {
+    margin: 0;
+  }
+  .pair-highlights.is-print .ph-sides {
+    grid-template-columns: 1fr 1fr;
+    gap: 3mm;
+    margin-top: 1.5mm;
+  }
+  .pair-highlights.is-print .ph-side {
+    padding: 2.5mm;
+    border-radius: 0;
+  }
+  .pair-highlights.is-print .ph-meaning {
+    margin-bottom: 0;
+  }
+  .pair-highlights.is-print h4 {
+    font-size: 10pt;
+    margin-top: 0;
+  }
+  .pair-highlights.is-print h4 svg {
+    width: 13px;
+    height: 13px;
+  }
+}

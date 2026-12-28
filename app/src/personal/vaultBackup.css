@@ -1,0 +1,38 @@
+.pc-backup {
+  border-block-start: 1px solid var(--pc-line);
+  margin-top: var(--md);
+}
+.pc-backup .pc-backup-toggle {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: start;
+  white-space: normal;
+  gap: var(--sm);
+  padding: var(--sm) 0;
+}
+.pc-backup-toggle svg {
+  flex: none;
+}
+.pc-backup-toggle svg:last-child {
+  margin-inline-start: auto;
+}
+.pc-backup-toggle[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.pc-backup .pc-vault-row label {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pc-backup input[type='file'] {
+  width: 100%;
+  padding: var(--sm);
+  overflow: hidden;
+}
+.pc-backup .pc-backup-review {
+  background: var(--pc-wash);
+  padding: var(--md);
+  border-inline-start: 3px solid var(--pc-gold);
+}
+.pc-backup .pc-vault-row :is(.pc-backup-check, .pc-backup-confirm) {
+  background: var(--pc-ink);
+  color: var(--pc-paper);
+}

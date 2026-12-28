@@ -1,0 +1,134 @@
+/* The landscape stays outside the reading surface. Existing paper and wash
+   backgrounds remain opaque behind data, including in the dark theme. */
+@media screen {
+  dialog.pc {
+    background-image:
+      radial-gradient(ellipse 80% 22rem at 50% 0, var(--pc-wash), transparent),
+      linear-gradient(to bottom, transparent, color-mix(in srgb, var(--pc-wash) 30%, transparent));
+  }
+  .pc .pc-nav {
+    box-shadow: var(--pc-shadow);
+  }
+  .pc .pc-review {
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--pc-ink) 5%, transparent);
+  }
+  .pc .pc-scene {
+    background: linear-gradient(160deg, var(--pc-wash), var(--pc-paper) 58%);
+  }
+  .pc .pc-scene::before {
+    pointer-events: none;
+    background-position: center bottom;
+    mask-image: linear-gradient(transparent 3%, black 37%);
+  }
+  .pc .pc-kicker::after {
+    content: '';
+    flex: 1;
+    max-width: 5rem;
+    height: 1px;
+    background: linear-gradient(to right, var(--pc-gold), transparent);
+  }
+  .pc .pc-stamp {
+    transform: rotate(-3deg);
+    border-radius: 4px 6px 3px 5px;
+  }
+  .pc .pc-tabs button[aria-selected='true']::after {
+    height: 4px;
+    clip-path: polygon(0 34%, 12% 0, 58% 17%, 100% 30%, 86% 85%, 31% 100%, 3% 81%);
+  }
+  .pc .pc-result-head {
+    border-image: linear-gradient(to right, var(--pc-gold), var(--pc-line) 30%, transparent) 1;
+  }
+  .pc .pc-inspector::after {
+    mask-image: linear-gradient(transparent, black 45%);
+  }
+}
+@media screen and (min-width: 1200px) {
+  dialog.pc::before {
+    content: '';
+    position: fixed;
+    inset: auto 0 0;
+    height: min(68vh, 58vw);
+    background: url('./pine.webp') center bottom / cover no-repeat;
+    mask-image:
+      linear-gradient(transparent, black 32%),
+      linear-gradient(to right, black, transparent calc(50% - 546px), transparent calc(50% + 546px), black);
+    mask-composite: intersect;
+    mix-blend-mode: multiply;
+    opacity: 0.45;
+    z-index: -1;
+    pointer-events: none;
+  }
+  dialog.pc[data-theme='dark']::before {
+    mix-blend-mode: screen;
+    filter: invert(1) grayscale(1);
+    opacity: 0.23;
+  }
+}
+@media screen and (max-width: 740px) {
+  .pc .pc-scene::before {
+    background-position: center 45%;
+    mask-image: linear-gradient(to right, transparent 7%, black 50%);
+  }
+  .pc .pc-result-head::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 62%;
+    background: url('./pine.webp') right 46% / cover no-repeat;
+    mask-image: linear-gradient(to right, transparent, black 74%);
+    opacity: 0.1;
+    mix-blend-mode: multiply;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .pc[data-theme='dark'] .pc-result-head::before {
+    mix-blend-mode: screen;
+    filter: invert(1) grayscale(1);
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pc .pc-scene::before {
+    animation: pc-unveil 680ms ease-out;
+  }
+  .pc .pc-tabs button[aria-selected='true']::after,
+  .pc .bs-element[aria-pressed='true'] .bs-marks [data-hit='true'] {
+    animation: pc-brush var(--speed) ease-out;
+    transform-origin: left;
+  }
+  .pc :is(.pc-vault-toggle, .pc-disclosure) svg:last-child {
+    transition: transform var(--speed) ease;
+  }
+  .pc .pc-go svg {
+    transition: transform var(--speed) ease;
+  }
+  .pc .pc-go:active svg {
+    transform: translateX(2px);
+  }
+  .pc :is(.bs-element, .bs-steps button, .bz-table td, .bz-table th) {
+    transition:
+      background-color var(--speed) ease,
+      box-shadow var(--speed) ease;
+  }
+  @keyframes pc-unveil {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pc-brush {
+    from {
+      transform: scaleX(0.12);
+    }
+  }
+}
+@media (forced-colors: active) {
+  dialog.pc::before,
+  .pc .pc-scene::before,
+  .pc .pc-result-head::before,
+  .pc .pc-inspector::after {
+    display: none;
+  }
+  .pc .pc-tabs button[aria-selected='true'] {
+    box-shadow: none;
+    border-bottom: 3px solid Highlight;
+  }
+}

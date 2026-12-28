@@ -1,0 +1,90 @@
+.pc-report-sheet .personal-path {
+  border-top: 3px double var(--pc-gold);
+  color: var(--pc-ink);
+  margin-top: var(--xl);
+  padding-top: var(--lg);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.personal-path .path-gap {
+  color: var(--pc-seal);
+  font-size: 0.93em;
+}
+.personal-path .path-topic {
+  margin-block: var(--lg);
+}
+.personal-path .path-source {
+  color: var(--pc-muted);
+  font-size: 0.95em;
+}
+.personal-path .path-reflect {
+  margin-top: var(--sm);
+  border-inline-start: 3px solid var(--pc-gold);
+  background: var(--pc-wash);
+  padding: var(--sm) var(--md);
+}
+.personal-path .path-reflect strong {
+  color: var(--pc-seal);
+}
+.path-stages {
+  margin-block: var(--md);
+}
+.path-stages ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+  list-style: none;
+  margin: var(--sm) 0;
+  padding: 0;
+  gap: var(--sm);
+}
+.path-stages li {
+  min-width: 0;
+  border-inline-start: 2px solid var(--pc-line);
+  padding-inline-start: var(--sm);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.94em;
+}
+@media print {
+  .pc-report-sheet .personal-path {
+    break-before: page;
+    padding-top: 5mm;
+    margin: 0;
+    border-top: 0;
+    font-size: 10pt;
+    line-height: 1.33;
+  }
+  .pc-report-sheet .personal-path:lang(ta) {
+    font-size: 9pt;
+  }
+  .pc-report-sheet .personal-path h3 {
+    font-size: 15pt;
+  }
+  .pc-report-sheet .personal-path h4 {
+    font-size: 11.5pt;
+    margin: 0 0 3pt;
+  }
+  .personal-path .path-topic {
+    margin-block: 7pt;
+    break-inside: avoid;
+  }
+  .pc-report-sheet .personal-path p {
+    margin-block: 2pt;
+  }
+  .personal-path .path-reflect {
+    padding: 3pt 6pt;
+  }
+  .path-stages {
+    margin-block: 5pt;
+  }
+  .path-stages ol {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4pt;
+    margin: 4pt 0;
+  }
+  .path-stages[data-system='ziwei'] ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .path-stages li {
+    padding-inline-start: 5pt;
+  }
+}

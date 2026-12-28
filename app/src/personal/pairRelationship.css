@@ -1,0 +1,101 @@
+.pair-relationship {
+  margin-block: var(--lg);
+  color: var(--pc-ink);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  container-type: inline-size;
+}
+.pair-relationship:not(.is-print) {
+  padding: var(--pc-padding);
+}
+.pair-relationship > h3 {
+  font: 700 1.28em/1.35 var(--pc-serif);
+  margin: 0 0 var(--sm);
+}
+.pair-relationship h4 {
+  font: 700 1.06em/1.45 var(--pc-serif);
+  margin: 0 0 var(--xs);
+}
+.pair-relationship p {
+  margin: var(--xs) 0 0;
+  color: var(--pc-ink);
+}
+.pair-relationship small,
+.pair-relationship .prel-intro {
+  font-size: 0.93em;
+  color: var(--pc-muted);
+}
+.prel-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: var(--md);
+  gap: var(--sm);
+}
+.prel-person {
+  padding: var(--md);
+  background: var(--pc-wash);
+  border-top: 2px solid var(--pc-ink);
+}
+.prel-person + .prel-person {
+  border-color: var(--pc-seal);
+}
+.prel-person + .prel-person h4,
+.prel-scene h4 {
+  color: var(--pc-seal);
+}
+.pc .pair-relationship .prel-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  width: 100%;
+}
+.pc .pair-relationship .prel-switch button {
+  padding-inline: var(--xs);
+  white-space: normal;
+}
+.prel-scene {
+  margin-top: var(--md);
+  padding: var(--md);
+  background: linear-gradient(110deg, var(--pc-wash), var(--pc-paper));
+  border-inline-start: 3px solid var(--pc-gold);
+  break-inside: avoid;
+}
+@container (max-width:34rem) {
+  .prel-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:21rem) {
+  .pc .pair-relationship .prel-switch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .pair-relationship.is-print {
+    container-type: normal;
+    font-size: 10.8pt;
+    line-height: 1.42;
+    margin-block: 5mm 0;
+  }
+  .pair-relationship.is-print:lang(ta) {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .pair-relationship.is-print h3 {
+    font-size: 16pt;
+    margin: 0 0 3mm;
+  }
+  .prel-people {
+    margin-block: 4mm;
+    gap: 4mm;
+  }
+  .prel-person {
+    padding: 3mm;
+    break-inside: avoid;
+  }
+  .prel-scene {
+    padding: 2.5mm 3mm;
+    margin-top: 3.5mm;
+  }
+}

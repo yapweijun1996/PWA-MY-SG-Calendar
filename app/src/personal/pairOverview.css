@@ -1,0 +1,110 @@
+.pair-overview-note {
+  color: var(--pc-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-block: var(--lg);
+  line-height: 1.6;
+  container-type: inline-size;
+}
+.pair-overview-note:not(.is-print) {
+  padding: var(--pc-padding);
+}
+.pair-overview-note > h3 {
+  font: 700 1.3em/1.4 var(--pc-serif);
+  margin: 0 0 var(--sm);
+}
+.pair-overview-note h4 {
+  font: 700 1.08em/1.4 var(--pc-serif);
+  margin: 0 0 var(--xs);
+}
+.pair-overview-note p {
+  color: var(--pc-ink);
+  margin: 0;
+}
+.pair-overview-note p + p {
+  margin-top: var(--xs);
+}
+.pair-overview-note small {
+  color: var(--pc-muted);
+  font-size: 0.92em;
+}
+.po-plan {
+  font-weight: 650;
+}
+.po-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm);
+  margin-block: var(--lg);
+}
+.po-side {
+  padding: var(--md);
+  border-block-start: 2px solid var(--pc-ink);
+  background: var(--pc-wash);
+  min-width: 0;
+}
+.po-side + .po-side {
+  border-color: var(--pc-seal);
+}
+.po-side + .po-side h4 {
+  color: var(--pc-seal);
+}
+.po-side p.po-quote {
+  border-block-start: 1px solid var(--pc-line);
+  margin-top: var(--sm);
+  padding-top: var(--sm);
+}
+.po-quote small {
+  display: block;
+}
+.po-day h4,
+.po-week h4 {
+  color: var(--pc-seal);
+}
+.po-day small {
+  display: block;
+  margin-top: var(--xs);
+}
+.po-week {
+  margin-top: var(--lg);
+  padding: var(--md);
+  background: linear-gradient(115deg, var(--pc-wash), var(--pc-paper));
+  border-inline-start: 3px solid var(--pc-gold);
+}
+@container (max-width: 36rem) {
+  .po-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .pair-overview-note.is-print {
+    container-type: normal;
+    font-size: 11.5pt;
+    line-height: 1.55;
+    margin-top: 7mm;
+  }
+  .pair-overview-note.is-print:lang(ta) {
+    font-size: 10.5pt;
+    line-height: 1.42;
+  }
+  .pair-overview-note.is-print h3 {
+    font-size: 17pt;
+    margin: 0 0 4mm;
+  }
+  .po-people {
+    gap: 4mm;
+    margin-block: 6mm;
+  }
+  .po-week {
+    margin-top: 6mm;
+  }
+  .po-week,
+  .po-side {
+    padding: 4mm;
+  }
+  .po-day,
+  .po-week,
+  .po-side {
+    break-inside: avoid;
+  }
+}

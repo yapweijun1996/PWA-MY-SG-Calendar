@@ -1,0 +1,87 @@
+.pair-reading {
+  min-width: 0;
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.pair-reading h4 {
+  margin: 0 0 var(--xs);
+  font-size: 1rem;
+}
+.pair-reading p {
+  font-size: 0.94rem;
+  margin: var(--xs) 0 var(--sm);
+  color: var(--pc-muted);
+}
+.pr-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--sm);
+  margin-block: var(--md);
+}
+.pr-portraits > section {
+  display: flex;
+  flex-direction: column;
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-line);
+  border-radius: var(--pc-radius);
+  padding: var(--md);
+}
+.pr-portraits p {
+  margin: 0;
+  line-height: 1.75;
+  color: var(--pc-ink);
+}
+.pr-elements,
+.pr-palace {
+  padding-block: var(--md);
+  border-top: 1px solid var(--pc-line);
+}
+.pr-elements dl,
+.pr-elements ul {
+  padding: 0;
+  margin: var(--sm) 0;
+  list-style: none;
+}
+.pr-elements dl > div {
+  display: flex;
+  gap: var(--xs) var(--sm);
+  flex-wrap: wrap;
+}
+.pr-elements dd {
+  margin: 0;
+  color: var(--ink);
+}
+.pr-elements ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xs) var(--md);
+  background: var(--pc-wash);
+  border-radius: var(--pc-radius);
+  padding: var(--sm) var(--md);
+}
+.pr-elements li {
+  min-width: 0;
+}
+.pr-palace > strong {
+  display: block;
+  border-top: 1px solid var(--pc-line);
+  padding-top: var(--sm);
+}
+.pr-prompt,
+.pair-reading .pr-partial {
+  border-inline-start: 3px solid var(--pc-gold);
+  background: var(--pc-wash);
+  border-radius: var(--pc-radius);
+  padding: var(--md);
+}
+.pr-prompt p {
+  color: var(--pc-ink);
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+.pair-reading small {
+  display: block;
+  margin-top: var(--sm);
+  color: var(--pc-muted);
+}

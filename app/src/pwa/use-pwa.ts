@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { watchMobileRelease, type ReaderSurface } from './mobileRelease';
 
-export type PwaStatus = 'idle' | 'checking' | 'current' | 'available' | 'updating' | 'failed' | 'unsupported';
+export type PwaStatus =
+  'idle' | 'checking' | 'current' | 'available' | 'updating' | 'blocked' | 'failed' | 'unsupported';
 export interface PwaState {
   status: PwaStatus;
   deferred: boolean;
@@ -8,6 +10,8 @@ export interface PwaState {
   update: () => Promise<void>;
   defer: () => void;
   build: string;
+  readerSurface?: (next: ReaderSurface) => void;
+  resumeUpdates?: () => void;
 }
 export interface PwaOptions {
   /** Test seam; production reloads the current document. */
@@ -44,26 +48,50 @@ function waitForPaint(): Promise<void> {
 }
 
 export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): PwaState {
+  const mobile = import.meta.env.MODE === 'mobile-charts';
   const [status, setStatus] = useState<PwaStatus>('idle');
   const reloadPage = useRef(options.reload ?? (() => location.reload()));
   const [deferred, setDeferred] = useState(false);
+  const [wake, rearm] = useState(0);
+  const [surface, setSurface] = useState<ReaderSurface>('active');
+  const guard = useRef({
+    surface: 'active' as ReaderSurface,
+    paused: false,
+    automatic: false,
+    changed: false,
+  });
+  const readerSurface = useCallback((next: ReaderSurface) => {
+    guard.current.surface = next;
+    setSurface(next);
+  }, []);
+  const pause = (paused: boolean) => {
+    guard.current.paused = paused;
+    setDeferred(paused);
+  };
+  function safe() {
+    return (
+      !guard.current.paused && guard.current.surface !== 'active' && document.visibilityState === 'visible'
+    );
+  }
   const registration = useRef<ServiceWorkerRegistration | null>(null);
   const flushRef = useRef(flush);
   const busy = useRef(false);
   const reload = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const attempt = useRef(0);
+  const reply = useRef<MessagePort | null>(null);
   useEffect(() => {
     flushRef.current = flush;
   }, [flush]);
   useEffect(() => {
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    if (__PAIR_LIVE__ || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
     let live = true;
+    let unwatch: (() => void) | undefined;
     const watching = new Set<ServiceWorker>();
     function available() {
       if (live && !busy.current) {
         setStatus('available');
-        setDeferred(false);
+        if (!mobile) setDeferred(false);
       }
     }
     function watch() {
@@ -74,10 +102,12 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       watching.add(worker);
       worker.addEventListener('statechange', () => {
         if (worker.state === 'installed' && navigator.serviceWorker.controller) available();
-        if (worker.state === 'redundant' && live) setStatus('failed');
+        if (worker.state === 'redundant' && live && !busy.current) setStatus('failed');
       });
     }
     function changed() {
+      guard.current.changed = true;
+      reply.current?.close();
       if (reload.current) {
         const pendingAttempt = attempt.current;
         void flushRef
@@ -88,6 +118,10 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
             busy.current = false;
             attempt.current += 1;
             clearTimer(timer);
+            if (guard.current.automatic && !safe()) {
+              available();
+              return;
+            }
             reloadPage.current();
           })
           .catch(() => {
@@ -120,6 +154,23 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       .then((reg) => {
         if (!live) return;
         registration.current = reg;
+        if (mobile) {
+          unwatch = watchMobileRelease(
+            reg.scope,
+            () => {
+              if (!live || busy.current || guard.current.paused || document.visibilityState !== 'visible')
+                return;
+              if (reg.waiting || guard.current.changed) {
+                available();
+                rearm((n) => n + 1);
+              } else if (!reg.installing && navigator.onLine !== false) {
+                // An offline check must not put another notice over an open reading.
+                void reg.update().then(watch, () => {});
+              }
+            },
+            () => readerSurface('active'),
+          );
+        }
         reg.addEventListener('updatefound', watch);
         watch();
       })
@@ -128,6 +179,8 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       });
     return () => {
       live = false;
+      unwatch?.();
+      reply.current?.close();
       attempt.current += 1;
       reload.current = false;
       busy.current = false;
@@ -135,7 +188,7 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       registration.current?.removeEventListener('updatefound', watch);
       clearTimer(timer);
     };
-  }, []);
+  }, [mobile, readerSurface]);
   async function check() {
     if (busy.current) return;
     const reg = registration.current;
@@ -145,25 +198,32 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     }
     busy.current = true;
     setStatus('checking');
-    setDeferred(false);
+    if (!mobile) setDeferred(false);
     try {
       await reg.update();
-      setStatus(reg.waiting ? 'available' : reg.installing ? 'checking' : 'current');
+      setStatus(
+        reg.waiting || (mobile && guard.current.changed)
+          ? 'available'
+          : reg.installing
+            ? 'checking'
+            : 'current',
+      );
     } catch {
       // A version that is already downloaded can still be installed.
-      setStatus(reg.waiting ? 'available' : 'failed');
+      setStatus(reg.waiting || (mobile && guard.current.changed) ? 'available' : 'failed');
     } finally {
       busy.current = false;
     }
   }
-  async function update() {
-    if (busy.current) return;
+  async function update(automatic = false) {
+    if (busy.current || (automatic && !safe())) return;
+    guard.current.automatic = automatic;
     busy.current = true;
     const pendingAttempt = ++attempt.current;
     clearTimer(timer);
     reload.current = false;
     setStatus('updating');
-    setDeferred(false);
+    if (!mobile) setDeferred(false);
     try {
       // Let the immediate progress surface paint, but stay bounded when rAF is paused or throttled.
       await waitForPaint();
@@ -171,23 +231,41 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       await flushRef.current();
       if (attempt.current !== pendingAttempt) return;
       const worker = registration.current?.waiting;
+      if (automatic && !safe()) {
+        busy.current = false;
+        setStatus('available');
+        return;
+      }
+      if (!worker && mobile && !guard.current.changed) {
+        busy.current = false;
+        setStatus('failed');
+        return;
+      }
       if (!worker) {
         attempt.current += 1;
         reloadPage.current();
         return;
       }
       reload.current = true;
-      timer.current = window.setTimeout(() => {
+      const stop = (reason: 'blocked' | 'failed') => {
         if (attempt.current !== pendingAttempt) return;
         attempt.current += 1;
         reload.current = false;
         busy.current = false;
-        timer.current = undefined;
-        setStatus('failed');
-      }, 15000);
-      worker.postMessage({ type: 'SKIP_WAITING' });
+        clearTimer(timer);
+        reply.current?.close();
+        setStatus(reason);
+      };
+      timer.current = window.setTimeout(() => stop('failed'), 15000);
+      if (mobile) {
+        const channel = new MessageChannel();
+        reply.current = channel.port1;
+        channel.port1.onmessage = ({ data }) => stop(data === 'blocked' ? 'blocked' : 'failed');
+        worker.postMessage({ type: 'SKIP_WAITING' }, [channel.port2]);
+      } else worker.postMessage({ type: 'SKIP_WAITING' });
     } catch {
       if (attempt.current !== pendingAttempt) return;
+      reply.current?.close();
       attempt.current += 1;
       reload.current = false;
       busy.current = false;
@@ -195,5 +273,43 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
       setStatus('failed');
     }
   }
-  return { status, deferred, check, update, defer: () => setDeferred(true), build: __APP_BUILD__ };
+  const adopt = useEffectEvent(() => {
+    if (safe() && (registration.current?.waiting || guard.current.changed)) void update(true);
+  });
+  useEffect(() => {
+    if (!mobile || surface === 'active' || deferred) return;
+    // A calendar interaction after End takes precedence over a queued reload.
+    // On the home screen let a reader start a session or pause this update.
+    let idle: number | undefined;
+    function schedule() {
+      window.clearTimeout(idle);
+      if (status === 'available' || status === 'blocked') {
+        idle = window.setTimeout(
+          () => adopt(),
+          status === 'blocked' ? 30000 : surface === 'ended' ? 750 : 2500,
+        );
+      }
+    }
+    function interact() {
+      if (surface === 'ended') readerSurface('active');
+      else schedule();
+    }
+    schedule();
+    document.addEventListener('pointerdown', interact, true);
+    document.addEventListener('keydown', interact, true);
+    return () => {
+      window.clearTimeout(idle);
+      document.removeEventListener('pointerdown', interact, true);
+      document.removeEventListener('keydown', interact, true);
+    };
+  }, [mobile, surface, status, deferred, readerSurface, wake]);
+  return {
+    status,
+    deferred,
+    check,
+    update: () => update(),
+    defer: () => pause(true),
+    build: __APP_BUILD__,
+    ...(mobile ? { readerSurface, resumeUpdates: () => pause(false) } : {}),
+  };
 }

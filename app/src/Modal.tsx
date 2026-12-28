@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import { Suspense, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from './Icons';
 
 /** Native modal dialog that returns focus to the control that opened it. */
@@ -6,11 +6,13 @@ export function Modal({
   title,
   close,
   label,
+  loading,
   children,
 }: {
   title: string;
   close: () => void;
   label: string;
+  loading?: ReactNode;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -24,7 +26,7 @@ export function Modal({
       (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)
     );
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!,
       opener = document.activeElement;
     dialog.showModal();
@@ -33,6 +35,17 @@ export function Modal({
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
     };
   }, []);
+  const content = (
+    <>
+      <div className="dialog-heading">
+        <h2 id="dialog-heading">{title}</h2>
+        <button aria-label={label} title={label} className="plain" onClick={close}>
+          <Icon name="close" />
+        </button>
+      </div>
+      <div className="dialog-body">{children}</div>
+    </>
+  );
   return (
     <dialog
       ref={ref}
@@ -46,13 +59,7 @@ export function Modal({
         pressed.current = false;
       }}
     >
-      <div className="dialog-heading">
-        <h2 id="dialog-heading">{title}</h2>
-        <button aria-label={label} title={label} className="plain" onClick={close}>
-          <Icon name="close" />
-        </button>
-      </div>
-      <div className="dialog-body">{children}</div>
+      {loading ? <Suspense fallback={<div id="dialog-heading">{loading}</div>}>{content}</Suspense> : content}
     </dialog>
   );
 }

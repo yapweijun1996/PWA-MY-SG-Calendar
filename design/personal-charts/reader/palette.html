@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src data:"
+    />
+    <title>配色对照 · 星辰命盘</title>
+    <link rel="stylesheet" href="../../../app/src/tokens.css" />
+    <link rel="stylesheet" href="../../../app/src/personal/chartTokens.css" />
+    <link rel="stylesheet" href="../../../app/src/personal/chartControls.css" />
+    <link rel="stylesheet" href="../../../app/src/personal/pair.css" />
+    <link rel="stylesheet" href="palette.css" />
+  </head>
+  <body class="pc-swatch" data-theme="light">
+    <header>
+      <svg aria-hidden="true" viewBox="0 0 58 30" width="48" height="28" fill="none" stroke="currentColor">
+        <g transform="rotate(-18 29 15)">
+          <ellipse cx="29" cy="15" rx="27" ry="9" />
+          <ellipse cx="29" cy="15" rx="16" ry="12" />
+          <circle cx="29" cy="15" r="3" fill="currentColor" />
+          <circle cx="6" cy="20" r="1.4" fill="currentColor" />
+          <circle cx="38" cy="5" r="1.4" fill="currentColor" />
+        </g>
+      </svg>
+      <strong>星辰命盘　/　设计系统</strong><i></i>
+      <button id="reset">↶ 恢复默认</button>
+    </header>
+    <main>
+      <h1>换一组颜色，看两种明暗。</h1>
+      <p class="subtitle">同一份内容，浅色和深色同步预览。</p>
+      <div class="toolbar">
+        <div class="choice" role="group" aria-label="配色">
+          <span>配色</span>
+          <button class="pc-swatch" data-palette="amber" data-theme="light"><i></i>琥珀</button>
+          <button class="pc-swatch" data-palette="iris" data-theme="light"><i></i>藤紫</button>
+          <button class="pc-swatch" data-palette="rose" data-theme="light"><i></i>玫瑰</button>
+        </div>
+        <div class="spacing" role="group" aria-label="间距">
+          <span>间距</span>
+          <div><button data-density="roomy">舒展</button><button data-density="tight">紧凑</button></div>
+        </div>
+      </div>
+      <div class="panels">
+        <dialog open class="pc" data-theme="light" aria-label="浅色预览">
+          <header>
+            <svg
+              aria-hidden="true"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <circle cx="12" cy="12" r="5.6" />
+              <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" />
+            </svg>
+            浅色
+          </header>
+        </dialog>
+        <dialog open class="pc" data-theme="dark" aria-label="深色预览">
+          <header>
+            <svg
+              aria-hidden="true"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linejoin="round"
+            >
+              <path d="M10 2a10 10 0 1 0 12 12A9.5 9.5 0 0 1 10 2Z" />
+            </svg>
+            深色
+          </header>
+        </dialog>
+      </div>
+      <details class="contrast">
+        <summary><strong>文字对比度</strong> <output aria-live="polite"></output></summary>
+        <p>
+          这里取标题、正文、辅助文字、主色按钮文字和提示框正文各自与底色的最低对比度。数字越大，明暗差别越明显。普通正文的检查目标为
+          4.5∶1。
+        </p>
+        <div id="pairs"></div>
+      </details>
+    </main>
+    <template id="example">
+      <div class="pc-switch" role="group" aria-label="解读深度">
+        <button data-mode="simple">简约</button>
+        <button data-mode="advanced">高级</button>
+      </div>
+      <div class="pair-day">
+        <div>
+          <h2>要不要介绍两人认识？</h2>
+          <p class="pair-answer">八字看不出两人是否愿意认识。可以先分开问问。</p>
+        </div>
+        <div>
+          <small>可以这样问</small>
+          <p class="pair-question">你愿意让我介绍你们认识吗？</p>
+        </div>
+        <div class="actions">
+          <button data-toggle="evidence">排盘依据 <span aria-hidden="true">⌄</span></button>
+          <button data-toggle="takeaway">双人对照小结 <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="note" data-block="evidence" hidden>
+          示例中，出生日的「丑」和「未」位置相对，出生时段的「巳」和「申」配成一对。这些是传统排盘的对应关系，无法据此判断两个人的心意。
+        </p>
+        <p class="note" data-block="takeaway" hidden>
+          可以先分别确认两个人的意愿。双方都愿意，再问想用什么方式认识、哪些资料可以转达。
+        </p>
+        <div class="chips"></div>
+      </div>
+    </template>
+    <script src="palette.js"></script>
+  </body>
+</html>

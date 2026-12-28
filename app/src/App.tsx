@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { addDays, addMonths, civilInstant, regionalToday } from './domain/civil-date';
 import { chineseLookup, lunarMonthLength } from './domain/chinese-calendar';
 import { holidayQuery } from './domain/holidays';
@@ -22,6 +22,7 @@ import { TearOff } from './TearOff';
 import { TongShengMethod } from './TongSheng';
 import { LayoutSwitcher } from './LayoutSwitcher';
 import { useCalendar } from './data/use-calendar';
+import { ChartLanguage, chartOpening, useChartPreference } from './chart-language';
 import { usePwa } from './pwa/use-pwa';
 import { useAlmanac } from './wasm/use-almanac';
 import { useAstro, useEngine } from './wasm/use-astro';
@@ -37,6 +38,24 @@ import { Modal } from './Modal';
 import { ChineseSource } from './ChineseSource';
 import { SkyPanel } from './SkyPanel';
 import { SettingsPanel } from './SettingsPanel';
+
+function chartsUnavailable() {
+  return {
+    default: ({ locale }: { locale: Locale; dark: boolean }) => (
+      <p role="alert">{catalogs[locale].missing}</p>
+    ),
+  };
+}
+// Separate lazy loaders keep Vite's CSS dependencies paired with their own entry point.
+const ChartEntry =
+  import.meta.env.MODE === 'charts'
+    ? lazy(() => import('./personal/ChartEntry').catch(chartsUnavailable))
+    : (import.meta.env.MODE === 'private-charts' && location.hostname === '127.0.0.1') ||
+        (import.meta.env.MODE === 'mobile-charts' &&
+          location.protocol === 'https:' &&
+          location.origin === import.meta.env.VITE_CHART_ORIGIN)
+      ? lazy(() => import('./personal/PrivateEntry').catch(chartsUnavailable))
+      : null;
 
 const narrowDesktop = window.matchMedia?.('(min-width:961px) and (max-width:1359px)');
 // Used until the user picks a theme; the stored choice then wins.
@@ -55,8 +74,12 @@ function scrollToTop() {
 
 type Panel = 'settings' | 'holidays' | 'planner' | 'sky' | 'details' | 'layers' | 'layout';
 export function App() {
-  const data = useCalendar(),
-    pwa = usePwa(data.flushPreferences);
+  const data = useCalendar();
+  const language = useChartPreference(!!ChartEntry && import.meta.env.MODE !== 'charts');
+  const pwa = usePwa(async () => {
+    await Promise.all([data.flushPreferences(), language.flush()]);
+  });
+  const canUpdate = pwa.status === 'available' || pwa.status === 'blocked';
   const { preferences, pack, holidays, setPreferences } = data;
   const {
     locale,
@@ -85,7 +108,24 @@ export function App() {
   const setView = (next: View) => setPreferences((p) => ({ ...p, view: next }));
   const view = resolveView(layout, requestedView);
   const [browsing, browse] = useState<string | null>(null);
-  const [panel, open] = useState<Panel | null>(null);
+  // A later visit to Almanac must not reopen a session behind its native dialog.
+  const [destination, open] = useState<Panel | 'charts' | null>(() =>
+    ChartEntry &&
+    (location.hash === '#charts' ||
+      (import.meta.env.MODE === 'private-charts' && ['#pair', '#home'].includes(location.hash)) ||
+      import.meta.env.MODE === 'mobile-charts')
+      ? 'charts'
+      : null,
+  );
+  const panel = destination === 'charts' ? 'sky' : destination;
+  const readerLocale = language.value?.locale ?? 'zh-Hans';
+  const launch =
+    __MOBILE_CHARTS__ && destination === 'charts' ? (
+      <div className="chart-launch" lang={readerLocale} role="status" aria-busy={!language.loaded}>
+        <Icon name="sky" />
+        {language.loaded && chartOpening[readerLocale]}
+      </div>
+    ) : null;
   const datePicker = useRef<HTMLInputElement>(null);
   const autoRail = useSyncExternalStore(watchLayout, () => narrowDesktop?.matches ?? false);
   const [railChoice, setRail] = useState<boolean | null>(null);
@@ -350,13 +390,14 @@ export function App() {
   const coverage = scope.filter((id) => holidayQuery(anchor, id, holidays).coverage !== 'verified');
   // The Planner layout lists every holiday on the page already; the tear-off prints its own next holiday.
   const upcoming = layout !== 'planner' && <Upcoming {...plannerProps} open={() => open('holidays')} />;
+  const reading = panel === 'sky' && ChartEntry && (
+    <ChartLanguage.Provider value={language.value}>
+      <ChartEntry locale={locale} dark={dark} today={today} pwa={pwa} autoOpen={destination === 'charts'} />
+    </ChartLanguage.Provider>
+  );
   // Wait for stored preferences so the first paint is not the default language, theme and layout.
-  if (!data.loaded)
-    return (
-      <main id="calendar-main">
-        <p role="status">{t.loading}</p>
-      </main>
-    );
+  if (!data.loaded || !language.loaded)
+    return <main id="calendar-main">{launch ?? <p role="status">{t.loading}</p>}</main>;
   return (
     <>
       <div
@@ -451,14 +492,16 @@ export function App() {
           </div>
         </header>
         <main id="calendar-main" tabIndex={-1}>
-          {pwa.status === 'available' && !pwa.deferred && (
-            <section className="notice update-banner" aria-label={t.newVersion}>
-              <p>{t.newVersion}</p>
-              <button onClick={() => void pwa.update()}>{t.update}</button>
+          {!__MOBILE_CHARTS__ && canUpdate && !pwa.deferred && (
+            <section className="notice update-banner" data-status={pwa.status} aria-label={t.newVersion}>
+              <p role="status">{pwa.status === 'blocked' ? t.updateBlocked : t.newVersion}</p>
+              <button onClick={() => void pwa.update()}>
+                {pwa.status === 'blocked' ? t.retryUpdate : t.update}
+              </button>
               <button onClick={pwa.defer}>{t.later}</button>
             </section>
           )}
-          {pwa.status === 'failed' && (
+          {!__MOBILE_CHARTS__ && pwa.status === 'failed' && (
             <p className="notice" role="alert">
               {t.updateFailed}
             </p>
@@ -744,11 +787,21 @@ export function App() {
               {pwa.status === 'checking' ? t.updateChecking : t.checkUpdate}
             </button>
             {/* Its own button: a check must never turn into an update under the pointer. */}
-            {pwa.status === 'available' && (
-              <button className="plain" onClick={() => void pwa.update()}>
-                {t.update}
+            {pwa.status === 'blocked' && (
+              <p className="notice" id="update-blocked">
+                {t.updateBlocked}
+              </p>
+            )}
+            {canUpdate && (
+              <button
+                className="plain"
+                aria-describedby={pwa.status === 'blocked' ? 'update-blocked' : undefined}
+                onClick={() => void pwa.update()}
+              >
+                {pwa.status === 'blocked' ? t.retryUpdate : t.update}
               </button>
             )}
+            {__MOBILE_CHARTS__ && pwa.status === 'failed' && <p role="status">{t.updateFailed}</p>}
             {pwa.status === 'current' && <p role="status">{t.noUpdate}</p>}
             {pwa.status === 'unsupported' && <p role="status">{t.notSupported}</p>}
             <small className="version" data-build={pwa.build}>
@@ -757,7 +810,7 @@ export function App() {
           </footer>
         </main>
         {panel && (
-          <Modal title={titles[panel]} label={t.close} close={() => open(null)}>
+          <Modal title={titles[panel]} label={t.close} close={() => open(null)} loading={launch}>
             {panel === 'details' && (
               <>
                 {dateHead(true)}
@@ -811,6 +864,7 @@ export function App() {
                   ))}
               </>
             )}
+            {launch ? reading : <Suspense fallback={null}>{reading}</Suspense>}
             {panel === 'sky' && <SkyPanel {...{ sky, month, monthTitle, locale, pick }} />}
             {panel === 'settings' && (
               <SettingsPanel

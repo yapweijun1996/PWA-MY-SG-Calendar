@@ -1,4 +1,12 @@
 const paths = {
+  heart: 'M12 21 4 13C-2 6 6 0 12 7C18 0 26 6 20 13Z',
+  home: 'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
+  table: 'M3 4h18v16H3zM3 9h18M9 9v11m6-11v11',
+  list: 'M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12',
+  method: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM17 7l-3 7-7 3 3-7 7-3Zm-7 3 4 4',
+
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',
+  document: 'M5 3h9l5 5v13H5ZM14 3v5h5M9 12h6M9 16h5',
   calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM3 10h18M8 3v4m8-4v4M8 14h2m4 0h2m-8 3h2',
   holidays: 'M5 22V4q4-3 8 0t8 0v10q-4 3-8 0t-8 0',
   planner: 'M4 7h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V9q0-2 2-2ZM9 7V5q0-2 2-2h2q2 0 2 2v2M7 11v6m10-6v6',

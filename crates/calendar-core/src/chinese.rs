@@ -48,42 +48,75 @@ pub struct LunarTable {
 type Row = (i64, u8, u8, bool);
 
 impl LunarTable {
-    /// Builds the table from the lunar month containing the December 2 winter solstice of
+    /// Builds the table from the lunar month containing the December winter solstice of
     /// `first_year - 1` up to (not including) the one of `last_year`.
     /// Both years must be within 2006..=2049 and `first_year < last_year`.
     pub fn build(first_year: i32, last_year: i32) -> Result<Self, BuildError> {
-        if first_year >= last_year
-            || first_year < SUPPORTED_FIRST_YEAR
-            || last_year > SUPPORTED_LAST_YEAR
-        {
+        if first_year < SUPPORTED_FIRST_YEAR || last_year > SUPPORTED_LAST_YEAR {
+            return Err(BuildError::OutOfSupportedRange);
+        }
+        Self::build_from(first_year, last_year, |_| {})
+    }
+
+    #[cfg(feature = "personal-research")]
+    pub(crate) fn build_historical(
+        first_year: i32,
+        last_year: i32,
+        alternative: impl FnMut(LunarDay),
+    ) -> Result<Self, BuildError> {
+        if first_year < 1900 || last_year > 2101 {
+            return Err(BuildError::OutOfSupportedRange);
+        }
+        Self::build_from(first_year, last_year, alternative)
+    }
+
+    fn build_from(
+        first_year: i32,
+        last_year: i32,
+        mut alternative: impl FnMut(LunarDay),
+    ) -> Result<Self, BuildError> {
+        if first_year >= last_year {
             return Err(BuildError::OutOfSupportedRange);
         }
         let astro = astronomy(first_year, last_year);
-        let base = rules(&astro, 0.0, 0.0)?;
-        let variants = [
-            rules(&astro, SUN_ERROR_MIN, 0.0)?,
-            rules(&astro, -SUN_ERROR_MIN, 0.0)?,
-            rules(&astro, 0.0, MOON_ERROR_MIN)?,
-            rules(&astro, 0.0, -MOON_ERROR_MIN)?,
-        ];
-        // Rows are sorted by day, so a binary search replaces a quadratic scan.
-        let find = |rows: &[Row], jdn: i64| {
-            rows.binary_search_by_key(&jdn, |r| r.0)
-                .ok()
-                .map(|i| (rows[i].1, rows[i].2, rows[i].3))
-        };
-        let days = base
-            .iter()
-            .map(|&(jdn, month, day, leap)| LunarDay {
+        let mut days: Vec<_> = rules(&astro, 0.0, 0.0)?
+            .into_iter()
+            .map(|(jdn, month, day, leap)| LunarDay {
                 date: CivilDate::from_jdn(jdn),
                 month,
                 day,
                 leap,
-                uncertain: variants
-                    .iter()
-                    .any(|v| find(v, jdn).is_none_or(|x| x != (month, day, leap))),
+                uncertain: false,
             })
             .collect();
+        // Only one sensitivity pass lives in memory at a time. Rows are
+        // contiguous and can shift at the first winter-solstice month.
+        for (sun, moon) in [
+            (SUN_ERROR_MIN, 0.),
+            (-SUN_ERROR_MIN, 0.),
+            (0., MOON_ERROR_MIN),
+            (0., -MOON_ERROR_MIN),
+        ] {
+            let rows = rules(&astro, sun, moon)?;
+            let first = rows.first().ok_or(BuildError::NotEnoughData)?.0;
+            let offset = days[0].date.to_jdn() - first;
+            for (i, base) in days.iter_mut().enumerate() {
+                let Some(&(_, month, day, leap)) = rows.get((offset + i as i64) as usize) else {
+                    base.uncertain = true;
+                    continue;
+                };
+                if (month, day, leap) != (base.month, base.day, base.leap) {
+                    base.uncertain = true;
+                    alternative(LunarDay {
+                        date: base.date,
+                        month,
+                        day,
+                        leap,
+                        uncertain: true,
+                    });
+                }
+            }
+        }
         Ok(Self { days })
     }
 
@@ -113,12 +146,16 @@ fn sin_deg(d: f64) -> f64 {
     (d * PI / 180.0).sin()
 }
 
-/// Delta-T in seconds, Espenak and Meeus piecewise polynomials for 1900-2150. The 2005-2050
-/// branch is the polynomial used before, so lunar results for 2006-2049 are unchanged. Values
-/// after 2005 are predictions; their error stays below the uncertainty margins used here.
+/// Espenak and Meeus polynomials. The pre-1900 branch supplies context for
+/// the first research winter. Future values and sensitivity margins are estimates.
 pub(crate) fn delta_t_seconds(year: i32) -> f64 {
     let y = f64::from(year);
-    if year < 1920 {
+    if year < 1900 {
+        let t = y - 1860.0;
+        7.62 + 0.5737 * t - 0.251_754 * t.powi(2) + 0.016_806_68 * t.powi(3)
+            - 0.000_447_362_4 * t.powi(4)
+            + t.powi(5) / 233_174.0
+    } else if year < 1920 {
         let t = y - 1900.0;
         -2.79 + 1.494_119 * t - 0.059_893_9 * t * t + 0.006_196_6 * t.powi(3)
             - 0.000_197 * t.powi(4)
@@ -356,10 +393,14 @@ fn rules(astro: &Astro, sun_shift_min: f64, moon_shift_min: f64) -> Result<Vec<R
         return Err(BuildError::NotEnoughData);
     }
     let months = n - 1;
+    // Principal terms run in chronological order from March through February.
+    // Search only the terms inside each lunation, even for a 201-year table.
     let has_term = |i: usize, term: Option<i64>| {
-        zhongqi.iter().any(|&(idx, day)| {
-            term.is_none_or(|t| t == idx) && day >= new_moons[i] && day < new_moons[i + 1]
-        })
+        let first = zhongqi.partition_point(|&(_, day)| day < new_moons[i]);
+        zhongqi[first..]
+            .iter()
+            .take_while(|&&(_, day)| day < new_moons[i + 1])
+            .any(|&(idx, _)| term.is_none_or(|t| t == idx))
     };
     let winter: Vec<usize> = (0..months).filter(|&i| has_term(i, Some(9))).collect();
     if winter.len() < 2 {
@@ -386,13 +427,11 @@ fn rules(astro: &Astro, sun_shift_min: f64, moon_shift_min: f64) -> Result<Vec<R
     }
     let (first, last) = (new_moons[winter[0]], new_moons[winter[winter.len() - 1]]);
     let mut rows = Vec::with_capacity((last - first) as usize);
-    for day in first..last {
-        let i = (0..months)
-            .rev()
-            .find(|&i| new_moons[i] <= day)
-            .ok_or(BuildError::NotEnoughData)?;
+    for i in winter[0]..winter[winter.len() - 1] {
         let (month, leap) = names[i].ok_or(BuildError::NotEnoughData)?;
-        rows.push((day, month, (day - new_moons[i] + 1) as u8, leap));
+        for day in new_moons[i]..new_moons[i + 1] {
+            rows.push((day, month, (day - new_moons[i] + 1) as u8, leap));
+        }
     }
     Ok(rows)
 }

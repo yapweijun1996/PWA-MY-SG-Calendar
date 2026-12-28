@@ -1,0 +1,118 @@
+.pc-jump {
+  display: none;
+}
+@media screen and (max-width: 740px) and (min-height: 520px) {
+  dialog.pc:has(.pc-width:not([hidden]) .pc-jump) {
+    scroll-padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  .pc .pc-jump {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 24px 0 0;
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom));
+    border: 1px solid var(--pc-line);
+    border-bottom: 0;
+    border-radius: var(--pc-card) var(--pc-card) 0 0;
+    background: var(--pc-paper);
+    box-shadow: 0 -4px 16px color-mix(in srgb, var(--pc-ink) 7%, transparent);
+  }
+  .pc .pc-jump button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    min-width: 0;
+    gap: 4px;
+    padding: 4px 1px;
+    font-size: 0.825rem;
+    line-height: 1.35;
+    white-space: normal;
+    color: var(--pc-ink);
+    background: none;
+    border: 0;
+    border-radius: var(--pc-radius);
+  }
+  .pc .pc-jump span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .pc .pc-jump button:focus-visible {
+    outline: 2px solid var(--pc-gold);
+    outline-offset: -3px;
+  }
+  @media (hover: hover) {
+    .pc .pc-jump button:hover {
+      background: var(--pc-wash);
+    }
+  }
+  .pc .pc-jump button[aria-current='location'] {
+    background: var(--pc-wash);
+    color: var(--pc-ink);
+    box-shadow: inset 0 -3px var(--pc-gold);
+    font-weight: 700;
+  }
+  .pc .pc-jump button[aria-current='location'] svg {
+    color: var(--pc-gold);
+  }
+}
+.pc .pc-together {
+  width: 100%;
+  justify-content: center;
+  gap: var(--sm);
+  margin-top: var(--sm);
+  padding: 9px 12px;
+  border: 1px solid var(--pc-ink);
+  border-radius: var(--pc-radius);
+  color: var(--pc-ink);
+  background: var(--pc-wash);
+  font-weight: 650;
+  white-space: normal;
+  line-height: 1.5;
+}
+.pc-together svg {
+  flex: none;
+}
+.zw-pointer {
+  color: var(--pc-seal);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .zw-pointer {
+    transition: transform 420ms cubic-bezier(0.25, 0.7, 0.25, 1);
+  }
+  .zw-engraving polyline {
+    stroke-dasharray: 420;
+    animation: pc-stars 670ms ease-out;
+  }
+  .pc .zw-map button[aria-pressed='true'] > svg,
+  .pc .bz-marker,
+  .pc .tl-day[aria-pressed='true'] strong,
+  .pc .pair-cross button[aria-pressed='true'] svg {
+    animation: pc-seal 260ms ease-out;
+  }
+  .pc .pair-layer:not([hidden]),
+  .pc .pc-home .pc-routes,
+  .pc .pc-layout,
+  .pb-reader .pb-progress + .pair-sheet .pb-visible {
+    animation: pc-leaf 225ms ease-out;
+  }
+  @keyframes pc-stars {
+    from {
+      stroke-dashoffset: 420;
+    }
+  }
+  @keyframes pc-seal {
+    from {
+      transform: scale(1.35);
+      opacity: 0.4;
+    }
+  }
+  @keyframes pc-leaf {
+    from {
+      translate: 0 5px;
+    }
+  }
+}

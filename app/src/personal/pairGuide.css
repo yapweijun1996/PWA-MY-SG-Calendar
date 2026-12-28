@@ -1,0 +1,243 @@
+/* The guide occupies the navigation slot, including at high text zoom. */
+.pc:has(> .pair-guide-tray) .pc-jump {
+  display: none;
+}
+.pc > .pair-guide-mark {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+  stroke: var(--pc-ink);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+}
+.pc > .pair-guide-tray {
+  position: fixed;
+  z-index: 12;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  margin-bottom: calc(8px + env(safe-area-inset-bottom));
+  width: min(41rem, calc(100% - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  max-height: min(52dvh, 23rem);
+  display: grid;
+  min-width: 0;
+  gap: var(--sm);
+  border: 1px solid var(--pc-ink);
+  border-radius: var(--pc-card);
+  padding: var(--sm) var(--md);
+  background: var(--pc-paper);
+  color: var(--pc-text);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--pc-night) 22%, transparent);
+  font: 400 1rem/1.55 var(--font);
+  text-align: start;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.pc .pair-guide-line {
+  display: flex;
+  align-items: center;
+  gap: var(--md);
+  min-width: 0;
+  border-block-end: 1px solid var(--pc-line);
+  padding-block-end: var(--sm);
+}
+.pc .pair-guide-portrait {
+  flex: none;
+  width: clamp(50px, 15vw, 80px);
+  aspect-ratio: 1;
+  background: var(--pc-night) url('./guide-portrait.webp') center / cover;
+  border-radius: 50%;
+}
+.pc[data-theme='dark'] .pair-guide-portrait {
+  mix-blend-mode: screen;
+  border-radius: 0;
+}
+.pc .pair-guide-line p {
+  padding: 2px var(--xs) 2px 0;
+  overflow: auto;
+  white-space: pre-line;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+.pc .pair-guide-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--xs);
+  min-width: 0;
+}
+.pc .pair-guide-index {
+  margin-inline-end: auto;
+  color: var(--pc-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pc .pair-guide-tray button {
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 6px var(--xs);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  white-space: normal;
+  font: 600 0.97rem/1.25 var(--font);
+}
+.pc .pair-guide-tray button:hover:not(:disabled) {
+  background: var(--pc-wash);
+}
+.pc .pair-guide-tray button:is([data-guide-action='toggle'], [data-live-send]):not(:disabled) {
+  background: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc .pair-guide-tray button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pc .pair-guide-tray button[data-guide-action='ask'] {
+  padding-inline: var(--sm);
+}
+.pc .pair-guide-tray[data-live='true'] {
+  max-height: min(72dvh, 35rem);
+}
+.pc .pair-guide-tray :is(button, p, input):focus-visible {
+  outline: 2px solid var(--pc-ink);
+  outline-offset: 1px;
+}
+@media screen and (min-height: 471px) {
+  .pc > .pair-guide-tray[data-live='false'] {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .pc .pair-guide-line {
+    min-height: 0;
+  }
+  .pc .pair-guide-line p {
+    max-height: 100%;
+  }
+}
+@media screen and (max-height: 470px) {
+  .pc > .pair-guide-tray[data-live='false'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    margin-bottom: calc(4px + env(safe-area-inset-bottom));
+    padding: 5px 8px;
+  }
+  .pc .pair-guide-line {
+    padding: 0;
+    border: none;
+  }
+  .pc .pair-guide-portrait {
+    display: none;
+  }
+  .pc .pair-guide-line p {
+    max-height: 29dvh;
+  }
+  .pc .pair-guide-controls {
+    max-width: min(43vw, 19rem);
+    justify-content: flex-end;
+  }
+}
+@media screen and (max-width: 385px) {
+  .pc > .pair-guide-tray {
+    padding: var(--sm);
+  }
+  .pc .pair-guide-portrait {
+    display: none;
+  }
+  .pc .pair-guide-controls button[data-guide-action='ask'] {
+    order: 1;
+    flex: 1 1 100%;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .pair-guide-mark path {
+    stroke-dasharray: 1;
+    animation: pg-mark 0.58s ease-out backwards;
+  }
+  @keyframes pg-mark {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .pc > .pair-guide-tray {
+    border-color: CanvasText;
+  }
+  .pc > .pair-guide-mark {
+    stroke: Highlight;
+  }
+}
+@media print {
+  .pc :is(.pair-guide-tray, .pair-guide-mark, .pair-guide-button) {
+    display: none !important;
+  }
+}
+.pc .pair-guide-tray[data-live='true'] {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-inline: var(--md);
+}
+.pc .pair-live-head,
+.pc .pair-live-actions {
+  display: flex;
+  gap: var(--sm);
+  align-items: center;
+  justify-content: space-between;
+}
+.pc .pair-live-head strong {
+  font: 650 1.2rem/1.4 var(--pc-serif);
+  color: var(--pc-ink);
+}
+.pc .pair-live-body {
+  overflow: auto;
+  min-width: 0;
+  display: grid;
+  gap: var(--sm);
+  padding: var(--xs);
+}
+.pc .pair-live-body label {
+  display: grid;
+  gap: var(--xs);
+  color: var(--pc-text);
+  font-weight: 600;
+}
+.pc .pair-live-body p {
+  margin: 0;
+  font: inherit;
+}
+.pc .pair-live-body blockquote {
+  white-space: pre-line;
+  border-inline-start: 3px solid var(--pc-ink);
+  margin: 0;
+  padding-inline-start: var(--md);
+}
+.pc .pair-live-body input {
+  width: 100%;
+  color: var(--pc-text);
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  padding: var(--sm);
+  font: inherit;
+  min-height: var(--target);
+  min-width: 0;
+}
+.pc .pair-live-actions button {
+  flex: 1;
+}
+.pc .pair-live-actions button:last-child {
+  flex: 2;
+}
+.pc .pair-live-body [role='alert'] {
+  color: var(--pc-seal);
+}

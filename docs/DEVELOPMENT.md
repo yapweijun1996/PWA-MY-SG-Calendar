@@ -1,6 +1,6 @@
 # Development Guide
 
-Status: implemented local application and maintenance workflow. Updated: 2026-11-12.
+Status: implemented local application and maintenance workflow. Updated: 2026-12-26.
 
 ## Actual setup
 
@@ -19,8 +19,21 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run verify` | Everything a release needs, locally: site check, `check:app`, `test:browser`, `test:pwa`. This replaces CI, which is not in use |
 | `npm run check:app` | Typecheck, lint, format check and test in sequence |
 | `cargo test --release` | Experimental Rust `calendar-core` tests, including lunar, Saka/Hijri parity and solar term/moon phase checks against USNO and HKO samples in `tests/fixtures/` (needs Rust; not part of the app build or CI) |
+| `cargo run -p calendar-core --features personal-research --example personal_charts` | Run fixed synthetic [R08](PERSONAL-CHARTS-ARCHITECTURE.md) cases locally with an unknown time, late Zi and a leap month. No interactive birth input |
+| `cargo test --release --features personal-research` | Include historical calendar, time, BaZi and Zi Wei research tests. Run separately from the default Rust suite and npm checks |
+| `cargo clippy --workspace --all-targets --features personal-research -- -D warnings` | Check Rust targets including research tests and the example |
 | `npm run wasm:build` | Builds `calendar-wasm`, smoke-tests ABI 5, D60, A2–A4 research and A5 daily-deity records, then copies it to the git-ignored `app/public/wasm/` (needs Rust and the wasm32 target). Run it before `scripts/publish-gh-pages.sh`, which refuses to publish without the engine; without it the app still builds but the astronomy section shows "unavailable" |
 | `node crates/calendar-wasm/bench.mjs` | Experimental Node measurement and correctness check of the built WASM |
+| `npm run build:mobile` | Build the dedicated mobile variant for an exact HTTPS `VITE_CHART_ORIGIN` |
+| `npm run test:mobile` | Check the already served mobile variant at that origin with synthetic data in Chrome |
+| `npm run test:mobile:local` | Build two isolated mobile versions on a temporary loopback HTTPS origin and run the update, offline and reader checks |
+| `npm run build:private` | Build both example and private engines into `target/private-preview/` |
+| `npm run preview:private` | Serve the private build at 127.0.0.1 on port 4189 |
+| `npm run test:private` | Rebuild and check the private flow with synthetic inputs in Chrome |
+| `npm run test:appearance` | Rebuild the loopback preview and exercise the palette, real touch events, synchronized appearance examples and contrast warnings in WebKit, installed Chrome and Firefox |
+| `npm run build:charts` | Build the opt-in synthetic WASM and local preview into `target/chart-preview/` |
+| `npm run preview:charts` | Serve that preview on loopback port 4188 |
+| `npm run test:charts` | Rebuild and run the separate synthetic scenarios in installed Chrome, on a temporary loopback origin |
 | `npm run build:app` | Typecheck, build into `dist-app/`, then verify the shipped data packs against the built manifest |
 | `npm run preview:app` | Serve the built app at `http://127.0.0.1:4175` |
 | `npm run test:browser` | Build, start isolated dev/preview servers and test both in installed Chrome |
@@ -30,7 +43,7 @@ on Windows use `npm.cmd` if PowerShell blocks the npm script shim.
 | `npm run icons:build` | Render the original SVG to PNG icons using local Chrome |
 | `npm run licenses:build` | Regenerate dependency inventory and distributed license notices |
 | `npm run build` | Existing documentation build into `dist/` |
-| `npm run check` | Validate the built documentation website |
+| `npm run check` | Validate the built documentation website and chart design tokens |
 
 Run a build before its preview/check command. Ports are strict: an occupied port
 produces an error rather than silently serving another URL. Stop a local server
@@ -242,3 +255,192 @@ when the ownership/contract trade-off warrants one.
 For KB writeback, check duplicates and identity; store only verified durable facts
 through the approved workflow. Do not automatically copy these proposals into KB as
 confirmed implementation or publish changed Skills as a side effect of coding.
+
+## Local chart preview
+
+Use Node 24, the repository npm dependencies, Rust and the wasm32-unknown-unknown
+target. Run `npm run wasm:build` for the ordinary almanac, then
+`npm run build:charts` and `npm run preview:charts`. Open
+[the example picker](http://127.0.0.1:4188/#charts) for Simplified Chinese or
+enter from Almanac in the current calendar language. The link opens a review
+screen. It carries no date, selected example or result.
+
+1. Choose a fixed case. Case 01 has a complete clock, 02 lacks a birth hour,
+   03 compares late Zi rules, 04 compares leap month rules, 05 has an uncertain
+   lunar month and 06 overlaps Li Chun.
+2. Review the region, zone and civil clock. Calculate each tab explicitly. Select
+   a pillar or palace, change view, and open the method details. Changing a rule
+   requires recalculation of that chart. Editing the example clears both results.
+3. End or press Escape to return to Almanac. Language and theme changes inside
+   the preview last for that session only. For offline use, allow the preview
+   service worker to finish its first install online.
+
+Run `npm run test:charts` separately from `npm run verify`. The former requires
+Rust and Chrome. The standard calendar build excludes the preview code, illustration,
+worker and personal ABI. The examples tunnel serves a static copy of
+`target/chart-preview/` only. Ordinary publication excludes all previews.
+See [R08](PERSONAL-CHARTS-ARCHITECTURE.md#synthetic-browser-preview) for its limits.
+
+## Loopback chart input
+
+Use the same prerequisites as above. Run `npm run build:private` and
+`npm run preview:private`, then open [private charts](http://127.0.0.1:4189/#charts).
+A fresh visit to [Couple](http://127.0.0.1:4189/#pair) selects the
+[two-person view](PAIR-CHARTS.md). Choose the example couple and compare.
+Exercise the [paired detail checks](../scripts/pair-panel-flows.mjs) through
+the private or mobile tests below. The mobile test writes the synthetic
+single-person and paired PDFs to `target/mobile-evidence/` as `sample.pdf`
+and `couple.pdf`.
+Keep this build on loopback. Never point a tunnel at this server or output.
+Use only synthetic records in automated tests and screenshots.
+
+1. Choose one of the 17 MY/SG city references and enter a Gregorian or lunar date
+   within the [1900–2100 civil window](CHART-RANGE.md). Supply a local time or choose unknown. Optionally enable
+   [apparent solar time](PRIVATE-CLOCK.md) for BaZi. Verify the historical offset on review.
+2. Calculate each tab separately. Try [forward and reverse decades](DAYUN.md)
+   or open the [Zi Wei layer controls](ZIWEI-LAYERS.md) and choose a lunar year.
+   The directions are manual comparisons. No gender or name is required.
+3. Step the [timeline](CHART-TIMELINE.md) and inspect the linked pillar and
+   palace. Save two synthetic records to the [vault](CHART-VAULT.md). Reopen
+   offline, unlock and verify both before deleting the test records.
+4. Edit to discard both results. Switch to examples or end the session to drop
+   the input. For an offline test, let the service worker finish installing
+   first. Run `npm run test:private` separately from `npm run verify`.
+
+### Inspecting reader appearance
+
+Open [the palette comparison](../design/personal-charts/reader/palette.html)
+directly from the repository. It links to current styles. Toggle a palette
+and spacing, expand the evidence, and inspect the measured text contrasts
+in both themes. These controls affect only this design page.
+
+Run `npm run test:appearance` with installed Chrome and the matching Playwright
+WebKit and Firefox browsers. The [test](../scripts/test-chart-appearance.mjs)
+opens the real reader on a fresh loopback origin with a synthetic pair. It
+checks touch selection through the parent dialog, all twelve combinations,
+unchanged chart evidence, calendar isolation, reset and the design page's
+contrast warning. It temporarily overrides a color in the test document
+only. Run it separately from other commands that rebuild `target/private-preview`.
+
+### Guided comparison checks
+
+Use the [loopback preview](#loopback-chart-input) for normal development.
+`npm run test:reader` builds it and runs the [three-engine journey](../scripts/test-pair-reader.mjs).
+Use the example couple. Select Reader or Pair board, start the guide and
+compare the highlighted text with the caption and evidence. Repeat at a
+narrow width, with reduced motion and a different purpose. The
+[mobile acceptance test](#mobile-chart-input) separately covers real offline
+launch, the guide portrait and board after reopening, and worker updates.
+
+A separate developer preview can send a selected excerpt to Google. It
+does not run as an offline PWA. No credentials are required for these checks.
+
+```sh
+npm run test:guide
+npm run test:guide:browser
+```
+
+The first command tests the [server](../scripts/pair-live/local.mjs) and
+[provider adapter](../scripts/pair-live/gemini.mjs). The second builds
+`target/guide-preview`, starts local fixtures with and without configuration
+and exercises caption delivery, silent PCM frames, cancel, late events,
+failure and privacy in three browser engines. The fixtures always inject
+a local provider and ignore shell credentials.
+
+For interactive review, run `npm run build:guide` and then
+`npm run preview:guide`. Open [the loopback pair page](http://127.0.0.1:4177/#pair).
+The server reads optional `PAIR_LIVE_PORT` and `GEMINI_API_KEY` at start.
+Provide a personal key only to the preview process via an approved local
+secret manager when explicitly testing a real turn. Keep the key out of
+the client, build environment, Vite variables, URLs, shell history and
+project files. Restart the server after changing configuration. Use a trusted
+machine and a fresh loopback port. Never publish, tunnel or proxy this variant.
+
+Open the guide, choose the Gemini action and review what would be shared.
+Without a key the panel offers a return to local reading. A configured
+preview may make a billable call only after an explicit send. An enabled
+control proves configuration presence only. Actual provider access,
+voice quality and billing require a separate authorized test.
+See [data flow](PERSONAL-CHARTS-ARCHITECTURE.md#guide-isolation).
+
+## Mobile chart input
+
+The [mobile workflow](MOBILE-CHARTS.md) uses one authorized HTTPS origin per build.
+Use the [fixed preview](DEPLOYMENT.md) for persistent access or a separate build for a temporary tunnel.
+Set `VITE_CHART_ORIGIN` in the shell to that origin without a path, query or
+trailing slash. Run `npm run build:mobile` with the prerequisites above.
+Serve only `target/mobile-preview/` on the authorized static origin. Run
+`npm run test:mobile` with the same environment variable. This test contacts
+the configured origin and writes synthetic captures and a sample report to
+`target/mobile-evidence/`. Do not use this command with real records.
+
+For local acceptance use Node 24, OpenSSL on PATH, installed Chrome and
+the Rust WASM target. Run `npm run wasm:build` and then
+`npm run test:mobile:local`. The latter rebuilds the private engines and runs
+the [release exercise](../scripts/test-mobile-release.mjs) followed by the
+[reader flows](../scripts/test-mobile-charts.mjs). No deployment, order server,
+external origin, system certificate installation or hosted CI is involved.
+The TLS exception is pinned to a temporary key in the test browser only.
+The exercise rejects partial and mixed builds, verifies recovery, checks
+that a second open form blocks activation and restores the exact earlier
+artifact after an upgrade. A repeated update click must reload only once.
+The [vault fixture](../scripts/chart-vault-fixture.mjs) saves one synthetic
+favorite in the first build. The encrypted envelope must keep its digest
+through cache repair, update and rollback. Each version must be able to
+unlock the record from Home and compute all eight characters offline.
+The [quota exercise](../scripts/chart-vault-quota.mjs) reopens a disposable
+Chrome profile at the same loopback origin with a one-byte storage quota.
+It checks that a failed second save preserves the first encrypted profile
+and its favorite flag. A fresh browser process must then allow explicit retry.
+The runner removes the temporary server and both builds on exit. The
+inventories, screenshots and synthetic PDFs go in
+`target/free-readiness/browser/`. The test does not replace a live origin
+check or a fresh installation on an actual phone.
+
+Use a distinct `CALENDAR_BUILD_ID` for every release, including a rebuilt
+rollback. Never reuse an ID for different files. Repeat the
+[distribution checks](CHART-DISTRIBUTION.md) on the exact output intended
+for the target origin. A browser profile and its encrypted library stay
+on their own origin.
+
+## Local order rehearsal
+
+Use Node 24 with the private preview prerequisites and current calendar WASM.
+This optional [test product](ORDER-REHEARSAL.md) has no external gateway.
+Use synthetic data. Keep it separate from the normal private and mobile
+previews. Do not tunnel the server, upload the build, expose the database
+or run hosted CI. The [catalogue](../app/src/personal/pairOffer.json)
+and [operator CLI](../scripts/pair-orders/local.mjs) are local inputs.
+
+```sh
+npm run test:orders
+npm run build:orders
+npm run preview:orders
+```
+
+Open [the couple entry](http://127.0.0.1:4191/#pair). The server binds only to
+loopback and reads a snapshot of `target/order-preview/` on startup. Restart
+after rebuilding and accept the worker update when ready. The test database
+persists separately under `target/order-state/`. Close with Ctrl+C. The
+CLI's `watch` and `report` commands are documented in the [operator drill](ORDER-REHEARSAL.md#operations-drill).
+
+Run the following from the repository root with local Chrome, Playwright
+WebKit and Firefox installed. These checks use disposable test stores and
+do not operate the reviewer's running server. Avoid concurrent browser suites
+on a busy machine.
+
+```sh
+npm run test:orders:browser
+npm run test:orders:reader
+npm run test:orders:release -- local-node24
+npm run test:distribution
+```
+
+Browser evidence and the [rollback drill](ORDER-ROLLBACK.md) use
+`target/production-readiness/`. This directory must not be served. The release
+runner reserves an empty `order-release-XXXXXX` directory. Reserve
+`PAIR_BUILD_OUTPUT` for that runner and leave `PAIR_ORDER_LAB` unset outside
+the dedicated scripts. Run [the distribution checks](CHART-DISTRIBUTION.md)
+after rebuilding the normal mobile preview. These separate drills supplement
+`npm run verify`, `npm run test:private`, `npm run test:charts` and the
+[Rust checks](CHART-CROSS-CHECKS.md).

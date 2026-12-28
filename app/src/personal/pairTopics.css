@@ -1,0 +1,116 @@
+.pair-topics {
+  color: var(--pc-ink);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pair-topics:not(.is-print) {
+  container-type: inline-size;
+  padding: var(--pc-padding);
+  margin-block: var(--lg);
+}
+.pair-topics:not(.is-print) h3 {
+  margin: 0;
+  font-size: clamp(1.12rem, 4vw, 1.5rem);
+}
+.pair-topics:lang(zh-Hans) :is(h3, h4, .pair-topic-scene strong) {
+  font-family: var(--pc-serif);
+}
+.pair-topics p {
+  color: var(--pc-muted);
+  margin: var(--xs) 0 0;
+}
+.pair-topics:not(.is-print) p {
+  font-size: 0.94rem;
+}
+.pc .pair-topics .pair-topic-choices {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-block: var(--md);
+  align-items: stretch;
+}
+.pc .pair-topics .pair-topic-choices button {
+  min-width: 0;
+  padding-inline: var(--xs);
+  flex-wrap: wrap;
+}
+.pair-topic-choices svg {
+  flex: none;
+}
+.pair-topic-detail {
+  display: grid;
+  gap: var(--lg);
+  grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+  align-items: center;
+}
+.pair-topic-detail h4 {
+  font-size: 1rem;
+  color: var(--pc-seal);
+  margin: 0 0 var(--sm);
+}
+.pair-topic-scene {
+  padding: var(--lg);
+  background: linear-gradient(130deg, var(--pc-wash), var(--pc-paper));
+  border-inline-start: 3px solid var(--pc-gold);
+  border-radius: var(--pc-radius);
+}
+.pair-topic-scene strong {
+  display: block;
+  margin-block: var(--sm);
+  font-size: 1.12rem;
+  line-height: 1.55;
+}
+.pair-topic-basis {
+  font-size: 0.94rem;
+}
+.pair-topic-basis strong {
+  color: var(--pc-seal);
+  display: block;
+  margin-top: var(--xs);
+}
+@container (max-width:36rem) {
+  .pc .pair-topics .pair-topic-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pair-topic-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pair-topics.is-print {
+  margin-block: 12px;
+  break-inside: avoid;
+  line-height: 1.35;
+}
+.pair-topics.is-print h3 {
+  margin: 0 0 4px;
+}
+.pair-topics.is-print p {
+  margin: 2px 0;
+}
+.pair-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 15px;
+  margin-top: 6px;
+}
+.pair-topic-item {
+  border-top: 1px solid var(--pc-line);
+  padding: 5px 0;
+  break-inside: avoid;
+}
+.pair-topic-item strong {
+  color: var(--pc-seal);
+}
+.pair-topics .pair-topic-item p {
+  color: var(--pc-ink);
+}
+.pair-topic-item small {
+  display: block;
+  color: var(--pc-muted);
+  font-size: 0.9em;
+}
+@media screen and (max-width: 590px) {
+  .pair-topic-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

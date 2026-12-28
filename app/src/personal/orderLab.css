@@ -1,0 +1,205 @@
+.pc .ol-panel {
+  padding: 0;
+  margin: 0 0 var(--lg);
+  overflow-wrap: anywhere;
+}
+.ol-banner {
+  background:
+    linear-gradient(
+      90deg,
+      var(--pc-night),
+      color-mix(in srgb, var(--pc-night) 78%, transparent) 70%,
+      color-mix(in srgb, var(--pc-night) 60%, transparent)
+    ),
+    url('./moonrise.webp') center/cover;
+  color: var(--pc-ivory);
+  padding: var(--pc-padding);
+  border-radius: var(--pc-card);
+  border-bottom: 2px solid var(--pc-gold);
+}
+.pc .ol-panel h3,
+.pc .ol-panel h4 {
+  font: 650 1.25rem/1.5 var(--pc-serif);
+  margin: var(--sm) 0;
+  color: inherit;
+  scroll-margin-top: 6rem;
+}
+.pc .ol-panel h3 {
+  font-size: 1.55rem;
+}
+.ol-banner small {
+  color: var(--pc-moon);
+  font-weight: 650;
+}
+.pc .ol-banner .pc-text {
+  background: var(--pc-moon);
+  color: var(--pc-night);
+  min-height: var(--target);
+  padding: var(--sm) var(--md);
+  margin-top: var(--sm);
+  border-radius: var(--pc-radius);
+}
+.ol-banner [aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.ol-body {
+  padding: var(--pc-padding);
+  color: var(--pc-ink);
+  line-height: 1.65;
+}
+.ol-panel p {
+  margin: var(--sm) 0;
+}
+.ol-body .pc-switch {
+  width: min(100%, 23rem);
+}
+.ol-body .pc-switch button {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+.ol-panel [data-order='mode'] {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+  border: 0;
+  padding-inline: 0;
+}
+.ol-details small {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.ol-actions,
+.ol-recover {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sm);
+  margin-top: var(--sm);
+}
+.ol-body label {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  min-height: var(--target);
+  margin: var(--sm) 0;
+  cursor: pointer;
+}
+.ol-body input[type='checkbox'] {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--pc-ink);
+}
+.ol-body .ol-picker {
+  position: relative;
+  width: fit-content;
+  overflow: hidden;
+}
+.ol-picker input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.ol-picker:focus-within {
+  outline: 2px solid var(--pc-ink);
+  outline-offset: 2px;
+}
+.ol-body input[type='password'] {
+  width: 100%;
+  min-height: var(--target);
+  font: inherit;
+  font-size: 1rem;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  padding: var(--sm);
+}
+.ol-body .ol-recover {
+  margin-top: var(--lg);
+  padding-top: var(--md);
+  border-top: 1px solid var(--pc-line);
+  align-items: end;
+}
+.ol-recover label {
+  display: grid;
+  flex: 1 1 12rem;
+  margin: 0;
+  min-width: 0;
+}
+.ol-panel .pc-text,
+.ol-panel .pc-go {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-height: var(--target);
+  padding: var(--sm);
+  min-width: 0;
+  max-width: 100%;
+}
+.ol-body .pc-text {
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+}
+.ol-body .pc-go {
+  width: 100%;
+  margin: var(--sm) 0;
+}
+.ol-details small,
+.ol-secret code {
+  display: block;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.ol-details small {
+  font-size: 0.95em;
+}
+.ol-secret code {
+  padding: var(--sm);
+  background: var(--pc-paper);
+}
+.ol-panel .ol-sample,
+.ol-secret {
+  background: var(--pc-wash);
+  padding: var(--md);
+  border-left: 3px solid var(--pc-gold);
+  margin: var(--md) 0;
+}
+.ol-paper section {
+  margin-top: var(--lg);
+  border-top: 1px solid var(--pc-gold);
+}
+.ol-paper .ol-say {
+  border-inline-start: 3px solid var(--pc-gold);
+  padding-inline-start: var(--sm);
+}
+.ol-paper ol {
+  padding-inline-start: 1.5em;
+}
+@media print {
+  .ol-panel {
+    display: none;
+  }
+  .pair-sheet .ol-paper {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+  .pair-sheet .ol-paper:lang(ta) {
+    font-size: 9pt;
+  }
+  .ol-paper section {
+    margin-top: 2.2mm;
+    break-inside: avoid;
+  }
+  .pair-sheet .ol-paper :is(h4, p, ol, li) {
+    margin: 1mm 0;
+    padding-block: 0;
+  }
+  .pair-sheet .ol-paper h4 {
+    font-size: 1.08em;
+  }
+  .pair-sheet .ol-paper .ol-say {
+    padding-inline-start: 2mm;
+  }
+}

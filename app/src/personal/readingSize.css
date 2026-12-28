@@ -1,0 +1,36 @@
+.pc-reading-size {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sm);
+  margin: var(--md) 0;
+  font-weight: 600;
+  color: var(--pc-ink);
+}
+.pc .pc-reading-size button {
+  min-width: var(--target);
+  padding: 4px 7px;
+  font-size: 0.89rem;
+}
+@media screen {
+  .pc-reading-size[data-size='1'] ~ :is(.pc-report-sheet, .pair-sheet) {
+    font-size: 1.15rem;
+  }
+  .pc-reading-size[data-size='2'] ~ :is(.pc-report-sheet, .pair-sheet) {
+    font-size: 1.3rem;
+  }
+  .pc-reading-size:not([data-size='0']) ~ :is(.pc-report-sheet, .pair-sheet) :is(p, li, dt, dd) {
+    font-size: inherit;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+  .pc-reading-size:not([data-size='0']) ~ :is(.pc-report-sheet, .pair-sheet) :is(h3, h4) {
+    font-size: 1.15em;
+  }
+}
+@media print {
+  .pc-reading-size {
+    display: none;
+  }
+}

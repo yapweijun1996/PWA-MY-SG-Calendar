@@ -1,0 +1,22 @@
+.pc-report-sheet .pcs-topic {
+  overflow-wrap: anywhere;
+}
+.pc-report-sheet .pcs-link {
+  padding-inline-start: 0.8em;
+  border-inline-start: 3px solid var(--pc-gold);
+  color: var(--pc-ink);
+}
+@media screen {
+  .pc-report-sheet .pcs-link {
+    margin-block: 0.75em;
+  }
+  .pc-report-sheet .pcs-evidence {
+    line-height: 1.55;
+  }
+}
+@media print {
+  .pc-report-sheet .pcs-topic h4,
+  .pc-report-sheet .pcs-link {
+    break-after: avoid;
+  }
+}

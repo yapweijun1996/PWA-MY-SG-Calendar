@@ -1,0 +1,171 @@
+.pair-months {
+  container-type: inline-size;
+  min-width: 0;
+  margin-block: var(--lg);
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.pair-months :is(h3, h4, p) {
+  margin: 0;
+}
+.pair-months p {
+  font-size: 0.93rem;
+  color: var(--pc-muted);
+  margin-top: var(--xs);
+}
+.pm-title {
+  display: flex;
+  gap: var(--sm);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.pm-title h3 {
+  font-size: 1.15rem;
+}
+.pair-months:lang(zh-Hans) h3 {
+  font: 700 1.3rem/1.4 var(--pc-serif);
+}
+.pc .pair-months :is(button, select) {
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-line);
+  min-width: 0;
+  min-height: var(--target);
+  padding: var(--xs);
+  border-radius: var(--pc-radius);
+  font: inherit;
+}
+.pc .pair-months button:hover:enabled {
+  border-color: var(--pc-ink);
+}
+.pc .pair-months button[aria-pressed='true'],
+.pc .pair-months .pm-apply:enabled {
+  background: var(--pc-ink);
+  border-color: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc .pair-months .pm-apply {
+  padding: var(--sm);
+  width: 100%;
+  margin-top: var(--md);
+  white-space: normal;
+}
+.pc .pair-months .pm-today {
+  padding-inline: var(--md);
+}
+.pm-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--xs);
+  margin-block: var(--md);
+}
+.pc .pm-shortcuts button {
+  font-size: 0.9rem;
+  padding-inline: 0;
+}
+.pm-layout {
+  display: grid;
+  gap: var(--md);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+}
+.pm-nav {
+  display: grid;
+  grid-template-columns: var(--target) minmax(0, 1fr) minmax(0, 1fr) var(--target);
+  gap: var(--xs);
+}
+.pc .pm-nav select {
+  width: 100%;
+  border-color: var(--pc-control);
+}
+.pm-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 3px;
+  margin-block: var(--sm);
+}
+.pm-grid > span {
+  font-size: 0.84rem;
+  color: var(--pc-muted);
+}
+.pc .pm-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  line-height: 1.1;
+  padding: 2px 0;
+}
+.pm-grid [aria-current='date'] b {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pm-grid i {
+  font-size: 0.77rem;
+  font-style: normal;
+  display: inline-block;
+  width: 1em;
+}
+.pm-reading {
+  min-width: 0;
+  padding: var(--md);
+  background: var(--pc-wash);
+}
+.pm-reading h4 {
+  font-size: 1.05rem;
+}
+.pm-reading article {
+  border-top: 1px solid var(--pc-line);
+  margin-top: var(--sm);
+  padding-top: var(--sm);
+}
+.pm-reading .pm-advice {
+  font-size: 1rem;
+  color: var(--ink);
+}
+.pm-reading > p {
+  text-align: center;
+  font-size: 0.84rem;
+}
+@container (max-width:46rem) {
+  .pm-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pm-shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width:23rem) {
+  .pm-shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .pm-grid {
+    gap: 2px;
+  }
+  .pc .pm-nav select {
+    font-size: 0.91rem;
+    padding-inline: 2px;
+  }
+  .pm-grid > span {
+    font-size: 0.76rem;
+  }
+  .pc .pm-grid button {
+    border-radius: var(--xs);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pair-months button {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .pair-months [aria-pressed='true'] {
+    outline: 3px double Highlight;
+    outline-offset: -4px;
+  }
+}

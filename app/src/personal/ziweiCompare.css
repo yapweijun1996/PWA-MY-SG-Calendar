@@ -1,0 +1,113 @@
+.zw-compare {
+  color: var(--pc-ink);
+  padding: var(--md);
+  margin-top: var(--md);
+  min-width: 0;
+}
+.zw-compare-head,
+.zw-trail-tools,
+.zw-steps,
+.zw-steps > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xs);
+  align-items: center;
+}
+.zw-compare-head,
+.zw-trail-tools {
+  justify-content: space-between;
+}
+.zw-compare h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+.zw-compare .pc-switch button {
+  flex: 1 1 auto;
+}
+.zw-compare table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-block: var(--sm);
+  text-align: center;
+  font-size: clamp(0.88rem, 3cqi, 1rem);
+}
+.pc .zw-compare td,
+.pc .zw-compare th {
+  height: auto;
+  border: 0;
+  padding: var(--xs);
+  border-bottom: 1px solid var(--pc-line);
+}
+.pc .zw-compare th span {
+  display: inline;
+}
+.zw-compare td {
+  color: var(--ink);
+}
+.zw-compare th:first-child {
+  width: calc(var(--target) + 2 * var(--xs));
+}
+.zw-compare td small {
+  display: block;
+  color: var(--pc-muted);
+}
+.zw-compare p,
+.zw-trail p,
+.zw-steps small {
+  margin: 0.5em 0 0;
+  color: var(--pc-muted);
+  line-height: 1.55;
+  font-size: 0.88rem;
+}
+.zw-compare tr[data-linked='true'] {
+  background: var(--pc-wash);
+}
+.zw-compare tr[data-selected='true'] td {
+  font-weight: 650;
+}
+.zw-compare .pc-text[aria-pressed='true'],
+.zw-steps b {
+  color: var(--pc-paper);
+  background: var(--pc-ink);
+  border-radius: var(--pc-radius);
+}
+.zw-compare .pc-text[aria-pressed='false'] {
+  border: 1px solid var(--pc-control);
+}
+.zw-related .zw-role-names {
+  display: block;
+  margin-top: var(--xs);
+  color: var(--pc-muted);
+  font-size: 0.88rem;
+}
+.zw-compare th button {
+  font: 650 1.14rem/1.4 var(--pc-serif);
+}
+.zw-trail {
+  border-bottom: 1px solid var(--pc-line);
+  margin-block: var(--md);
+  padding-bottom: var(--sm);
+}
+.zw-steps {
+  margin-block: var(--xs);
+}
+.zw-steps .pc-text,
+.zw-steps b {
+  padding: var(--xs) var(--sm);
+  text-align: start;
+  font-size: 0.92rem;
+}
+.zw-steps .pc-text {
+  border: 1px solid var(--pc-control);
+}
+.zw-steps small {
+  margin-top: 0;
+}
+.pc .zw-flight .zw-continue {
+  width: 100%;
+  margin-top: var(--sm);
+  text-align: start;
+  justify-content: space-between;
+  background: var(--pc-wash);
+}

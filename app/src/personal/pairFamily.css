@@ -1,0 +1,127 @@
+.pair-family {
+  min-width: 0;
+  line-height: 1.55;
+  color: var(--pc-ink);
+  overflow-wrap: anywhere;
+}
+.pair-family:not(.is-print) {
+  container-type: inline-size;
+  padding: var(--pc-padding);
+  margin-block: var(--lg);
+}
+.pair-family h3 {
+  font: 700 1.3em/1.4 var(--pc-serif);
+  margin: 0;
+}
+.pair-family h4 {
+  font: 700 1.06em/1.45 var(--pc-serif);
+  margin: 0;
+}
+.pair-family p {
+  margin: var(--sm) 0 0;
+  color: var(--pc-ink);
+}
+.pair-family :is(.pfm-caption, .pfm-print-note),
+.pfm-chart small,
+.pair-family .pfm-survey[data-ready='false'] {
+  font-size: 0.92em;
+  color: var(--pc-muted);
+}
+.pc .pair-family .pfm-tabs {
+  margin-block: var(--md);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+}
+.pc .pair-family .pfm-tabs button {
+  line-height: 1.4;
+  white-space: normal;
+  padding-inline: var(--xs);
+}
+.pfm-voices,
+.pfm-pairs {
+  margin-block: var(--sm);
+  display: grid;
+  gap: var(--sm);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pair-family .pfm-voices p,
+.pfm-answer {
+  display: grid;
+  align-content: start;
+  gap: var(--xs);
+  padding: var(--md);
+  margin: 0;
+  background: var(--pc-wash);
+  border-radius: var(--pc-radius);
+}
+.pfm-voices strong,
+.pfm-answer strong {
+  color: var(--pc-seal);
+  font-size: 0.93em;
+}
+.pfm-answer span {
+  font-size: 0.94em;
+}
+.pfm-practice {
+  border-inline-start: 3px solid var(--pc-gold);
+  padding-inline-start: var(--sm);
+}
+.pair-family :is(.pfm-survey, .pfm-chart, .pfm-print-note) {
+  border-top: 1px solid var(--pc-line);
+  margin-top: var(--md);
+  padding-top: var(--md);
+}
+.pfm-chart small {
+  white-space: nowrap;
+  font-weight: 500;
+}
+@container (max-width:41rem) {
+  .pc .pair-family .pfm-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pfm-voices,
+  .pfm-pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:23rem) {
+  .pc .pair-family .pfm-tabs:lang(ta),
+  .pc .pair-family .pfm-tabs:lang(ms) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pair-family.is-print {
+  font-size: 0.94em;
+  line-height: 1.4;
+}
+.pair-family.is-print :is(.pfm-detail, .pfm-survey, .pfm-chart) {
+  border-top: 1px solid var(--pc-line);
+  margin-top: 7pt;
+  padding-top: 6pt;
+  break-inside: avoid;
+}
+.pair-family.is-print p {
+  margin: 2pt 0;
+}
+.pair-family.is-print .pfm-answer {
+  padding: 4pt 6pt;
+  gap: 0;
+}
+.pair-family.is-print .pfm-pairs {
+  margin: 3pt 0;
+}
+@media screen and (max-width: 550px) {
+  .pair-family.is-print .pfm-pairs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .pair-family.is-print {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .pair-family.is-print:lang(ta) {
+    font-size: 9pt;
+  }
+}

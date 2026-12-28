@@ -50,13 +50,17 @@ const office = [[9], [8], [0], [11], [3], [2], [6], [5], [1, 7], [4, 10]];
 const star = [[2], [1, 11], [0, 10], [9], [8], [7], [6], [5], [4], [3]];
 const joy = [2, 10, 8, 6, 4];
 
+export function hourStem(basis: number, branch: number) {
+  return (2 * (basis % 5) + branch) % 10;
+}
+
 export function dayHours(date: string): DayHour[] | null {
   const cycle = dayCycle(date);
   if (!cycle) return null;
   const s = (cycle.position - 1) % 10,
     b = (cycle.position - 1) % 12;
   return Array.from({ length: 12 }, (_, h) => {
-    const stem = (2 * (s % 5) + h) % 10;
+    const stem = hourStem(s, h);
     const deity = (h - 2 * b - 8 + 36) % 12;
     const tests: Record<HourMark, boolean | undefined> = {
       'day-hour': h === b,

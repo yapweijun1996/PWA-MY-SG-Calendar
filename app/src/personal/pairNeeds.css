@@ -1,0 +1,115 @@
+.pair-needs {
+  color: var(--pc-ink);
+  min-width: 0;
+  margin-block: var(--lg);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.pair-needs:not(.is-print) {
+  padding: var(--pc-padding);
+}
+.pair-needs h3 {
+  margin: 0 0 var(--sm);
+  font: 700 1.28em/1.4 var(--pc-serif);
+}
+.pair-needs h4 {
+  margin: 0 0 var(--xs);
+  color: var(--pc-seal);
+  font: 700 1.07em/1.4 var(--pc-serif);
+}
+.pair-needs p {
+  color: var(--pc-ink);
+  margin: 0;
+}
+.pair-needs .pn-question {
+  font-weight: 650;
+}
+.pair-needs .pn-note {
+  margin-top: var(--xs);
+  color: var(--pc-muted);
+  font-size: 0.93em;
+}
+.pn-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sm);
+  margin-top: var(--md);
+}
+.pn-person {
+  min-width: 0;
+  padding: var(--md);
+  border-block-start: 2px solid var(--pc-ink);
+  background: var(--pc-wash);
+}
+.pn-person + .pn-person {
+  border-color: var(--pc-seal);
+}
+.pn-person .pc-rule {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--xs);
+  margin: 0;
+}
+.pn-person .pn-choice {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.pair-needs .pn-request {
+  margin-top: var(--sm);
+  font-family: var(--pc-serif);
+}
+.pair-needs .pn-clear {
+  display: block;
+  margin-inline-start: auto;
+  white-space: normal;
+  text-align: end;
+  max-width: 100%;
+}
+.pn-plan {
+  margin-top: var(--sm);
+  padding: var(--md);
+  border-inline-start: 3px solid var(--pc-gold);
+  background: linear-gradient(110deg, var(--pc-wash), var(--pc-paper));
+}
+.pn-check {
+  margin-top: var(--md);
+}
+@container (max-width:36rem) {
+  .pn-people {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media print {
+  .pair-needs.is-print {
+    container-type: normal;
+    margin-top: 9mm;
+    font-size: 12pt;
+    line-height: 1.65;
+  }
+  .pair-needs.is-print h3 {
+    font-size: 17pt;
+    margin: 0 0 5mm;
+  }
+  .pair-needs.is-print:lang(ta) {
+    font-size: 11pt;
+    line-height: 1.52;
+  }
+  .pn-people {
+    gap: 5mm;
+    margin-top: 8mm;
+  }
+  .pn-plan,
+  .pn-person {
+    padding: 5mm;
+  }
+  .pn-plan,
+  .pn-check {
+    margin-top: 8mm;
+  }
+  .pn-plan,
+  .pn-check,
+  .pn-person {
+    break-inside: avoid;
+  }
+}

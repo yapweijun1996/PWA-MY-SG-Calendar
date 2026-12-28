@@ -43,10 +43,15 @@ pub fn day_facts(date: CivilDate) -> Result<DayFacts, FactError> {
     if !(FIRST_YEAR..=LAST_YEAR).contains(&date.year) {
         return Err(FactError::OutsideRange);
     }
+    Ok(cycle_day(date))
+}
+
+/// Validated Gregorian date, including adjacent days reached by a chart clock.
+pub(crate) fn cycle_day(date: CivilDate) -> DayFacts {
     let index = (date.to_jdn() - JIA_ZI_JDN).rem_euclid(60) as u8;
-    Ok(DayFacts {
+    DayFacts {
         position: index + 1,
         stem: index % 10,
         branch: index % 12,
-    })
+    }
 }

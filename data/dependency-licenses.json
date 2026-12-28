@@ -733,7 +733,7 @@
   },
   {
     "name": "@isaacs/nonrecursive-glob-match",
-    "version": "1.1.0",
+    "version": "1.1.8",
     "license": "BlueOak-1.0.0",
     "development": true
   },
@@ -1471,7 +1471,7 @@
   },
   {
     "name": "cross-spawn",
-    "version": "7.0.6",
+    "version": "7.1.2",
     "license": "MIT",
     "development": true
   },
@@ -1770,6 +1770,12 @@
     "development": true
   },
   {
+    "name": "fflate",
+    "version": "0.8.3",
+    "license": "MIT",
+    "development": false
+  },
+  {
     "name": "file-entry-cache",
     "version": "11.1.5",
     "license": "MIT",
@@ -1873,7 +1879,7 @@
   },
   {
     "name": "glob",
-    "version": "14.0.5",
+    "version": "14.0.9",
     "license": "BlueOak-1.0.0",
     "development": true
   },
@@ -2425,7 +2431,7 @@
   },
   {
     "name": "minimatch",
-    "version": "11.0.1",
+    "version": "11.0.17",
     "license": "BlueOak-1.0.0",
     "development": true
   },
@@ -2582,6 +2588,12 @@
   {
     "name": "prelude-ls",
     "version": "1.2.1",
+    "license": "MIT",
+    "development": true
+  },
+  {
+    "name": "prettier",
+    "version": "3.10.3",
     "license": "MIT",
     "development": true
   },
@@ -2905,7 +2917,7 @@
   },
   {
     "name": "terser",
-    "version": "5.51.2",
+    "version": "5.51.4",
     "license": "BSD-2-Clause",
     "development": true
   },
@@ -3271,7 +3283,7 @@
   },
   {
     "name": "ws",
-    "version": "8.22.2",
+    "version": "8.23.3",
     "license": "MIT",
     "development": true
   },

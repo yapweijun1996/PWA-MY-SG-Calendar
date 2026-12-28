@@ -1,0 +1,50 @@
+.pc-update {
+  overflow-wrap: anywhere;
+  color: var(--pc-ink);
+}
+.pc-update-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sm);
+  margin-top: var(--sm);
+  padding: var(--sm) var(--md);
+  background: var(--pc-wash);
+  border-inline-start: 3px solid var(--pc-gold);
+  border-radius: var(--pc-radius);
+}
+.pc-update-body > div {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.pc-update-body p {
+  margin: var(--xs) 0 0;
+}
+.pc-update button {
+  max-width: 100%;
+  min-height: var(--target);
+  white-space: normal;
+  text-align: start;
+}
+.pc-update button:not(.pc-text) {
+  color: var(--pc-paper);
+  background: var(--pc-ink);
+  border: 1px solid var(--pc-ink);
+  border-radius: var(--pc-radius);
+}
+.pc-update > .pc-text {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  display: flex;
+  margin: var(--sm) auto var(--md);
+  color: var(--pc-muted);
+}
+.pc-update:focus-visible {
+  outline: 2px solid var(--pc-ink);
+  outline-offset: 2px;
+}
+@media print {
+  .pc-update {
+    display: none;
+  }
+}

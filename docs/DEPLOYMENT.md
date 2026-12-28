@@ -1,4 +1,28 @@
-# GitHub Pages Deployment
+# Preview deployment
+
+## Fixed chart preview
+
+Keep the [order rehearsal](ORDER-REHEARSAL.md) local. Never upload the
+order build, operator files, test store, receipts or review evidence.
+For the mobile preview, repeat the [distribution checks](CHART-DISTRIBUTION.md)
+on the final build before staging. A local rehearsal authorizes no deployment.
+
+The [mobile research preview](https://xingchen-mysg.pages.dev/#home) runs on a dedicated Cloudflare Pages project with direct static uploads. This URL is independent of the local tunnel and the calendar's GitHub Pages branch. Only the exact origin works for chart calculations. A deployment-specific alias cannot substitute for the configured host.
+
+For an owner-authorized update, verify locally, then prepare a new empty staging directory outside the repository. Use an authenticated Wrangler session. Keep account credentials out of the build.
+
+```sh
+export VITE_CHART_ORIGIN=https://xingchen-mysg.pages.dev
+npm run build:mobile
+stage=$(mktemp -d)
+cp -R target/mobile-preview/. "$stage/"
+cp scripts/chart-assets-headers.txt "$stage/_headers"
+find "$stage" -type f
+```
+
+Review files before uploading. Include only the origin-bound mobile assets and [response headers](../scripts/chart-assets-headers.txt). Exclude source maps, development files, test artifacts, restricted datasets, personal records and backups. Use `wrangler pages deploy "$stage" --project-name xingchen-mysg --branch main` for the reviewed artifact only. Check the root document, worker, manifest and private WASM against the staged bytes. Run `npm run test:mobile` with the same origin and check waiting updates in an existing session. Keep a known-good build for an authorized rollback at the same origin. [Transfer records](CHART-VAULT.md#encrypted-transfer) explicitly when changing origins.
+
+## GitHub Pages calendar
 
 ## Scope
 
@@ -9,11 +33,11 @@ passed all installed-device, accessibility or language acceptance gates.
 Repository: [PWA-MY-SG-Calendar](https://github.com/yapweijun1996/PWA-MY-SG-Calendar).
 Intended site: [project website](https://yapweijun1996.github.io/PWA-MY-SG-Calendar/).
 Calendar preview: [open calendar](https://yapweijun1996.github.io/PWA-MY-SG-Calendar/calendar/).
-The repository Pages API was read back with `build_type: workflow`.
+The calendar uses the branch publication procedure below.
 
 ## Build and publication
 
-Use Node.js 24 in GitHub Actions; the package supports Node.js 22 or newer.
+Use Node.js 24 locally. The package supports Node.js 22 or newer.
 The project uses a pinned npm lockfile. Run `npm ci`, `npm run build`,
 `npm run check`, `npm run check:app` and `npm run build:app`.
 
@@ -25,8 +49,8 @@ runtime JavaScript, external fonts, analytics, database or service worker.
 Only selected project documents become HTML. Agent governance, KB preference
 records, local task history and unrelated files are not copied into the website.
 The documentation build emits `build.json` with the full source commit. After the
-documentation allowlist check, the workflow copies only the built `dist-app/`
-output into `dist/calendar/`. The application build embeds `GITHUB_SHA` as its
+documentation allowlist check, the publication script copies only the built `dist-app/`
+output into `dist/calendar/`. The application build embeds `CALENDAR_BUILD_ID` as its
 build ID. The relative Vite base keeps app assets and worker scope under the
 repository subpath. No repository source, unpublished research or local artifacts
 are copied to the published directory.

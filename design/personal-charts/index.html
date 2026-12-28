@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人命盘 · 设计评审</title>
+  <style>
+    * { box-sizing:border-box }
+    body { margin:0; background:#f8f7f2; color:#192f26; font:16px/1.65 system-ui,sans-serif }
+    main { width:min(1200px,92%); margin:0 auto; padding:40px 0 64px }
+    header { border-top:3px solid #145c37; padding:24px 0 }
+    small, figcaption { color:#456453; font-size:14px }
+    h1, h2 { font-family:Songti SC,SimSun,serif; margin:8px 0; line-height:1.25 }
+    h1 { font-size:clamp(32px,5vw,52px) }
+    h2 { font-size:22px; font-weight:600 }
+    p { margin:8px 0; max-width:50em }
+    a { color:#145c37; text-underline-offset:4px }
+    a:focus-visible { outline:3px solid #2563eb; outline-offset:4px }
+    nav { display:flex; flex-wrap:wrap; gap:0 24px; margin-top:14px }
+    nav a { padding:10px 0 }
+    section { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px }
+    figure { margin:0; border-top:1px solid #a6b5a7; padding-top:12px }
+    figure:last-child { grid-column:1/-1 }
+    figure a { display:block; margin-top:18px }
+    img { display:block; width:100%; height:auto; border:1px solid #d3dbd2 }
+    figcaption { margin-top:10px }
+    footer { padding-top:24px; margin-top:28px; border-top:1px solid #a6b5a7 }
+    @media (max-width:850px) {
+      main { padding-top:20px }
+      section { grid-template-columns:1fr }
+      figure:not(:last-child) img { max-width:430px; margin:auto }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <small>马新日历　/　设计评审　·　v1　·　待确认</small>
+    <h1>个人命盘</h1>
+    <p>一次核对出生资料，分别查看八字和紫微斗数。时辰未知时，先说明哪些结果可以确定。</p>
+    <p>以下是独立的视觉示例。星曜位置和干支未作排盘验证。点击图片可查看原图，图内控件不可操作。</p>
+    <nav aria-label="查看设计图">
+      <a href="#unknown">时辰未知</a><a href="#bazi">八字四柱</a>
+      <a href="#phone">紫微手机版</a><a href="#desktop">紫微桌面版</a>
+    </nav>
+  </header>
+  <section aria-label="视觉参考图">
+    <figure id="unknown">
+      <h2>01　核对出生资料</h2>
+      <a href="unknown-phone.png"><img src="unknown-phone.png" width="984" height="1599" alt="手机示例，选择时辰未知后，说明八字和紫微斗数各自的限制"></a>
+      <figcaption>时辰未知时，保留能确定的柱，不推算紫微命盘。</figcaption>
+    </figure>
+    <figure id="bazi">
+      <h2>02　八字四柱</h2>
+      <a href="bazi-phone.png"><img src="bazi-phone.png" width="984" height="1599" alt="已知时辰的另一示例，四柱横向排列，日柱下方显示天干和地支"></a>
+      <figcaption>此例已知出生时间。选中日柱后，可在下方查看依据。</figcaption>
+    </figure>
+    <figure id="phone">
+      <h2>03　紫微斗数 · 手机</h2>
+      <a href="ziwei-phone.png"><img src="ziwei-phone.png" width="975" height="1614" alt="手机十二宫示意图，左上命宫选中，盘下列出主星和安星依据入口"></a>
+      <figcaption>先看十二宫，再读所选宫位。小屏可改用列表。</figcaption>
+    </figure>
+    <figure id="desktop">
+      <h2>04　紫微斗数 · 桌面</h2>
+      <a href="ziwei-desktop.png"><img src="ziwei-desktop.png" width="1586" height="992" alt="桌面十二宫图，左侧选中命宫，右侧展示紫微和天府两颗示例主星"></a>
+      <figcaption>命盘和所选宫位并排显示，切换宫位时保留全盘位置。</figcaption>
+    </figure>
+  </section>
+  <footer><small>2026-12-26　·　Codex Image Generator　·　仅供界面评审</small></footer>
+</main>
+</body>
+</html>

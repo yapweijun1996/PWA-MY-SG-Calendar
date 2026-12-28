@@ -60,7 +60,7 @@ button,
 select,
 input:not([type='checkbox']) {
   border: 1px solid var(--edge);
-  border-radius: var(--radius);
+  border-radius: var(--radius-control);
   background: var(--surface);
   padding: var(--sm) var(--md);
 }
@@ -169,8 +169,9 @@ footer,
 }
 .brand {
   gap: 10px;
+  color: var(--accent);
   font-size: var(--heading);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
   min-height: 48px;
   padding-right: 26px;
 }
@@ -314,7 +315,19 @@ main {
   padding-bottom: var(--md);
 }
 .toolbar h1 {
-  margin-right: 4px;
+  margin-right: var(--xs);
+  color: var(--accent);
+}
+.arrows {
+  position: relative;
+}
+.arrows::after {
+  content: '';
+  position: absolute;
+  inset: 30% auto 30% 50%;
+  width: 1px;
+  background: var(--rule);
+  pointer-events: none;
 }
 .arrows,
 .panel-toggle,
@@ -322,6 +335,8 @@ main {
   color: var(--muted);
 }
 .today-button {
+  color: var(--accent);
+  border-color: var(--control);
   box-shadow: var(--shadow);
   padding-inline: 16px;
 }
@@ -333,20 +348,22 @@ main {
 }
 .views {
   display: flex;
-  background: color-mix(in srgb, var(--edge) 55%, var(--surface));
-  border-radius: 12px;
-  padding: 3px;
+  background: var(--mint);
+  border-radius: var(--radius-control);
 }
 .views button {
   color: var(--muted);
   font-size: 13px;
   padding-inline: 12px;
-  min-height: 38px;
 }
 .views [aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--ink);
-  box-shadow: var(--shadow);
+  background: var(--accent);
+  color: var(--surface);
+  font-weight: 700;
+}
+.view-select {
+  color: var(--accent);
+  font-weight: 600;
 }
 .view-select,
 .mobile,
@@ -379,6 +396,14 @@ th {
   font-size: 13px;
   color: var(--muted);
   font-weight: 600;
+}
+.grid-wrap th {
+  color: var(--accent);
+  font-weight: 650;
+  background: var(--mint);
+}
+.grid-wrap th small {
+  color: inherit;
 }
 td {
   padding: 0;
@@ -455,10 +480,6 @@ dialog[open] {
 }
 .holiday .civil-day {
   color: var(--red);
-}
-.today .civil-day {
-  background: var(--primary);
-  color: var(--white);
 }
 .day.selected {
   background: var(--mint);
@@ -572,9 +593,10 @@ dialog[open] {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
+.today .civil-day,
 .mini .now {
-  background: var(--primary);
-  color: var(--white);
+  background: var(--accent);
+  color: var(--surface);
 }
 .mini .now.chosen {
   outline-offset: 1px;
@@ -620,6 +642,7 @@ dialog[open] {
 }
 .date-head h2 {
   font-size: 22px;
+  color: var(--accent);
 }
 .lunar-detail {
   font-weight: 600;
@@ -818,6 +841,22 @@ dialog {
 dialog::backdrop {
   background: var(--scrim);
 }
+/* Keep the underlying calendar out of the first paint while the reader loads. */
+dialog:has(.chart-launch) {
+  width: 100%;
+  max-height: 100dvh;
+  border-radius: 0;
+  animation: none;
+}
+.chart-launch {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--md);
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--accent);
+}
 .dialog-heading {
   position: sticky;
   top: 0;
@@ -881,7 +920,13 @@ dialog::backdrop {
   background: var(--soft);
 }
 @media (hover: hover) {
-  button:not(:disabled, :active, .selected, [aria-current]):hover {
+  button:not(
+      :disabled,
+      :active,
+      .selected,
+      [aria-current],
+      :where(dialog.pc button, .views [aria-pressed='true'], .layout-option[aria-checked='true'])
+    ):hover {
     background: var(--soft);
     box-shadow: inset 0 0 0 1px var(--edge);
   }
@@ -902,6 +947,10 @@ dialog::backdrop {
   }
 }
 @media (min-width: 961px) {
+  .day-detail .date-head {
+    background: color-mix(in srgb, var(--mint) 56%, var(--surface));
+    border-bottom-color: var(--rule);
+  }
   .day-detail .upcoming {
     display: block;
     margin-top: auto;
@@ -1106,8 +1155,17 @@ dialog::backdrop {
     justify-content: center;
   }
   nav [aria-current] {
-    background: none;
+    position: relative;
     font-weight: 700;
+  }
+  nav [aria-current]::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    width: 32px;
+    height: 3px;
+    border-radius: var(--radius-control);
+    background: currentColor;
   }
   nav [aria-current] svg {
     stroke-width: 2.5;
@@ -1131,8 +1189,8 @@ dialog::backdrop {
   .day-detail .date-head {
     order: 1;
     background: var(--mint);
-    border-radius: var(--radius);
-    padding: 16px;
+    border-radius: var(--radius-panel);
+    padding: var(--md) var(--lg);
   }
   .date-head h2 {
     font-size: 20px;
@@ -1142,9 +1200,6 @@ dialog::backdrop {
   }
   .coverage.mobile {
     margin: 0 0 8px;
-  }
-  .day-detail .date-head {
-    padding: 12px 16px;
   }
   .date-head .lunar-line {
     margin-top: 4px;
@@ -1213,6 +1268,9 @@ dialog::backdrop {
     font-size: 22px;
     grid-area: 1 / 1 / 2 / 4;
   }
+  .toolbar h1:lang(zh-Hans) {
+    font-size: 24px;
+  }
   .arrows {
     grid-area: 1 / 4 / 2 / 6;
     justify-self: end;
@@ -1236,7 +1294,7 @@ dialog::backdrop {
   }
   .tool-label {
     display: block;
-    font-size: 11px;
+    font-size: var(--caption);
     line-height: 1.2;
     white-space: nowrap;
   }
@@ -1259,13 +1317,16 @@ dialog::backdrop {
     gap: 0;
   }
   .civil-day {
-    font-size: 16px;
+    font-size: 17px;
     height: 26px;
     width: 26px;
   }
   .lunar-day {
     font-size: 11px;
     line-height: 16px;
+  }
+  .lunar-day:lang(zh-Hans) {
+    font-size: var(--caption);
   }
   .markers {
     gap: 4px;
@@ -1280,8 +1341,14 @@ dialog::backdrop {
     line-height: 1;
   }
   .legend {
-    font-size: 11px;
-    gap: 6px 12px;
+    font-size: var(--caption);
+    gap: var(--xs) var(--md);
+  }
+  /* Longer translations otherwise leave a single legend item on the second line. */
+  .legend:not(:lang(zh-Hans)):has(> span:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    column-gap: var(--xl);
   }
   .legend span {
     gap: 5px;
@@ -1821,4 +1888,10 @@ dialog::backdrop {
   margin: 15vh auto;
   padding: 24px;
   text-align: center;
+}
+
+:lang(zh-Hans) :is(.workspace h1, .workspace h2, .dialog-heading h2) {
+  font-family: var(--serif);
+  color: var(--accent);
+  letter-spacing: 0.025em;
 }

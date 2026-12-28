@@ -1,0 +1,94 @@
+/* Palette primitives are local to charts. The calendar and print keep their own surfaces. */
+:is(dialog.pc, .pc-swatch)[data-theme='light'] {
+  --bg: #fcf8f1;
+  --surface: #fffdf9;
+  --ink: #2b211d;
+  --muted: #695a50;
+  --rule: #d9c7b6;
+  --control: #877364;
+  --seal: #9b3327;
+  --accent: #91431f;
+  --mint: #f5ebdf;
+  --secondary: #d48751;
+  --pc-moon: #ffcc8a;
+}
+:is(dialog.pc, .pc-swatch)[data-theme='dark'] {
+  --bg: #1a191c;
+  --surface: #242327;
+  --ink: #fff6e9;
+  --muted: #d0c4bb;
+  --rule: #534d50;
+  --control: #a99c97;
+  --seal: #ffb4a4;
+  --accent: #ffcc8a;
+  --mint: #382f2b;
+  --secondary: #da9370;
+  --pc-moon: var(--accent);
+}
+:is(dialog.pc, .pc-swatch)[data-theme='light'][data-palette='iris'] {
+  --bg: #faf9ff;
+  --surface: #fefeff;
+  --ink: #231e32;
+  --muted: #5d5570;
+  --rule: #d3c9e7;
+  --control: #786a8d;
+  --accent: #6836a8;
+  --mint: #f0eafa;
+  --secondary: #ef995c;
+  --pc-moon: #d1b5ff;
+}
+:is(dialog.pc, .pc-swatch)[data-theme='dark'][data-palette='iris'] {
+  --accent: #d1b5ff;
+  --mint: #342d41;
+  --secondary: #ffb181;
+}
+:is(dialog.pc, .pc-swatch)[data-theme='light'][data-palette='rose'] {
+  --bg: #fff8f8;
+  --surface: #fffdfd;
+  --ink: #332329;
+  --muted: #6e515e;
+  --rule: #dfc3ce;
+  --control: #906677;
+  --accent: #9b3059;
+  --mint: #fae7ee;
+  --secondary: #c88961;
+  --pc-moon: #ffb2cd;
+}
+:is(dialog.pc, .pc-swatch)[data-theme='dark'][data-palette='rose'] {
+  --accent: #ffb2cd;
+  --mint: #3e2b34;
+  --secondary: #e2ad7b;
+}
+dialog.pc {
+  --pc-night: #1a191c;
+  --pc-ivory: #fff6e9;
+  --gold: var(--accent);
+  --primary: var(--accent);
+  --soft: var(--mint);
+  --subtle: var(--muted);
+  --edge: var(--rule);
+  --shadow: 0 2px 8px color-mix(in srgb, var(--pc-night) 6%, transparent);
+  --pc-ink: var(--accent);
+  --pc-text: var(--ink);
+  --pc-paper: var(--surface);
+  --pc-muted: var(--muted);
+  --pc-line: var(--rule);
+  --pc-gold: var(--gold);
+  --pc-wash: var(--mint);
+  --pc-seal: var(--seal);
+  --pc-bg: var(--bg);
+  --pc-control: var(--control);
+  --pc-serif: var(--serif);
+  --pc-shadow: var(--shadow);
+  --pc-radius: var(--radius-control);
+  --pc-card: var(--radius-panel);
+  --pc-padding: clamp(14px, 3vw, 24px);
+  --focus: var(--accent);
+}
+
+dialog.pc[data-density='tight'] {
+  --pc-padding: clamp(12px, 2vw, 16px);
+  --lg: 12px;
+  --xl: 16px;
+  --md: 9px;
+}

@@ -1,0 +1,111 @@
+.plet-edit summary {
+  padding: var(--md);
+  background: var(--pc-wash);
+  color: var(--pc-ink);
+  border-inline-start: 3px solid var(--pc-gold);
+  cursor: pointer;
+  min-height: var(--target);
+  font-size: 1rem;
+}
+.pair-letters {
+  color: var(--pc-ink);
+  margin-block: var(--lg);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pair-letters:not(.is-print) {
+  container-type: inline-size;
+  padding: var(--pc-padding);
+}
+.pc .pair-letters .plet-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  margin-bottom: var(--md);
+}
+.pc .pair-letters .plet-switch button {
+  white-space: normal;
+  padding-inline: var(--xs);
+  overflow-wrap: anywhere;
+}
+@container (max-width:26rem) {
+  .pc .pair-letters .plet-switch:lang(ta),
+  .pc .pair-letters .plet-switch:lang(ms),
+  .pc .pair-letters .plet-switch:lang(en) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.plet-letter {
+  max-width: 66ch;
+  margin-inline: auto;
+  padding-top: var(--md);
+  border-top: 3px double var(--pc-gold);
+}
+.plet-letter h3 {
+  font: 700 1.45em/1.4 var(--pc-serif);
+  margin: 0 0 var(--sm);
+}
+.plet-letter h4 {
+  font: 700 1.08em/1.4 var(--pc-serif);
+  color: var(--pc-seal);
+  margin: 0;
+}
+.plet-letter p {
+  margin: var(--xs) 0 0;
+}
+.plet-letter .plet-opening,
+.plet-end p:last-child {
+  font: 600 1.07em/1.65 var(--pc-serif);
+}
+.plet-letter .plet-source,
+.plet-letter .plet-evidence {
+  color: var(--pc-muted);
+  font-size: 0.94em;
+}
+.plet-part {
+  margin-top: var(--md);
+  break-inside: avoid;
+}
+.plet-voice {
+  border-inline-start: 3px solid var(--pc-gold);
+  padding: var(--sm) var(--md);
+  margin-block: var(--sm);
+  background: var(--pc-wash);
+}
+.plet-voice p:first-child {
+  margin-top: 0;
+}
+.plet-end {
+  border-top: 1px solid var(--pc-line);
+  padding-top: var(--sm);
+}
+@media print {
+  .pair-letters.is-print {
+    margin-block: 4mm 0;
+    font-size: 10.7pt;
+    line-height: 1.42;
+  }
+  .pair-letters.is-print:lang(ta) {
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+  .plet-letter {
+    max-width: none;
+    padding-top: 3mm;
+  }
+  .plet-letter h3 {
+    font-size: 15pt;
+    margin-bottom: 2mm;
+  }
+  .plet-part {
+    margin-top: 3mm;
+  }
+  .plet-voice {
+    padding: 1.5mm 3mm;
+    margin: 2mm 0;
+  }
+  .plet-letter p {
+    margin-top: 1mm;
+  }
+}

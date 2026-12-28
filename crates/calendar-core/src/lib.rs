@@ -5,6 +5,8 @@ pub mod astro;
 pub mod chinese;
 pub mod civil;
 pub mod hijri;
+#[cfg(feature = "personal-research")]
+pub mod personal;
 pub mod saka;
 pub mod tong_sheng;
 

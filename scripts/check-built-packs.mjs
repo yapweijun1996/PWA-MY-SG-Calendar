@@ -28,8 +28,19 @@ for (const { file, sha256, version } of manifest.packs) {
 // School holiday dates have no open licence: only the official links are published (docs/DATA-SOURCES.md).
 const dist = new URL('../dist-app/', import.meta.url);
 for (const file of await readdir(dist, { recursive: true })) {
+  // The synthetic chart preview has a separate output directory and ABI.
+  assert.ok(
+    !/(^|[/\\])((personal|private)\.wasm|(personal|private)\.worker-|PrivateEntry-|ChartEntry-|pine-)/.test(
+      file,
+    ),
+    `Chart asset in calendar: ${file}`,
+  );
   if (!/\.(js|json|html)$/.test(file)) continue;
   const text = await readFile(new URL(file.replaceAll('\\', '/'), dist), 'utf8');
+  assert.ok(
+    !/private_calculate|personal_calculate|pc-entry|#charts/.test(text),
+    `Chart entry in calendar: ${file}`,
+  );
   assert.ok(!/(kpm|moe)-[a-z-]+-20\d\d-\d\d-\d\d/.test(text), `School holiday dates in the build: ${file}`);
 }
 console.log(`Verified ${files.length} built calendar packs against dist-app/data/manifest.json`);

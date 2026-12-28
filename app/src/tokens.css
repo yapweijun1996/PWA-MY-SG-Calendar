@@ -1,24 +1,29 @@
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
-  --primary: #15803d;
+  --primary: #114f39;
+  --rule: #bbc7b7;
+  --gold: #a67b36;
+  --seal: #ac3424;
+  --serif: 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', serif;
   --holiday: #dc2626;
   --festival: #b75b04;
   --astro: #6366f1;
   --personal: #2563eb;
   --white: #fff;
-  --bg: #f8faf9;
-  --weekend: #f3f5f4;
-  --adjacent: #edf1ef;
+  --bg: #f7f4eb;
+  --weekend: #f5f1e7;
+  --adjacent: #eeeae0;
   --solar: #0f766e;
-  --control: #75837c;
-  --surface: var(--white);
-  --soft: #f3f6f8;
-  --edge: #dce5e0;
-  --ink: #17212b;
-  --muted: #52616b;
-  --subtle: #586674;
-  --accent: #126d39;
-  --mint: #eaf5ee;
+  --control: #778473;
+  --surface: #fffcf5;
+  --soft: #f5f3eb;
+  --edge: #d4dcca;
+  --ink: #202d25;
+  --muted: #536659;
+  --subtle: #536659;
+  --accent: #114f39;
+  --mint: #e5efdf;
   --red: #b4232c;
   --amber: #914b09;
   --indigo: #4646bc;
@@ -32,6 +37,8 @@
   --lg: 16px;
   --xl: 24px;
   --radius: 10px;
+  --radius-control: var(--sm);
+  --radius-panel: var(--md);
   --caption: 12px;
   --heading: 15px;
   --target: 44px;
@@ -40,24 +47,27 @@
   --detail: clamp(320px, 22vw, 360px);
   --gutter: clamp(12px, 1.2vw, 24px);
 }
-:root[data-theme='dark'] {
+[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0f172a;
-  --weekend: #19293c;
-  --adjacent: #202f44;
-  --control: #8fa1b5;
+  --rule: #546d61;
+  --gold: #dab779;
+  --seal: #ffad94;
+  --bg: #0f211b;
+  --weekend: #1f342d;
+  --adjacent: #243b32;
+  --control: #92a99b;
   --solar: #5eead4;
   --holiday: #fb8585;
   --festival: #ffb454;
   --astro: #aaa9ff;
-  --surface: #162236;
-  --soft: #1c2b40;
-  --edge: #344357;
-  --ink: #f0f4fb;
-  --muted: #b1c1d4;
-  --subtle: #a3b5ca;
-  --accent: #7ae5a4;
-  --mint: #173e33;
+  --surface: #192d26;
+  --soft: #223931;
+  --edge: #455e52;
+  --ink: #f7f4e8;
+  --muted: #bed0c3;
+  --subtle: #bed0c3;
+  --accent: #b2ebca;
+  --mint: #2e493c;
   --red: #ff9b9b;
   --amber: #ffbe68;
   --indigo: #b4b7ff;

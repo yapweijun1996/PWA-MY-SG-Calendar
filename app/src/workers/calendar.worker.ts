@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 // Worker hosting the Rust calendar engine off the main thread.
+import { mobileWasm } from '../pwa/chartCache';
 import { loadEngine, EngineLoadError, type Engine } from '../wasm/engine';
 import { capabilities, WORKER_PROTOCOL, isWorkerRequest, type WorkerResponse } from '../wasm/protocol';
 
@@ -10,7 +11,14 @@ const reply = (message: WorkerResponse) => self.postMessage(message);
 
 async function initialize(id: number, wasmUrl: string) {
   try {
-    const response = await fetch(wasmUrl);
+    let response: Response;
+    if (__MOBILE_CHARTS__) {
+      const url = new URL('../wasm/calendar_wasm.wasm', self.location.href);
+      if (wasmUrl !== url.href) throw new Error('Unexpected calendar engine');
+      response = await mobileWasm(url);
+    } else {
+      response = await fetch(wasmUrl);
+    }
     if (!response.ok) {
       state = 'idle';
       return reply({ type: 'error', id, reason: 'fetch-failed' });

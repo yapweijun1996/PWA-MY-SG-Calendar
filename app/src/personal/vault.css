@@ -1,0 +1,199 @@
+.pc-vault {
+  display: contents;
+  overflow-wrap: anywhere;
+}
+.pc-vault > div {
+  width: 100%;
+}
+.pc .pc-vault-toggle {
+  padding-inline: var(--xs);
+  max-width: 100%;
+  white-space: normal;
+  color: var(--pc-ink);
+  background: transparent;
+  min-height: var(--target);
+  gap: var(--sm);
+  border: 0;
+}
+.pc-vault-panel {
+  margin-block: var(--xs) var(--md);
+  padding: var(--pc-padding);
+}
+.pc-vault-panel p {
+  color: var(--pc-muted);
+  font-size: 0.94rem;
+  margin: 0 0 var(--sm);
+}
+.pc-vault-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sm);
+  margin: var(--sm) 0;
+}
+.pc-vault-row :is(span, strong) {
+  align-self: center;
+  flex: 1 1 12em;
+}
+.pc-vault-row label {
+  display: grid;
+  color: var(--pc-ink);
+  gap: var(--xs);
+  flex: 1 1 13em;
+  min-width: 0;
+}
+.pc-vault-row :is(button, input) {
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  min-height: var(--target);
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--sm) var(--md);
+  font-size: 1rem;
+  white-space: normal;
+}
+.pc-vault-row button:hover {
+  background: var(--pc-wash);
+}
+.pc-vault-row :is(.pc-vault-unlock, .pc-vault-save) {
+  background: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc-vault-panel [role='alert'],
+.pc-vault-panel .pc-vault-delete,
+.pc-vault-panel .pc-vault-confirm {
+  color: var(--pc-seal);
+}
+.pc-vault-panel ol {
+  padding-inline-start: var(--xl);
+  margin: 0;
+}
+.pc-vault-panel li {
+  border-top: 1px solid var(--pc-line);
+}
+@media print {
+  .pc-vault {
+    display: none !important;
+  }
+}
+.pc-history {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin-block: var(--md);
+}
+.pc-history-entries {
+  margin-top: var(--md);
+}
+.pc-history-entries h4 {
+  margin: var(--sm) 0;
+}
+.pc-history .pc-history-toggle {
+  width: 100%;
+  justify-content: start;
+  white-space: normal;
+  text-align: start;
+}
+.pc-history-toggle svg {
+  flex: none;
+}
+.pc-history-toggle svg:last-child {
+  margin-inline-start: auto;
+}
+.pc-history-item {
+  border-top: 1px solid var(--pc-line);
+}
+.pc-history-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 55vh;
+  overflow: auto;
+  line-height: 1.6;
+  padding: var(--md);
+  background: var(--pc-wash);
+  border-radius: var(--pc-radius);
+  margin-block: var(--sm);
+}
+.pc-history-label,
+.pc-vault-filter-label {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  min-height: var(--target);
+  cursor: pointer;
+}
+.pc-history-label input {
+  flex: none;
+  accent-color: var(--pc-ink);
+}
+.pc-vault-filter-label {
+  flex-wrap: wrap;
+  margin-block: var(--md);
+}
+.pc-vault-filter {
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border-color: var(--pc-control);
+}
+.pc-vault-row button[aria-pressed='true'] {
+  background: var(--pc-wash);
+  border-color: var(--pc-ink);
+}
+.pc-vault-row :is(.pc-history-unlock, .pc-history-save) {
+  background: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc-vault-panel :is(.pc-history-delete, .pc-history-confirm) {
+  color: var(--pc-seal);
+}
+@media print {
+  .pc-history {
+    display: none !important;
+  }
+}
+
+.pc .pc-pair-vault-toggle {
+  border: 1px solid var(--pc-line);
+  border-radius: var(--pc-radius);
+  overflow-wrap: anywhere;
+}
+.pc-pair-vault-toggle svg {
+  flex: none;
+}
+.pc-pair-vault-group {
+  border-top: 1px solid var(--pc-line);
+  padding-block: var(--sm);
+  min-width: 0;
+}
+.pc-pair-vault-group h4 {
+  margin: 0 0 var(--sm);
+}
+.pc-pair-vault-slot {
+  flex: 1 1 14rem;
+  min-width: 0;
+  align-self: stretch;
+}
+.pc-pair-vault-slot > span {
+  display: block;
+  margin-block-start: var(--xs);
+  color: var(--pc-muted);
+  line-height: 1.45;
+}
+.pc-pair-vault-slot select {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--target);
+  padding-inline: var(--sm);
+  font-size: 1rem;
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  text-overflow: ellipsis;
+}
+.pc-pair-vault .pc-vault-row :is(.pc-pair-vault-unlock, .pc-pair-vault-load, .pc-pair-vault-save) {
+  color: var(--pc-paper);
+  background: var(--pc-ink);
+}

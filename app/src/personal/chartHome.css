@@ -1,0 +1,200 @@
+.pc-library .pc-vault-toggle {
+  width: 100%;
+  justify-content: center;
+  border-block: 1px solid var(--pc-line);
+  border-radius: 0;
+  padding: 10px 0;
+  text-align: start;
+}
+.pc .pc-width[hidden] {
+  display: none;
+}
+.pc .pc-home-link {
+  font-size: 1rem;
+  gap: 6px;
+  display: inline-flex;
+  align-items: center;
+  padding-inline: 4px;
+}
+.pc-moon {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--pc-night) 85%, transparent),
+      color-mix(in srgb, var(--pc-night) 54%, transparent) 42%,
+      transparent 69%
+    ),
+    url('./moonrise.webp') 66% 40% / cover var(--pc-night);
+  color: var(--pc-moon);
+  border-radius: var(--pc-card);
+  margin: clamp(14px, 2.5vw, 30px) 0 0;
+  min-height: clamp(180px, 30vw, 338px);
+  padding: clamp(20px, 5.4vw, 68px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 550;
+  line-height: 1.5;
+  letter-spacing: 0.045em;
+}
+.pc-moon > * {
+  max-width: 58%;
+}
+.pc .pc-moon h2 {
+  font-family: var(--pc-serif);
+  font-size: clamp(1.6rem, 5.6vw, 4rem);
+  line-height: 1.25;
+  color: var(--pc-ivory);
+  margin: 0;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.pc:lang(zh-Hans) .pc-moon h2 {
+  letter-spacing: 0.12em;
+  font-size: clamp(1.8rem, 8vw, 4rem);
+}
+.pc-moon div {
+  letter-spacing: 0.16em;
+}
+.pc-routes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.pc-routes button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: clamp(10px, 1vw, 16px);
+  text-align: start;
+  border: 1px solid var(--pc-line);
+  border-radius: var(--pc-card);
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  padding: clamp(14px, 2vw, 26px) clamp(12px, 1.4vw, 20px);
+  white-space: normal;
+}
+.pc-routes button:hover {
+  background: var(--pc-wash);
+  border-color: var(--pc-ink);
+}
+.pc-routes button[data-route='pair'] .pc-emblem {
+  color: var(--pc-seal);
+}
+.pc-routes .pc-emblem {
+  width: clamp(50px, 5vw, 64px);
+  height: auto;
+}
+.pc-routes strong {
+  font: 700 1.3rem/1.45 var(--pc-serif);
+}
+.pc-routes button span span {
+  display: block;
+  color: var(--pc-muted);
+  font-size: 0.93rem;
+  line-height: 1.55;
+  margin-top: 4px;
+  font-weight: 450;
+}
+.pc-home > p {
+  color: var(--pc-muted);
+  text-align: center;
+  line-height: 1.6;
+  font-size: 0.91rem;
+  margin: 16px auto;
+}
+.pc-home .pc-resume {
+  display: flex;
+  margin: auto;
+}
+@media (max-width: 950px) {
+  .pc-routes {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .pc-routes button {
+    padding: 14px;
+    gap: 14px;
+  }
+}
+@media (max-width: 540px) {
+  .pc-moon {
+    font-size: 0.85rem;
+    gap: 9px;
+    background-position:
+      center,
+      72% center;
+  }
+  .pc-routes strong {
+    font-size: 1.18rem;
+  }
+  .pc-routes button {
+    gap: 10px;
+    padding: 12px;
+  }
+  .pc-routes button span span {
+    font-size: 0.875rem;
+  }
+  .pc .pc-home-link {
+    font-size: 0.94rem;
+    gap: 3px;
+  }
+}
+
+@media (min-width: 560px) and (max-height: 480px) {
+  .pc-home {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: stretch;
+    column-gap: var(--md);
+    margin-top: var(--sm);
+  }
+  .pc-home .pc-moon {
+    margin: 0;
+    padding: clamp(14px, 2vw, 24px);
+    gap: 6px;
+    min-height: 168px;
+    font-size: 0.84rem;
+    background-position:
+      center,
+      64% center;
+  }
+  .pc-moon > * {
+    max-width: 72%;
+  }
+  .pc .pc-moon h2,
+  .pc:lang(zh-Hans) .pc-moon h2 {
+    font-size: clamp(1.38rem, 3.5vw, 2.25rem);
+    line-height: 1.2;
+  }
+  .pc-routes {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    margin: 0;
+  }
+  .pc-routes button {
+    min-width: 0;
+    padding: 5px 10px;
+    gap: 9px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .pc-routes .pc-emblem {
+    width: 40px;
+  }
+  .pc-routes strong {
+    font-size: 1.08rem;
+  }
+  .pc-routes button span span {
+    margin-top: 0;
+    font-size: 0.83rem;
+    line-height: 1.35;
+  }
+  .pc-home > p,
+  .pc-home .pc-resume {
+    grid-column: 1/-1;
+    margin-block: var(--sm);
+  }
+}

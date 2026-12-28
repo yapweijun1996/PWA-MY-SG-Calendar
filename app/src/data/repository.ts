@@ -168,6 +168,77 @@ async function preferenceDatabase(): Promise<IDBDatabase> {
 function currentPreferenceDatabase(): IDBDatabase | null {
   return writer && writer.factory === globalThis.indexedDB ? writer.db : null;
 }
+// Reader controls are independent scalars. Never serialize a component's state,
+// a chart, or a calendar preference object to either key.
+const CHART_LOCALE = 'chart-locale';
+const CHART_APPEARANCE = 'chart-appearance';
+export interface ChartAppearance {
+  palette: 'amber' | 'iris' | 'rose';
+  dark: boolean;
+  density: 'roomy' | 'tight';
+}
+export interface ChartSettings {
+  locale: Locale | null;
+  appearance: ChartAppearance | null;
+}
+export function isChartAppearance(value: unknown): value is ChartAppearance {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const { palette, dark, density } = value as Partial<ChartAppearance>;
+  return (
+    (palette === 'amber' || palette === 'iris' || palette === 'rose') &&
+    typeof dark === 'boolean' &&
+    (density === 'roomy' || density === 'tight')
+  );
+}
+function readAppearance(value: unknown): ChartAppearance | null {
+  if (typeof value !== 'string') return null;
+  const [palette, mode, density, extra] = value.split(':', 4);
+  if (extra !== undefined || (mode !== 'light' && mode !== 'dark')) return null;
+  const choice = { palette, dark: mode === 'dark', density };
+  return isChartAppearance(choice) ? choice : null;
+}
+export async function loadChartSettings(): Promise<ChartSettings> {
+  // Prime the existing writer before the first selection, including a quick reload.
+  const db = currentPreferenceDatabase() ?? (await preferenceDatabase());
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readonly');
+    const store = tx.objectStore(STORE);
+    const language = store.get(CHART_LOCALE);
+    const appearance = store.get(CHART_APPEARANCE);
+    tx.oncomplete = () =>
+      resolve({
+        locale: locales.find((locale) => locale === language.result) ?? null,
+        appearance: readAppearance(appearance.result),
+      });
+    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Reader settings read failed'));
+  });
+}
+export async function loadChartLocale(): Promise<Locale | null> {
+  return (await loadChartSettings()).locale;
+}
+async function saveChartSetting(key: typeof CHART_LOCALE | typeof CHART_APPEARANCE, value: string | null) {
+  const db = currentPreferenceDatabase() ?? (await preferenceDatabase());
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    if (value === null) store.delete(key);
+    else store.put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('Reader setting save failed'));
+    tx.commit?.();
+  });
+}
+export async function saveChartLocale(locale: Locale): Promise<void> {
+  if (!locales.includes(locale)) throw new Error('Invalid language');
+  return saveChartSetting(CHART_LOCALE, locale);
+}
+export async function saveChartAppearance(value: ChartAppearance | null): Promise<void> {
+  if (value === null) return saveChartSetting(CHART_APPEARANCE, null);
+  if (!isChartAppearance(value)) throw new Error('Invalid appearance');
+  const { palette, dark, density } = value;
+  return saveChartSetting(CHART_APPEARANCE, [palette, dark ? 'dark' : 'light', density].join(':'));
+}
+
 export async function savePreferences(preferences: Preferences): Promise<void> {
   if(!validPreferences(preferences))throw new Error('Invalid preferences');
   const db = currentPreferenceDatabase() ?? (await preferenceDatabase());

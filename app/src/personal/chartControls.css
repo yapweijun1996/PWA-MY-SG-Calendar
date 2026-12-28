@@ -1,0 +1,126 @@
+/* Shared controls for example, device, result and report panels. */
+.pc :is(.pc-switch, .pc-calendar-mode, .bz-modes, .zw-modes) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 2px;
+  gap: 2px;
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-line);
+  border-radius: var(--radius);
+}
+.pc :is(.pc-switch, .pc-calendar-mode, .bz-modes, .zw-modes, .dy-directions, .zw-switches) button {
+  position: relative;
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  min-height: var(--target);
+  min-width: 0;
+  padding: 6px 10px;
+  gap: var(--xs);
+  border: 0;
+  border-radius: var(--pc-radius);
+}
+.pc :is(.dy-directions, .zw-switches) button {
+  border: 1px solid var(--pc-control);
+}
+.pc
+  :is(.pc-switch, .pc-calendar-mode, .bz-modes, .zw-modes, .dy-directions, .zw-switches)
+  button[aria-pressed='false']:hover {
+  background: var(--pc-wash);
+}
+.pc
+  :is(.pc-switch, .pc-calendar-mode, .bz-modes, .zw-modes, .dy-directions, .zw-switches)
+  button[aria-pressed='true'] {
+  background: var(--pc-ink);
+  border-color: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc :is(.pc-fields, .pc-rule, .zw-choices, .pc-report-content) :is(select, input[type='time']) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--target);
+  padding: var(--sm) 10px;
+  font-weight: 500;
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-control);
+  background: var(--pc-paper);
+  font-size: 1rem;
+  border-radius: var(--pc-radius);
+}
+.pc :is(.bd-layer, .dy-layer) {
+  margin-top: var(--xl);
+  padding: var(--pc-padding);
+}
+.pc :is(.bd-layer, .dy-layer, .pc-timeline) h3 {
+  font-size: 1.16rem;
+}
+.pc:lang(zh-Hans) :is(.bd-layer, .dy-layer, .pc-timeline) h3 {
+  font: 700 1.4rem/1.4 var(--pc-serif);
+  letter-spacing: 0.08em;
+}
+
+.pc-result-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sm);
+  margin: var(--md) 0 var(--lg);
+}
+.pc-result-tools > .pc-panel {
+  flex: 1 1 8.5rem;
+  overflow-wrap: anywhere;
+}
+.pc-result-tools > .pc-panel:has(> [aria-expanded='true']) {
+  flex-basis: 100%;
+}
+.pc .pc-disclosure {
+  display: flex;
+  gap: var(--sm);
+  min-height: var(--target);
+  width: 100%;
+  padding: 10px var(--md);
+  justify-content: start;
+  text-align: start;
+  border-radius: inherit;
+  font-weight: 650;
+  border: 0;
+  background: transparent;
+  color: var(--pc-ink);
+  white-space: normal;
+}
+.pc-disclosure svg:last-child {
+  margin-inline-start: auto;
+}
+.pc .pc-disclosure:is(:hover, [aria-expanded='true']),
+.pc .pc-vault-toggle:hover {
+  background: var(--pc-wash);
+}
+.pc .pc-disclosure[aria-expanded='true'] {
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+}
+.pc :is(.pc-disclosure, .pc-vault-toggle)[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+@media (max-width: 420px) {
+  .pc .pc-disclosure {
+    gap: var(--xs);
+    padding-inline: var(--sm);
+    font-size: 0.94rem;
+  }
+}
+
+@media screen and (max-width: 400px) {
+  .pc .pc-result-tools {
+    margin-block: 10px;
+  }
+  .pc .pc-result-tools .pc-disclosure {
+    padding: 8px;
+    gap: 5px;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+  .pc .pc-result-tools .pc-disclosure svg {
+    width: 17px;
+    height: 17px;
+  }
+}

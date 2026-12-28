@@ -67,6 +67,14 @@ pub fn solar_terms(year: i32) -> Option<Vec<SolarTerm>> {
     if !(FIRST_YEAR..=LAST_YEAR).contains(&year) {
         return None;
     }
+    solar_terms_context(year)
+}
+
+/// A single adjacent year may supply bounding terms for a birth near a range edge.
+pub(crate) fn solar_terms_context(year: i32) -> Option<Vec<SolarTerm>> {
+    if !(FIRST_YEAR - 1..=LAST_YEAR + 1).contains(&year) {
+        return None;
+    }
     let mut out: Vec<SolarTerm> = (0..24u16)
         .map(|i| {
             let longitude = (285 + 15 * i) % 360;

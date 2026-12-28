@@ -32,7 +32,8 @@ function Harness({
 function installServiceWorker() {
   const worker = { postMessage: vi.fn(), state: 'installed', addEventListener: vi.fn() };
   const registration = {
-    waiting: worker,
+    scope: location.origin + '/',
+    waiting: worker as typeof worker | null,
     installing: null,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
@@ -52,6 +53,7 @@ function installServiceWorker() {
   vi.stubGlobal('navigator', { serviceWorker, onLine: true, languages: ['en'] });
   return {
     worker,
+    registration,
     fireControllerChange() {
       for (const listener of [...listeners]) listener(new Event('controllerchange'));
     },
@@ -232,4 +234,236 @@ test('background rAF stall is bounded by the fallback timer', async () => {
   });
   expect(tab.sw.worker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
   await tab.unmount();
+});
+
+async function mobilePwa(flush = vi.fn(async () => {})) {
+  vi.stubEnv('MODE', 'mobile-charts');
+  const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  const reload = vi.fn();
+  const send = vi.fn();
+  const close = vi.fn();
+  const channel = { postMessage: send, close, onmessage: vi.fn<(message: { data: string }) => void>() };
+  vi.stubGlobal(
+    'BroadcastChannel',
+    class {
+      constructor() {
+        return channel;
+      }
+    },
+  );
+  const ports: { close: () => void; onmessage: (message: { data: string }) => void }[] = [];
+  vi.stubGlobal(
+    'MessageChannel',
+    class {
+      port1 = { close: vi.fn(), onmessage: vi.fn<(message: { data: string }) => void>() };
+      port2 = {};
+      constructor() {
+        ports.push(this.port1);
+      }
+    },
+  );
+  const tab = await mountPwa(flush, { reload });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    cb(0);
+    return 1;
+  });
+  const surface = (state: 'active' | 'home' | 'ended') => act(async () => tab.data.readerSurface!(state));
+  const wait = (ms = 3000) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  const wake = async (kind: 'online' | 'visible' | 'closed') => {
+    if (kind === 'online') window.dispatchEvent(new Event('online'));
+    else if (kind === 'visible') document.dispatchEvent(new Event('visibilitychange'));
+    else channel.onmessage({ data: 'closing' });
+    await wait(400);
+  };
+  return { ...tab, current: () => tab.data, visibility, ports, channel, reload, flush, surface, wait, wake };
+}
+
+test('mobile activates once only on a fresh idle home after protected writes and controller change', async () => {
+  const tab = await mobilePwa();
+  try {
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    await tab.surface('home');
+    await tab.wait(1500);
+    await tab.surface('active');
+    await tab.wait();
+    expect(tab.flush).not.toHaveBeenCalled();
+    await tab.surface('home');
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' }, [expect.anything()]);
+    expect(tab.flush).toHaveBeenCalledTimes(1);
+    expect(tab.reload).not.toHaveBeenCalled();
+    await act(async () => tab.sw.fireControllerChange());
+    expect(tab.flush).toHaveBeenCalledTimes(2);
+    expect(tab.reload).toHaveBeenCalledOnce();
+    expect(tab.ports[0]!.close).toHaveBeenCalled();
+  } finally {
+    await tab.unmount();
+  }
+  expect(tab.channel.close).toHaveBeenCalled();
+});
+
+test('a pause survives wake-ups and End; resuming permits a safe retry', async () => {
+  const tab = await mobilePwa();
+  try {
+    await tab.surface('home');
+    await act(async () => tab.current().defer());
+    await tab.wake('visible');
+    await tab.wake('online');
+    await tab.surface('ended');
+    await tab.wait();
+    expect(tab.current().deferred).toBe(true);
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    await act(async () => tab.current().resumeUpdates!());
+    await tab.wait(1000);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('blocked windows retry after a close; a failed check retries online only when visible', async () => {
+  const tab = await mobilePwa();
+  try {
+    await tab.surface('home');
+    await tab.wait();
+    await act(async () => tab.ports[0]!.onmessage({ data: 'blocked' }));
+    expect(tab.current().status).toBe('blocked');
+    expect(tab.reload).not.toHaveBeenCalled();
+    await tab.wake('closed');
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(2);
+    await act(async () => tab.ports[1]!.onmessage({ data: 'failed' }));
+    expect(tab.current().status).toBe('failed');
+    tab.visibility.mockReturnValue('hidden');
+    await tab.wake('online');
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(2);
+    tab.visibility.mockReturnValue('visible');
+    await tab.wake('visible');
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(3);
+    await act(async () => tab.ports[2]!.onmessage({ data: 'failed' }));
+    await tab.wake('online');
+    await tab.wait();
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(4);
+    await tab.wait(15000);
+    expect(tab.current().status).toBe('failed');
+    expect(tab.ports[3]!.close).toHaveBeenCalled();
+    expect(tab.reload).not.toHaveBeenCalled();
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('calendar input after End cancels an automatic reload, and an active session wins a pending write', async () => {
+  const pending = deferred<void>();
+  const flush = vi.fn(async () => {
+    await pending.promise;
+  });
+  const tab = await mobilePwa(flush);
+  try {
+    await tab.surface('ended');
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown'));
+    });
+    await tab.wait();
+    expect(tab.flush).not.toHaveBeenCalled();
+    await tab.surface('home');
+    await tab.wait();
+    expect(tab.flush).toHaveBeenCalledOnce();
+    await tab.surface('active');
+    await act(async () => pending.resolve());
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    expect(tab.reload).not.toHaveBeenCalled();
+    expect(tab.current().status).toBe('available');
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('a hidden window cannot reload on controller change and can finish when visible again', async () => {
+  const tab = await mobilePwa();
+  try {
+    await tab.surface('ended');
+    await tab.wait(1000);
+    tab.visibility.mockReturnValue('hidden');
+    tab.sw.registration.waiting = null;
+    await act(async () => tab.sw.fireControllerChange());
+    expect(tab.reload).not.toHaveBeenCalled();
+    tab.visibility.mockReturnValue('visible');
+    await tab.wake('visible');
+    await tab.wait(1000);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+    expect(tab.reload).toHaveBeenCalledOnce();
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('when an installation fails, reconnecting checks for a new candidate without reloading a form', async () => {
+  const tab = await mobilePwa();
+  try {
+    const registration = tab.sw.registration;
+    registration.waiting = null;
+    registration.update.mockRejectedValueOnce(new Error('offline'));
+    await tab.surface('active');
+    await tab.wake('online');
+    expect(registration.update).toHaveBeenCalledOnce();
+    registration.update.mockImplementationOnce(async () => {
+      registration.waiting = tab.sw.worker;
+      return undefined;
+    });
+    await tab.wake('visible');
+    await tab.wait();
+    expect(registration.update).toHaveBeenCalledTimes(2);
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    expect(tab.reload).not.toHaveBeenCalled();
+    await tab.surface('ended');
+    await tab.wait(1000);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('blocked retries still work without a pagehide hint and only while the home stays idle', async () => {
+  const tab = await mobilePwa();
+  try {
+    await tab.surface('home');
+    await tab.wait();
+    await act(async () => tab.ports[0]!.onmessage({ data: 'blocked' }));
+    await tab.wait(29000);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+    await tab.wait(1100);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(2);
+    await act(async () => tab.ports[1]!.onmessage({ data: 'blocked' }));
+    await tab.surface('active');
+    await tab.wait(32000);
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledTimes(2);
+    expect(tab.reload).not.toHaveBeenCalled();
+  } finally {
+    await tab.unmount();
+  }
+});
+
+test('a failed preference write prevents automatic activation, even when a worker is ready', async () => {
+  const flush = vi.fn(async (): Promise<void> => {
+    throw new Error('Failed to persist preferences');
+  });
+  const tab = await mobilePwa(flush);
+  try {
+    await tab.surface('home');
+    await tab.wait();
+    expect(flush).toHaveBeenCalledOnce();
+    expect(tab.current().status).toBe('failed');
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    expect(tab.reload).not.toHaveBeenCalled();
+  } finally {
+    await tab.unmount();
+  }
 });

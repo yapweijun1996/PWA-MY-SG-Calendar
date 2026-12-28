@@ -6,4 +6,11 @@ license = "MIT"
 publish = false
 description = "Experimental pure-Rust calendar computation core (not wired into the app)"
 
+[features]
+personal-research = []
+
 [dependencies]
+
+[[example]]
+name = "personal_charts"
+required-features = ["personal-research"]

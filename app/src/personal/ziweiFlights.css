@@ -1,0 +1,97 @@
+.pc .zw-launch {
+  padding-inline: var(--xs);
+}
+.pc .zw-launch[aria-expanded='true'] {
+  background: var(--pc-wash);
+}
+.zw-route {
+  display: flex;
+  align-items: center;
+  gap: var(--xs);
+  color: var(--pc-ink);
+  background: var(--pc-wash);
+  padding: var(--xs);
+  border-radius: var(--pc-radius);
+  margin-bottom: var(--sm);
+  text-align: center;
+}
+.zw-route div {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.zw-route strong {
+  display: block;
+}
+.zw-route button,
+.zw-flight .zw-jump {
+  flex: 0 0 var(--target);
+  min-height: var(--target);
+}
+.zw-axis .zw-flight-map,
+.zw-axis .zw-trine-map {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  color: var(--pc-ink);
+  font-family: var(--pc-serif);
+}
+.zw-map button:has([data-kind='flight']):not([aria-pressed='true']) {
+  background: var(--pc-wash);
+  box-shadow: inset 0 0 0 2px var(--pc-seal);
+}
+.zw-extra [data-kind='flight'] {
+  background: var(--pc-seal);
+  color: var(--pc-paper);
+  font-weight: 650;
+}
+.zw-map [aria-pressed='true'] [data-kind='flight'] {
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+}
+.zw-flight .pc-switch {
+  margin-block: var(--sm);
+}
+.zw-flight .pc-switch button {
+  flex: 1 1 auto;
+}
+.zw-depth .zw-flight .zw-depth-row {
+  padding: var(--xs) 0;
+  gap: 0;
+}
+.pc .zw-flight .zw-trace,
+.zw-flight .zw-withheld {
+  display: flex;
+  text-align: start;
+  font: inherit;
+  color: var(--ink);
+  padding: var(--sm);
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--target);
+  border-inline-start: 3px solid transparent;
+  border-radius: 0;
+}
+.pc .zw-flight .zw-trace[aria-pressed='true'] {
+  background: var(--pc-wash);
+  border-color: var(--pc-ink);
+}
+.zw-flight .zw-jump-opposite {
+  width: 100%;
+  justify-content: space-between;
+  text-align: start;
+  margin-top: var(--sm);
+}
+.zw-flight .zw-jump-opposite:disabled {
+  opacity: 1;
+  color: var(--pc-muted);
+}
+.zw-flight .zw-jump-opposite:disabled svg {
+  display: none;
+}
+.zw-flight .zw-flight-gap {
+  color: var(--pc-seal);
+}

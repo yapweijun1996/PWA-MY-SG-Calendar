@@ -1,14 +1,19 @@
-//! A2 research only: Li Chun years and twelve jie months, not lunar months.
-//! Fixed +08:00 for the 2026–2028 pilot. No historical zone or birth-time inference.
+//! A2 research: Li Chun years and twelve jie months, not lunar months.
+//! Public queries stay limited to the fixed +08:00 2026–2028 pilot.
 
 use super::{day_facts, DayFacts, FactError};
-use crate::astro::{solar_terms, SolarTerm, SUN_ERROR_MIN};
+use crate::astro::{solar_terms_context, SolarTerm, SUN_ERROR_MIN};
 use crate::CivilDate;
 
 pub const FIRST_YEAR: i32 = 2026;
 pub const LAST_YEAR: i32 = 2028;
 const LI_CHUN: u16 = 315;
 const LOCAL_SHIFT: f64 = 0.5 + 8.0 / 24.0;
+
+/// Five Tigers for a zero-based stem and offset from Yin (0..12).
+pub(crate) fn tiger_stem(year_stem: u8, offset: u8) -> u8 {
+    (2 * year_stem + 2 + offset) % 10
+}
 
 /// Shared +08:00 midnight projection for terms and validated pilot instants.
 pub(super) fn local_jdn(ut: f64) -> i64 {
@@ -118,9 +123,13 @@ pub struct SolarCalendar {
 
 impl SolarCalendar {
     pub fn build() -> Result<Self, Error> {
+        Self::with_context(FIRST_YEAR - 1, LAST_YEAR + 1)
+    }
+
+    fn with_context(first: i32, last: i32) -> Result<Self, Error> {
         let mut jie = Vec::new();
-        for year in FIRST_YEAR - 1..=LAST_YEAR + 1 {
-            let terms = solar_terms(year).ok_or(Error::MissingContext)?;
+        for year in first..=last {
+            let terms = solar_terms_context(year).ok_or(Error::MissingContext)?;
             let mut count = 0;
             for term in terms.into_iter().filter(|t| t.longitude % 30 == 15) {
                 if term.longitude != (285 + count * 30) % 360 || term.date.year != year {
@@ -158,6 +167,23 @@ impl SolarCalendar {
 
     fn resolve(&self, ut: f64, method: Method) -> Result<YearMonth, Error> {
         validate_ut(ut)?;
+        Ok(self.resolve_terms(ut, method))
+    }
+
+    /// Build a separate instant-only context for a validated research year.
+    /// No calendar with extended coverage escapes through the public pilot API.
+    #[cfg(feature = "personal-research")]
+    pub(crate) fn research_at_ut(year: i32, ut: f64) -> Result<YearMonth, Error> {
+        if !ut.is_finite() {
+            return Err(Error::InvalidInstant);
+        }
+        if !(crate::astro::FIRST_YEAR..=crate::astro::LAST_YEAR).contains(&year) {
+            return Err(Error::OutsideRange);
+        }
+        Ok(Self::with_context(year - 1, year + 1)?.resolve_terms(ut, Method::JieInstantV1))
+    }
+
+    fn resolve_terms(&self, ut: f64, method: Method) -> YearMonth {
         let year = self.period(ut, method, true).map(|(start, end)| {
             // 1984 Li Chun starts a Jia Zi year.
             let index = (start.term.date.year - 1984).rem_euclid(60) as u8;
@@ -174,17 +200,17 @@ impl SolarCalendar {
             // Jia/Ji years start with Bing Yin; each stem step adds two.
             let offset = (((start.term.longitude + 360 - LI_CHUN) % 360) / 30) as u8;
             Ok(Pillar {
-                stem: (2 * y.stem + 2 + offset) % 10,
+                stem: tiger_stem(y.stem, offset),
                 branch: (2 + offset) % 12,
                 start,
                 end,
             })
         });
-        Ok(YearMonth {
+        YearMonth {
             method,
             year,
             month,
-        })
+        }
     }
 
     fn period(&self, ut: f64, method: Method, annual: bool) -> Result<(Boundary, Boundary), Error> {

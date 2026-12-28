@@ -11,6 +11,22 @@ Both use one root package and lockfile with separate commands. The Pages workflo
 assembles the calendar at `/calendar/` beneath the documentation site; its worker
 scope and storage belong to the calendar application.
 
+## Personal chart research
+
+The [R08 architecture](PERSONAL-CHARTS-ARCHITECTURE.md) connects opt-in Rust
+calculations to three isolated preview builds. The example worker accepts only
+synthetic case IDs and rule choices. The loopback and [mobile](MOBILE-CHARTS.md) builds add a separate
+[private worker](PRIVATE-CLOCK.md) and input form. Calendar worker messages,
+public requests, preferences and data packs carry no birth fields. The [parallel plan](PERSONAL-CHARTS-PLAN.md)
+tracks separate evidence for calendar coverage, placement rules and isolation.
+
+The [order rehearsal](ORDER-REHEARSAL.md) is a development-only variant of
+the private preview. Only this build includes an optional connected chapter.
+The test server owns its catalogue, synthetic processor records, local SQLite
+ledger and exercise text. Chart computation and export remain on the device.
+An order code cannot recover anyone's birth data. The calendar and public
+research builds have no order service dependency.
+
 ## Design direction
 
 Start with a static browser application and versioned public data packs. Keep
@@ -254,10 +270,17 @@ accept no birth data or profile ID. Personal calculations (D1–D4) start only o
 request, in a separate short-lived worker. Sharing Rust arithmetic does not require
 sharing worker state. Neither path may write advice to the regional event repository.
 
-The proposed default is an in-memory personal session. Saving would require separate
-consent and an app-owned store outside ordinary preferences. Closing or deleting a
-session must discard pending results. No new worker, profile store or advice API is
-implemented by this design.
+In the [research previews](PERSONAL-CHARTS-ARCHITECTURE.md), the default is an
+in-memory session. Private and mobile builds use an isolated ABI 2 worker for
+[date review](CHART-RANGE.md), calculation and [timeline lookups](CHART-TIMELINE.md).
+Only explicit saves use the separate [encrypted vault](CHART-VAULT.md). Closing
+a session discards pending results. Both surfaces share the [calendar foundation](../app/src/tokens.css).
+[Reader palettes](../app/src/personal/chartTokens.css) are scoped to the chart
+dialog and its swatches. The [two preferences](MOBILE-CHARTS.md#session-and-language)
+persist independently of the vault. Question context lives in the comparison
+component and never reaches the calculation worker. The [mobile update policy](MOBILE-CHARTS.md#offline-files-and-updates)
+uses an idle signal from the reader and waits for pending writes. The ordinary
+build excludes chart views.
 
 ## Future decision triggers
 

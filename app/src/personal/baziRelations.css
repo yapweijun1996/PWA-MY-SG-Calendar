@@ -1,0 +1,48 @@
+.br-layer {
+  margin-top: var(--lg);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.br-layer h4,
+.br-layer h5 {
+  color: var(--pc-ink);
+  font-size: 1rem;
+  margin: 0;
+}
+.br-partial {
+  margin-top: var(--sm);
+  padding: var(--sm) var(--md);
+  border-inline-start: 3px solid var(--pc-gold);
+  background: var(--pc-wash);
+}
+.br-partial p {
+  margin: 0;
+}
+.br-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1px;
+  margin-top: var(--sm);
+  border: 1px solid var(--pc-line);
+  border-radius: var(--pc-radius);
+  overflow: hidden;
+  background: var(--pc-line);
+}
+.br-groups section {
+  min-width: 0;
+  background: var(--pc-paper);
+  padding: var(--md) var(--lg);
+}
+.br-groups ul {
+  margin: var(--xs) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink);
+}
+.br-groups li {
+  padding-block: var(--xs);
+  line-height: 1.6;
+}
+.br-groups li + li {
+  border-top: 1px solid var(--pc-line);
+}

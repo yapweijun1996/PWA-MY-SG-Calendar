@@ -78,7 +78,14 @@ The following are proposed deliverables, not accepted formulas. Research starts 
 
 ### Personal track: delivery order and acceptance
 
-1. **D1 — birth input and four pillars.** Use the [birth-time and privacy proposal](TONG-SHENG.md) as the starting scope: MY/SG, 1982–2025, explicit birthplace, date and known or unknown local time. Pin zone history; test gaps, ambiguity, late Zi and term uncertainty against independently worked charts. Return only invariant pillars; never substitute noon. Default to memory only, separately opt in to device storage. Test deletion after restart, denied storage and zero birth data in requests, URLs, logs or caches.
+On 2026-12-26, [R08](PERSONAL-CHARTS-ARCHITECTURE.md) added opt-in native
+research for parts of D1 and D2 alongside a separate Zi Wei calculation.
+Separate loopback and mobile input previews complement the fixed examples.
+The research builds include [timeline navigation](CHART-TIMELINE.md). Private
+and mobile users can opt into an [encrypted local vault](CHART-VAULT.md). General
+hourly verdicts, production inputs and D1–D4 release approval remain open.
+
+1. **D1 — birth input and four pillars.** Use the [birth-time and privacy proposal](TONG-SHENG.md) as the starting scope: MY/SG, [1900–2100](CHART-RANGE.md), explicit birthplace, date and known or unknown local time. Pin zone history; test gaps, ambiguity, late Zi and term uncertainty against independently worked charts. Return only invariant pillars; never substitute noon. Default to memory only, separately opt in to device storage. Test deletion after restart, denied storage and zero birth data in requests, URLs, logs or caches.
 2. **D2 — 五行 and 十神.** Specify visible vs hidden stems, counting or weighting and day-master relationships. Return stable IDs with input-pillar references. Verify hand-worked cases for every relationship and missing pillar; do not infer a complete balance from partial data.
 3. **D3 — 大运 and 流年.** Select and version direction, starting-age conversion, rounding and year-boundary conventions. Document any additional required input and request it explicitly, never infer it. Compare independent worked timelines at transition instants and suppress uncertain results. Keep calculated cycles separate from interpretations.
 4. **D4 — personal date selection and cultural interpretation.** Only on explicit request, combine approved chart facts with approved daily rules in a separate result. Preserve the general verdict unchanged and explain any difference. Test contradictions, missing birth time and withdrawn rules. Use reviewed, rights-cleared four-language text, clearly labelled cultural rather than predictive; no guaranteed outcomes or medical or financial direction.
@@ -87,7 +94,7 @@ The following are proposed deliverables, not accepted formulas. Research starts 
 
 | ID | Proposed deliverable | Cases that must pass |
 | --- | --- | --- |
-| D1a | Offline locality picker for peninsular MY, East MY and SG. Resolve local date, time precision and pinned IANA zone to a valid instant or interval. | Reject unsupported locations, dates outside 1982–2025, gaps and unresolved folds. Test the 1981 transition as an out-of-scope case, first/last supported minutes and device-zone changes. |
+| D1a | Offline locality picker for peninsular MY, East MY and SG. Resolve local date, time precision and pinned IANA zone to a valid instant or interval. | Reject unsupported locations, civil dates outside 1900–2100, gaps and unresolved folds. Test the 1981 transition as a skipped wall interval, first/last supported minutes and device-zone changes. |
 | D1b | Derive four pillars and per-pillar reasons. Compare the birth interval with independently checked term instants including their error bounds. | Test 22:59/23:00/23:59/00:00/00:59/01:00, every branch transition, all jie and leap months. Unknown time on a boundary date hides affected pillars. Do not infer hour from current time. |
 | D1c | Ephemeral session first; optional save, edit, delete one and delete all only after a separate storage review. | Cancel, close, refresh, switch tabs, edit during computation, deny storage, clear saved records and restart offline. No profile reappears through a stale response or migration. |
 | D2a | Map visible stems and, if approved, hidden stems to 五行. Return counts separately from any weighted interpretation. | Hand-check each mapping, totals, hidden-stem inclusion and rounding; missing pillars must not generate a complete score. |
@@ -216,7 +223,7 @@ Record one decision per capability × method revision × locality × interval ×
 | A1–A5 | General 2026–2028, MY first | Date parity, independently derived sequences, approved boundaries and source rights per field |
 | B1–B3 | Same, per activity | Frozen holdouts, conflict traces, coverage denominators, reviewed labels and no unexplained reversals |
 | C1–C5 | Same, per field or interval | Cycle/time fixtures, content permissions, direction and display review |
-| D1a–D1c | Proposed births 1982–2025, separately reviewed MY/SG locations | Zone and term validation, chart fixtures, consent and privacy review, deletion evidence for storage |
+| D1a–D1c | Research births 1900–2100, separately reviewed MY/SG locations | Zone and term validation, chart fixtures, consent and privacy review, deletion evidence for storage |
 | D2a–D2b | Only supported D1 inputs | Independent mapping matrices and partial-input behavior |
 | D3a–D3b | No target years approved | Explicit cycle horizon, independent timelines and uncertainty tests |
 | D4a–D4b | Intersection of all required approvals | Separate consent, conflict safety, explanations, bounded range behavior and language review |

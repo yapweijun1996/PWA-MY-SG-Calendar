@@ -9,5 +9,19 @@ description = "Experimental WebAssembly bindings (plain C ABI, no wasm-bindgen) 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+personal-research = ["calendar-core/personal-research"]
+private-research = ["personal-research"]
+
+[[example]]
+name = "private"
+crate-type = ["cdylib"]
+required-features = ["private-research"]
+
+[[example]]
+name = "personal"
+crate-type = ["cdylib"]
+required-features = ["personal-research"]
+
 [dependencies]
 calendar-core = { path = "../calendar-core" }

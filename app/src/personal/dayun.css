@@ -1,0 +1,130 @@
+.dy-layer {
+  container-type: inline-size;
+  color: var(--pc-ink);
+  min-width: 0;
+}
+.dy-layer h4,
+.dy-layer p.dy-start {
+  margin: 14px 0 10px;
+  font-size: 1rem;
+  color: var(--pc-ink);
+  font-weight: 650;
+}
+.dy-controls,
+.dy-directions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.dy-controls {
+  justify-content: space-between;
+}
+.dy-layer p,
+.dy-layer dd,
+.dy-layer small {
+  font-size: 0.94rem;
+  color: var(--pc-muted);
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+.dy-layer .dy-reading-toggle {
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-line);
+  color: var(--pc-ink);
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+.dy-layer .dy-reading-toggle {
+  border: 0;
+  padding-inline: 0;
+  text-align: start;
+}
+.dy-reading-toggle span {
+  font-size: 1.2em;
+}
+.dy-layer button:hover {
+  background: var(--pc-wash);
+}
+.dy-layer summary {
+  font-size: 0.94rem;
+  color: var(--pc-ink);
+  min-height: 44px;
+}
+.dy-track,
+.dy-reading dl {
+  display: grid;
+  gap: 1px;
+  list-style: none;
+  background: var(--pc-line);
+  border: 1px solid var(--pc-line);
+  border-radius: 8px;
+  overflow: hidden;
+  padding: 0;
+  margin: 10px 0;
+}
+.dy-track {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.dy-track li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  text-align: center;
+  font-size: 0.88rem;
+  background: var(--pc-paper);
+}
+.dy-track li:first-child {
+  background: var(--pc-wash);
+}
+.dy-number {
+  color: var(--pc-muted);
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.dy-number::after {
+  content: '';
+  display: block;
+  width: 1rem;
+  margin: 5px auto;
+  border-bottom: 1px solid var(--pc-gold);
+}
+.dy-track strong {
+  font: 650 1.54rem/1.3 var(--pc-serif);
+  letter-spacing: 0.07em;
+}
+.dy-age {
+  color: var(--pc-muted);
+  text-wrap: balance;
+}
+.dy-culture {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pc-line);
+}
+.dy-reading dl {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.dy-reading dl > div {
+  padding: 14px;
+  background: var(--pc-paper);
+}
+.dy-reading dt {
+  font-weight: 600;
+}
+.dy-reading dd strong {
+  color: var(--pc-ink);
+}
+@container (max-width: 54rem) {
+  .dy-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 26rem) {
+  .dy-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

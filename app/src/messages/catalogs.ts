@@ -66,6 +66,8 @@ const en = {
   update: 'Update now',
   later: 'Later',
   updating: 'Updating the calendar…',
+  updateBlocked: 'Save your work and close the other tabs or windows running this app. Then retry here.',
+  retryUpdate: 'Retry update',
   updateFailed: 'Update could not complete. Your data is kept. Retry or reload when ready.',
   stale: 'The source verification is over 90 days old. Check for updates.',
   sourceTerms: 'Source terms',
@@ -161,6 +163,8 @@ const zh: Messages = {
   update: '立即更新',
   later: '稍后',
   updating: '正在更新日历…',
+  updateBlocked: '请先保存其他窗口的内容，关闭运行此应用的其他窗口和标签页，再回到这里重试。',
+  retryUpdate: '重试更新',
   updateFailed: '应用更新未完成，数据已保留。请重试或准备好后刷新。',
   stale: '来源核验已超过 90 天，请检查更新。',
   sourceTerms: '来源条款',
@@ -260,6 +264,9 @@ const ms: Messages = {
   update: 'Kemas kini sekarang',
   later: 'Kemudian',
   updating: 'Mengemas kini kalendar…',
+  updateBlocked:
+    'Simpan kerja anda dan tutup tab atau tetingkap lain yang menjalankan aplikasi ini. Kemudian cuba lagi di sini.',
+  retryUpdate: 'Cuba kemas kini lagi',
   updateFailed:
     'Kemas kini aplikasi gagal diselesaikan. Data dikekalkan. Cuba lagi atau muat semula apabila bersedia.',
   stale: 'Pengesahan sumber melebihi 90 hari. Semak kemas kini.',
@@ -361,6 +368,9 @@ const ta: Messages = {
   update: 'இப்போது புதுப்பி',
   later: 'பிறகு',
   updating: 'நாட்காட்டி புதுப்பிக்கப்படுகிறது…',
+  updateBlocked:
+    'உங்கள் வேலையைச் சேமித்து, இந்தச் செயலி திறந்திருக்கும் மற்ற தாவல்களையும் சாளரங்களையும் மூடுங்கள். பிறகு இங்கே மீண்டும் முயலுங்கள்.',
+  retryUpdate: 'புதுப்பிக்க மீண்டும் முயலவும்',
   updateFailed:
     'புதுப்பிப்பை முடிக்க முடியவில்லை. தரவு பாதுகாக்கப்பட்டுள்ளது. மீண்டும் முயலவும் அல்லது தயாரானதும் மீளேற்றவும்.',
   stale: 'ஆதாரம் சரிபார்க்கப்பட்டு 90 நாட்களுக்கு மேல் ஆகிவிட்டது. புதுப்பிப்பைச் சரிபார்க்கவும்.',

@@ -1,0 +1,212 @@
+.pc-session-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--xs) var(--sm);
+  max-width: 980px;
+  margin: var(--md) auto 0;
+}
+.pc-session-tools .pc-switch:only-child {
+  margin-inline: auto;
+}
+.pc-switch {
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+}
+.pc-private .pc-privacy {
+  margin: 0 0 18px;
+  line-height: 1.6;
+}
+.pc-private > label:not(.pc-clock) {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) minmax(0, 1.55fr);
+  margin-top: 14px;
+}
+.pc-private > label select {
+  width: 100%;
+}
+.pc-private fieldset {
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.pc-private fieldset:not(.pc-birth-date) div {
+  display: flex;
+  gap: 4px 24px;
+  flex-wrap: wrap;
+}
+.pc-private fieldset:not(.pc-birth-date) label,
+.pc-private .pc-clock {
+  display: flex;
+  justify-content: start;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  flex-wrap: nowrap;
+}
+.pc-private .pc-clock {
+  margin-top: 12px;
+}
+.pc-private input:is([type='radio'], [type='checkbox']) {
+  height: 20px;
+  min-height: 20px;
+  width: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--pc-ink);
+}
+.pc-private legend {
+  color: var(--pc-ink);
+  font-weight: 600;
+  padding: 0;
+}
+.pc-private [aria-invalid='true'] {
+  outline: 2px solid var(--pc-seal);
+}
+.pc-solar {
+  margin: 0 0 16px;
+}
+.pc-solar p {
+  margin-top: 5px;
+}
+.pc-conditional {
+  font-size: 0.87rem;
+  color: var(--pc-muted);
+  margin: 0 0 14px;
+}
+@media (max-width: 480px) {
+  .pc-private > label:not(.pc-clock) {
+    grid-template-columns: 100%;
+    gap: 5px;
+  }
+}
+
+.pc-birth-date legend span {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--pc-muted);
+  margin-inline-start: var(--sm);
+}
+.pc-date-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) repeat(2, minmax(0, 1fr)) var(--target);
+  gap: var(--xs);
+  margin-top: var(--sm);
+}
+.pc .pc-fields .pc-date-controls select {
+  width: 100%;
+  padding-inline: var(--xs);
+}
+.pc .pc-fields .pc-date-icon {
+  position: relative;
+  display: grid;
+  place-content: center;
+  place-items: center;
+  cursor: pointer;
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  background: var(--pc-wash);
+}
+.pc-date-icon input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  cursor: pointer;
+}
+.pc-date-icon:focus-within {
+  outline: 3px solid var(--focus);
+}
+.pc-install {
+  color: var(--pc-ink);
+  margin: 0 auto;
+  max-width: 980px;
+  font-size: 0.9rem;
+}
+.pc-install > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: var(--target);
+}
+.pc-install .pc-text {
+  font-size: inherit;
+  padding-inline: 0;
+}
+.pc-install p {
+  padding: var(--xs) var(--md);
+  background: var(--pc-wash);
+}
+.pc-install + .pc-session-tools {
+  margin-top: 0;
+}
+@media (max-width: 370px) {
+  .pc .pc-fields .pc-date-controls select {
+    padding-inline: 1px;
+  }
+  .pc-date-controls {
+    grid-template-columns: minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)) var(--target);
+  }
+  .pc-private.pc-fields {
+    padding-inline: var(--md);
+  }
+}
+@media (max-width: 420px) {
+  .pc-date-controls:not(:lang(zh-Hans)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc .pc-fields .pc-date-controls:not(:lang(zh-Hans)) select {
+    padding-inline: var(--sm);
+  }
+}
+
+.pc-calendar-mode {
+  margin-block: var(--xs);
+  width: fit-content;
+  max-width: 100%;
+}
+.pc .pc-date-controls[data-lunar='true'] {
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 420px) {
+  .pc .pc-date-controls[data-lunar='true']:not(:lang(zh-Hans)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc .pc-date-controls[data-lunar='true']:not(:lang(zh-Hans)) select:first-child {
+    grid-column: 1/-1;
+  }
+}
+
+@media (min-width: 700px) and (max-height: 460px) {
+  .pc-nav + .pc-width:has(> .pc-install + .pc-session-tools) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    column-gap: var(--lg);
+  }
+  .pc-install,
+  .pc-session-tools {
+    width: 100%;
+    min-width: 0;
+    margin-block: var(--xs);
+  }
+  .pc-install + .pc-session-tools {
+    margin-top: var(--xs);
+  }
+  .pc-install > div:first-child {
+    column-gap: var(--sm);
+  }
+  .pc-install:has([aria-expanded='true']),
+  .pc-install:has([aria-expanded='true']) + .pc-session-tools,
+  .pc-install:has(+ .pc-session-tools [aria-expanded='true']),
+  .pc-session-tools:has([aria-expanded='true']),
+  .pc-width > :is(.pc-tabs, #pc-view, .pc-caption) {
+    grid-column: 1/-1;
+  }
+}

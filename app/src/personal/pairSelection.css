@@ -1,0 +1,60 @@
+.pair-selection {
+  overflow-anchor: none;
+  overflow-wrap: anywhere;
+  text-align: start;
+  color: var(--ink);
+}
+.pdl-answer {
+  scroll-margin-block: var(--sm);
+}
+.pc .pair-selection .pdl-selected {
+  display: flex;
+  align-items: center;
+  gap: var(--sm);
+  margin-top: var(--xs);
+  color: var(--pc-muted);
+  font: 500 0.93rem/1.55 var(--font);
+}
+.pdl-selected::before {
+  content: '';
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--pc-gold);
+  transform: rotate(45deg);
+}
+.pair .pair-selection p {
+  margin: 0.6em 0 0;
+  line-height: 1.6;
+  font-size: 1rem;
+  color: inherit;
+  text-wrap: pretty;
+}
+.pc .pair-selection .pdl-answer h3 {
+  margin: 0;
+  text-align: start;
+  font: 650 1.19rem/1.5 var(--pc-serif);
+  color: var(--pc-text);
+}
+.pair .pair-selection .pdl-meaning,
+.pair .pair-selection [data-selection='reason'] {
+  padding-top: var(--md);
+  margin-top: var(--md);
+  border-block-start: 1px solid var(--pc-line);
+}
+.pair .pair-selection .pdl-meaning p {
+  margin-top: var(--xs);
+}
+.pair .pair-selection p {
+  font-weight: 400;
+}
+.pair .pair-selection strong {
+  display: block;
+  color: var(--pc-ink);
+  font-size: 1rem;
+  margin-bottom: var(--xs);
+}
+.pair .pair-selection [data-selection='scope'] {
+  font-size: 0.91rem;
+  color: var(--pc-muted);
+}

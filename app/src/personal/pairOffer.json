@@ -1,0 +1,9 @@
+{
+  "sku": "together-4-v1",
+  "terms": "rehearsal-1",
+  "prices": { "MYR": 1990, "SGD": 690 },
+  "claimDays": 30,
+  "refundDays": 7,
+  "retentionDays": 45,
+  "paymentMinutes": 30
+}

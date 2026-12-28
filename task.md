@@ -16,7 +16,7 @@ initialization retry. Local `npm run check:app` (164 tests), `npm run test:pwa` 
 `npm run data:build` runs passed; the browser run matched 94/96 with two runner-level preview errors
 whose isolated rerun passed. Worker initialization recovery and its test remain uncommitted because
 they depend on pre-existing worker/ABI 5 edits in the same file. Open refresh, multi-tab and update races
-are tracked in T25 and [TESTING](docs/TESTING.md#holiday-validation-and-astronomy-recovery-2026-12-19).
+are tracked in T25 and [TESTING](docs/TESTING.md#holiday-validation-and-astronomy-recovery--2026-12-19).
 
 Update 2026-12-20: T25 multi-tab, refresh and PWA update races fixed with deterministic tests; C2
 local two-hour intervals and split 子 added as a native foundation with no hour stems or verdicts.
@@ -603,6 +603,61 @@ owner chose to publish it as not reviewed (T30).
 The existing calendar, holiday, astronomy and almanac boundaries already match the requested layers;
 no restructuring is planned.
 
+- [ ] **T33 - Personal chart design and validation (R08).**
+  Design request dated 2026-12-26. See the [requirements](docs/PRD.md#r08-personal-charts),
+  [architecture](docs/PERSONAL-CHARTS-ARCHITECTURE.md), [parallel work packages](docs/PERSONAL-CHARTS-PLAN.md)
+  and [visual anchors](design/personal-charts/README.md). The opt-in Rust core now runs synthetic
+  BaZi and Zi Wei Dou Shu examples. [Native checks](docs/TESTING.md#native-personal-chart-research-2026-12-26)
+  cover the clock, historical calendar, pillars and placements. The [local preview](docs/DEVELOPMENT.md#local-chart-preview)
+  uses isolated WASM with six examples. The loopback and [mobile forms](docs/MOBILE-CHARTS.md) add
+  [1900–2100 date selection and lunar conversion](docs/CHART-RANGE.md),
+  [local encrypted profiles](docs/CHART-VAULT.md) and optional
+  [solar time](docs/PRIVATE-CLOCK.md). Their [couple comparison](docs/PAIR-CHARTS.md)
+  reuses [pillar links](docs/BAZI-RELATIONS.md). The private builds add
+  [guided reading](docs/PAIR-READING.md), [two Zi Wei charts](docs/PAIR-ZIWEI.md),
+  [year and day comparison](docs/PAIR-TIMING.md), a [five-element radar](docs/PAIR-RADAR.md),
+  [linked lunar year](docs/PAIR-CHARTS.md#shared-date-and-dashboard),
+  [opening exercise](docs/PAIR-ADVICE.md),
+  [shared strengths and friction](docs/PAIR-CHARTS.md#strengths-and-friction),
+  [four topics](docs/PAIR-TOPICS.md),
+  [ten lunar years](docs/PAIR-DECADE.md),
+  [emotional needs](docs/PAIR-NEEDS.md), [married life](docs/PAIR-LIFE.md),
+  [wedding date comparison](docs/PAIR-WEDDINGS.md) and
+  [paired PDF and EPUB](docs/CHART-REPORT.md#offline-book) with an
+  [illustrated cover](design/personal-charts/couple-cover.md).
+  [Chart home](docs/MOBILE-CHARTS.md#chart-home) leads to the methods, including
+  [the couple summary](docs/PAIR-OVERVIEW.md) and [Spouse comparison](docs/PAIR-SPOUSE.md).
+  R08.18 adds [three relationship scenarios](docs/PAIR-RELATIONSHIP.md),
+  [ten-year work and relationship comparisons](docs/PAIR-TRENDS.md),
+  [favorites, partners and encrypted report text](docs/CHART-VAULT.md),
+  a portrait shelf cover and linked PDF contents.
+  R08.19 adds [household plans](docs/PAIR-FINANCE.md), the [personal month grid](docs/CHART-TIMELINE.md),
+  [wedding search](docs/PAIR-WEDDINGS.md), [encrypted transfer](docs/CHART-VAULT.md#encrypted-transfer)
+  and the [fixed chart preview](docs/DEPLOYMENT.md#fixed-chart-preview).
+  R08.20 adds [joint reading](docs/CHART-REPORT.md#bazi-and-zi-wei-together-in-everyday-life),
+  [three-theme decade charts](docs/PAIR-TRENDS.md), [ceremony time and family comparisons](docs/PAIR-WEDDINGS.md),
+  [phone shortcuts](docs/MOBILE-CHARTS.md#reading-on-a-phone) and [offline chapter navigation](docs/CHART-REPORT.md#offline-book).
+  R08.21 adds [pillar explanations](docs/CHART-REPORT.md#reading-the-four-pillars) and
+  [almanac checks](crates/calendar-core/tests/bazi_almanac.rs).
+  R08.22 adds [couple examples with links to the source pillars](docs/PAIR-OVERVIEW.md#finding-the-original-pillars).
+  R08.23 adds [deeper scenarios and a two-turn questionnaire](docs/PAIR-CHARTS.md#closer-look-and-questionnaire),
+  the [relationship timeline](docs/PAIR-TRENDS.md#relationship-timeline) and matching illustrated jackets.
+  R08.24 adds [personal letters, family situations and the monthly calendar](docs/PAIR-CHARTS.md#letters-family-and-monthly-calendar)
+  and the [interactive paired chart](docs/PAIR-CHARTS.md#shared-date-and-dashboard).
+  R08.25 adds [technical comparisons](docs/CHART-CROSS-CHECKS.md), [interpretation review](docs/PAIR-INTERPRETATION-REVIEW.md),
+  privacy controls and a separate [local workbook rehearsal](docs/ORDER-REHEARSAL.md).
+  R08.29 adds optional [reading context](docs/PAIR-CHARTS.md#shared-date-and-dashboard),
+  [scoped palettes](design/personal-charts/reader/README.md) and
+  [idle mobile updates](docs/MOBILE-CHARTS.md#offline-files-and-updates).
+  R08.30 combines the [reader and board](docs/PAIR-CHARTS.md#reader-and-pair-board)
+  with local step-by-step highlighting. The [voice experiment](docs/DEVELOPMENT.md#guided-comparison-checks)
+  runs in a separate loopback build. Provider verification remains open.
+  Real payment processing, rights review and commercial release remain open.
+  All previews include [personal life stages](docs/PERSONAL-PATH.md), [Da Yun](docs/DAYUN.md),
+  [BaZi depth](docs/BAZI-DEPTH.md), [seasonal relationships and Da Yun comparisons](docs/BAZI-STRENGTH.md),
+  [Zi Wei layers](docs/ZIWEI-LAYERS.md),
+  [palace details and flight paths](docs/ZIWEI-DEPTH.md), [timeline](docs/CHART-TIMELINE.md) and a [print report](docs/CHART-REPORT.md). Independent review and release approval remain open.
+
 ## Requirement traceability
 
 | Requirement | Chinese-first evidence | Remaining full-product work |
@@ -613,6 +668,7 @@ no restructuring is planned.
 | R04: four languages | T06-T07, T12-T14 | T19 expanded catalogs/review; T20 |
 | R05: platforms | T12 accessibility; T13 real devices; T14 | Repeat affected journeys in T20 |
 | R06: offline | T08-T11, T13-T14 | T19 regional packs; T20 regression |
+| R08: personal charts | T33 example and private previews | PC-01 to PC-07, PC-09 to PC-11 partial, PC-08 open |
 
 ## Completion and next executable work
 
@@ -626,5 +682,5 @@ release, and T21 full multicultural delivery. Preserve this distinction in repor
 Do not invent a completion percentage or launch date.
 
 Accounts, personal scheduling, cloud sync, notifications, generative AI,
-PostgreSQL and personal astrology (BaZi) remain outside
-this backlog unless the PRD changes through a separately scoped decision.
+and PostgreSQL remain outside this backlog unless the PRD changes through
+a separately scoped decision. T33 covers chart design, opt-in native research and isolated example and private previews.

@@ -1,0 +1,29 @@
+.pc .zw-reading .zw-reply {
+  border: 0;
+  padding: 0;
+  font-weight: inherit;
+}
+.zw-reading [data-zw-part] strong {
+  color: var(--pc-ink);
+  font-weight: 650;
+}
+.zw-reading [data-zw-part='evidence'] .zw-across {
+  display: block;
+}
+.zw-reading .zw-terms {
+  font-size: 0.94em;
+}
+@media screen {
+  .zw-reading [data-zw-part] strong {
+    display: block;
+  }
+  .zw-reading [data-zw-part='example'] {
+    padding-inline-start: 0.8em;
+    border-inline-start: 2px solid var(--pc-line);
+  }
+}
+@media print {
+  .zw-reading [data-zw-part] {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,96 @@
+.pc-birth-year {
+  position: relative;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  --birth-year-action: clamp(32px, 9vw, var(--target));
+}
+.pc .pc-birth-year input {
+  width: 100%;
+  height: 100%;
+  cursor: text;
+  padding: var(--sm) var(--birth-year-action) var(--sm) var(--sm);
+  background: var(--pc-paper);
+  color: var(--pc-ink);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  font-size: 1rem;
+  font-weight: 500;
+}
+.pc-birth-year input::placeholder {
+  color: var(--pc-muted);
+  opacity: 1;
+}
+.pc .pc-year-action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--birth-year-action);
+  padding: 0;
+  min-width: 0;
+  color: var(--pc-ink);
+  background: transparent;
+  border: 0;
+}
+.pc-year-action svg {
+  width: 17px;
+}
+.pc-year-popup {
+  position: fixed;
+  z-index: 20;
+  color: var(--pc-ink);
+  background: var(--pc-paper);
+  border: 1px solid var(--pc-control);
+  border-radius: var(--pc-radius);
+  box-shadow: var(--pc-shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pc-year-popup [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--md);
+  cursor: pointer;
+  min-height: var(--target);
+  touch-action: pan-y;
+}
+.pc-year-popup[data-side] [role='listbox'] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--year-cell, 5rem)), 1fr));
+}
+.pc-year-popup[data-side] [role='listbox']:has([aria-selected='true']) {
+  /* Keep the year and its check mark together at larger text sizes. */
+  --year-cell: 6.5rem;
+}
+.pc-year-popup[data-side] [role='option'] {
+  justify-content: center;
+  padding-inline: 2px;
+}
+.pc-year-popup[data-side] svg {
+  width: 16px;
+}
+.pc-year-popup [role='option']:hover,
+.pc-year-popup [aria-selected='true'] {
+  background: var(--pc-wash);
+}
+.pc-year-popup [role='option'][data-active='true'] {
+  background: var(--pc-ink);
+  color: var(--pc-paper);
+}
+.pc-year-popup [role='status'] {
+  padding: var(--sm);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .pc .pc-date-controls[data-lunar='true']:not(:lang(zh-Hans)) .pc-birth-year {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 370px) {
+  .pc .pc-fields .pc-date-controls[data-lunar='false'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) var(--target);
+  }
+  .pc .pc-fields .pc-date-controls[data-lunar='false'] .pc-birth-year {
+    grid-column: 1/-1;
+  }
+}
