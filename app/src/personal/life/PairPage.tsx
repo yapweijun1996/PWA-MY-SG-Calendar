@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import { composePair, isChild, join, pairKind } from './compose';
+import { composePair, isMinor, join, pairKind } from './compose';
 import { Bar, Card, Fit, Listen, Reason, useLife } from './bits';
 import { engine } from './engine';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
 import { PersonForm } from './PersonForm';
-import type { Partner } from './store';
+import { mostPeople, type Partner } from './store';
 
-const most = 12;
-const exampleOf = (name: string): Birth => ({
+export const exampleOther = (name: string): Birth => ({
   name,
   sex: 'female',
   city: 'SG',
@@ -22,7 +21,7 @@ export function PairPage() {
   const u = w.ui;
   const [id, choose] = useState(saved.partners[0]?.id ?? '');
   const [form, open] = useState<'new' | 'edit' | null>(saved.partners.length ? null : 'new');
-  const [kind, setKind] = useState(isChild(chart, now) ? 3 : 0);
+  const [kind, setKind] = useState(isMinor(chart, now) ? 3 : 0);
   const partner = saved.partners.find((p) => p.id === id) ?? saved.partners[0];
   if (form || !partner) {
     const edited = form === 'edit' ? partner : undefined;
@@ -33,11 +32,11 @@ export function PairPage() {
         now={now}
         initial={edited?.birth ?? null}
         relation={{
-          partner: !isChild(chart, now),
+          partner: !isMinor(chart, now),
           kind: edited?.kind ?? kind,
           change: (k) => (edited ? patch(edited, { kind: k }) : setKind(k)),
         }}
-        example={exampleOf(u.pairExampleName)}
+        example={exampleOther(u.pairExampleName)}
         cancel={partner ? () => open(null) : undefined}
         done={(birth) => {
           if (edited) patch(edited, { birth });
@@ -62,10 +61,10 @@ export function PairPage() {
             {p.birth.name}
           </button>
         ))}
-        {saved.partners.length < most && (
+        {saved.partners.length < mostPeople && (
           <button
             onClick={() => {
-              setKind(isChild(chart, now) ? 3 : 0);
+              setKind(isMinor(chart, now) ? 3 : 0);
               open('new');
             }}
           >
@@ -87,7 +86,7 @@ export function PairPage() {
   );
 }
 
-function PairResult({
+export function PairResult({
   partner,
   setKind,
   edit,

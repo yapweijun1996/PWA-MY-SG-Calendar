@@ -866,7 +866,7 @@ export const ms: Words = {
     study: 'Tahun mana sesuai untuk belajar?',
   },
 
-  pairKinds: ['Pasangan', 'Anak', 'Ibu bapa', 'Kawan', 'Rakan sekerja'],
+  pairKinds: ['Pasangan', 'Anak', 'Ibu bapa', 'Kawan', 'Rakan sekerja', 'Keluarga lain'],
   pairStem: [
     [
       'Fikiran serupa, dan sama-sama tidak mahu mengalah',
@@ -1014,6 +1014,11 @@ export const ms: Words = {
       'Suarakan teguran secara peribadi dahulu, bukan di depan orang.',
       'Jelaskan jasa dan masalah itu milik siapa.',
     ],
+    [
+      'Makan bersama sekali-sekala, kurangkan berhujah.',
+      'Selesaikan hal wang secara bersemuka, bukan melalui orang lain.',
+      'Kalau tidak puas hati, beritahu orangnya dahulu, bukan saudara-mara lain.',
+    ],
   ],
   pairAdviceTitle: 'Apa yang boleh anda buat',
   pairYear: {
@@ -1029,6 +1034,14 @@ export const ms: Words = {
     'Ini hanya menunjukkan kecenderungan hubungan. Ia tidak boleh menentukan sama ada dua orang patut bersama.',
 
   ui: {
+    you: 'Anda',
+    switch: 'Tukar',
+    whose: 'Bacaan siapa?',
+    viewing: 'Sedang dilihat',
+    self: 'Saya',
+    goPerson: 'Tambah',
+    removeAsk: (n) => `Buang ${n}?`,
+    removeText: 'Maklumat lahir, kad dan jawapannya akan dipadam selama-lamanya.',
     lunarParts: ['Tahun lunar', 'Bulan', 'Hari'],
     brief:
       'Sila jawab soalan saya berdasarkan isi penting BaZi di bawah. Tiang dan angka sudah dikira, jadi gunakannya terus. Sebut kecenderungan, bukan kepastian, dan jangan ramalkan umur atau penyakit.',

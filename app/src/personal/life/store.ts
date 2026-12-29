@@ -6,7 +6,9 @@ import type { Birth } from './facts';
 
 export const looks = ['paper', 'clean', 'night'] as const;
 export type Look = (typeof looks)[number];
-export type Partner = { id: string; kind: number; birth: Birth };
+/** What belongs to one person: answers and cards about their own chart. */
+type Own = Pick<Saved, 'job' | 'love' | 'fit' | 'cards'>;
+export type Partner = { id: string; kind: number; birth: Birth } & Partial<Own>;
 export type Saved = {
   person: Birth;
   partners: Partner[];
@@ -18,6 +20,37 @@ export type Saved = {
   cards: Question[];
 };
 const name = 'my-sg-calendar-bazi';
+export const mostPeople = 12;
+
+/** What the owner is to a person of each kind: a child of theirs has them as a parent. */
+const back = [0, 2, 1, 3, 4, 5];
+/** The record as the chosen person sees it. Without an id it is the owner's own. */
+export function viewOf(data: Saved, id: string): Saved {
+  const p = data.partners.find((x) => x.id === id);
+  if (!p) return data;
+  return {
+    look: data.look,
+    person: p.birth,
+    partners: [{ id: 'owner', kind: back[p.kind]!, birth: data.person }],
+    job: p.job ?? null,
+    love: p.love ?? null,
+    fit: p.fit ?? {},
+    cards: p.cards ?? [],
+  };
+}
+/** Writes a change of that view to where it belongs. The list of people is never written from a view. */
+export function patchView(data: Saved, id: string, patch: Partial<Saved>): Saved {
+  if (!data.partners.some((x) => x.id === id)) return { ...data, ...patch };
+  const { look, person, ...own } = patch;
+  delete own.partners;
+  return {
+    ...data,
+    ...(look !== undefined && { look }),
+    partners: data.partners.map((p) =>
+      p.id === id ? { ...p, ...own, ...(person && { birth: person }) } : p,
+    ),
+  };
+}
 
 function open<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore) => IDBRequest<T>) {
   return new Promise<T>((done, fail) => {
@@ -45,17 +78,19 @@ export async function load(): Promise<Saved | null> {
     !!p &&
     typeof p === 'object' &&
     typeof (p as Partner).id === 'string' &&
-    within((p as Partner).kind, 5) !== null &&
+    within((p as Partner).kind, 6) !== null &&
     isBirth((p as Partner).birth);
-  const fit = Object.entries(raw.fit ?? {}).filter(([, v]) => within(v, 3) !== null);
+  const own = (x: Partial<Own>): Own => ({
+    job: within(x.job, 6),
+    love: within(x.love, 2),
+    fit: Object.fromEntries(Object.entries(x.fit ?? {}).filter(([, v]) => within(v, 3) !== null)),
+    cards: list(x.cards, isQuestion),
+  });
   return {
     person: raw.person,
-    partners: list(raw.partners, partner),
+    partners: list(raw.partners, partner).map((p) => ({ id: p.id, kind: p.kind, birth: p.birth, ...own(p) })),
     look: looks.find((l) => l === raw.look) ?? null,
-    job: within(raw.job, 6),
-    love: within(raw.love, 2),
-    fit: Object.fromEntries(fit),
-    cards: list(raw.cards, isQuestion),
+    ...own(raw),
   };
 }
 export const save = (data: Saved) => open('readwrite', (s) => s.put(data, 'me'));

@@ -36,6 +36,8 @@ export const span = (w: Words, d: { start: Date; end: Date }) =>
   `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
 /** Under 13 the page speaks to the parent and leaves out love, partners and present situations. */
 export const isChild = (chart: Chart, now: Date) => ageIn(chart, now) < 13;
+/** Under 18 nobody is read as a partner. */
+export const isMinor = (chart: Chart, now: Date) => ageIn(chart, now) < 18;
 const stemWhy = (w: Words, chart: Chart, stem: number) =>
   w.stemWhy(
     w.stem(chart.me),
@@ -409,10 +411,9 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
 }
 
 export type PairPart = Part & { area: string; tone: PairTone };
-/** `kind` indexes w.pairKinds: partner, child, parent, friend, colleague. */
-/** A child has no partner here: the page and the tools treat that choice as a friend. */
+/** `kind` indexes w.pairKinds: partner, child, parent, friend, colleague, other family. A minor has no partner here: the page and the tools treat that choice as a friend. */
 export const pairKind = (a: Chart, b: Chart, kind: number, now: Date) =>
-  kind === 0 && (isChild(a, now) || isChild(b, now)) ? 3 : kind;
+  kind === 0 && (isMinor(a, now) || isMinor(b, now)) ? 3 : kind;
 
 export function composePair(a: Chart, b: Chart, name: string, asked: number, w: Words, now: Date) {
   const kind = pairKind(a, b, asked, now);

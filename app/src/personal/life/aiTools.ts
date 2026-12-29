@@ -1,7 +1,8 @@
 // The tools the built-in AI may use. They run here, beside the chart, so birth details and names never leave the page.
 import definitions from './ai-tools.json';
 import { answer, sameQuestion, topics, type Question } from './cards';
-import { adviceNow, cardOf, composePair, composeSelf, isChild, type Words } from './compose';
+import { comparePair } from './comparePair';
+import { adviceNow, cardOf, composeSelf, isChild, type Words } from './compose';
 import { pageAnswers } from './direct';
 import type { Chart } from './facts';
 import { focusYear } from './luck';
@@ -100,7 +101,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     if (args.number === undefined)
       return { result: people.map((p, i) => ({ number: i + 1, relation: w.pairKinds[p.kind] })) };
     const partner = people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`);
-    return { result: composePair(chart, await page.chartOf(partner), w.ui.other, partner.kind, w, now) };
+    return { result: comparePair(chart, await page.chartOf(partner), partner.kind, w, now) };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
 }

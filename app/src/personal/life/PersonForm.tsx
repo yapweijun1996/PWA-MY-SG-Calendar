@@ -11,7 +11,7 @@ type Props = {
   now: Date;
   initial: Birth | null;
   /** Present when the form is for the other person. */
-  relation?: { partner: boolean; kind: number; change: (kind: number) => void };
+  relation?: { partner: boolean; kind: number; change: (kind: number) => void; alone?: boolean };
   example: Birth;
   done: (birth: Birth, chart: Chart) => void;
   cancel?: (() => void) | undefined;
@@ -115,7 +115,7 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
       }}
     >
       <div>
-        <h2 className="big">{relation ? u.pairTitle : u.formTitle}</h2>
+        <h2 className="big">{relation?.alone ? u.addPair : relation ? u.pairTitle : u.formTitle}</h2>
         <p className="soft">{relation ? u.pairSub : u.formSub}</p>
       </div>
       {relation && (
@@ -264,7 +264,7 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
         {problem && u[problem]}
       </p>
       <button type="submit" className="go">
-        {busy ? u.working : relation ? u.pairGo : u.go}
+        {busy ? u.working : relation?.alone ? u.goPerson : relation ? u.pairGo : u.go}
       </button>
       {cancel && (
         <button type="button" className="line" onClick={cancel}>

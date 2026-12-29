@@ -1,0 +1,9 @@
+import { answerPair } from './circle';
+import { composePair, type Words } from './compose';
+import type { Chart } from './facts';
+
+/** Two people for a tool. `verdict` is what the page says first; it is there only when the page has it. */
+export function comparePair(a: Chart, b: Chart, kin: number, w: Words, now: Date) {
+  const verdict = answerPair(a, b, kin, w, now);
+  return { ...(verdict && { verdict }), ...composePair(a, b, w.ui.other, kin, w, now) };
+}

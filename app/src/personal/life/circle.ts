@@ -1,0 +1,107 @@
+// How several people get along. The rules and the wording are not part of this repository: a build that has them
+// names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
+import { circle as given } from './circle.none';
+import { ageIn, type Chart } from './facts';
+import { readPair, readSelf, type PairFacts } from './reading';
+import type { Words } from './compose';
+
+export type Kind = 'family' | 'couple' | 'friend' | 'work';
+export type Level = 'good' | 'plain' | 'bad';
+export type Member = {
+  id: string;
+  name: string;
+  /** Index in w.pairKinds; null for the owner of the record. */
+  kin: number | null;
+  age: number;
+  hour: boolean;
+  me: number;
+  level: string;
+  first: number;
+  keep: string;
+  shares: number[];
+  /** Has a partner on this page. */
+  taken: boolean;
+};
+type Facts = (a: Member, b: Member) => PairFacts;
+type Note = { q: string; text: string };
+export type PairAnswer = {
+  kind: Kind;
+  level: Level;
+  verdict: string;
+  /** Could these friends become a couple? */
+  turn: (Note & { title: string; more: string }) | null;
+  sees: { who: string; text: string }[];
+  good: Note | null;
+  trouble: { q: string; lines: string[] } | null;
+  todo: Note | null;
+  note: string;
+};
+export type GroupAnswer = {
+  title: string[];
+  facts: {
+    go: { person: string } | { pair: string[]; kind: Kind };
+    q: string;
+    title: string;
+    text: string;
+  }[];
+  note: string;
+  pairs: { a: string; b: string; level: Level; word: string }[];
+};
+export type Circle = {
+  kinds: { id: Kind; name: string; max: number }[];
+  pool: (kind: Kind, people: Member[]) => Member[];
+  start: (kind: Kind, people: Member[]) => Member[];
+  natural: (a: Member, b: Member) => Kind;
+  views: (a: Member, b: Member) => Kind[];
+  pair: (kind: Kind, a: Member, b: Member, f: Facts) => PairAnswer;
+  /** At least three people. */
+  group: (kind: Kind, people: Member[], f: Facts) => GroupAnswer;
+  words: {
+    what: string;
+    pick: (max: number) => string;
+    as: (name: string) => string;
+    whole: string;
+    only: (name: string) => string;
+    map: string;
+    levels: Record<Level, string>;
+    every: string;
+    few: Record<Kind, string>;
+    failed: (names: string) => string;
+    more: string;
+    back: string;
+  };
+};
+
+export const circleFor = (w: Words): Circle | null => (w.lang === 'zh-Hans' ? given : null);
+
+export function memberOf(
+  chart: Chart,
+  now: Date,
+  who: { id: string; name: string; kin: number | null; taken: boolean },
+): Member {
+  const { first, keep } = readSelf(chart);
+  const { me, level, shares, hourKnown } = chart;
+  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, shares };
+}
+/** Pair facts by member, each calculated once. */
+export function factsOf(charts: Map<string, Chart>, now: Date): Facts {
+  const known = new Map<string, PairFacts>();
+  return (a, b) => {
+    const key = `${a.id} ${b.id}`;
+    const found = known.get(key) ?? readPair(charts.get(a.id)!, charts.get(b.id)!, now.getFullYear());
+    known.set(key, found);
+    return found;
+  };
+}
+/** For the tools: the same answer as the page, without anybody's name. */
+export function answerPair(a: Chart, b: Chart, kin: number, w: Words, now: Date): PairAnswer | null {
+  const circle = circleFor(w);
+  if (!circle) return null;
+  const one = memberOf(a, now, { id: 'a', name: w.ui.you, kin: null, taken: kin === 0 });
+  const two = memberOf(b, now, { id: 'b', name: w.ui.other, kin, taken: kin === 0 });
+  const charts = new Map([
+    ['a', a],
+    ['b', b],
+  ]);
+  return circle.pair(circle.natural(one, two), one, two, factsOf(charts, now));
+}

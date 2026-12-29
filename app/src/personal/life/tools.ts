@@ -1,21 +1,12 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
+import { comparePair } from './comparePair';
 import { pageAnswers } from './direct';
 import { focusYear } from './luck';
 import { addDays, civilParts } from '../../domain/civil-date';
 import { capitals } from '../../domain/capitals';
 import { clockText } from './birth';
 import { answer, topics, type Question, type Topic } from './cards';
-import {
-  adviceNow,
-  cardOf,
-  composePair,
-  isChild,
-  composeSelf,
-  decadeCard,
-  word,
-  wordsFor,
-  type Words,
-} from './compose';
+import { adviceNow, cardOf, isChild, composeSelf, decadeCard, word, wordsFor, type Words } from './compose';
 import { engine } from './engine';
 import { birthData, buildChart, type Birth, type Chart, type Engine } from './facts';
 import { READING_VERSION } from './reading';
@@ -39,7 +30,7 @@ export const situations = [
   'retired',
 ] as const;
 export const loves = ['single', 'partnered'] as const;
-const kinds = ['partner', 'child', 'parent', 'friend', 'colleague'] as const;
+const kinds = ['partner', 'child', 'parent', 'friend', 'colleague', 'relative'] as const;
 const languages = ['zh-Hans', 'en', 'ms'] as const;
 
 export class ToolError extends Error {}
@@ -307,7 +298,7 @@ export const tools: Tool[] = [
       const kind = kinds.indexOf(choice(args, 'relation', kinds));
       const a = await chartOf(args.birth, 'birth', use);
       const b = await chartOf(args.other, 'other', use);
-      return { ...composePair(a.chart, b.chart, w.ui.other, kind, w, use.now) };
+      return comparePair(a.chart, b.chart, kind, w, use.now);
     },
   },
 ];

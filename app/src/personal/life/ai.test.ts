@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import definitions from './ai-tools.json';
 import { AiError, converse, recent, type Message, type Send } from './aiService';
+import { circleFor } from './circle';
 import { addCard, runAiTool, type AiPage } from './aiTools';
 import { ask, type Question } from './cards';
 import { cardOf, composeSelf, wordsFor } from './compose';
@@ -73,6 +74,21 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
         );
         expect(output.length).toBeLessThan(40_000);
       }
+    }
+  });
+
+  test('two people: the AI gets the verdict of the page, and nobody under 18 is read as a partner', async () => {
+    const { page, run } = await pageOf(mei, 'zh-Hans');
+    const { result } = await run('read_pair', { number: 1 });
+    // Only a build with the rules has a verdict. See circle.ts.
+    if (circleFor(page.w)) expect(result.verdict).toMatchObject({ kind: 'friend', turn: expect.anything() });
+    else expect(result).not.toHaveProperty('verdict');
+    for (const kind of [0, 3]) {
+      page.saved.partners[0]!.kind = kind;
+      page.saved.partners[0]!.birth.date = '2010-08-12';
+      const young = (await run('read_pair', { number: 1 })).result as { relation: string; verdict?: object };
+      expect(young.relation).toBe('朋友');
+      if (young.verdict) expect(young.verdict).toMatchObject({ kind: 'friend', turn: null });
     }
   });
 

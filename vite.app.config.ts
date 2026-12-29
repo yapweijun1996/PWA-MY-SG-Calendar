@@ -28,6 +28,9 @@ export default defineConfig(({ mode }) => {
   const labPath = rehearsal
     ? rehearsalOutput(fileURLToPath(new URL('./target/', import.meta.url)), labOutput)
     : '';
+  // Relationship rules and wording that are not in this repository. A named file that is missing stops the build.
+  const circle = process.env.CALENDAR_CIRCLE;
+  if (circle && !existsSync(circle)) throw new Error('CALENDAR_CIRCLE names a missing file');
   let outputDirectory = '';
   let pwa: VitePluginPWAAPI | undefined;
   const origin = process.env.VITE_CHART_ORIGIN;
@@ -36,6 +39,7 @@ export default defineConfig(({ mode }) => {
   return {
     root: fileURLToPath(new URL('./app', import.meta.url)),
     base: './',
+    ...(circle && { resolve: { alias: [{ find: './circle.none', replacement: resolve(circle) }] } }),
     define: {
       __APP_BUILD__: JSON.stringify(buildId),
       __PAIR_REHEARSAL__: rehearsal,

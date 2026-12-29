@@ -15,7 +15,8 @@ payment and nothing for sale. Reasons and terms appear on request.
 | Timeline, Chinese, ages 18 to 64 | Now, the coming year with work, money and love, the next period, ten years as smooth, mixed or heavy, three common questions, a check of past years |
 | Timeline, English, Malay and other ages | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
 | About me | Character, chart type, helpful elements, career, money, love, parents, children, helpers, health, habits and feng shui, how each period changes the person |
-| Two people | Partner, child, parent, friend or colleague: seven areas, ten years, advice |
+| Two people | Partner, child, parent, friend, colleague or other family: seven areas, ten years, advice |
+| Several people | Everybody saved here has their own reading, cards and answers. A build with relationship rules also compares two to six people; see below |
 | Questions | Tapped questions become cards that are calculated on the device and can be saved or removed |
 
 Advice follows the situation the reader picks (employed, own business, raising
@@ -190,3 +191,20 @@ The last one walks every page in Chrome in three languages at 320, 390, 768 and
 1360 pixels, with accessibility checks, clearing, reopening and offline use. Add
 an address, widths and `webkit` to run it in the engine that iPhones use:
 `node scripts/test-bazi-life.mjs http://127.0.0.1:4192/ 320,390 webkit`.
+
+## Several people
+
+One record holds the owner and up to twelve other people. `viewOf` and `patchView` in
+`store.ts` give each person their own cards and answers; older records open unchanged.
+Relations are stored towards the owner. Nobody under 18 is read as a partner.
+
+The rules and the wording for groups are not in this repository. `circle.ts` is the
+contract, and `circle.none.ts` stands in for the missing file. A build that has the file
+names it:
+
+```sh
+CALENDAR_CIRCLE=/path/to/circle.js npm run build:bazi
+```
+
+The build stops when the named file is missing. Without the variable, and in English and
+Malay, the page of two people stays. Never copy the file or its sentences here.

@@ -134,6 +134,103 @@ const records = (page) =>
       }),
   );
 
+/** Several people: readings of each, and every kind of relationship. Only in a build that has the rules. All people are invented. */
+async function circle(page, app, name, step) {
+  const invented = [
+    ['秀兰', '1962-09-03', '06:20', 1, 2],
+    ['小雨', '2019-06-15', '10:10', 1, 1],
+    ['志伟', '1990-11-23', '21:40', 0, 3],
+    ['Alexandra Tan', '1993-02-14', '', 1, 3],
+    ['小杰', '2011-05-05', '08:00', 0, 3],
+    ['佩珊', '1988-12-30', '16:00', 1, 4],
+    ['大伟', '1987-07-07', '12:30', 0, 5],
+  ];
+  const kinds = app.locator('main > .kinds button');
+  for (const [who, date, time, sex, kin] of invented) {
+    await app.locator('main .chips button').last().click();
+    await app.locator('form.entry [name=name]').fill(who);
+    await app.locator('.lab .chips button').nth(kin).click();
+    await app.locator('[name=date]').fill(date);
+    if (time) await app.locator('[name=time]').fill(time);
+    await app.locator('[name=sex]').nth(sex).click();
+    await app.locator('button.go').click();
+    await kinds.first().waitFor();
+  }
+  const sheet = app.locator('.layer');
+  const shut = () => sheet.locator('> div > .text').last().click();
+  for (let kind = 0; kind < 4; kind++) {
+    await kinds.nth(kind).click();
+    const people = app.locator('main .chips').first().locator('button');
+    const pool = (await people.allTextContents()).slice(0, -1);
+    if (kind === 1) assert.ok(!pool.some((x) => /小雨|小杰|秀兰|大伟/.test(x)), `couple pool ${pool}`);
+    if (kind === 2) assert.ok(!pool.some((x) => /小雨|秀兰|大伟/.test(x)), `friend pool ${pool}`);
+    // Everybody who fits joins, up to the limit.
+    for (let i = 0; i < pool.length; i++)
+      if ((await people.nth(i).getAttribute('aria-pressed')) === 'false') await people.nth(i).click();
+    await app.locator('#circle').waitFor();
+    await step(`10-circle${kind}`, false);
+    await page.locator('dialog.pc').evaluate((d) => (d.scrollTop = 0));
+    await page.screenshot({ path: `${output}/${name}-10-circle${kind}.png` });
+    await app.locator('.found').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${output}/${name}-10-circle${kind}-facts.png` });
+    await readable(page, `${name} circle ${kind}`);
+    // Every pair opens, in every way it can be read.
+    const rows = app.locator('.every button');
+    for (let i = 0; i < (await rows.count()); i++) {
+      const pair = await rows.nth(i).locator('b').innerText();
+      await rows.nth(i).click();
+      const views = sheet.locator('.kinds button');
+      for (let v = 0; v < Math.max(1, await views.count()); v++) {
+        if (await views.count()) await views.nth(v).click();
+        await fits(page, `${name} ${pair} ${v}`);
+        const text = await sheet.innerText();
+        if (/小雨|小杰|秀兰|大伟/.test(pair)) assert.doesNotMatch(text, /当情侣看|变成情侣/, pair);
+      }
+      if (!i) await page.screenshot({ path: `${output}/${name}-10-circle${kind}-pair.png` });
+      await shut();
+    }
+  }
+  // Two taps on the map open the two people.
+  await app.locator('.map .node').nth(0).click();
+  await app.locator('.map .node').nth(1).click();
+  await sheet.locator('.answer').waitFor();
+  await shut();
+  await app.locator('.marks button').first().click();
+
+  // Another reading: its own cards and details, and the owner stays as they were.
+  const line = app.locator('.who small');
+  const mine = await line.innerText();
+  await app.locator('header > .text').click();
+  await step('11-people');
+  await readable(page, `${name} people`);
+  await sheet.locator('.persons button').nth(4).click();
+  assert.equal(await app.locator('.who b').innerText(), '志伟');
+  await step('11-other');
+  await app.locator('.tabs button').nth(1).click();
+  await step('11-other-self', false);
+  await app.locator('.who').click();
+  await sheet.locator('.line').first().click();
+  await app.locator('[name=date]').fill('1990-11-24');
+  await app.locator('button.go').click();
+  await page.waitForFunction(() => /1990\.11\.24/.test(document.querySelector('.who small')?.textContent));
+  await page.reload();
+  await enter(page);
+  await app.locator('.tabs').waitFor();
+  assert.equal(await line.innerText(), mine, 'the owner changed');
+  await app.locator('.who').click();
+  assert.equal(await sheet.locator('.persons button').count(), 10);
+  await sheet.locator('.persons button').nth(4).click();
+  assert.match(await line.innerText(), /1990\.11\.24/);
+  await app.locator('.who').click();
+  await sheet.locator('.line:not(.bad)').nth(2).click();
+  await fits(page, `${name} remove`);
+  await sheet.locator('.go').click();
+  await page.waitForFunction(() => document.querySelector('.who b')?.textContent === 'Mei');
+  await app.locator('.who').click();
+  assert.equal(await sheet.locator('.persons button').count(), 9);
+  await shut();
+}
+
 async function journey({ width, language, dark }) {
   const name = `${language.id}-${width}${dark ? '-dark' : ''}`;
   const { context, page, problems } = await open({ width, language, dark });
@@ -283,18 +380,22 @@ async function journey({ width, language, dark }) {
     await app.locator('.tabs button').nth(2).click();
     await step('9-pair-form', false);
     await app.locator('form > .text').click();
-    await app.locator('#pair-top').waitFor();
-    for (let kind = 0; kind < 5; kind++) {
-      await app.locator('#pair-top .chips button').nth(kind).click();
-      await step(`10-pair${kind}`, kind === 0);
+    await app.locator('#pair-top, #pair-answer').waitFor();
+    if (await app.locator('#pair-answer').count()) await circle(page, app, name, step);
+    else {
+      for (let kind = 0; kind < 6; kind++) {
+        await app.locator('#pair-top .chips button').nth(kind).click();
+        await step(`10-pair${kind}`, kind === 0);
+      }
+      await app.locator('#pair-advice').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: `${output}/${name}-11-pair-end.png` });
+      await readable(page, `${name} pair`);
     }
-    await app.locator('#pair-advice').scrollIntoViewIfNeeded();
-    await page.screenshot({ path: `${output}/${name}-11-pair-end.png` });
-    await readable(page, `${name} pair`);
 
     // Looks, reload, full chart, clear.
     for (const look of [2, 1, 0]) {
       await app.locator('header > .text').click();
+      await app.locator('.layer .line:not(.bad)').last().click();
       await app.locator('.layer .seg button').nth(look).click();
       await app.locator('.layer .go').click();
       await readable(page, `${name} look ${look}`);
@@ -392,9 +493,10 @@ async function extras() {
     await app.locator('[name=sex]').first().click();
     await app.locator('.lab .chips button').nth(2).click();
     await app.locator('button.go').click();
-    await app.locator('#pair-top').waitFor();
+    await app.locator('#pair-top, #pair-answer').waitFor();
+    if (await app.locator('#pair-answer').count()) await app.locator('#pair-answer .line').click();
     assert.equal(await app.locator('#pair-top .chips button').nth(2).getAttribute('aria-pressed'), 'true');
-    await app.locator('#pair-top .acts button').nth(1).click();
+    await app.locator('#pair-top .acts .text').nth(1).click();
     await app.locator('form.entry').waitFor();
 
     // Escape closes one layer at a time and gives the focus back.

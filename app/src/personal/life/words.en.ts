@@ -839,7 +839,7 @@ export const en: Words = {
     study: 'Which years are good for study?',
   },
 
-  pairKinds: ['Partner', 'Child', 'Parent', 'Friend', 'Colleague'],
+  pairKinds: ['Partner', 'Child', 'Parent', 'Friend', 'Colleague', 'Other family'],
   pairStem: [
     [
       'Alike in thinking, and both reluctant to give in',
@@ -993,6 +993,11 @@ export const en: Words = {
       'Raise concerns in private first, not in front of others.',
       'Be clear about whose credit and whose problem it is.',
     ],
+    [
+      'Eat together now and then, and argue less.',
+      'Settle money matters face to face, not through others.',
+      'Take a complaint to the person first, not to the rest of the family.',
+    ],
   ],
   pairAdviceTitle: 'What you can do',
   pairYear: {
@@ -1007,6 +1012,14 @@ export const en: Words = {
   pairNote: 'This shows how you tend to get along. It cannot decide whether two people should be together.',
 
   ui: {
+    you: 'You',
+    switch: 'Switch',
+    whose: 'Whose reading?',
+    viewing: 'Showing',
+    self: 'Me',
+    goPerson: 'Add',
+    removeAsk: (n) => `Remove ${n}?`,
+    removeText: 'Their birth details, cards and answers will be deleted for good.',
     lunarParts: ['Lunar year', 'Month', 'Day'],
     brief:
       'Please answer my questions using the BaZi key points below. The pillars and numbers are already calculated, so use them as they are. Speak of tendencies, not certainties, and do not predict lifespan or illness.',

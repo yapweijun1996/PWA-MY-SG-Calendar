@@ -8,21 +8,34 @@ import { Glyph, Layer, LifeContext, type Life as LifeState } from './bits';
 import { aiBrief } from './brief';
 import { canCall } from './call';
 import type { Question } from './cards';
-import { wordsFor, type Words } from './compose';
+import { isMinor, wordsFor, type Words } from './compose';
+import { circleFor } from './circle';
+import { CirclePage, type Pick } from './CirclePage';
 import { engine } from './engine';
 import { focusYear } from './luck';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
 import { FullChart } from './FullChart';
-import { PairPage } from './PairPage';
+import { exampleOther, PairPage } from './PairPage';
 import { PersonForm } from './PersonForm';
 import { SelfPage } from './SelfPage';
-import { clearAll, load, looks, save, type Saved } from './store';
+import {
+  clearAll,
+  load,
+  looks,
+  mostPeople,
+  patchView,
+  save,
+  viewOf,
+  type Partner,
+  type Saved,
+} from './store';
 import { CallStrip, Chat, Sorry } from './Talk';
 import { Story, Timeline } from './Timeline';
 import { useAi } from './useAi';
+import { useCharts } from './useCharts';
 import './life.css';
 
-type Sheet = 'menu' | 'clear' | 'look' | 'story' | 'ask';
+type Sheet = 'menu' | 'clear' | 'remove' | 'look' | 'story' | 'ask';
 const blank = (person: Birth): Saved => ({
   person,
   partners: [],
@@ -49,10 +62,15 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [saved, setSaved] = useState<Saved | null>(null);
   /** What the database already holds. */
   const stored = useRef<Saved | null>(null);
-  const [chart, setChart] = useState<Chart | null>(null);
-  const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  /** Whose reading is open. Empty for the owner of the record. */
+  const [chosen, choose] = useState('');
+  const who = saved?.partners.some((p) => p.id === chosen) ? chosen : '';
+  const { chartOf, put } = useCharts(saved ? [saved.person, ...saved.partners.map((p) => p.birth)] : []);
+  const [pick, setPick] = useState<Pick>({ kind: 'family', groups: {} });
   const [kept, keep] = useState(true);
-  const [editing, edit] = useState(false);
+  const [form, fill] = useState<'edit' | 'add' | ''>('');
+  const [kin, setKin] = useState(3);
   const [full, showFull] = useState(false);
   const [tab, setTab] = useState(0);
   const [year, setYear] = useState(() => focusYear(now));
@@ -81,18 +99,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   useEffect(() => {
     const abort = new AbortController();
     load()
-      .then(async (found) => {
+      .then((found) => {
         if (!found || abort.signal.aborted) return;
         stored.current = found;
         setSaved(found);
-        // A chart that no longer calculates leaves the details in the form for the reader to check.
-        setChart(await buildChart(found.person, engine, abort.signal));
       })
-      .catch(() => {
-        if (!abort.signal.aborted) edit(true);
-      })
+      .catch(() => {})
       .finally(() => {
-        if (!abort.signal.aborted) setReady(true);
+        if (!abort.signal.aborted) setLoaded(true);
       });
     return () => abort.abort();
   }, []);
@@ -107,9 +121,18 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   }, [saved]);
   // Builds on the newest data, because tools may change it several times before the page draws again.
   const update = useCallback(
+    (patch: Partial<Saved>) => setSaved((data) => data && patchView(data, who, patch)),
+    [who],
+  );
+  const updateAll = useCallback(
     (patch: Partial<Saved>) => setSaved((data) => data && { ...data, ...patch }),
     [],
   );
+  const patchPartner = (id: string, change: Partial<Partner>) =>
+    setSaved(
+      (data) =>
+        data && { ...data, partners: data.partners.map((p) => (p.id === id ? { ...p, ...change } : p)) },
+    );
   const show = useCallback((id: string) => {
     point(id);
     // Two frames: the tab or card may still have to appear.
@@ -117,7 +140,19 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })),
     );
   }, []);
-  const life: LifeState | null = saved && chart ? { w, chart, now, saved, glow, show, update } : null;
+  /** The record of the person on screen, and their chart. */
+  const mine = saved && viewOf(saved, who);
+  const result = mine && chartOf(mine.person);
+  const chart = result && result !== 'failed' ? result : null;
+  const waiting = !loaded || (!!mine && !result);
+  const life: LifeState | null = mine && chart ? { w, chart, now, saved: mine, glow, show, update } : null;
+  // People are compared from the owner's side, whoever is on screen.
+  const owned = saved && chartOf(saved.person);
+  const owner: LifeState | null =
+    saved && owned && owned !== 'failed'
+      ? { w, chart: owned, now, saved, glow, show, update: updateAll }
+      : null;
+  const circle = circleFor(w);
   const top = () => {
     point('');
     dialog.current!.scrollTop = 0;
@@ -126,15 +161,16 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     setTab(next);
     top();
   };
-  const keepCard = (q: Question) => setSaved((data) => data && { ...data, cards: addCard(data.cards, q) });
+  const keepCard = (q: Question) =>
+    setSaved((data) => data && patchView(data, who, { cards: addCard(viewOf(data, who).cards, q) }));
   const ai = useAi({
     page: () =>
-      saved && chart
+      mine && chart
         ? {
             w,
             chart,
             now,
-            saved,
+            saved: mine,
             keep: keepCard,
             chartOf: (p) => buildChart(p.birth, engine, AbortSignal.timeout(20_000)),
           }
@@ -179,28 +215,74 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   function enter(person: Birth, next: Chart) {
     // Answers about "does it fit" belong to the old chart. Other people's answers stay out too, for the same reason.
     ai.reset();
-    setSaved(saved ? { ...saved, person, fit: {} } : blank(person));
-    setChart(next);
-    edit(false);
+    put(person, next);
+    setSaved(saved ? patchView(saved, who, { person, fit: {} }) : blank(person));
+    fill('');
     setYear(focusYear(now));
     go(0);
+  }
+  /** Everything on the page follows the person, so nothing said about the last one stays. */
+  function lookAt(id: string) {
+    if (id !== who) ai.reset();
+    choose(id);
+    fill('');
+    open('');
+    setYear(focusYear(now));
+    go(0);
+  }
+  function startAdding(kind: number) {
+    ai.hangUp();
+    open('');
+    setKin(kind);
+    fill('add');
+    top();
+  }
+  function join(birth: Birth, next: Chart) {
+    const added: Partner = { id: crypto.randomUUID(), kind: kin, birth };
+    put(birth, next);
+    setSaved((data) => data && { ...data, partners: [...data.partners, added] });
+    if (tab !== 2) return lookAt(added.id);
+    const kind = (['couple', 'family', 'family', 'friend', 'work', 'family'] as const)[kin]!;
+    const group = pick.groups[kind];
+    setPick({ kind, groups: { ...pick.groups, ...(group && { [kind]: [...group, added.id] }) } });
+    fill('');
+    top();
+  }
+  function drop(id: string) {
+    if (id === who) ai.reset();
+    setSaved((data) => data && { ...data, partners: data.partners.filter((p) => p.id !== id) });
   }
   async function clear() {
     ai.reset();
     try {
       await clearAll();
       setSaved(null);
-      setChart(null);
+      choose('');
+      setPick({ kind: 'family', groups: {} });
       open('');
       setTab(0);
-      edit(false);
+      fill('');
       top();
     } catch {
       fail(u.clearFail);
     }
   }
   const look = saved?.look ?? (dark ? 'night' : 'paper');
-  const form = !life || editing;
+  const adding =
+    saved && owner && (form === 'add' || (tab === 2 && !!circle && !saved.partners.length && !form));
+  const addForm = adding && (
+    <PersonForm
+      key="add"
+      w={w}
+      now={now}
+      initial={null}
+      relation={{ partner: !isMinor(owner.chart, now), kind: kin, change: setKin, alone: true }}
+      example={exampleOther(u.pairExampleName)}
+      done={join}
+      cancel={form === 'add' ? () => fill('') : undefined}
+    />
+  );
+  const viewed = saved?.partners.find((p) => p.id === who);
   return (
     <dialog
       ref={dialog}
@@ -219,26 +301,32 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       }}
     >
       {full && saved ? (
-        <FullChart locale={locale} birth={saved.person} title={u.title} back={() => showFull(false)} />
+        <FullChart locale={locale} birth={mine!.person} title={u.title} back={() => showFull(false)} />
       ) : (
         <div className="life-app" data-look={look}>
-          {!ready ? (
+          {waiting ? (
             <main>
               <Top w={w} close={close} />
               <p role="status" className="gap">
                 {u.working}
               </p>
             </main>
-          ) : form ? (
+          ) : form === 'add' && adding ? (
+            <main className="narrow">
+              <Top w={w} close={close} />
+              {addForm}
+            </main>
+          ) : !life || form === 'edit' ? (
             <main className="narrow">
               <Top w={w} close={close} />
               <PersonForm
+                key={who}
                 w={w}
                 now={now}
-                initial={saved?.person ?? null}
+                initial={mine?.person ?? null}
                 example={exampleOf(u.exampleName)}
                 done={enter}
-                cancel={life ? () => edit(false) : undefined}
+                cancel={life ? () => fill('') : who ? () => lookAt('') : undefined}
               />
             </main>
           ) : (
@@ -260,8 +348,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                         <small>{birthLine(life, w)}</small>
                       </span>
                     </button>
-                    <button className="text" onClick={() => open('look')}>
-                      {u.look}
+                    <button className="text" onClick={() => open('menu')}>
+                      {u.switch} ▾
                     </button>
                   </Top>
                   <div className="seg tabs" role="group" aria-label={u.title}>
@@ -288,7 +376,35 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                       }}
                     />
                   )}
-                  {tab === 2 && <PairPage />}
+                  {tab === 2 && owner && (
+                    <LifeContext value={owner}>
+                      {!circle ? (
+                        <PairPage />
+                      ) : (
+                        addForm || (
+                          <CirclePage
+                            circle={circle}
+                            chartOf={chartOf}
+                            pick={pick}
+                            setPick={setPick}
+                            add={() =>
+                              startAdding(
+                                { family: 2, couple: isMinor(owner.chart, now) ? 3 : 0, friend: 3, work: 4 }[
+                                  pick.kind
+                                ],
+                              )
+                            }
+                            edit={(id) => {
+                              lookAt(id);
+                              fill('edit');
+                            }}
+                            patch={patchPartner}
+                            remove={drop}
+                          />
+                        )
+                      )}
+                    </LifeContext>
+                  )}
                 </main>
                 <aside aria-label={u.askTitle}>
                   <Chat ai={ai} ask={chatAsk} pickYear={chatYear} />
@@ -333,14 +449,34 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
               )}
               {sheet === 'menu' && (
                 <Layer label={u.data(life.saved.person.name)} className="sheet" close={() => open('')}>
-                  <h2>{u.data(life.saved.person.name)}</h2>
+                  <h2>{u.whose}</h2>
+                  <div className="persons">
+                    {[
+                      { id: '', birth: saved!.person, tag: u.self },
+                      ...saved!.partners.map((p) => ({ ...p, tag: w.pairKinds[p.kind]! })),
+                    ].map((p) => (
+                      <button key={p.id} aria-current={p.id === who} onClick={() => lookAt(p.id)}>
+                        <span>
+                          <b>{p.birth.name}</b>
+                          <small>
+                            {p.tag} · {p.birth.date.replaceAll('-', '.')}
+                          </small>
+                        </span>
+                        {p.id === who && <em>{u.viewing}</em>}
+                      </button>
+                    ))}
+                    {saved!.partners.length < mostPeople && (
+                      <button onClick={() => startAdding(3)}>＋ {u.addPair}</button>
+                    )}
+                  </div>
+                  <h2 className="gap">{u.data(life.saved.person.name)}</h2>
                   <p className="soft small">{kept ? u.saved : u.unsaved}</p>
                   <button
                     className="line"
                     onClick={() => {
                       open('');
                       ai.hangUp();
-                      edit(true);
+                      fill('edit');
                       top();
                     }}
                   >
@@ -353,6 +489,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   <p className="small" role="status">
                     {copied}
                   </p>
+                  {viewed && (
+                    <button className="line" onClick={() => open('remove')}>
+                      {u.removePair}
+                    </button>
+                  )}
+                  <button className="line" onClick={() => open('look')}>
+                    {u.look}
+                  </button>
                   <button
                     className="line bad"
                     onClick={() => {
@@ -376,6 +520,24 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   </p>
                   <button className="go" onClick={() => void clear()}>
                     {u.clearYes}
+                  </button>
+                  <button className="text" onClick={() => open('')}>
+                    {u.clearNo}
+                  </button>
+                </Layer>
+              )}
+              {sheet === 'remove' && viewed && (
+                <Layer label={u.removeAsk(viewed.birth.name)} className="sheet" close={() => open('')}>
+                  <h2>{u.removeAsk(viewed.birth.name)}</h2>
+                  <p>{u.removeText}</p>
+                  <button
+                    className="go"
+                    onClick={() => {
+                      drop(who);
+                      lookAt('');
+                    }}
+                  >
+                    {u.removePair}
                   </button>
                   <button className="text" onClick={() => open('')}>
                     {u.clearNo}
