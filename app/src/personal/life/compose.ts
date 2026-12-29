@@ -1,5 +1,5 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
-import { mod, theme, type Chart, type Decade } from './facts';
+import { ageIn, mod, theme, type Chart, type Decade } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { hidden } from '../baziStrengthRules';
 import { directDecade, directFor, sayDecade, yearOf } from './direct';
@@ -9,6 +9,7 @@ import { ms } from './words.ms';
 import { zh, type Words } from './words.zh';
 
 export type { Words };
+export { ageIn };
 /** Tamil has no reviewed BaZi wording, so it reads the English text. */
 export const wordsFor = (locale: string): Words => (locale === 'zh-Hans' ? zh : locale === 'ms' ? ms : en);
 
@@ -34,11 +35,6 @@ export const span = (w: Words, d: { start: Date; end: Date }) =>
   `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
 /** Under 13 the page speaks to the parent and leaves out love, partners and present situations. */
 export const isChild = (chart: Chart, now: Date) => ageIn(chart, now) < 13;
-export const ageIn = (chart: Chart, now: Date) => {
-  const { year, month, day } = chart.born;
-  const before = now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day) ? 1 : 0;
-  return now.getFullYear() - year - before;
-};
 const stemWhy = (w: Words, chart: Chart, stem: number) =>
   w.stemWhy(
     w.stem(chart.me),

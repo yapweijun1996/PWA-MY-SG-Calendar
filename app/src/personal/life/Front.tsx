@@ -101,6 +101,7 @@ export function Front({
       id: 'turn',
       text: `${u.then(monthYear(w, f.turn.decade.start))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
     },
+    ...f.asks.map((a) => ({ id: `q-${a.id}`, text: `${a.q}${a.a}。${a.text}`.replaceAll('。。', '。') })),
     { id: 'ten', text: `${ten}。${f.ten[0]!.text}` },
   ].filter((x) => !!x);
   return (
@@ -115,7 +116,7 @@ export function Front({
       <div className="grid">
         <Verdict
           id={year === focus ? 'year' : 'focus'}
-          when={f.year.when}
+          when={u.year(focus)}
           p={point(f.year)}
           more={monthly(focus)}
         >
@@ -124,6 +125,19 @@ export function Front({
         {f.turn && <Verdict id="turn" when={u.then(monthYear(w, f.turn.decade.start))} p={f.turn} />}
       </div>
       <Listen key={focus} lines={lines} />
+      <h2 className="head">{u.asks}</h2>
+      <div className="grid">
+        {f.asks.map((a) => (
+          <Card key={a.id} id={`q-${a.id}`}>
+            <p className="when">{a.q}</p>
+            <h3>{a.a}</h3>
+            <p>{a.text}</p>
+            <div className="acts">
+              <Reason>{a.why}</Reason>
+            </div>
+          </Card>
+        ))}
+      </div>
       <Card id="ten">
         <h2>{ten}</h2>
         <div className="lens" role="group" aria-label={ten}>
@@ -147,12 +161,24 @@ export function Front({
             </button>
           ))}
         </div>
-        <p className="small soft">{u.tenSub}</p>
+        <p className="small soft" role="status">
+          {other ? u.tenOpen(year) : u.tenSub}
+        </p>
       </Card>
       {other && (
-        <Verdict key={year} id="year" when={other.when} p={point(other)} more={monthly(year)}>
+        <Verdict key={year} id="year" when={u.year(year)} p={point(other)} more={monthly(year)}>
           <Areas areas={other.areas} />
         </Verdict>
+      )}
+      {f.life && (
+        <Card id={f.life.id}>
+          <p className="when">{d.life.head}</p>
+          <h2>{f.life.title}</h2>
+          <p>{f.life.text}</p>
+          <div className="acts">
+            <Reason>{f.life.why}</Reason>
+          </div>
+        </Card>
       )}
       <Card id={f.temper.id}>
         <p className="when">{u.temper}</p>
@@ -161,19 +187,6 @@ export function Front({
           <Reason>{f.temper.why}</Reason>
         </div>
       </Card>
-      <h2 className="head">{u.asks}</h2>
-      <div className="grid">
-        {f.asks.map((a) => (
-          <Card key={a.id} id={`q-${a.id}`}>
-            <p className="when">{a.q}</p>
-            <h3>{a.a}</h3>
-            <p>{a.text}</p>
-            <div className="acts">
-              <Reason>{a.why}</Reason>
-            </div>
-          </Card>
-        ))}
-      </div>
       {f.past.length > 0 && (
         <Card id="past" className="past-check">
           <h2>{u.past}</h2>

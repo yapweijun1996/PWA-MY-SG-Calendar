@@ -3,6 +3,7 @@ import { branchRelations, stemCombination, trines } from '../baziRelationsRules'
 import { hidden } from '../baziStrengthRules';
 import { mod, theme, type Chart, type Decade, type Pair } from './facts';
 import { god } from './reading';
+import { solarYear, startShare, startYear } from './solarYear';
 import { splits } from './themes';
 
 export type Tone = 'smooth' | 'mixed' | 'heavy';
@@ -40,52 +41,126 @@ export function themeValues(chart: Chart): number[] {
     [3, 1],
   ] as const)
     values[mod(heavy + step, 5)]! += vote * weight;
-  // An element that the reading names as helpful is at worst neutral.
-  return values.map((v, t) => (help.includes(t) ? Math.max(0, v) : v) / 2);
+  // An element that the reading names as helpful is at worst neutral, and in an even chart it still helps a little.
+  const least = level === 'even' ? 0.5 : 0;
+  return values.map((v, t) => (help.includes(t) ? Math.max(least, v) : v) / 2);
 }
 
 /** One character of a pair: the stem that speaks for it, and what it does for this chart. */
 export type Side = { stem: number; god: number; theme: number; value: number; sign: Sign };
-function judge(chart: Chart, values: number[], p: Pair, branchWeight: number) {
-  const value = (s: number) => values[theme(chart.me, s)]!;
-  const side = (s: number): Side => ({
-    stem: s,
-    god: god(chart.me, s),
-    theme: theme(chart.me, s),
-    value: value(s),
-    sign: signOf(value(s)),
-  });
+const sideOf = (chart: Chart, stem: number, value: number): Side => ({
+  stem,
+  god: god(chart.me, stem),
+  theme: theme(chart.me, stem),
+  value,
+  sign: signOf(value),
+});
+/** Every stem in a pair with its share of the pair: the top stem, then the hidden stems of the branch. */
+const partsOf = (chart: Chart, values: number[], p: Pair, branchWeight: number) => {
   const inside = hidden[p.branch]!;
   const split = splits[inside.length]!;
-  const parts = inside.map((s, i) => (value(s) * split[i]!) / 10);
-  // The hidden stem that decides the branch speaks for it, so the words match the verdict. It is usually the main one.
-  const strongest = parts.reduce((best, x, i) => (Math.abs(x) > Math.abs(parts[best]!) + near ? i : best), 0);
-  const inner = parts.reduce((a, b) => a + b, 0);
-  const score = value(p.stem) * (1 - branchWeight) + inner * branchWeight;
-  return { stem: side(p.stem), branch: side(inside[strongest]!), score };
+  const part = (stem: number, share: number) => ({
+    ...sideOf(chart, stem, values[theme(chart.me, stem)]!),
+    share,
+  });
+  return [part(p.stem, 1 - branchWeight), ...inside.map((s, i) => part(s, (branchWeight * split[i]!) / 10))];
+};
+const strongest = <T>(list: T[], size: (x: T) => number) =>
+  list.reduce<T | null>((best, x) => (!best || size(x) > size(best) + near ? x : best), null);
+function judge(chart: Chart, values: number[], p: Pair, branchWeight: number) {
+  const [top, ...inside] = partsOf(chart, values, p, branchWeight);
+  const net = inside.reduce((sum, x) => sum + x.value * x.share, 0) / branchWeight;
+  const sign = signOf(net);
+  const main = inside[0]!;
+  // The main hidden stem speaks for the branch, as in common practice. Another one speaks only when the whole branch
+  // clearly pulls the other way because of it.
+  const speaker =
+    sign === 'flat' || main.sign === sign
+      ? main
+      : strongest(
+          inside.filter((x) => x.value * net > 0),
+          (x) => Math.abs(x.value * x.share),
+        )!;
+  // A flat branch whose main stem is not flat: name the stem that takes its effect away.
+  const against =
+    sign === 'flat' && main.sign !== 'flat'
+      ? strongest(
+          inside.filter((x) => x.value * main.value < 0),
+          (x) => Math.abs(x.value * x.share),
+        )
+      : null;
+  return {
+    stem: sideOf(chart, p.stem, top!.value),
+    branch: sideOf(chart, speaker.stem, net),
+    against,
+    score: top!.value * (1 - branchWeight) + net * branchWeight,
+  };
 }
+
+/** The element (as a theme) of a three-branch group that `branch` completes. A group that is already whole gains nothing. */
+function completed(chart: Chart, branch: number, present: number[]) {
+  if (present.includes(branch)) return null;
+  const group = trines.find(
+    ({ branches: t }) => t.includes(branch) && t.every((b) => b === branch || present.includes(b)),
+  );
+  return group ? mod(group.element - Math.floor(chart.me / 2), 5) : null;
+}
+/** The group colours the pair: its element counts for a quarter. */
+const coloured = (score: number, values: number[], trine: number | null) =>
+  trine === null ? score : score * 0.75 + values[trine]! * 0.25;
 
 /** The branch of a ten-year period outweighs its stem, and the stem shows first. Both are common conventions. */
-export function judgeDecade(chart: Chart, d: Decade) {
-  const j = judge(chart, themeValues(chart), d, 0.6);
-  return { ...j, tone: toneOf(j.score) };
+export function judgeDecade(chart: Chart, d: Pair) {
+  const values = themeValues(chart);
+  const j = judge(chart, values, d, 0.6);
+  const trine = completed(
+    chart,
+    d.branch,
+    chart.pillars.map((p) => p.branch),
+  );
+  const score = coloured(j.score, values, trine);
+  return { ...j, score, trine, tone: toneOf(score) };
 }
 
-/** A solar year begins at Li Chun, about 4 February. */
-export const solarYear = (d: Date) =>
-  d.getMonth() === 0 || (d.getMonth() === 1 && d.getDate() < 4) ? d.getFullYear() - 1 : d.getFullYear();
-const solarYearUtc = (d: Date) =>
-  d.getUTCMonth() === 0 || (d.getUTCMonth() === 1 && d.getUTCDate() < 4)
-    ? d.getUTCFullYear() - 1
-    : d.getUTCFullYear();
+/** The best and the hardest period between about 16 and 75, or null when no periods are known. */
+export function lifeRun(chart: Chart) {
+  const list = chart.decades
+    .filter((d) => d.age >= 15 && d.age <= 67)
+    .map((decade) => ({ decade, score: judgeDecade(chart, decade).score }));
+  const best = strongest(list, (x) => x.score);
+  const hardest = strongest(list, (x) => -x.score);
+  if (!best || !hardest) return null;
+  const shape =
+    best.score - hardest.score < 0.15
+      ? ('level' as const)
+      : best.decade.age < 34
+        ? ('early' as const)
+        : best.decade.age < 50
+          ? ('middle' as const)
+          : ('late' as const);
+  return { best: best.decade, hardest: hardest.decade, shape };
+}
+
 /** The period that starts inside a solar year. Months are the finest step that the periods have. */
 export const decadeFrom = (chart: Chart, year: number) =>
-  chart.decades.find((d) => solarYearUtc(d.start) === year) ?? null;
-/** The period that runs for most of a solar year. */
-const decadeOf = (chart: Chart, year: number) => {
-  const middle = new Date(Date.UTC(year, 7, 4));
-  return chart.decades.find((d) => middle >= d.start && middle < d.end) ?? null;
-};
+  chart.decades.find((d) => startYear(d) === year) ?? null;
+/** The periods that run in a solar year, each with its part of the year. Null stands for a time without a period. */
+function runsIn(chart: Chart, year: number): { decade: Decade | null; share: number }[] {
+  const starts = chart.decades.findIndex((d) => startYear(d) === year);
+  if (starts < 0)
+    return [
+      {
+        decade: chart.decades.find((d) => startYear(d) < year && year < startYear(d) + 10) ?? null,
+        share: 1,
+      },
+    ];
+  const after = chart.decades[starts]!;
+  const share = startShare(after);
+  return [
+    { decade: chart.decades[starts - 1] ?? null, share },
+    { decade: after, share: 1 - share },
+  ].filter((x) => x.share > 0);
+}
 const same = (a: Pair, b: Pair) => a.stem === b.stem && a.branch === b.branch;
 
 const isTrinePair = (a: number, b: number) =>
@@ -128,6 +203,8 @@ export function loveSigns(chart: Chart, p: Pair) {
 export type Seat = { kind: 'clash' | 'combine'; seat: number };
 /** How much each theme says about work and about money. */
 const relevance = { work: [1, 2, 1, 3, 2], money: [2, 2, 3, 1, 1] } as const;
+/** The theme that names each area. */
+const subject = { work: 3, money: 2 } as const;
 export type AreaId = keyof typeof relevance;
 
 export function judgeYear(chart: Chart, year: number) {
@@ -135,20 +212,25 @@ export function judgeYear(chart: Chart, year: number) {
   const pair = { stem: i % 10, branch: i % 12 };
   const values = themeValues(chart);
   const j = judge(chart, values, pair, 0.5);
-  const decade = decadeOf(chart, year);
+  const runs = runsIn(chart, year);
   const starts = decadeFrom(chart, year);
-  // A year is read inside its ten-year period: seven parts year, three parts period.
-  const period = decade && judgeDecade(chart, decade).score;
-  const inPeriod = (own: number) => (period === null ? own : own * 0.7 + period * 0.3);
-  // The third branch of a three-branch group brings the element of the group, so it colours the branch.
-  const others = [...chart.pillars.map((p) => p.branch), ...(decade ? [decade.branch] : [])];
-  const group = trines.find(
-    ({ branches: t }) => t.includes(pair.branch) && t.every((b) => b === pair.branch || others.includes(b)),
-  );
-  const trine = group ? mod(group.element - Math.floor(chart.me / 2), 5) : null;
-  const own = trine === null ? j.score : j.score * 0.75 + values[trine]! * 0.25;
-  const score = inPeriod(own);
+  const decade = strongest(runs, (x) => x.share)!.decade;
+  const natal = chart.pillars.map((p) => p.branch);
+  // A year is read inside its ten-year period: seven parts year, three parts period. A year with two periods is
+  // judged in both, by the months that each one has.
+  const parts = runs.map(({ decade: d, share }) => {
+    const trine = completed(chart, pair.branch, d ? [...natal, d.branch] : natal);
+    const period = d && judgeDecade(chart, d).score;
+    const within = (own: number) => (period === null ? own : own * 0.7 + period * 0.3);
+    return { decade: d, share, trine, within, score: within(coloured(j.score, values, trine)) };
+  });
+  const total = (pick: (x: (typeof parts)[number]) => number) =>
+    parts.reduce((sum, x) => sum + pick(x) * x.share, 0);
+  const inPeriod = (own: number) => total((x) => x.within(own));
+  const trine = parts.find((x) => x.decade === decade)!.trine;
+  const score = total((x) => x.score);
   const tone = toneOf(score);
+  const halves = parts.length === 2 ? parts.map((x) => toneOf(x.score)) : null;
 
   const seats = chart.pillars.flatMap((p, seat): Seat[] => {
     const kinds = branchRelations(pair.branch, p.branch);
@@ -159,31 +241,41 @@ export function judgeYear(chart: Chart, year: number) {
         : [];
   });
   const has = (kind: Seat['kind'], seat: number) => seats.some((s) => s.kind === kind && s.seat === seat);
+  const stems = partsOf(chart, values, pair, 0.5);
   const area = (id: AreaId) => {
-    const [a, b] = [relevance[id][j.stem.theme]!, relevance[id][j.branch.theme]!];
-    const mean = (j.stem.value * a + j.branch.value * b) / (a + b);
-    const value = inPeriod(mean);
-    const sides = [
-      { side: j.stem, weight: a },
-      { side: j.branch, weight: b },
-    ].sort((x, y) => Math.abs(y.side.value * y.weight) - Math.abs(x.side.value * x.weight));
+    const weigh = (x: (typeof stems)[number]) => x.share * relevance[id][x.theme]!;
+    const sum = (pick: (x: (typeof stems)[number]) => number) => stems.reduce((n, x) => n + pick(x), 0);
+    const value = inPeriod(sum((x) => x.value * weigh(x)) / sum(weigh));
+    const size = (x: (typeof stems)[number]) => Math.abs(x.value * weigh(x));
     // The words name one god, so it must pull the way the verdict goes. When only the period does, the area is mixed.
-    const lead = sides.find(({ side }) => side.value * value > 0);
-    return lead
-      ? { side: lead.side, value, sign: signOf(value) }
-      : { side: sides[0]!.side, value, sign: 'flat' as const };
+    const lead = strongest(
+      stems.filter((x) => x.value * value > 0),
+      size,
+    );
+    const sign = signOf(value);
+    // The year card names the same subject, for example a promotion. The area may soften that, never deny it.
+    const denied = [j.stem, j.branch].some(
+      (x) => x.theme === subject[id] && x.sign !== 'flat' && sign !== 'flat' && x.sign !== sign,
+    );
+    return lead && !denied
+      ? { side: lead, value, sign }
+      : { side: strongest(stems, size)!, value, sign: 'flat' as const };
   };
   const work = { ...area('work'), moves: has('clash', 1) };
   const money = area('money');
   const love = loveSigns(chart, pair);
+  // A running period that clashes with the partner pillar spoils the years for settling down.
+  const strained = !!decade && branchRelations(decade.branch, chart.pillars[2]!.branch).includes('clash');
   const kind = has('clash', 2)
     ? ('clash' as const)
-    : love.settle && love.meet >= 3
+    : love.settle && !strained && love.meet >= 3
       ? ('both' as const)
-      : love.settle
-        ? ('settle' as const)
-        : love.meet >= 3
-          ? ('meet' as const)
+      : love.meet >= 3
+        ? ('meet' as const)
+        : love.settle
+          ? strained
+            ? ('strain' as const)
+            : ('settle' as const)
           : love.meet
             ? ('some' as const)
             : ('quiet' as const);
@@ -196,12 +288,18 @@ export function judgeYear(chart: Chart, year: number) {
     seats,
     work,
     money,
-    love: { ...love, kind },
+    love: { ...love, kind, strained },
     decade,
+    /** The period before the one that starts in this year. */
+    before: starts && parts.length === 2 ? parts[0]!.decade : null,
     starts,
+    /** The verdict before and after a change of period inside the year. */
+    halves,
     trine,
-    /** The year repeats the characters of a period that runs in it (岁运并临), so the same subject returns. */
-    twice: [decade, starts].some((d) => d && same(d, pair)),
+    /** The year has the pair of the running period (岁运并临), so the same subject returns. */
+    twice: runs.some((x) => x.decade && x.decade !== starts && same(x.decade, pair)),
+    /** The period that starts in the year has the pair of the year. */
+    begins: !!starts && same(starts, pair),
   };
 }
 export type YearLuck = ReturnType<typeof judgeYear>;

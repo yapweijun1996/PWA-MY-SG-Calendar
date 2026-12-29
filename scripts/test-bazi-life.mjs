@@ -169,7 +169,7 @@ async function journey({ width, language, dark }) {
       await step('2-front-open');
       await page.screenshot({ path: `${output}/${name}-2-front-full.png` });
       // Each part of life has its own ten years.
-      const run = app.locator('#ten > [role=status]');
+      const run = app.locator('#ten > [role=status]').first();
       const seen = new Set();
       for (const view of await app.locator('.lens button').all()) {
         await view.click();

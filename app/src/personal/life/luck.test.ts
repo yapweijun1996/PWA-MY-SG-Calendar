@@ -14,8 +14,10 @@ import {
   yearsOf,
 } from './luck';
 import { answer } from './cards';
+import { readYear } from './reading';
 import { adviceNow, cardOf, composeSelf, wordsFor } from './compose';
-import { composeFront, directFor } from './direct';
+import { composeFront, directFor, directPage } from './direct';
+import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
 const signal = new AbortController().signal;
@@ -29,7 +31,8 @@ const person = (patch: Partial<Birth> = {}): Birth => ({
   policy: 1,
   ...patch,
 });
-const fake = (patch: Partial<Chart>) => ({ level: 'weak', sure: true, help: [4, 0], ...patch }) as Chart;
+const fake = (patch: Partial<Chart>) =>
+  ({ level: 'weak', sure: true, help: [4, 0], pillars: [], ...patch }) as unknown as Chart;
 
 describe('what helps a chart', () => {
   // Classic cases: 官杀重用印, 财重用比劫, 食伤重用印, and a strong chart full of peers.
@@ -51,11 +54,11 @@ describe('what helps a chart', () => {
   });
 });
 
-test('a branch speaks through the hidden stem that decides it', () => {
-  // 戌 for 甲 holds wealth, which has no effect here, and duty, which helps. The words must not credit wealth.
+test('the main hidden stem speaks for a branch, and never with an effect that the whole branch lacks', () => {
+  // 戌 for 甲 is mainly wealth, which has no effect here. The duty inside it is too small to change that.
   const chart = fake({ me: 0, level: 'even', help: [3], shares: [20, 20, 20, 20, 20] });
   const j = judgeDecade(chart, { stem: 2, branch: branches.indexOf('戌') } as Chart['decades'][number]);
-  expect([j.stem.sign, j.branch.theme, j.branch.sign]).toEqual(['flat', 3, 'good']);
+  expect([j.stem.sign, j.branch.theme, j.branch.sign]).toEqual(['flat', 2, 'flat']);
 });
 
 test('red phoenix follows the birth year branch', () => {
@@ -69,6 +72,17 @@ test.each([
   [new Date(2027, 9, 1), 2027],
   [new Date(2027, 10, 20), 2028],
 ])('on %o the page starts with %i', (now, year) => expect(focusYear(now)).toBe(year));
+
+test.each([
+  // Hong Kong Observatory almanacs, UTC+8: 2024-02-04 16:27, 2025-02-03 22:10, 2026-02-04 04:02.
+  [Date.UTC(2024, 1, 4, 8, 27), 2024],
+  [Date.UTC(2025, 1, 3, 14, 10), 2025],
+  [Date.UTC(2026, 1, 3, 20, 2), 2026],
+])('Li Chun is found within half an hour', (known, year) => {
+  expect(Math.abs(liChun(year).getTime() - known)).toBeLessThan(30 * 60000);
+  expect(solarYear(new Date(known + 3600000))).toBe(year);
+  expect(solarYear(new Date(known - 3600000))).toBe(year - 1);
+});
 
 describe.skipIf(!built)('years and periods from the real engine', () => {
   const chart = async (patch: Partial<Birth> = {}) => buildChart(person(patch), await nodeEngine(), signal);
@@ -87,7 +101,11 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const [, , now, next] = c.decades.map((d) => judgeDecade(c, d));
     expect([now!.tone, next!.tone]).toEqual(['heavy', 'mixed']);
     // 2028 戊申 is also the pair of the period that starts in it.
-    expect([judgeYear(c, 2028).twice, judgeYear(c, 2028).starts?.start.getUTCMonth()]).toEqual([true, 3]);
+    const turn = judgeYear(c, 2028);
+    expect([turn.twice, turn.begins, turn.starts?.start.getUTCMonth()]).toEqual([false, true, 3]);
+    // Two of twelve months in the old period: -0.0859 alone, -0.69 and -0.18 for the periods.
+    expect(turn.halves).toEqual(['heavy', 'mixed']);
+    expect(turn.score).toBeCloseTo((-0.312 * 2 + -0.114 * 10) / 12, 2);
     // 子 completes 申子辰 (water, peers); 卯 completes 亥卯未 (wood, output).
     expect([judgeYear(c, 2032).trine, judgeYear(c, 2035).trine, judgeYear(c, 2029).trine]).toEqual([
       0,
@@ -115,6 +133,15 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const d = c.decades.find((x) => x.start.getUTCFullYear() === 2030)!;
     expect(d.start.getUTCMonth()).toBe(0);
     expect([judgeYear(c, 2029).starts, judgeYear(c, 2030).starts]).toEqual([d, null]);
+    // 2029 己酉 repeats the period that ends, not 戊申 that starts, and the key years agree.
+    expect([judgeYear(c, 2029).twice, judgeYear(c, 2029).begins]).toEqual([true, false]);
+    expect([readYear(c, 2029).lead?.kind, readYear(c, 2030).lead?.kind === 'decade']).toEqual([
+      'decade',
+      false,
+    ]);
+    // The running 己酉 clashes with the partner branch 卯, so 2027 joins it under strain and is not recommended.
+    expect(judgeYear(c, 2027).love.kind).toBe('strain');
+    expect(loveYears(c, 2027, 2036).settle).not.toContain(2027);
     // 2029 clashes with the partner pillar, so no page recommends it for love.
     expect(judgeYear(c, 2029).love.kind).toBe('clash');
     expect(loveYears(c, 2027, 2036).all).not.toContain(2029);
@@ -169,8 +196,15 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       for (const y of yearsOf(c, 2020, 2039)) {
         tones[y.tone]++;
         // The words name one god, so it pulls the way the verdict goes.
-        for (const { side, sign } of [y.work, y.money])
+        for (const [{ side, sign }, subject] of [
+          [y.work, 3],
+          [y.money, 2],
+        ] as const) {
           if (sign !== 'flat') expect(side.value > 0).toBe(sign === 'good');
+          // The year title names the same subject, so the area never denies it.
+          for (const x of [y.stem, y.branch])
+            if (x.theme === subject && x.sign !== 'flat' && sign !== 'flat') expect(sign).toBe(x.sign);
+        }
         strongLove += Number(y.love.kind === 'both' || y.love.kind === 'meet');
       }
     }
@@ -186,22 +220,35 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
     const f = composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
-    expect([f.now!.tag, f.now!.title]).toEqual(['累', '开销多，压力大']);
+    expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被压着打']);
     expect(f.year.tag).toBe('累');
-    expect(f.year.areas.map((a) => a.verdict)).toEqual(['可以看，别急着跳', '看得到，拿不稳', '容易遇到人']);
-    expect(f.turn!.title).toBe('责任重，但有人扶');
+    expect(f.year.areas.map((a) => a.verdict)).toEqual(['最累，还最难讨好', '看得到，拿不到', '桃花很旺']);
+    expect(f.turn!.title).toBe('有责无权，但贵人到');
     expect(f.past.map((p) => p.year)).toEqual([2018, 2022, 2025]);
     // The job answer gives reasons about work only.
-    expect(f.asks[0]!.why).not.toMatch(/感情|红鸾|配偶/);
+    const asked = (id: string) => f.asks.find((a) => a.id === id)!;
+    expect(f.asks.map((a) => a.id)).toEqual(['rich', 'love', 'mate', 'job', 'boss', 'people']);
+    expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
+    expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
+    expect(f.life!.title).toBe('大器晚成');
+    // A question about a relationship gives the link with the partner pillar as its reason.
+    expect(f.past[1]!.why).toMatch(/「寅」合你的「亥」/);
+    expect(f.past[1]!.why).not.toMatch(/冲/);
+    // Each view of the ten years follows its own verdicts.
+    const signs = (view: number) => Object.fromEntries(f.ten[view]!.years.map((y) => [y.year, y.sign]));
+    for (const y of yearsOf(c, 2027, 2036)) {
+      expect(signs(1)[y.year]).toBe(y.work.sign);
+      expect(signs(2)[y.year]).toBe(y.money.sign);
+    }
     // The year card does not repeat the period card above it, and leaves settling down to the settling years.
-    expect(f.year.title).toBe('最怕大笔开销的一年');
+    expect(f.year.title).toBe('漏财最凶的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
     const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w));
     expect(new Set(years.map((y) => y.title)).size).toBe(10);
     // The cards say the same years as the first screen.
     const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w);
-    expect([card.title, card.years!.map((y) => y.year)]).toEqual([f.asks[1]!.a, [2027, 2034, 2035]]);
+    expect([card.title, card.years!.map((y) => y.year)]).toEqual([asked('love').a, [2027, 2034, 2035]]);
     const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w);
     expect(work.title).toContain(f.ten[1]!.text);
   });
@@ -212,6 +259,43 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const even = answer({ tool: 'years', years: [2032, 2035] }, c, w);
     expect([even.top, even.title]).toEqual([null, '2032年和2035年差不多，没有哪一年特别突出']);
     expect(answer({ tool: 'years', years: [2027, 2031] }, c, w).top).toBe(2031);
+  });
+
+  test('two years are never both the best and the hardest', async () => {
+    const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
+    for (let a = 2027; a < 2040; a++) {
+      const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'));
+      const [best, hard] = title.split('最顺，');
+      if (hard) expect(hard).not.toContain(best);
+    }
+  });
+
+  test('a three-branch group that the chart already has gives nothing new', async () => {
+    const c = await chart({ sex: 'female', date: '1970-01-25', minute: null });
+    expect(c.pillars.map((p) => branches[p.branch]).join('')).toBe('酉丑巳');
+    expect(judgeYear(c, 2029).trine).toBeNull();
+  });
+
+  test('money and work weigh every hidden stem, not only the main one', async () => {
+    // 辰 in 2036 helps this chart by its main stem only; the whole branch does not.
+    const c = await chart({ date: '1995-08-28', minute: 791 });
+    const y = judgeYear(c, 2036);
+    expect([y.branch.sign, y.money.sign]).toEqual(['flat', 'flat']);
+  });
+
+  test('the page speaks to an adult by age today, not by the year it talks about', async () => {
+    const w = wordsFor('zh-Hans');
+    const now = new Date(2026, 11, 29);
+    expect(directPage(w, await chart({ date: '2009-12-31', minute: 720 }), now)).toBeNull();
+    expect(directPage(w, await chart(), now)).not.toBeNull();
+  });
+
+  test('an even chart keeps some help from its helpful element, and still names a best year', async () => {
+    const c = await chart({ date: '1993-06-18', minute: 1081 });
+    const w = wordsFor('zh-Hans');
+    expect(themeValues(c)[c.help[0]!]).toBeGreaterThan(0);
+    const { text } = composeFront(c, w, directFor(w, c, 2027)!, new Date(2026, 11, 29), 2027).ten[0]!;
+    expect(text).toMatch(/最顺的是|硬要挑/);
   });
 
   test('pages and tools agree about one period and about the last years of this wording', async () => {

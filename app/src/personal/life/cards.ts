@@ -54,7 +54,7 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
       // Years with the same verdict and score share the first or last place.
       const equal = (to: typeof high) =>
         ranked
-          .filter((y) => Math.abs(y.score - to.score) < 0.01)
+          .filter((y) => y.tone === to.tone && Math.abs(y.score - to.score) < 0.01)
           .map((y) => y.year)
           .sort((a, b) => a - b);
       const best = equal(high);
@@ -113,14 +113,15 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
   }
   const d = directFor(w, chart, q.from);
   if (d && q.topic === 'love') {
-    const love = sayLove(chart, q.from, lastDirect(chart, q.from), w, d);
+    const love = sayLove(chart, q.from, q.from + 9, w, d);
     return {
       title: love.title,
       say: `${d.topicSay.love}${love.text}`,
       why: love.why,
       years: love.years.map((y) => {
         const card = cardOf(chart, y, w);
-        return { ...card, title: card.areas!.find((a) => a.id === 'love')!.verdict };
+        // Years after the last age of this wording have no areas.
+        return { ...card, title: card.areas?.find((a) => a.id === 'love')?.verdict ?? card.title };
       }),
       top: null,
     };

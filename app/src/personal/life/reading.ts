@@ -3,6 +3,7 @@ import { branchRelations } from '../baziRelationsRules';
 import { hidden } from '../baziStrengthRules';
 import { stemRelation } from '../protocol';
 import { mod, theme, type Chart, type Decade, type Pair } from './facts';
+import { startYear } from './solarYear';
 
 export const READING_VERSION = 'BZ-LIFE-2';
 export type Link = 'clash' | 'combine' | 'harm' | 'none';
@@ -111,7 +112,7 @@ export function readYear(chart: Chart, year: number): YearFacts {
     if (kind !== 'clash' && kind !== 'combine') return [];
     return [{ link: { kind, seat }, weight: (kind === 'clash' ? clashWeight : combineWeight)[seat]! }];
   });
-  const decade = chart.decades.find((d) => d.start.getUTCFullYear() === year);
+  const decade = chart.decades.find((d) => startYear(d) === year);
   if (decade) links.push({ link: { kind: 'decade', decade }, weight: 5 });
   links.sort((a, b) => b.weight - a.weight);
   return {

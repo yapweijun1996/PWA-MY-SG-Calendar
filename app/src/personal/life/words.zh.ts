@@ -501,7 +501,7 @@ export const zh = {
   tags: { clash: '变动', combine: '靠近', decade: '新的十年' },
   stemWhy: (me: string, mine: string, stem: string, it: string, t: number) =>
     `你出生那天的字是「${me}」，属${mine}。「${stem}」属${it}，${[`${it}和你同类`, `${mine}生${it}`, `${mine}克${it}`, `${it}克${mine}`, `${it}生${mine}`][t]}，传统上看作${themes[t]}。`,
-  decadeWhy: (word: string) => `从这时起，管你十年的字换成「${word}」。`,
+  decadeWhy: (word: string) => `这步十年大运的字是「${word}」。`,
   yearWhy: (y: number, word: string) => `${y}年是${word}年。`,
   linkWhy: (b: string, seat: number, other: string, kind: 'clash' | 'combine') =>
     `「${b}」和你${seats[seat]}的「${other}」${kind === 'clash' ? '正好相对，传统叫「冲」' : '是一对，传统叫「合」'}。这一柱代表${['老家和长辈', '工作和家里的环境', '自己和最亲近的人', '孩子和长远计划'][seat]}。`,

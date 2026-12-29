@@ -4,8 +4,9 @@ import { Glyph, useLife } from './bits';
 import { canCall } from './call';
 import { ask as wording, sameQuestion, suggestions, type Question } from './cards';
 import { cardOf, isChild, yearCard } from './compose';
-import { directFor } from './direct';
-import { focusYear, solarYear } from './luck';
+import { directPage } from './direct';
+import { focusYear } from './luck';
+import { solarYear } from './solarYear';
 import { keyYears } from './reading';
 import type { Ai, Trouble } from './useAi';
 
@@ -37,7 +38,7 @@ export function Chat({
   const calls = open?.voice && canCall();
   const next = keyYears(chart, solarYear(now) + 1, solarYear(now) + 10, 1)[0];
   const focus = focusYear(now);
-  const direct = directFor(w, chart, focus);
+  const direct = directPage(w, chart, now);
   const first = direct && cardOf(chart, focus, w);
   const turn = next ? yearCard(chart, next, w) : null;
   const ready = suggestions(now.getFullYear(), isChild(chart, now), focusYear(now))

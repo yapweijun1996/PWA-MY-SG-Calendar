@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
-import { directFor, lastDirect } from './direct';
+import { directPage, lastDirect } from './direct';
 import { Areas, Front } from './Front';
-import { focusYear, solarYear } from './luck';
+import { focusYear } from './luck';
+import { solarYear, startYear } from './solarYear';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
 
 export function Timeline({
@@ -23,10 +24,10 @@ export function Timeline({
   const { w, chart, now, show } = useLife();
   const u = w.ui;
   const focus = focusYear(now);
-  const direct = directFor(w, chart, focus);
+  const direct = directPage(w, chart, now);
   const [more, openMore] = useState(false);
   const thisYear = solarYear(now);
-  const first = chart.decades[0]?.start.getUTCFullYear();
+  const first = chart.decades[0] && startYear(chart.decades[0]);
   // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
   const spans = [
     ...(first === undefined
@@ -35,7 +36,7 @@ export function Timeline({
         ? [{ from: chart.born.year, to: first - 1, decade: null }]
         : []),
     ...chart.decades.map((d) => {
-      const from = d.start.getUTCFullYear();
+      const from = startYear(d);
       return { from, to: from + 9, decade: d };
     }),
   ];
