@@ -522,6 +522,8 @@
     border-top: 1px solid var(--line);
     color: var(--soft);
     font-size: 15px;
+    /* The plain words, then the expert terms on a line of their own. */
+    white-space: pre-line;
   }
   .fit,
   .mini {

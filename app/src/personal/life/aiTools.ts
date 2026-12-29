@@ -2,6 +2,7 @@
 import definitions from './ai-tools.json';
 import { answer, sameQuestion, topics, type Question } from './cards';
 import { adviceNow, cardOf, composePair, composeSelf, isChild, type Words } from './compose';
+import { pageAnswers } from './direct';
 import type { Chart } from './facts';
 import { focusYear } from './luck';
 import type { Partner, Saved } from './store';
@@ -61,6 +62,14 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
       ? { result: part, shown: { part: id } }
       : refuse('This chart has no such part, because of age or an unknown birth time.');
   }
+  if (name === 'read_answers')
+    return {
+      result:
+        pageAnswers(chart, w, now) ??
+        refuse(
+          'This reader has no such answers, because of age or language. Use read_person and read_years.',
+        ),
+    };
   if (name === 'advice_now') {
     if (isChild(chart, now))
       refuse('This chart belongs to a child. Speak to the parent about habits instead.');

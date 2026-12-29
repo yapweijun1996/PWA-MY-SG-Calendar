@@ -74,7 +74,8 @@ export function readSelf(chart: Chart) {
     money: wealthTop >= 0 ? ('open' as const) : wealthIn.length ? ('inside' as const) : ('none' as const),
     moneySeats: wealthTop >= 0 ? [wealthTop] : wealthIn,
     keep:
-      shares[0]! >= 25
+      // For a weak chart the peers are the help, so they are not named as the leak.
+      shares[0]! >= 25 && chart.level !== 'weak'
         ? ('friends' as const)
         : chart.level === 'weak' && shares[2]! >= 25
           ? ('chase' as const)

@@ -5,6 +5,7 @@ import { AiError, converse, recent, type Message, type Send } from './aiService'
 import { addCard, runAiTool, type AiPage } from './aiTools';
 import { ask, type Question } from './cards';
 import { cardOf, composeSelf, wordsFor } from './compose';
+import { composeFront, directPage } from './direct';
 import { buildChart, usualPolicy, type Birth } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
@@ -58,6 +59,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       const all = await Promise.all([
         run('read_chart'),
         run('read_person'),
+        ...(lang === 'zh-Hans' ? [run('read_answers')] : []),
         run('advice_now'),
         run('read_years', { from: 2026, to: 2037 }),
         run('make_card', { card: 'months', year: 2027 }),
@@ -84,6 +86,16 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect(result).toEqual(JSON.parse(JSON.stringify(shown.find((p) => p.id === `me-${part}`))));
       expect(at).toEqual({ part: `me-${part}` });
     }
+  });
+
+  test('the AI reads the same answers as the first page', async () => {
+    const { page, run } = await pageOf(mei, 'zh-Hans');
+    const f = composeFront(page.chart, page.w, directPage(page.w, page.chart, now)!, now, 2027);
+    const { result } = await run('read_answers');
+    expect((result.questions as { answer: string }[]).map((x) => x.answer)).toEqual(f.asks.map((a) => a.a));
+    expect(result.comingYear).toMatchObject({ text: f.year.text });
+    // Without the direct page there is a reason, so the model reads the other parts.
+    expect((await (await pageOf(mei, 'en')).run('read_answers')).result.error).toMatch(/read_person/);
   });
 
   test('cards are saved in a clean form', async () => {

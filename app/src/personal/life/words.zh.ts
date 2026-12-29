@@ -7,7 +7,7 @@ type Link = 'clash' | 'combine' | 'harm' | 'none';
 const seats = ['年柱', '月柱', '日柱', '时柱'];
 const elements = ['木', '火', '土', '金', '水'];
 const gods = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
-const themes = ['朋友与竞争', '表达与创作', '钱与资源', '工作与责任', '学习与支持'];
+const themes = ['朋友和对手', '才华和表达', '钱', '工作和压力', '学习和贵人'];
 const both = (list: string[]) =>
   list.length > 1 ? `${list.slice(0, -1).join('、')}和${list.at(-1)}` : (list[0] ?? '');
 
@@ -45,11 +45,11 @@ export const zh = {
     outLight: '你很会看情况调整自己。难的是，久了会忘记自己真正想要什么。',
   },
   coreWhy: (me: string, el: string, command: string, own: boolean, roots: string[]) =>
-    `你的日主是「${me}」，属${el}。你出生的月份以${command}为主，${own ? '对你有帮助' : '不直接帮你'}。${
-      roots.length
-        ? `${roots.join('、')}里藏着和你同类的字，叫「有根」，所以${roots.length > 1 ? '自己站得稳' : '有一点底子'}。`
-        : '四柱里没有藏着和你同类的字，所以更看环境和身边的人。'
-    }`,
+    `你出生那天的第一个字代表你，性格先从它看。${
+      own ? '你出生的月份也在帮你' : '你出生的月份不帮你'
+    }，${roots.length > 1 ? '八字里还有跟你同类的字撑着你' : roots.length ? '八字里有一个跟你同类的字撑着你' : '八字里没有跟你同类的字，所以你很看身边的人'}。⟦日主「${me}」，属${el}；月令以${command}为主；${
+      roots.length ? `${roots.join('、')}有根` : '无根'
+    }。⟧`,
 
   outer: [
     '有主见，不太求人',
@@ -78,7 +78,7 @@ export const zh = {
   faceSame: '你里外差不多。别人看到的，大致就是你。',
   faceApart: '不熟的人和住在一起的人说起你，可能像在说两个人。',
   faceWhy: (top: string, g1: string, branch: string, main: string, g2: string) =>
-    `月柱上面的「${top}」是${g1}，最容易被外人看到。日支「${branch}」里面以「${main}」为主，是${g2}，代表比较私下的一面。`,
+    `外人看到的你，看出生月份的字；私下的你，看出生那天的字。⟦月干「${top}」是${g1}；日支「${branch}」以「${main}」为主，是${g2}。⟧`,
 
   pull: {
     '01': [
@@ -133,7 +133,7 @@ export const zh = {
     ],
   } as Record<string, Three>,
   share: (t: string, n: number) => `「${t}」占${n}%`,
-  pullWhy: (a: string, b: string) => `在你的盘里，${a}，${b}，是最重的两块。两股力量都强，所以容易拉扯。`,
+  pullWhy: (a: string, b: string) => `你的八字里，${a}，${b}。这两样在你身上最重，又常常要你做相反的事。`,
 
   stress: [
     ['你会先硬撑，再发脾气', '你气的往往不是那件事，而是觉得没有人站在你这边。'],
@@ -145,18 +145,13 @@ export const zh = {
   ease: {
     strong: [
       '动一动，做点东西，找人说说话。把力气放出去，你会恢复得比较快。',
-      '盘里帮你的力量偏多，传统上适合「泄」，就是把力气用出去。',
+      '你力气偏多，用出去比忍着好。',
     ],
-    weak: [
-      '先睡够，再找一个信得过的人陪你。把力气补回来，再做决定。',
-      '盘里帮你的力量偏少，传统上适合「补」，就是先得到支持。',
-    ],
-    even: [
-      '先停一停，把手上的事分成两堆：真的要你做的，和别人可以做的。',
-      '盘里帮你的和压你的差不多，所以先分清楚轻重。',
-    ],
+    weak: ['先睡够，再找一个信得过的人陪你。把力气补回来，再做决定。', '你力气偏少，先补回来比硬撑好。'],
+    even: ['先停一停，把手上的事分成两堆：真的要你做的，和别人可以做的。', '你不缺力气，缺的是分清楚先后。'],
   } as Record<'strong' | 'weak' | 'even', Two>,
-  stressWhy: (a: string, ease: string) => `在你的盘里，${a}，是最重的一块，压力来时你会先用这一套。${ease}`,
+  stressWhy: (a: string, ease: string) =>
+    `你的八字里，${a}，是最重的一样，所以压力一来，你就变成这样。${ease}`,
   blind: [
     [
       '不习惯找人商量',
@@ -180,7 +175,7 @@ export const zh = {
       '学新的东西，先找一个做过的人。',
     ],
   ] as Three[],
-  blindWhy: (a: string) => `在你的盘里，${a}，是最少的一块。少不代表没有能力，只是不会先想到。`,
+  blindWhy: (a: string) => `你的八字里，${a}，是最少的一样。不是没有能力，是你总是最后才想到。`,
 
   types: [
     [
@@ -199,13 +194,14 @@ export const zh = {
     ['有人扶持的命', '学得进去，也常遇到愿意教你、帮你的人。', '最怕太依赖，迟迟不肯自己作主。'],
   ] as Three[],
   typeName: (g: number) => (g === 0 ? '建禄格' : g === 1 ? '月刃格' : `${gods[g]}格`),
-  typeTitle: (name: string, title: string) => `${name}，${title}`,
-  levels: { strong: '偏强', weak: '偏弱', even: '中和' },
-  typeLine: (me: string, el: string, level: string, name: string) => `${me}${el}日主，${level}，${name}`,
+  typeTitle: (_name: string, title: string) => title,
+  levels: { strong: '偏强', weak: '偏弱', even: '平衡' },
+  typeLine: (me: string, el: string, level: string, name: string) =>
+    `${me}${el}命，传统叫「${name}」，${level}`,
   typeWhy: (branch: string, stem: string, shown: boolean, g: string, name: string) =>
-    `看命格先看出生的月份。月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。`,
+    `命格看的是你出生的月份：那个月哪样最突出，你就靠哪样吃饭。⟦月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。⟧`,
   levelWhy: (side: number, level: string, firm: boolean) =>
-    `盘里帮你的力量大约占${side}%，算${level}。${firm ? '这是用较严格的月令看法定的。' : '这是按比重估的；较严格的月令看法不下定论，所以不同师傅可能说法不同。'}`,
+    `⟦帮你的五行占${side}%，算${level}。${firm ? '按月令看也一样。' : '这是按比重算的，只看月令还分不出来，不同师傅可能说法不同。'}⟧`,
 
   work: [
     ['适合自己负责一块、范围清楚的工作', '分不清谁作主时，最容易起摩擦。'],
@@ -244,7 +240,7 @@ export const zh = {
     '物流、贸易、旅游、水产',
   ],
   workWhy: (branch: string, main: string, g: string) =>
-    `月柱代表工作和环境。月支「${branch}」以「${main}」为主，是${g}。`,
+    `工作看的是你出生的月份，它代表你在外面的样子。⟦月支「${branch}」以「${main}」为主，是${g}。⟧`,
 
   money: {
     open: ['你把钱的事放在明处，看得到机会', '钱多半从主动争取、跑客户或把握机会来。赚得到，也花得快。'],
@@ -257,7 +253,7 @@ export const zh = {
     steady: '守钱的重点在习惯。发薪那天先自动存一笔，剩下的才花。',
   },
   moneyWhy: (el: string, mode: 'open' | 'inside' | 'none', at: string[]) =>
-    `对你来说，属${el}的字代表钱。${mode === 'open' ? `它出现在${at.join('、')}上面，别人看得到。` : mode === 'inside' ? `它没有露在上面，只藏在${at.join('、')}里。` : '你的四柱里没有这个字。'}守钱的建议，看的是同类的字多不多，和你自己的力量够不够。`,
+    `${{ open: '代表钱的字，摆在你八字的表面，传统上说这种人的钱要主动去拿。', inside: '代表钱的字，不在你八字的表面，传统上说这种人会做事，却不太开口谈钱。', none: '你的八字里没有代表钱的字，所以钱要靠别的本事带来。' }[mode]}⟦属${el}的字代表钱${at.length ? `，${mode === 'open' ? '露在' : '藏在'}${at.join('、')}` : ''}。⟧`,
 
   need: [
     '你需要能并肩走，又尊重你空间的人',
@@ -275,7 +271,7 @@ export const zh = {
   loveYears: (years: string) => `传统上，${years}比较适合谈定感情或修补关系。`,
   linkWords: { clash: '相冲', harm: '相害', combine: '相合', none: '没有特别的关系' } as Record<Link, string>,
   loveWhy: (branch: string, g: string, kind: Link, seat: string, other: string) =>
-    `日支代表自己和伴侣。你的日支「${branch}」以${g}为主。${kind === 'none' ? '它和其他三支没有冲、合或害。' : `它和${seat}的「${other}」${zhLink(kind)}。`}适合的年份，看配偶星、和日支的相合，还有红鸾、天喜和桃花。`,
+    `感情看的是你出生那天的字，适合的年份，是跟它合得来的那几年。⟦日支「${branch}」以${g}为主，${kind === 'none' ? '和其他三支没有冲、合或害' : `和${seat}的「${other}」${zhLink(kind)}`}。年份看配偶星、和日支的相合、红鸾、天喜和桃花。⟧`,
 
   home: [
     '你比较早就学会自己来，同伴对你影响很深',
@@ -291,7 +287,7 @@ export const zh = {
     none: '你和父母各有各的步调，常常联络，就不容易生疏。',
   } as Record<Link, string>,
   homeWhy: (branch: string, main: string, g: string, month: string, kind: Link) =>
-    `年柱代表小时候和长辈，月柱代表父母和成长的环境。年支「${branch}」以「${main}」为主，是${g}；它和月支「${month}」${zhLink(kind)}。`,
+    `小时候看出生的年份，父母看出生的月份，再看这两个字合不合。⟦年支「${branch}」以「${main}」为主，是${g}；它和月支「${month}」${zhLink(kind)}。⟧`,
 
   later: [
     '孩子或后辈比较像你的朋友，不喜欢被管',
@@ -302,18 +298,18 @@ export const zh = {
   ],
   laterText: '没有孩子的话，可以看成你带的后辈，或你晚一点的生活。',
   laterWhy: (branch: string, main: string, g: string) =>
-    `时柱代表孩子和以后。时支「${branch}」以「${main}」为主，是${g}。`,
+    `孩子和晚年，看的是你出生的时辰。⟦时支「${branch}」以「${main}」为主，是${g}。⟧`,
 
-  helpTitle: (els: string[]) => `${both(els)}对你比较有帮助`,
-  helpText: (level: string) =>
+  helpTitle: ((els) => `${both(els)}对你比较有帮助`) as (els: string[], level: string) => string,
+  helpText: ((level) =>
     ({
       strong: '你自己的力量够了，适合把力气用出去，做出东西、换成成果。',
       weak: '你自己的力量不多，适合先补：多学习、多靠近支持你的人。',
       even: '你整体算平衡，补最少的那一块就好。',
-    })[level]!,
-  helpOpen: '完整排盘用更严格的规则，这个盘没有定出用神，所以这里只当参考。',
+    })[level]!) as (level: string, els: string[]) => string,
+  helpOpen: '⟦另一套更严格的算法没有选出用神，所以这里只当参考。⟧',
   helpWhy: (side: number, level: string, els: string[]) =>
-    `帮你的力量大约占${side}%，算${level}，所以取${both(els)}。师傅说的「用神」和「喜神」，就是这个意思。`,
+    `${level === '偏弱' ? '你的八字里，拖累你的比帮你的多，所以要找能帮你的' : level === '偏强' ? '你的八字里，帮你的比拖累你的多，所以要找能让你发挥的' : '你的八字算平衡，所以补最少的那一样'}。金木水火土只是分类，不用去买东西。⟦帮你的五行占${side}%，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
   guideTitle: (animals: string[]) => `传统上，属${animals.join('、')}的人容易帮到你`,
   guideText: [
     '真正能帮你的，多半是肯和你一起做的同伴。',
@@ -323,7 +319,7 @@ export const zh = {
     '真正能帮你的，多半是愿意教你的长辈或老师。',
   ],
   guideWhy: (me: string, list: string[]) =>
-    `日主「${me}」的天乙贵人在「${list.join('、')}」。后一句是从对你有帮助的五行推出来的。`,
+    `生肖是用代表你的字，从传统的贵人表查出来的。是不是贵人，还是看他肯不肯帮你。⟦日主「${me}」的天乙贵人在「${list.join('、')}」。⟧`,
 
   // Health: traditional element and body pairs, as everyday care only.
   body: ['肝胆、眼睛和筋骨', '心脏、血液循环和睡眠', '脾胃和消化', '肺、呼吸道和皮肤', '肾、腰、骨头和耳朵'],
@@ -350,7 +346,7 @@ export const zh = {
   lifespan: '寿命呢？古书会用「有没有根」来看底子厚薄，但没有任何方法能算出一个人活多久，所以这里不给岁数。',
   healthNote: '这部分只供参考和娱乐，不是诊断。身体不舒服，请看医生；每年的检查也照做。',
   healthWhy: (heavy: string, light: string, roots: number) =>
-    `传统上，木配肝胆、火配心、土配脾胃、金配肺、水配肾。你盘里${heavy}最多，${light}最少。底子看的是同类的字有几个根，你有${roots}个。`,
+    `传统把金木水火土对应到身体，再看你哪样最多、哪样最少。这不是检查身体。⟦${heavy}最多，${light}最少；日主有${roots}个根。木配肝胆、火配心、土配脾胃、金配肺、水配肾。⟧`,
 
   // Free adjustments. Nothing is sold and no purchase is suggested.
   luck: [
@@ -374,7 +370,7 @@ export const zh = {
   luckRow: (el: string, color: string, way: string) => `${el}：${color}，${way}`,
   luckNote: '当作生活习惯就好，不用为它花钱，也不用买任何开运物品。',
   luckWhy: (els: string[]) =>
-    `按对你有帮助的${both(els)}，对照传统的五行颜色、方位和习惯。这些是民间说法，没有科学证明。`,
+    `传统上，每一类都有自己的颜色和方向，这里列的是最旺你的那几样。民间说法，图个心安。⟦取${both(els)}。⟧`,
 
   situations: ['上班', '创业', '带孩子', '找工作', '读书', '退休'],
   loves: ['单身', '有伴侣'],
@@ -390,9 +386,9 @@ export const zh = {
     [
       '合伙之前，把出钱、出力和退出的方法写下来。',
       '先只推一个产品，卖出十单，再想第二个。',
-      '每周固定一天看现金，不看生意额。',
+      '每周固定一天看户口剩多少钱，别只看生意额。',
       '你会什么都自己管。先把一件每天重复的事交给别人。',
-      '找一个做过同行的人，每个月请教一次。',
+      '找一个做过这行的人，每个月请教一次。',
     ],
     [
       '每周留两小时给自己，让家人接手，不用解释。',
@@ -445,7 +441,7 @@ export const zh = {
     },
   ] as Record<Link, string>[],
   nowWhy: (decade: string | null, t: string, share: number) =>
-    `${decade ? `你走到「${decade}」这十年。` : ''}你盘里最重的是「${t}」，占${share}%，所以先从这里给建议。`,
+    `你的八字里最重的是「${t}」，占${share}%，所以先从这里给建议。${decade ? `⟦现在走「${decade}」大运。⟧` : ''}`,
 
   decade: [
     ['和同伴一起往前的十年', '身边的人影响很大。合作机会多，比较和竞争也多。', '先讲清楚谁出力、谁作主。'],
@@ -476,7 +472,7 @@ export const zh = {
     high: (t: string) => `「${t}」本来就是你很重的一块，这十年还会再加。你的能力会被看见，也最容易做过头。`,
   },
   turnWhy: (label: string, word: string, t: string, share: number) =>
-    `${label}是「${word}」，带来「${t}」，你本来有${share}%。`,
+    `${label}，主题是「${t}」。⟦${label}走「${word}」大运；「${t}」在八字里占${share}%。⟧`,
   year: [
     ['和朋友、同事的往来变多', '一起做事的机会多，也容易互相比较。'],
     ['适合开始新东西的一年', '想法比较多，也更想让别人看见。'],
@@ -500,12 +496,12 @@ export const zh = {
   calmTip: '照平常的步调走就好。',
   tags: { clash: '变动', combine: '靠近', decade: '新的十年' },
   stemWhy: (me: string, mine: string, stem: string, it: string, t: number) =>
-    `你出生那天的字是「${me}」，属${mine}。「${stem}」属${it}，${[`${it}和你同类`, `${mine}生${it}`, `${mine}克${it}`, `${it}克${mine}`, `${it}生${mine}`][t]}，传统上看作${themes[t]}。`,
-  decadeWhy: (word: string) => `这步十年大运的字是「${word}」。`,
-  yearWhy: (y: number, word: string) => `${y}年是${word}年。`,
+    `这段时间的主题是「${themes[t]}」。⟦日主「${me}」属${mine}，「${stem}」属${it}，${[`${it}和你同类`, `${mine}生${it}`, `${mine}克${it}`, `${it}克${mine}`, `${it}生${mine}`][t]}。⟧`,
+  decadeWhy: (word: string) => `⟦大运「${word}」。⟧`,
+  yearWhy: (y: number, word: string) => `⟦${y}年是${word}年。⟧`,
   linkWhy: (b: string, seat: number, other: string, kind: 'clash' | 'combine') =>
-    `「${b}」和你${seats[seat]}的「${other}」${kind === 'clash' ? '正好相对，传统叫「冲」' : '是一对，传统叫「合」'}。这一柱代表${['老家和长辈', '工作和家里的环境', '自己和最亲近的人', '孩子和长远计划'][seat]}。`,
-  liChun: '一年从立春（2月4日前后）开始算。',
+    `「${['老家和长辈', '工作和家里的环境', '自己和最亲近的人', '孩子和长远计划'][seat]}」${kind === 'clash' ? '容易有变动' : '比较容易谈得拢'}。⟦「${b}」和你${seats[seat]}的「${other}」${kind === 'clash' ? '相冲' : '相合'}。⟧`,
+  liChun: '⟦一年从立春（2月4日前后）开始算。⟧',
 
   tools: {
     years: '比较年份',
@@ -517,17 +513,17 @@ export const zh = {
     yearsCalm: '这几年都比较平稳',
     yearsSay: (y: number, title: string) => `比较了这几年，${y}年最值得留意：${title}。`,
     yearsCalmSay: '比较了这几年，没有特别突出的一年。照平常的步调走就好。',
-    yearsWhy: '每一年的字，都拿来和你的四柱比较。换十年的年份算最重，和四柱相冲或相合的年份其次。',
+    yearsWhy: '把每一年都和你的八字比过。刚好换十年的年份最重要，容易有变动或谈得拢的年份其次。',
     monthsTitle: (y: number, a: string, b: string) => `${y}年，${a}变动较多，${b}适合谈事情`,
     monthsSay: (y: number, a: string, b: string) =>
       `把${y}年分成十二个月来看，${a}变动比较多，重要的事不要赶。${b}比较适合把话说开。`,
     monthsWhy: (day: string, a: string, b: string) =>
-      `你的日支是「${day}」。${a}和它相冲，${b}和它相合。这里的月份从每月5日前后开始算。`,
+      `看的是每个月和你出生那天的字合不合。这里的月份，从每月5日前后算起。⟦你的日支是「${day}」：${a}相冲，${b}相合。⟧`,
     sharesTitle: (t: string) => `最重的是「${t}」`,
     sharesSay: (a: string, x: number, z: string, y: number) =>
       `你的八字里，${a}占得最多，大约${x}%。${z}最少，大约${y}%。`,
     sharesWhy:
-      '四柱里每个字都算分，出生月份的字算双倍，再按五个方面加起来。占得少不代表不好，只是比较不明显。',
+      '把你的八个字分成五类，看哪一类最多。少不代表不好，只是你比较不会先想到。⟦藏干也算分，月令算双倍。⟧',
     topicTitle: (t: string, years: string) => (years ? `${t}：${years}` : `${t}：近年没有特别明显的年份`),
     topics: {
       love: '感情比较靠近的年份',
@@ -541,7 +537,7 @@ export const zh = {
       work: '这些年份带来属于责任的字，做好了也容易被看见。',
       study: '这些年份带来属于学习的字，适合进修和休息。',
     },
-    topicWhy: '逐年比较往后十年的字和你的四柱，再挑出符合的年份。',
+    topicWhy: '把往后十年，一年一年和你的八字比过，再挑出符合的。',
   },
   ai: {
     greet: (name: string, next: { when: string; title: string } | null) =>
@@ -605,11 +601,11 @@ export const zh = {
     ['对方会推着你往前', '跟对方在一起，你会要求自己更好，有时也有压力。'],
     ['对方常常给你支持', '跟对方在一起，你比较安心。别忘了也给回应。'],
   ] as Two[],
-  pairCombine: '你们的日主是传统的「五合」，容易互相吸引，也容易为了对方改变自己。',
+  pairCombine: '你们两个的字天生一对，很快就合得来，也容易为了对方改变自己。',
   pairFrom: (name: string, t: number) =>
-    `从${name}那边看：${['觉得和你像同一类人。', '比较常照顾你。', '比较想作主。', '觉得你会推着自己往前。', '觉得你常常给自己支持。'][t]}`,
+    `换${name}来说：${['觉得你们是同一类人。', '常常是对方在照顾你。', '什么事都想替你作主。', '跟你在一起有压力，也会更上进。', '有你在，比较安心。'][t]}`,
   pairCoreWhy: (a: string, b: string, name: string, t1: string, t2: string) =>
-    `你的日主是「${a}」，${name}的是「${b}」。对你来说，对方看作${t1}；对对方来说，你看作${t2}。`,
+    `比的是代表你们两个人的字。对你来说，${name}带来「${t1}」；对${name}来说，你带来「${t2}」。⟦日主「${a}」对「${b}」。⟧`,
   pairDay: {
     same: ['生活习惯很像', '你们累的时候也一样累。轮流休息，不要一起硬撑。'],
     clash: ['生活步调不太一样', '一个想快，一个想慢。重要的事提早讲，不要当天才说。'],
@@ -618,7 +614,7 @@ export const zh = {
     none: ['步调靠平时磨合', '没有特别合，也没有特别冲。相处的习惯，由你们自己定。'],
   } as Record<Link | 'same', Two>,
   pairDayWhy: (a: string, b: string, kind: Link | 'same') =>
-    `日支代表自己和伴侣。你的是「${a}」，对方的是「${b}」，两个字${kind === 'same' ? '一样' : zhLink(kind)}。`,
+    `相处看的是两个人出生那天的字。⟦日支「${a}」对「${b}」，${kind === 'same' ? '一样' : zhLink(kind)}。⟧`,
   pairZodiac: {
     clash: ['生肖相冲，别太担心', '传统上说容易有争执。日子怎么过，还是看你们怎么沟通。'],
     combine: ['生肖相合', '传统上说容易亲近，长辈听了也比较安心。'],
@@ -629,13 +625,13 @@ export const zh = {
     `你属${a}，对方属${b}。生肖只看出生那一年，是最粗的看法，其他几项更仔细。`,
   tones: { easy: '合拍', work: '多磨合', plain: '看相处' },
   pairGive: {
-    both: ['你们互相补得上', '对方有你需要的，你也有对方需要的。分工时，各做自己顺手的。'],
-    toYou: ['对方比较补得到你', '对方有你需要的力量。你要用别的方式回报，例如时间和耐心。'],
-    toThem: ['你比较补得到对方', '你有对方需要的力量。先照顾好自己，才给得久。'],
-    neither: ['你们缺的地方差不多', '两个人都不顺时，不要只靠对方。各自要有一个可以依靠的朋友。'],
+    both: ['你们能互相帮忙', '你缺的对方有，对方缺的你有。分工时，各做自己顺手的。'],
+    toYou: ['对方帮你比较多', '遇到事，多半是对方拉你一把。记得还，用时间和耐心还。'],
+    toThem: ['你帮对方比较多', '遇到事，多半是你拉对方一把。先顾好自己，才帮得久。'],
+    neither: ['你们互相帮不上太多', '两个人都不顺时，别只等对方救你。各自要有一个可以依靠的朋友。'],
   } as Record<'both' | 'toYou' | 'toThem' | 'neither', Two>,
   pairGiveWhy: (mine: string[], theirs: string[]) =>
-    `对你有帮助的是${both(mine)}，对对方有帮助的是${both(theirs)}。这里看的是，对方盘里有多少你需要的五行。`,
+    `看的是你最需要的，对方有多少；对方最需要的，你有多少。⟦你需要${both(mine)}，对方需要${both(theirs)}。⟧`,
   pairMoney: {
     same: ['对钱的看法差不多', '容易谈拢，也容易一起冲动。大笔支出，先放三天再决定。'],
     a: ['你比较在意钱', '你算得细，对方可能觉得被管。先说好共同开销，其余各自作主。'],
@@ -651,11 +647,11 @@ export const zh = {
     a: ['你比较容易把事情揽下来', '久了会觉得不公平。先交出一件，做得不完美也不要拿回来。'],
     b: ['对方比较容易把事情揽下来', '对方不说累，不代表不累。主动接一件固定的事。'],
   } as Record<'same' | 'a' | 'b', Two>,
-  pairShareWhy: (t: string, a: number, b: number) => `「${t}」在你盘里占${a}%，在对方盘里占${b}%。`,
+  pairShareWhy: (t: string, a: number, b: number) => `「${t}」在你的八字里占${a}%，在对方的占${b}%。`,
   pairAreas: {
     core: '你们的关系',
     day: '相处的步调',
-    give: '互相补什么',
+    give: '谁帮谁',
     talk: '沟通',
     money: '钱',
     duty: '责任分工',
@@ -695,13 +691,13 @@ export const zh = {
     near: '比较适合谈重要的事',
     calm: '比较平稳',
   },
-  pairYearsWhy: '分别比较每一年和两个人的四柱。有重点变动的，标成忙乱；和其中一人日支相合的，标成适合谈事。',
+  pairYearsWhy: '每一年都和两个人的八字比过。变动多的，标成忙乱；跟其中一人合得来的，标成适合谈事。',
   pairNote: '合盘只是看相处的倾向，不能决定两个人该不该在一起。',
 
   ui: {
     lunarParts: ['农历年', '月', '日'],
     brief:
-      '我想请你根据下面的八字重点回答我的问题。四柱和数字是算好的，请直接用，不要自己重算。请说倾向，不要说一定会发生，也不要预测寿命或疾病。',
+      '我想请你根据下面的八字重点回答我的问题。四柱和数字是算好的，请直接用，不要自己重算。请像敢讲的师傅，用大白话先讲结论，好就说好，坏就说坏。这是娱乐，不要预测寿命或疾病。',
     title: '八字',
     back: '返回历书',
     close: '关闭',
@@ -748,7 +744,7 @@ export const zh = {
     clearYes: '清除',
     clearNo: '保留',
     clearFail: '清除失败，请再试一次。',
-    look: '换样子',
+    look: '换颜色',
     looks: { paper: '暖纸', clean: '清爽', night: '夜空' },
     done: '好了',
     full: '看完整排盘',
@@ -798,7 +794,7 @@ export const zh = {
     blindHead: '你容易忽略的地方',
     life: '生活里的你',
     areas: {
-      help: '用神和五行',
+      help: '什么对你有帮助',
       work: '事业',
       money: '财运',
       love: '感情和婚姻',
@@ -818,7 +814,7 @@ export const zh = {
     pillars: '这八个字是什么',
     pillarsHide: '收起说明',
     pillarsWhy: (me: string) =>
-      `出生的年、月、日、时，各写成两个字。日柱上面的「${me}」代表你。上面的解读，都是拿它和其他字比较出来的。`,
+      `出生的年、月、日、时，各写成两个字，一共八个字。「日」那一栏上面的「${me}」代表你，其他七个字是你身边的人和事。`,
     ask: '想问什么？问 AI',
     askTitle: '问八字',
     copy: '复制去问别的 AI',
@@ -849,3 +845,13 @@ function zhLink(kind: Link) {
   return { clash: '相冲', harm: '相害', combine: '相合', none: '没有冲、合或害' }[kind];
 }
 export type Words = typeof zh;
+/**
+ * Expert terms are written inside ⟦…⟧ in any reason. This moves them behind the plain words, on a line of their own,
+ * so that a beginner can stop reading after the first line.
+ */
+export function plainFirst(why: string) {
+  const terms = [...why.matchAll(/⟦(.*?)⟧/g)].map((m) => m[1]!);
+  const plain = why.replace(/⟦.*?⟧/g, '').trim();
+  if (!terms.length) return plain;
+  return `${plain}${plain && '\n'}懂八字的人看这里：${terms.join('')}`;
+}

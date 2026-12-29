@@ -1,5 +1,10 @@
 [
   {
+    "name": "read_answers",
+    "description": "The direct verdicts on the first page. Read this first for: will I get rich, love and marriage years, what my partner is like, changing jobs, employee or boss, who helps or harms me, how I am doing now, the coming year, the next turn, the best and hardest of ten years, my whole life, my temper.",
+    "parameters": { "type": "object", "properties": {}, "additionalProperties": false }
+  },
+  {
     "name": "read_chart",
     "description": "The reader's calculated chart: pillars, day master, strength, helpful elements, shares and ten-year periods.",
     "parameters": { "type": "object", "properties": {}, "additionalProperties": false }

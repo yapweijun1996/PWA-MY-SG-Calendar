@@ -1,6 +1,7 @@
 // Question cards. Each one is an algorithm with small inputs; the page and outside agents run the same function.
 import type { Chart } from './facts';
 import { cardOf, word, type Words, type YearCard } from './compose';
+import { plainFirst } from './words.zh';
 import { directFor, lastDirect, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
 import { judgeYear, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
@@ -26,6 +27,10 @@ export type Answer = {
 };
 
 export function answer(q: Question, chart: Chart, w: Words): Answer {
+  const found = find(q, chart, w);
+  return { ...found, why: plainFirst(found.why) };
+}
+function find(q: Question, chart: Chart, w: Words): Answer {
   const t = w.tools;
   if (q.tool === 'years') {
     const facts = q.years.map((y) => readYear(chart, y));

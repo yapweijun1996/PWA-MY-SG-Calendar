@@ -1,4 +1,5 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
+import { pageAnswers } from './direct';
 import { focusYear } from './luck';
 import { addDays, civilParts } from '../../domain/civil-date';
 import { capitals } from '../../domain/capitals';
@@ -211,10 +212,10 @@ export const tools: Tool[] = [
   ),
   single(
     'bazi_reading',
-    'The full personal reading: character, chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason.',
+    'The full personal reading: character, chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. For an adult in Chinese it also has the direct answers of the first page: money, love, partner, job, own business and helpful people.',
     {},
     [],
-    ({ chart, w, now }) => ({ parts: composeSelf(chart, w, now).all }),
+    ({ chart, w, now }) => ({ answers: pageAnswers(chart, w, now), parts: composeSelf(chart, w, now).all }),
   ),
   single(
     'bazi_advice_now',

@@ -75,6 +75,14 @@ Left out on purpose: whether a stem combination (such as 丁壬) really changes 
 element, punishments and harms. Schools disagree about their conditions, so the
 page does not judge by them.
 
+Every Chinese reason starts with plain words. Expert terms are written inside ⟦…⟧ in
+the wording files, and `plainFirst` moves them to a last line for readers who know
+BaZi. A test refuses expert terms in the plain part. "About me" uses the bold wording
+of `self.zh.ts` for the same readers who get the direct first page; children and older
+readers keep the calmer words. The built-in AI reads the first page's answers with
+`read_answers`, and outside agents get them in `bazi_reading`, so neither contradicts
+the page.
+
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and
 bad plainly. It never speaks about illness or length of life, and never says that a

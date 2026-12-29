@@ -2,11 +2,12 @@
 import { ageIn, mod, theme, type Chart, type Decade } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { hidden } from '../baziStrengthRules';
-import { directDecade, directFor, sayDecade, yearOf } from './direct';
+import { bringsDecade, directDecade, directFor, directPage, sayDecade, yearOf } from './direct';
 import { focusYear, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
-import { zh, type Words } from './words.zh';
+import { selfAreas, selfWords } from './self.zh';
+import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
 export { ageIn };
@@ -45,6 +46,10 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
   );
 
 export function yearCard(chart: Chart, y: YearFacts, w: Words): YearCard {
+  const card = composeYear(chart, y, w);
+  return { ...card, why: plainFirst(card.why) };
+}
+function composeYear(chart: Chart, y: YearFacts, w: Words): YearCard {
   const d = directFor(w, chart, y.year);
   if (d) {
     const { id, year, when, title, text, tip, tag, why, areas } = yearOf(chart, y.year, w, d);
@@ -110,13 +115,17 @@ export function decadeCard(
     title,
     text,
     tip,
-    why: join(w, [w.decadeWhy(word(w, d)), stemWhy(w, chart, d.stem)]),
+    why: plainFirst(join(w, [w.decadeWhy(word(w, d)), stemWhy(w, chart, d.stem)])),
   };
 }
 
 export type SelfPage = ReturnType<typeof composeSelf>;
+/** The bold wording of the deep page for the same readers who get the direct first page. */
+export const selfFor = (w: Words, chart: Chart, now: Date): Words =>
+  directPage(w, chart, now) ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas } } : w;
 /** Everything a reading usually covers, in one fixed order. */
-export function composeSelf(chart: Chart, w: Words, now: Date) {
+export function composeSelf(chart: Chart, words: Words, now: Date) {
+  const w = selfFor(words, chart, now);
   const s = readSelf(chart);
   const { pillars, me, shares } = chart;
   const element = w.elements[elementOf(me)]!;
@@ -188,8 +197,8 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
   };
   const help: Part = {
     id: 'me-help',
-    title: w.helpTitle(helps),
-    text: [w.helpText(chart.level)],
+    title: w.helpTitle(helps, chart.level),
+    text: [w.helpText(chart.level, helps)],
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
   const [workTitle, workText] = w.work[s.workGod]!;
@@ -299,7 +308,9 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
         when: span(w, d),
         title: plain?.title ?? w.decade[t]![0],
         text: plain?.text ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
-        why: w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
+        why: wording
+          ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
+          : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
       },
     ];
   });
@@ -333,6 +344,8 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
     luck,
     time,
   ];
+  for (const p of parts) if (p) p.why = plainFirst(p.why);
+  for (const x of turns) x.why = plainFirst(x.why);
   return {
     core,
     type,
@@ -380,7 +393,8 @@ export function sayPart(p: Part, w: Words) {
 }
 
 /** Advice for the reader's present situation. `job` and `love` index w.situations and w.loves. */
-export function adviceNow(chart: Chart, w: Words, now: Date, job: number | null, love: number | null) {
+export function adviceNow(chart: Chart, words: Words, now: Date, job: number | null, love: number | null) {
+  const w = selfFor(words, chart, now);
   const s = readSelf(chart);
   const d = chart.decades[decadeAt(chart, now)];
   const wording = d ? directDecade(w, chart, d, now) : null;
@@ -389,7 +403,7 @@ export function adviceNow(chart: Chart, w: Words, now: Date, job: number | null,
     lead: !d ? null : wording ? sayDecade(chart, d, w, wording).text : w.nowTheme[d.theme]!,
     job: job === null ? null : { name: w.situations[job]!, text: w.advice[job]![s.first]! },
     love: love === null ? null : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
-    why: w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!),
+    why: plainFirst(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
   };
 }
 
@@ -414,7 +428,7 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     area: names[id],
     title,
     text: [text, ...more],
-    why,
+    why: plainFirst(why),
     tone: f.tones[id],
   });
   const shareWhy = (t: number) => w.pairShareWhy(w.themes[t]!, a.shares[t]!, b.shares[t]!);

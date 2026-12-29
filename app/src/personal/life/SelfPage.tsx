@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { adviceNow, composeSelf, isChild, sayPart, word, type Part } from './compose';
+import { adviceNow, composeSelf, isChild, sayPart, selfFor, word, type Part } from './compose';
 import { Card, Fit, Listen, Reason, useLife } from './bits';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
@@ -32,7 +32,7 @@ function Body({ part, area, children }: { part: Part; area?: string; children?: 
 export function SelfPage({ full }: { full: () => void }) {
   const life = useLife();
   const { w, chart, now, saved, update, show } = life;
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const [health, openHealth] = useState(false);
   const [pillars, openPillars] = useState(false);
   const s = composeSelf(chart, w, now);

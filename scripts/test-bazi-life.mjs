@@ -181,7 +181,7 @@ async function journey({ width, language, dark }) {
         await app.locator('.lens button').nth(view).click();
         return app.locator('.ten button', { hasText: '2028' }).locator('b').innerText();
       };
-      assert.deepEqual([await tagIn(1), await tagIn(2)], ['守', '平']);
+      assert.deepEqual([await tagIn(1), await tagIn(2)], ['难', '平']);
       assert.equal(await app.locator('article[id^="q-"]').count(), 6);
       await app.locator('.ten button').nth(4).click();
       await app.locator('#focus').waitFor();
@@ -191,7 +191,7 @@ async function journey({ width, language, dark }) {
       await step('2-front-past');
       await app.locator('.ten button').first().click();
       assert.equal(await app.locator('#focus').count(), 0);
-      await app.getByRole('button', { name: '看一生的十年大运' }).click();
+      await app.getByRole('button', { name: '看一生每个十年' }).click();
       // Choosing a year of the ten inside the life view keeps the view and the pressed button.
       for (const y of [2025, 2027]) {
         const inside = app.locator('.years button', { hasText: String(y) });

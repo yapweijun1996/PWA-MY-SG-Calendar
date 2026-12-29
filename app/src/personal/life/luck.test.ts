@@ -226,7 +226,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
     const f = composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
-    expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被压着打']);
+    expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被工作追着跑']);
     expect(f.year.tag).toBe('累');
     expect(f.year.areas.map((a) => a.verdict)).toEqual(['最累，还最难讨好', '看得到，拿不到', '桃花很旺']);
     expect(f.turn!.title).toBe('有责无权，但贵人到');
@@ -248,7 +248,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       expect(signs(2)[y.year]).toBe(y.money.sign);
     }
     // The year card does not repeat the period card above it, and leaves settling down to the settling years.
-    expect(f.year.title).toBe('漏财加倍的一年');
+    expect(f.year.title).toBe('漏财特别凶的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
     const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w));
@@ -372,7 +372,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const w = wordsFor('zh-Hans');
     expect(themeValues(c)[c.help[0]!]).toBeGreaterThan(0);
     const { text } = composeFront(c, w, directFor(w, c, 2027)!, new Date(2026, 11, 29), 2027).ten[0]!;
-    expect(text).toMatch(/最顺的是|硬要挑/);
+    expect(text).toMatch(/顺的是|硬要挑/);
   });
 
   test('pages and tools agree about one period and about the last years of this wording', async () => {
@@ -408,6 +408,13 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       people++;
       const f = composeFront(c, w, d, now, 2027);
       const text = JSON.stringify(f);
+      // Every reason starts with plain words; expert terms stay on the last line.
+      const reasons = [f, composeSelf(c, w, now), adviceNow(c, w, now, 0, 0)].map((x) => JSON.stringify(x));
+      expect(reasons.join('')).not.toMatch(/[⟦⟧]|"why":"懂八字/);
+      for (const [, plain] of reasons.join('').matchAll(/"why":"(.*?)(?:\\n|")/g))
+        expect(plain).not.toMatch(
+          /[正偏]财|[正偏]印|七杀|正官|伤官|食神|劫财|比肩|日主|日支|月支|天干|地支|大运/,
+        );
       expect(text).not.toMatch(/undefined|NaN|\[object|。。|，。|，，|：。/);
       expect(text).not.toMatch(/病|寿|死|血光|手术|一定会|必须|必定/);
       readings.add([f.now?.title, f.year.title, f.turn?.title, f.ten[0]!.text].join('|'));
