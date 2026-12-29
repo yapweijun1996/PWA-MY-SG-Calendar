@@ -3,6 +3,7 @@ import { describe, expect, test, vi } from 'vitest';
 import definitions from './ai-tools.json';
 import { AiError, converse, recent, type Message, type Send } from './aiService';
 import { circleFor } from './circle';
+import { matters, momentAt } from './ask';
 import { addCard, runAiTool, type AiPage } from './aiTools';
 import { ask, type Question } from './cards';
 import { cardOf, composeSelf, wordsFor } from './compose';
@@ -46,6 +47,7 @@ async function pageOf(person: Birth, lang = 'en') {
     },
     keep: (q) => void kept.push(q),
     chartOf: (p) => buildChart(p.birth, engine, signal),
+    moment: () => momentAt(person.city, now, engine, signal),
   };
   const run = async (name: string, args: object = {}) => {
     const { output, shown } = await runAiTool(name, JSON.stringify(args), page);
@@ -134,6 +136,35 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect(at).toEqual({ part: `me-${part}` });
     }
   });
+
+  test.skipIf(!circleFor(wordsFor('zh-Hans')))(
+    'a question about now: the page and agents agree, and a child gets three topics',
+    async () => {
+      const { run } = await pageOf(mei, 'zh-Hans');
+      const birth = { date: '1992-04-17', time: '14:30', sex: 'female', place: 'MY-14' };
+      const use = { engine: await nodeEngine(), now, signal };
+      const titles = new Set();
+      for (const topic of matters) {
+        const { result, shown, output } = await run('ask_now', { topic });
+        expect(shown).toEqual({ topic });
+        expect(output).not.toMatch(/Secret|1992|吉隆坡|MY-14/);
+        const agent = await callTool('bazi_ask_now', { birth, topic, lang: 'zh-Hans' }, use);
+        expect(agent).toMatchObject(result);
+        // 12:00 in Kuala Lumpur, 28 December 2026: the Sun is about 75 minutes behind the clock.
+        expect(agent).toMatchObject({ civilTime: '12:00', solarTime: '10:45' });
+        titles.add(result.title);
+      }
+      expect(titles.size).toBe(matters.length);
+      expect((await run('ask_now', { topic: 'health' })).result).toHaveProperty('error');
+      const child = await pageOf({ ...mei, date: '2014-06-15' }, 'zh-Hans');
+      expect((await child.run('ask_now', { topic: 'exam' })).result).toHaveProperty('title');
+      for (const topic of ['love', 'money', 'job', 'fight'])
+        expect((await child.run('ask_now', { topic })).result, topic).toHaveProperty('error');
+      expect((await (await pageOf(mei, 'en')).run('ask_now', { topic: 'exam' })).result).toHaveProperty(
+        'error',
+      );
+    },
+  );
 
   test.skipIf(!circleFor(wordsFor('zh-Hans')))(
     'choosing a day: people by relation only, checked questions, and the page and agents agree',

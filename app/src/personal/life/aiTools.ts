@@ -1,6 +1,7 @@
 // The tools the built-in AI may use. They run here, beside the chart, so birth details and names never leave the page.
 import definitions from './ai-tools.json';
 import { answer, sameQuestion, topics, type Question } from './cards';
+import { askNow, type Moment, type Matter } from './ask';
 import { circleFor } from './circle';
 import { comparePair } from './comparePair';
 import { adviceNow, cardOf, composeSelf, isChild, isMinor, type Words } from './compose';
@@ -9,7 +10,7 @@ import { pageAnswers } from './direct';
 import type { Chart } from './facts';
 import { focusYear } from './luck';
 import type { Partner, Saved } from './store';
-import { choice, dayAsk, describeChart, loves, refuse, situations, ToolError, year } from './tools';
+import { askTopic, choice, dayAsk, describeChart, loves, refuse, situations, ToolError, year } from './tools';
 
 export type AiPage = {
   w: Words;
@@ -21,9 +22,11 @@ export type AiPage = {
   /** This answer already has its card. A second one would push the answer off the screen. */
   full?: boolean;
   chartOf: (partner: Partner) => Promise<Chart>;
+  /** This moment where the reader is. */
+  moment: () => Promise<Moment>;
 };
 /** What a tool changed or read, so the page can point at it. */
-export type Shown = { card?: Question; part?: string; days?: DayAsk & { people: string[] } };
+export type Shown = { card?: Question; part?: string; days?: DayAsk & { people: string[] }; topic?: Matter };
 type Args = Record<string, unknown>;
 
 const cardKinds = ['compare_years', 'months', 'find_years', 'energy'] as const;
@@ -155,6 +158,13 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
       // The page opens with the same people, so that it shows what the AI says.
       shown: { days: { ...ask, people: ['', ...others.map((x) => x.p.id)] } },
     };
+  }
+  if (name === 'ask_now') {
+    const circle = circleFor(w) ?? refuse('This page answers such a question in Chinese only, for now.');
+    const topic = askTopic(circle, args, chart, now);
+    const { plate, ...result } = askNow(circle, topic, await page.moment());
+    void plate;
+    return { result, shown: { topic } };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
 }

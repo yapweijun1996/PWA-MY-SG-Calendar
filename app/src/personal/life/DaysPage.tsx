@@ -168,7 +168,7 @@ export function DaysPage({
 const tone = { top: 'smooth', good: '', fair: 'mixed', plain: 'mixed', bad: 'heavy' };
 function Day({ c, id }: { c: DayCard; id?: string }) {
   return (
-    <article className="card day" id={id}>
+    <article className="card ruling" id={id}>
       <span className={`tone ${tone[c.level]}`}>{c.tag}</span>
       <p className="when">{c.when}</p>
       <h3>{c.title}</h3>

@@ -133,5 +133,21 @@
       "required": ["event"],
       "additionalProperties": false
     }
+  },
+  {
+    "name": "ask_now",
+    "description": "Read a Qi Men board (奇门遁甲) of this moment for one matter that the reader has in mind now: will it work, who helps, which way to go, and better hours in the next two days. Not for a year, a character or a date further away.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "topic": {
+          "type": "string",
+          "enum": ["money", "job", "love", "exam", "trip", "lost", "fight"],
+          "description": "money: a deal or a sum. job: a post, an interview, a boss. love: one person. exam. trip: going out or travelling now. lost: something that is missing. fight: a quarrel or a lawsuit"
+        }
+      },
+      "required": ["topic"],
+      "additionalProperties": false
+    }
   }
 ]

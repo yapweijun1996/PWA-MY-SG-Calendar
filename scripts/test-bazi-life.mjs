@@ -114,7 +114,7 @@ async function readable(page, name) {
       (v) =>
         `${v.id}: ${v.nodes
           .slice(0, 3)
-          .map((n) => n.target.join(' '))
+          .map((n) => `${n.target.join(' ')} ${process.env.WHY ? n.any.map((x) => x.message) : ''}`.trim())
           .join(', ')}`,
     ),
     [],
@@ -268,7 +268,7 @@ async function days(page, app, name, step) {
     seen.add(await title.innerText());
     const pool = await app.locator('main .chips').first().locator('button').allTextContents();
     if (!i) assert.ok(!pool.some((x) => /小雨|小杰|秀兰|大伟/.test(x)), `wedding pool ${pool}`);
-    assert.equal(await app.locator('.picked .day').count(), 3, `${name} best days ${i}`);
+    assert.equal(await app.locator('.picked .ruling').count(), 3, `${name} best days ${i}`);
     await step(`12-days${i}`, false);
     await page.screenshot({ path: `${output}/${name}-12-days${i}.png` });
   }
@@ -285,10 +285,10 @@ async function days(page, app, name, step) {
     `${name} page and tool`,
   );
   await readable(page, `${name} days`);
-  await app.locator('.day .acts .text').first().click();
-  await app.locator('.day').first().scrollIntoViewIfNeeded();
+  await app.locator('.ruling .acts .text').first().click();
+  await app.locator('.ruling').first().scrollIntoViewIfNeeded();
   await app
-    .locator('.day')
+    .locator('.ruling')
     .first()
     .evaluate((d) => d.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path: `${output}/${name}-12-days-best.png` });
@@ -311,6 +311,43 @@ async function days(page, app, name, step) {
   assert.match(await title.innerText(), /选|没有一天/);
   await step('12-days-few', false);
   await page.screenshot({ path: `${output}/${name}-12-days-few.png` });
+}
+
+/** One question about now: every matter, the board, another city, and the same answer for agents. */
+async function ask(page, app, name, step) {
+  await app.locator('.tabs button').nth(4).click();
+  const matters = app.locator('main .chips').first().locator('button');
+  assert.equal(await matters.count(), 7);
+  assert.equal(await app.locator('#ask-answer').count(), 0);
+  await step('13-ask', false);
+  const ids = ['money', 'job', 'love', 'exam', 'trip', 'lost', 'fight'];
+  for (let i = 0; i < 7; i++) {
+    await matters.nth(i).click();
+    await app.locator('#ask-answer').waitFor();
+    const agent = await page.evaluate(
+      ([birth, topic]) => window.baziTools.call('bazi_ask_now', { birth, topic, lang: 'zh-Hans' }),
+      [agentBirth, ids[i]],
+    );
+    assert.equal(
+      await app.locator('#ask-answer h3').innerText(),
+      agent.result.title,
+      `${name} ask ${ids[i]}`,
+    );
+    await step(`13-ask${i}`, false);
+  }
+  await page.screenshot({ path: `${output}/${name}-13-ask.png` });
+  await app.locator('#ask-answer .acts .text').click();
+  await app.locator('#ask-answer summary').click();
+  assert.equal(await app.locator('.plate li').count(), 9);
+  assert.equal(await app.locator('.plate .on').count(), 1);
+  await app.locator('[name=where]').selectOption('MY-12');
+  await app.locator('#ask-answer').waitFor();
+  await app.locator('#ask-answer .plate, #ask-answer summary').first().waitFor();
+  if (!(await app.locator('.plate').isVisible())) await app.locator('#ask-answer summary').click();
+  await readable(page, `${name} ask`);
+  await step('13-ask-plate', false);
+  await app.locator('.plate').evaluate((d) => d.scrollIntoView({ block: 'end' }));
+  await page.screenshot({ path: `${output}/${name}-13-ask-plate.png` });
 }
 
 async function journey({ width, language, dark }) {
@@ -475,6 +512,7 @@ async function journey({ width, language, dark }) {
     if (await app.locator('#pair-answer').count()) {
       await circle(page, app, name, step);
       await days(page, app, name, step);
+      await ask(page, app, name, step);
     } else {
       assert.equal(await app.locator('.tabs button').count(), 3);
       for (let kind = 0; kind < 6; kind++) {
@@ -799,6 +837,20 @@ async function conversation({ width, language }) {
       const top = await app.locator('#day-asked').evaluate((d) => d.getBoundingClientRect().top);
       assert.ok(top > -5 && top < 500, `the day is at ${top}`);
       await step('6-call-days');
+      await say({
+        type: 'response.event',
+        event: {
+          type: 'response.output_item.done',
+          item: { type: 'function_call', name: 'ask_now', arguments: '{"topic":"trip"}', call_id: 'c3' },
+        },
+      });
+      await page.waitForFunction(() => window.voice.sent.some((m) => m.item?.call_id === 'c3'));
+      const now = JSON.parse(
+        (await page.evaluate(() => window.voice.sent.find((m) => m.item?.call_id === 'c3'))).item.output,
+      );
+      await app.locator('#ask-answer').waitFor();
+      assert.equal(await app.locator('#ask-answer h3').innerText(), now.title);
+      await step('6-call-ask');
     };
     if (phone) {
       // The call goes on, with its own bar, when the chat is closed.

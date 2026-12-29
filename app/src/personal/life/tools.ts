@@ -1,6 +1,7 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
-import { circleFor } from './circle';
+import { circleFor, type Circle } from './circle';
 import { comparePair } from './comparePair';
+import { askNow, matters, momentAt, type Matter } from './ask';
 import { answerDays, events, firstDay, lastDay, spans, type DayAsk } from './days';
 import { pageAnswers } from './direct';
 import { focusYear } from './luck';
@@ -8,7 +9,17 @@ import { addDays, civilParts } from '../../domain/civil-date';
 import { capitals } from '../../domain/capitals';
 import { clockText } from './birth';
 import { answer, topics, type Question, type Topic } from './cards';
-import { adviceNow, cardOf, isChild, composeSelf, decadeCard, word, wordsFor, type Words } from './compose';
+import {
+  adviceNow,
+  cardOf,
+  isChild,
+  isMinor,
+  composeSelf,
+  decadeCard,
+  word,
+  wordsFor,
+  type Words,
+} from './compose';
 import { engine } from './engine';
 import { birthData, buildChart, type Birth, type Chart, type Engine } from './facts';
 import { READING_VERSION } from './reading';
@@ -65,6 +76,11 @@ export function dayAsk(args: Json, now: Date): DayAsk {
   if (typeof date !== 'string' || (date && !(civilParts(date) && date >= from && date <= to)))
     return refuse(`date must be YYYY-MM-DD from ${from} to ${to}`);
   return { event, span, weekend, date };
+}
+export function askTopic(circle: Circle, args: Json, chart: Chart, now: Date): Matter {
+  const topic = choice(args, 'topic', matters);
+  const open = circle.ask.topics(isMinor(chart, now)).some((t) => t.id === topic);
+  return open ? topic : refuse('topic: not for a person under 18. Use exam, trip or lost');
 }
 /** Checks an agent's birth object strictly, so a wrong field never turns into a silent wrong chart. */
 export function readBirth(value: unknown, key: string, now: Date): Birth {
@@ -362,6 +378,28 @@ export const tools: Tool[] = [
       }
       const taken = list.some((p) => p.kin === 0);
       return { ...(await answerDays(circle, ask, { chart, taken }, list, w.ui.you, use.now, refuse)) };
+    },
+  },
+  {
+    name: 'bazi_ask_now',
+    description:
+      'Read a Qi Men board (奇门遁甲) of this moment for one matter: whether it works, who helps, which way to go, and better hours in the next two days. The birth details give the age and, without a place, the city. Only with lang zh-Hans.',
+    inputSchema: schema(
+      {
+        ...one,
+        topic: text('The matter', { enum: matters }),
+        place: text('Where the person is now', { enum: Object.keys(capitals) }),
+      },
+      ['birth', 'topic'],
+    ),
+    run: async (args, use) => {
+      const w = wordsOf(args);
+      const circle = circleFor(w) ?? refuse('lang: such a question is answered in zh-Hans only, for now');
+      const { birth, chart } = await chartOf(args.birth, 'birth', use);
+      const topic = askTopic(circle, args, chart, use.now);
+      const place = choice(args, 'place', Object.keys(capitals), birth.city);
+      const moment = await momentAt(place, use.now, use.engine, use.signal);
+      return { ...askNow(circle, topic, moment), civilTime: moment.civil, solarTime: moment.solar };
     },
   },
 ];

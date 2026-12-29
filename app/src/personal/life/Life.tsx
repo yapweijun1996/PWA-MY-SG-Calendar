@@ -11,6 +11,8 @@ import type { Question } from './cards';
 import { isMinor, wordsFor, type Words } from './compose';
 import { circleFor } from './circle';
 import { CirclePage, type Pick } from './CirclePage';
+import { AskPage, type AskPick } from './AskPage';
+import { momentAt } from './ask';
 import { DaysPage, firstPick, type DayPick } from './DaysPage';
 import { engine } from './engine';
 import { focusYear } from './luck';
@@ -71,6 +73,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const { chartOf, put } = useCharts(saved ? [saved.person, ...saved.partners.map((p) => p.birth)] : []);
   const [pick, setPick] = useState<Pick>({ kind: 'family', groups: {} });
   const [dayPick, setDayPick] = useState<DayPick>(firstPick);
+  const [askPick, setAskPick] = useState<AskPick>({ topic: null, place: '', at: 0 });
   const [kept, keep] = useState(true);
   const [form, fill] = useState<'edit' | 'add' | ''>('');
   const [kin, setKin] = useState(3);
@@ -182,9 +185,11 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
             saved: mine,
             keep: keepCard,
             chartOf: (p) => buildChart(p.birth, engine, AbortSignal.timeout(20_000)),
+            moment: () =>
+              momentAt(askPick.place || saved!.person.city, new Date(), engine, AbortSignal.timeout(20_000)),
           }
         : null,
-    point: ({ card, part, days }, calling) => {
+    point: ({ card, part, days, topic }, calling) => {
       // An open sheet covers the page, and the conversation shows the card there.
       if (sheet) return;
       if (card) {
@@ -198,6 +203,10 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
         setDayPick((old) => ({ ...ask, groups: { ...old.groups, [ask.event]: group } }));
         setTab(3);
         show(days.date ? 'day-asked' : 'days');
+      } else if (topic && calling && !who) {
+        setAskPick((old) => ({ ...old, topic, at: Date.now() }));
+        setTab(4);
+        show('ask-answer');
       }
     },
   });
@@ -287,6 +296,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       choose('');
       setPick({ kind: 'family', groups: {} });
       setDayPick(firstPick);
+      setAskPick({ topic: null, place: '', at: 0 });
       open('');
       setTab(0);
       fill('');
@@ -382,11 +392,13 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     </button>
                   </Top>
                   <div className="seg tabs" role="group" aria-label={u.title}>
-                    {[...u.tabs, ...(circle ? [circle.days.words.tab] : [])].map((name, i) => (
-                      <button key={name} aria-pressed={tab === i} onClick={() => go(i)}>
-                        {name}
-                      </button>
-                    ))}
+                    {[...u.tabs, ...(circle ? [circle.days.words.tab, circle.ask.words.tab] : [])].map(
+                      (name, i) => (
+                        <button key={name} aria-pressed={tab === i} onClick={() => go(i)}>
+                          {name}
+                        </button>
+                      ),
+                    )}
                   </div>
                   {tab === 0 && (
                     <Timeline
@@ -446,6 +458,15 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                           setDayPick({ ...dayPick, event });
                           startAdding({ marry: 0, move: 1, open: 4, sign: 4, travel: 3 }[event]);
                         }}
+                      />
+                    </LifeContext>
+                  )}
+                  {tab === 4 && owner && circle && (
+                    <LifeContext value={owner}>
+                      <AskPage
+                        circle={circle}
+                        pick={{ ...askPick, place: askPick.place || owner.saved.person.city }}
+                        setPick={setAskPick}
                       />
                     </LifeContext>
                   )}

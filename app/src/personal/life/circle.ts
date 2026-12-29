@@ -2,6 +2,7 @@
 // names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
 import { circle as given } from './circle.none';
 import { ageIn, type Chart } from './facts';
+import type { Answer, Hour, Matter } from './ask';
 import type { DayAsk, DayFacts, DayPlan, Event, Meets } from './days';
 import { readPair, readSelf, type PairFacts } from './reading';
 import type { Part, Words } from './compose';
@@ -75,6 +76,21 @@ export type Circle = {
     say: (signs: Signs) => Record<keyof Signs, string>;
     /** The part of the personal reading about them. */
     person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
+  };
+  /** One question about now, read from a Qi Men board. */
+  ask: {
+    topics: (minor: boolean) => { id: Matter; name: string }[];
+    answer: (topic: Matter, now: Hour, later: Hour[], today: string) => Answer;
+    words: {
+      tab: string;
+      what: string;
+      where: string;
+      none: string;
+      better: string;
+      plate: string;
+      failed: string;
+      clock: (civil: string, solar: string, until: string) => string;
+    };
   };
   /** Choosing a day. `people[0]` in `events` is the owner. */
   days: {

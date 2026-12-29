@@ -256,7 +256,11 @@
     }
   }
   .tabs {
+    grid-auto-columns: auto;
     margin: 8px 0 14px;
+    button {
+      padding: 0 4px;
+    }
   }
 
   .lead {
@@ -453,19 +457,72 @@
     margin: 12px 0 4px;
     background: var(--line);
   }
-  .day h3 {
+  .ruling {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    summary {
+      padding: 10px 0;
+      color: var(--main);
+      font-size: 16px;
+    }
+  }
+  .ruling h3 {
     font-size: 22px;
   }
-  .day .tone {
+  .ruling .tone {
     float: none;
     width: fit-content;
     margin: 0;
+  }
+  .omens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    li {
+      padding: 3px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--soft);
+    }
+    .ok {
+      border-color: var(--main);
+      color: var(--main);
+      font-weight: 700;
+    }
+  }
+  .slot {
+    display: block;
+  }
+  .plate {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+    text-align: center;
+    li {
+      display: grid;
+      align-content: center;
+      min-height: 108px;
+      padding: 4px 2px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .on {
+      border: 2px solid var(--main);
+    }
   }
   .spans button {
     padding-inline: 2px;
     white-space: nowrap;
   }
-  .day .when {
+  .ruling .when {
     min-height: 44px;
     padding-top: 8px;
   }
