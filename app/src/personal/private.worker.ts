@@ -67,8 +67,7 @@ async function run(data: unknown) {
     } = instance.exports;
     if (
       typeof private_abi !== 'function' ||
-      private_abi() !== 3 ||
-      typeof private_signs !== 'function' ||
+      private_abi() !== 2 ||
       typeof private_lunar !== 'function' ||
       typeof private_gregorian !== 'function' ||
       typeof private_offset_seconds !== 'function' ||
@@ -82,6 +81,8 @@ async function run(data: unknown) {
         return lunar > 0 ? lunar : calendarError(lunar);
       }
       if (data.action === 'signs') {
+        // Added without a new ABI: a page kept from an earlier release must still accept the new engine.
+        if (typeof private_signs !== 'function') return 'abi-mismatch';
         const { date, minute, region } = data.input;
         const count = private_signs(
           Number(date.replaceAll('-', '')),

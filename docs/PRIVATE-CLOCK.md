@@ -18,7 +18,7 @@ represent all locations in a state. No device location is requested.
 
 The [private build](../scripts/build-private-wasm.mjs) compiles the
 [separate Rust example](../crates/calendar-wasm/examples/private.rs) with
-`private-research`. Its ABI 3 exports `private_abi`, `private_offset_seconds`,
+`private-research`. Its ABI 2 exports `private_abi`, `private_offset_seconds`,
 `private_lunar`, `private_gregorian`, `private_calculate` and
 `private_field`. The synthetic example still accepts only fixture choices.
 No private entry point is added to the synthetic or ordinary WASM module.

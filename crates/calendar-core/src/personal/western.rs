@@ -244,6 +244,75 @@ mod tests {
         }
     }
 
+    /// Outside evidence for the clock, the sidereal time and the place together. The Sun's upper edge shows when its
+    /// centre is still 0.83 degrees below the horizon, so the rising degree is about one degree behind the Sun.
+    #[test]
+    fn the_sun_rises_with_the_rising_degree() {
+        let check = |ut: f64, year: i32, latitude: f64, longitude: f64, about: &str| {
+            let sun = sun_longitude(ut + delta_t_seconds(year) / 86_400.0);
+            let behind =
+                (sun - ascendant(ut, latitude, longitude) + 540.0).rem_euclid(360.0) - 180.0;
+            assert!((0.6..1.2).contains(&behind), "{about}: {behind}");
+        };
+        let minutes = |clock: &str| {
+            clock[..2].parse::<u16>().unwrap() * 60 + clock[3..].parse::<u16>().unwrap()
+        };
+        // The sample is in UTC+8 for every year.
+        let table = include_str!("../../../../tests/fixtures/rise-set-usno-sample.csv");
+        let mut rows = 0;
+        for line in table
+            .lines()
+            .filter(|l| l.starts_with("MY") || l.starts_with("SG"))
+        {
+            let c: Vec<&str> = line.split(',').collect();
+            let [latitude, longitude] = [1, 2].map(|i| c[i].parse::<f64>().unwrap());
+            let date = CivilDate::parse(c[3]).unwrap();
+            let ut = date.to_jdn() as f64 - 0.5 + (f64::from(minutes(c[4])) - 480.0) / 1440.0;
+            check(ut, date.year, latitude, longitude, line);
+            rows += 1;
+        }
+        assert!(rows > 90);
+        // The same service gave these in universal time (2026-12-29). They are written here in the civil time of
+        // the place: +7:20 in 1938, +7:30 until the end of 1981, and +8 in Sabah.
+        for (region, latitude, longitude, day, clock) in [
+            (
+                Region::PeninsularMalaysia,
+                3.14,
+                101.69,
+                "1938-02-12",
+                "06:47",
+            ),
+            (
+                Region::PeninsularMalaysia,
+                3.14,
+                101.69,
+                "1960-07-09",
+                "06:40",
+            ),
+            (Region::Singapore, 1.29, 103.85, "1975-04-18", "06:30"),
+            (Region::EastMalaysia, 5.98, 116.07, "1975-06-16", "06:02"),
+            (
+                Region::PeninsularMalaysia,
+                3.14,
+                101.69,
+                "1975-10-03",
+                "06:30",
+            ),
+            (Region::Singapore, 1.29, 103.85, "1981-12-31", "06:36"),
+            (
+                Region::PeninsularMalaysia,
+                3.14,
+                101.69,
+                "1982-01-03",
+                "07:19",
+            ),
+        ] {
+            let date = CivilDate::parse(day).unwrap();
+            let birth = Birth::new(date, Some(minutes(clock)), region).unwrap();
+            check(birth.ut_interval().0, date.year, latitude, longitude, day);
+        }
+    }
+
     #[test]
     fn names_one_sign_and_its_neighbour_only_near_a_border() {
         let plain = |sign| Sign { sign, other: None };

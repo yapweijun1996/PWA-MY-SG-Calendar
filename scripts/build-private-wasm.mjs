@@ -24,7 +24,7 @@ const bytes = await readFile(new URL('target/wasm32-unknown-unknown/release/exam
 const { instance } = await WebAssembly.instantiate(bytes);
 const x = instance.exports;
 if (
-  x.private_abi() !== 3 ||
+  x.private_abi() !== 2 ||
   x.private_lunar(20240210) !== 20240101 ||
   x.private_gregorian(20240101, 0) !== 20240210 ||
   x.private_offset_seconds(19700101, 720, 0) !== 27000 ||
@@ -48,4 +48,4 @@ if (
 const destination = new URL('target/private-assets/wasm/', root);
 await mkdir(destination, { recursive: true });
 await writeFile(new URL('private.wasm', destination), bytes);
-console.log(`Built isolated private.wasm (${bytes.length} bytes, ABI 3)`);
+console.log(`Built isolated private.wasm (${bytes.length} bytes, ABI 2)`);

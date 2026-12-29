@@ -10,7 +10,7 @@ thread_local! {
 
 #[no_mangle]
 pub extern "C" fn private_abi() -> i32 {
-    3
+    2
 }
 
 fn civil(date: i32) -> Result<CivilDate, i32> {
@@ -176,7 +176,7 @@ mod tests {
     use super::*;
     #[test]
     fn scalar_conversions_do_not_depend_on_a_prior_calculation() {
-        assert_eq!(private_abi(), 3);
+        assert_eq!(private_abi(), 2);
         assert_eq!(private_offset_seconds(19000101, 0, 1), 24_406);
         assert_eq!(private_offset_seconds(19700601, 720, 0), 27_000);
         assert_eq!(private_offset_seconds(19440601, -1, 2), 32_400);
