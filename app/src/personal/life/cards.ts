@@ -58,19 +58,23 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
           .map((y) => y.year)
           .sort((a, b) => a - b);
       const best = equal(high);
+      // The same verdict can still hide a clear difference. The first page names it, so this card does too.
+      const apart = high.score - low.score >= 0.1;
       return {
         title: even
-          ? d.compare.even(
-              yearRuns(
-                [...q.years].sort((a, b) => a - b),
-                w,
-              ),
-            )
+          ? apart
+            ? d.ui.slight(w.yearName(high.year), w.yearName(low.year))
+            : d.compare.even(
+                yearRuns(
+                  [...q.years].sort((a, b) => a - b),
+                  w,
+                ),
+              )
           : d.compare.title(yearRuns(best, w), yearRuns(equal(low), w)),
         say: years.map((y) => d.compare.line(y.when, y.tag, y.title)).join(''),
         why: whyLevel(chart, w, d),
         years,
-        top: even || best.length > 1 ? null : high.year,
+        top: (even && !apart) || best.length > 1 ? null : high.year,
       };
     }
     if (best.weight < 1)
@@ -125,7 +129,13 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
         const { verdict, text } = said.areas[2]!;
         return card.areas
           ? { ...card, title: verdict }
-          : { ...card, title: verdict, text, tip: d.ask.pairedNote, why: said.why };
+          : {
+              ...card,
+              title: verdict,
+              text,
+              tip: love.settle.includes(y) ? d.ask.pairedNote : d.ask.singleNote,
+              why: said.why,
+            };
       }),
       top: null,
     };

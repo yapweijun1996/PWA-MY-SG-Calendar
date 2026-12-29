@@ -56,14 +56,17 @@ practitioner has reviewed them. The weights were set before any chart was read.
 | Fact | Rule |
 | --- | --- |
 | Value of a theme | Two votes, averaged. Support or restrain: a weak chart wants support and peers, a strong one the other three. Illness and remedy: the heaviest theme and what feeds it burden, what drains or controls it helps. The second vote stays out when the heaviest theme is itself the help that the chart needs. An element named as helpful never counts as a burden |
-| Unsure strength | When a lighter month weight would change the level, the first vote counts half and the reason says that masters may differ |
-| Ten-year period | Stem 40%, branch with its hidden stems 60%. The hidden stem that decides the branch also chooses its words |
-| Year | Stem and branch 50% each, then seven parts year and three parts the period that runs for most of the year. When the year completes a three-branch group with the chart or the period, the element of the group gives a quarter of the year |
-| Same pair | A year with the pair of a period that runs in it (岁运并临) says that the subject of the period returns. It is no omen |
+| Unsure strength | When a lighter month weight would change the level, the first vote counts half and the reason says that masters may differ. The same holds for a day master without a root and with at most 10% help: some schools read it as following the strongest force (从格), where help and burden change places |
+| Even chart | An element that helps keeps at least +0.25. When none of the ten years is marked, the page names the relatively best and hardest year |
+| Ten-year period | Stem 40%, branch with its hidden stems 60%. The main hidden stem speaks for the branch, with the sign of the whole branch. Another one speaks only when the branch clearly pulls the other way, and the reason names what cancels it |
+| Year | Stem and branch 50% each, then seven parts year and three parts period. When the year newly completes a three-branch group with the chart or the period, the element of the group gives a quarter of the year. A group that the chart already has is not counted again |
+| Year with a change of period | Judged in both periods, weighted by their months. The page shows both verdicts. The last known period counts until it ends |
+| Same pair | A year with the pair of the period that already runs for at least half of it (岁运并临) says that the subject of the period returns. With the pair of the period that starts, it says that the new subject begins. It is no omen |
 | Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed. Equal years are shown as equal |
-| Work, money | Each has its own verdict, from the themes that speak about it. A clash with the month pillar means a move, and the verdict says whether to ask for it |
-| Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination with the day branch) are counted apart, at most two years each. A clash with the day branch is never recommended |
-| Solar year | From about 4 February. A period that starts in January belongs to the year before |
+| Work, money | Each has its own verdict, from every hidden stem that speaks about it. A clash with the month pillar means a move, and the verdict says whether to ask for it. An area never contradicts the title of its year |
+| Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination or whole group with the day branch) are counted apart, at most two years each. A year is not recommended when it, or any period that runs in it, clashes with the day branch |
+| Whole life | The best and the hardest period that lie mostly between the ages 16 and 75 give the shape: early, middle, late, or level. When every period is heavy, or every one smooth, the words say that |
+| Solar year | From the calculated moment of Li Chun (`solarYear.ts`), between 3 and 5 February. A period that starts in January belongs to the year before |
 | First year shown | The running solar year, or the next one from 4 November. Pages and tools share it |
 | Past years to check | Finished adult years in the last ten, each for one reason and with one question. "No" is an answer |
 | Who reads this wording | Years at age 18 to 64. An adult reads every period that touches those years in it |
@@ -72,8 +75,11 @@ Left out on purpose: whether a stem combination (such as 丁壬) really changes 
 element, punishments and harms. Schools disagree about their conditions, so the
 page does not judge by them.
 
-Heavy means workload, money or pressure. It never means illness, and a test
-keeps such words out. `direct.zh.ts` holds the direct wording. English and Malay
+The owner chose a bold voice for entertainment (2026-12-29): the page answers six
+questions first (money, love, partner, job, own business, people) and says good and
+bad plainly. It never speaks about illness or length of life, and never says that a
+real partner is unfaithful. "Heavy" means workload, money or pressure. A test keeps
+such words out. `direct.zh.ts` holds the direct wording. English and Malay
 keep the earlier wording until the owner approves the Chinese.
 
 Solar time within two minutes of a change of hour or day uses the calculated

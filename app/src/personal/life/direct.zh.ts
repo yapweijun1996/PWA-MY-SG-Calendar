@@ -218,6 +218,31 @@ export const direct = {
   } satisfies Partial<Record<LoveSign | 'showdown', [string, string]>>,
   areas: { work: '工作', money: '钱', love: '感情' },
   /** The stem of a year speaks for its first half and the branch for the second, a common convention. */
+  /** The second half of a year, for each god: the same subject as `gods`, seen from its result. */
+  later: [
+    {
+      good: '以前各做各的人，这时候肯跟你站同一边。',
+      bad: '有人学你、跟你抢，还比你便宜。守住老客户比找新的要紧。',
+    },
+    { good: '饭局上认识的人，会真的带来机会。', bad: '讲义气的代价来了：帮人担的、垫的，追不回来。' },
+    { good: '口碑传开，不用你开口，也有人替你介绍。', bad: '安逸过头，手上的事一拖再拖，最后要赶着收尾。' },
+    { good: '你的点子变成作品，名字开始有人记得。', bad: '一句气话传到上面，要花几个月来补。' },
+    {
+      good: '一笔你没算到的钱进来。见好就收，才算真的赚到。',
+      bad: '钱进来的那天，就知道要出去。越想快点赚回来，漏得越多。',
+    },
+    { good: '辛苦有了价钱，该涨的薪水、该收的账都会到。', bad: '每个月一睁眼就是账单，想松口气都难。' },
+    {
+      good: '压力把你逼出来了，连看你不顺眼的人也得服气。',
+      bad: '别人收尾不了的事丢给你，做好是应该，做坏是你的错。',
+    },
+    { good: '名分下来了，说话开始有人听。', bad: '头衔好听，权力没有，出事要你签名。' },
+    {
+      good: '你钻研的那一门开始值钱，别人要来请教你。',
+      bad: '疑心越来越重，好意也当成有目的，把帮你的人推开了。',
+    },
+    { good: '关键时刻有人替你说一句话，比你做一年还有用。', bad: '一直等人点头，等到最后位置给了别人。' },
+  ],
   halfYear: (first: string, second: string) => `上半年：${first}下半年：${second}`,
   seats: {
     clash: ['老家或长辈那边会有事找你。', '', '', '原本的长远计划，多半要改。'],
@@ -323,6 +348,7 @@ export const direct = {
     best: (from: number, to: number) => `最旺的十年，是${from}岁到${to}岁。`,
     hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${from}岁到${to}岁，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
+    soon: (year: string) => `不用干等到老：${year}就会先顺一次。`,
     why: (best: string, hardest: string) =>
       `把16岁以后的十年大运逐个比较：「${best}」对你最有帮助，「${hardest}」最吃力。`,
   },
@@ -478,7 +504,7 @@ export const direct = {
     },
     mateNote: '还单身的，这就是你容易遇到、也容易被吸引的那种人。',
     mateWhy: (branch: string, main: string, god: string, link: string) =>
-      `日支是你的夫妻宫。你的日支是「${branch}」，以「${main}」为主，对你是${god}。它和其他几柱${link}。`,
+      `日支是你的夫妻宫。你的日支是「${branch}」，以「${main}」为主，对你是${god}。它和${link}。`,
     boss: '打工好，还是自己当老板？',
     steady: '打工。你当老板会很辛苦。',
     free: '当老板。你不适合一直听人指挥。',

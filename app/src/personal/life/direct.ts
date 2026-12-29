@@ -40,7 +40,9 @@ export const lastDirect = (chart: Chart, from: number) => Math.min(from + 9, cha
 export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Direct | null => {
   const from = d.start.getUTCFullYear() - chart.born.year;
   const grown = ageIn(chart, now) >= adult;
-  return w.lang === 'zh-Hans' && from + (grown ? 9 : 0) >= adult && from < old ? zh : null;
+  // The first page also shows the next period, which can start after the last age of this wording.
+  const last = directPage(w, chart, now) ? old + 10 : old;
+  return w.lang === 'zh-Hans' && from + (grown ? 9 : 0) >= adult && from < last ? zh : null;
 };
 
 const elementOf = (stem: number) => Math.floor(stem / 2);
@@ -61,10 +63,11 @@ function both(j: { stem: Side; branch: Side }, d: Direct) {
 }
 /** The words of a whole year: the stem for the first half, the branch for the second. */
 function byHalves(y: YearLuck, d: Direct) {
-  const words = (s: Side) => d.gods[s.god]![s.sign][1];
-  return y.stem.god === y.branch.god && y.stem.sign === y.branch.sign
-    ? words(y.stem)
-    : d.halfYear(words(y.stem), words(y.branch));
+  const first = d.gods[y.stem.god]![y.stem.sign][1];
+  if (y.stem.god === y.branch.god && y.stem.sign === y.branch.sign) return first;
+  // The branch has its own words, so that two years with the same god do not repeat each other.
+  const { god, sign } = y.branch;
+  return d.halfYear(first, sign === 'flat' ? d.gods[god]!.flat[1] : d.later[god]![sign]);
 }
 /** Relationship words by the sign that makes the year, so that two years of one kind differ. */
 function sayLoveYear(y: YearLuck, d: Direct): [string, string] {
@@ -177,7 +180,12 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
     tone: y.tone,
     tag: d.tones[y.tone],
     title: again ? again[0] : said.title,
-    text: [again ? again[1] : byHalves(y, d), ...seats, turn].join(''),
+    text: [
+      // A change of period already splits the year at its own month.
+      again ? again[1] : y.before ? said.text : byHalves(y, d),
+      ...seats,
+      turn,
+    ].join(''),
     /** The first advice of the year, for places that show no areas. */
     tip: areas[0]!.text,
     areas,
@@ -275,9 +283,12 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
   ).filter(Boolean);
   return {
     years: all,
+    settle,
     title: parts.length ? `${parts.join('；')}。` : d.ask.loveNone,
     text:
-      (meet.length ? d.ask.singleNote : '') + (settle.length ? d.ask.pairedNote : '') || d.ask.loveNoneNote,
+      all.map((y) => `${w.yearName(y)}：${sayLoveYear(judgeYear(chart, y), d)[0]}。`).join('') +
+        (meet.length ? d.ask.singleNote : '') +
+        (settle.length ? d.ask.pairedNote : '') || d.ask.loveNoneNote,
     why:
       all
         .map((y) => judgeYear(chart, y))
@@ -291,16 +302,21 @@ const wealth = 2;
 function richKind(chart: Chart) {
   const { level, shares } = chart;
   const share = shares[wealth]!;
-  if (mayFollow(chart)) return 'follow';
+  // Following needs all four pillars, and only a chart that follows wealth says anything about money.
+  if (mayFollow(chart) && chart.pillars.length === 4 && share === Math.max(...shares)) return 'follow';
   if (level === 'even') return 'enough';
   if (level === 'strong') return share >= 15 ? 'big' : 'seek';
   return share >= 25 ? 'flow' : share >= 10 ? 'small' : 'skill';
 }
-export function sayLife(chart: Chart, now: Date, w: Words, d: Direct) {
+export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearLuck[]) {
   const run = lifeRun(chart);
   if (!run) return null;
   const { best, hardest, shape } = run;
   const t = d.life;
+  // Nobody wants to hear only about old age: name the first good year on the way there.
+  const soon = ten.find((y) => y.tone === 'smooth')?.year;
+  const early =
+    shape === 'late' && soon && best.start.getUTCFullYear() > soon ? t.soon(w.yearName(soon)) : '';
   const when = now >= hardest.end ? 'past' : now >= hardest.start ? 'now' : 'next';
   return {
     id: 'life',
@@ -309,7 +325,8 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct) {
       t.text[shape] +
       (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
-        : t.best(best.age, best.age + 9) + t.hardest(hardest.age, hardest.age + 9, when)),
+        : t.best(best.age, best.age + 9) + t.hardest(hardest.age, hardest.age + 9, when)) +
+      early,
     why: t.why(w.pair(best.stem, best.branch), w.pair(hardest.stem, hardest.branch)) + whyLevel(chart, w, d),
   };
 }
@@ -344,7 +361,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   );
   const home = chart.pillars[2]!.branch;
   const mate = hidden[home]![0]!;
-  const linked = self.love.seat < 0 ? '' : `「${w.branch(chart.pillars[self.love.seat]!.branch)}」`;
+  const linked =
+    self.love.seat < 0 ? '其他几柱' : `你盘里的「${w.branch(chart.pillars[self.love.seat]!.branch)}」`;
   const partners = ten
     .filter((y) => y.tone !== 'heavy' && [y.stem, y.branch].some((s) => s.theme === 0 && s.sign === 'good'))
     .slice(0, 2)
@@ -357,7 +375,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     turn: next ? { ...sayDecade(chart, next, w, d), decade: next } : null,
     temper: { id: 'temper', text: d.temper[manner]!, why: d.temperWhy(w.stem(month), w.gods[manner]!) },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d) })),
-    life: sayLife(chart, now, w, d),
+    life: sayLife(chart, now, w, d, ten),
     asks: [
       {
         id: 'rich',
@@ -386,7 +404,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           w.branch(home),
           w.stem(mate),
           w.gods[self.inner]!,
-          (linked && `的${linked}`) + w.linkWords[self.love.kind],
+          linked + w.linkWords[self.love.kind],
         ),
       },
       {

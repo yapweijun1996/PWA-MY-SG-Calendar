@@ -45,7 +45,7 @@ const exampleOf = (name: string): Birth => ({
 export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; close: () => void }) {
   const w = wordsFor(locale);
   const u = w.ui;
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState(() => new Date());
   const [saved, setSaved] = useState<Saved | null>(null);
   /** What the database already holds. */
   const stored = useRef<Saved | null>(null);
@@ -61,6 +61,17 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [failed, fail] = useState('');
   const [copied, setCopied] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
+  // A phone can keep the page open for days. Back on a later day, start from that day, but keep a year the reader chose.
+  useEffect(() => {
+    const back = () => {
+      const today = new Date();
+      if (document.hidden || today.toDateString() === now.toDateString()) return;
+      setYear((y) => (y === focusYear(now) ? focusYear(today) : y));
+      setNow(today);
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [now]);
 
   useLayoutEffect(() => {
     const node = dialog.current!;

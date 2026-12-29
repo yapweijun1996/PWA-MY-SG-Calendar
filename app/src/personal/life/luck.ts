@@ -127,22 +127,26 @@ export function judgeDecade(chart: Chart, d: Pair) {
   return { ...j, score, trine, tone: toneOf(score) };
 }
 
-/** The best and the hardest period that touches the ages 16 to 75, or null when no periods are known. */
+/** The best and the hardest period that lies mostly between the ages 16 and 75, or null when no periods are known. */
 export function lifeRun(chart: Chart) {
   const list = chart.decades
-    .filter((d) => d.age + 9 >= 16 && d.age <= 66)
+    .filter((d) => d.age >= 11 && d.age <= 70)
     .map((decade) => ({ decade, score: judgeDecade(chart, decade).score }));
   const best = strongest(list, (x) => x.score);
   const hardest = strongest(list, (x) => -x.score);
   if (!best || !hardest) return null;
   const shape =
-    best.score - hardest.score < 0.15
-      ? ({ smooth: 'easy', mixed: 'level', heavy: 'hard' } as const)[toneOf(best.score)]
-      : best.decade.age < 34
-        ? ('early' as const)
-        : best.decade.age < 50
-          ? ('middle' as const)
-          : ('late' as const);
+    toneOf(best.score) === 'heavy'
+      ? ('hard' as const)
+      : toneOf(hardest.score) === 'smooth'
+        ? ('easy' as const)
+        : best.score - hardest.score < 0.15
+          ? ('level' as const)
+          : best.decade.age < 34
+            ? ('early' as const)
+            : best.decade.age < 50
+              ? ('middle' as const)
+              : ('late' as const);
   return { best: best.decade, hardest: hardest.decade, shape };
 }
 
@@ -323,8 +327,8 @@ export function judgeYear(chart: Chart, year: number) {
     halves,
     /** The themes of the three-branch groups that the year completes, with either period. */
     completes,
-    /** The year has the pair of the running period (岁运并临), so the same subject returns. */
-    twice: runs.some((x) => x.decade && x.decade !== starts && same(x.decade, pair)),
+    /** The year has the pair of the running period (岁运并临) for half the year or more, so the subject returns. */
+    twice: runs.some((x) => x.decade && x.decade !== starts && x.share >= 0.5 && same(x.decade, pair)),
     /** The period that starts in the year has the pair of the year. */
     begins: !!starts && same(starts, pair),
   };

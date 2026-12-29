@@ -6,6 +6,7 @@ import {
   focusYear,
   judgeDecade,
   judgeYear,
+  lifeRun,
   loveSigns,
   loveYears,
   pastYears,
@@ -16,7 +17,7 @@ import {
 import { answer } from './cards';
 import { readYear } from './reading';
 import { adviceNow, cardOf, composeSelf, wordsFor } from './compose';
-import { composeFront, directFor, directPage } from './direct';
+import { composeFront, directDecade, directFor, directPage } from './direct';
 import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
@@ -290,6 +291,24 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const front = (c: Chart) => composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
     const hard = front(await chart({ date: '1963-10-16', minute: 765 }));
     expect(hard.life!.title).not.toBe('一路平稳');
+    // A synthetic chart with only heavy periods, and one with only smooth ones.
+    const c = await chart();
+    const run = (score: 'heavy' | 'smooth') =>
+      lifeRun({ ...c, decades: c.decades.filter((x) => judgeDecade(c, x).tone === score) })?.shape;
+    expect([run('heavy'), run('smooth')]).toEqual(['hard', 'easy']);
+    // The best period of this chart starts at 68, and the heavy one before it is not called the best.
+    const lateBest = await chart({ date: '1982-07-12', minute: 1033 });
+    expect(lifeRun(lateBest)!.best.age).toBe(68);
+    // Without the hour a root may be missing, and a chart that follows something else says nothing about money.
+    for (const birth of [
+      { sex: 'female', date: '1968-11-22', minute: null },
+      { sex: 'female', date: '1966-09-23', minute: 606 },
+    ] as const)
+      expect(front(await chart(birth)).asks[0]!.a).not.toMatch(/跟对人/);
+    // One period, one wording on the first and on the second page.
+    const near = await chart({ sex: 'female', date: '1963-01-01', minute: null });
+    const next = front(near).turn!;
+    expect(directDecade(w, near, next.decade, now)).not.toBeNull();
     const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
     expect(follow.asks[0]!.a).toBe('跟对人就发，单打独斗就难');
     expect(follow.asks[0]!.why).toMatch(/从格/);
