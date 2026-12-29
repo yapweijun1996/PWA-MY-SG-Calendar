@@ -186,6 +186,12 @@ async function circle(page, app, name, step) {
         const text = await sheet.innerText();
         if (/小雨|小杰|秀兰|大伟/.test(pair)) assert.doesNotMatch(text, /当情侣看|变成情侣/, pair);
       }
+      // BaZi and Zi Wei are both named, unless a birth time is missing.
+      const both = await app.locator('.layer .two span').count();
+      assert.ok(
+        both === 2 || /没填出生时间|排不出来/.test(await app.locator('.layer').innerText()),
+        `${name} two systems`,
+      );
       if (!i) await page.screenshot({ path: `${output}/${name}-10-circle${kind}-pair.png` });
       await shut();
     }

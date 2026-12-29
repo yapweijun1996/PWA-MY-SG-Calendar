@@ -11,10 +11,12 @@ it('keeps the older vault, history, pair and order code out of the BaZi reading'
   expect(files.length).toBeGreaterThan(15);
   for (const name of files) {
     const imports = [...read(name).matchAll(/from '(\.\.\/[^']+)'/g)].map((m) => m[1]!);
+    // One exception: stars.ts reads the pure placement table. The Zi Wei pages and stores stay out.
+    const allowed = name === 'stars.ts' ? ['../ziweiLayers'] : [];
     expect(
       imports.filter((path) => /vault|history|report|\/pair|ziwei|order|live/i.test(path)),
       name,
-    ).toEqual([]);
+    ).toEqual(allowed);
   }
 });
 

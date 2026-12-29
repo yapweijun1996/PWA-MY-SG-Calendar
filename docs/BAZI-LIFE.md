@@ -198,6 +198,14 @@ One record holds the owner and up to twelve other people. `viewOf` and `patchVie
 `store.ts` give each person their own cards and answers; older records open unchanged.
 Relations are stored towards the owner. Nobody under 18 is read as a partner.
 
+`stars.ts` adds the Zi Wei placements of each person, for the same birth hour as the pillars:
+with solar time on, both use it. The four changes follow the lunar year, not the year pillar.
+`landing` finds the palaces of one person that receive the Lu and Ji of the other's birth
+year. It is one school's convention, chosen for this page; no reliable public text was found
+for it. The meaning and the weight belong to the rules file. A missing birth time, or a date
+that Zi Wei cannot place, leaves the reading to BaZi alone. The page of two people and the
+ten-year view use BaZi only.
+
 The rules and the wording for groups are not in this repository. `circle.ts` is the
 contract, and `circle.none.ts` stands in for the missing file. A build that has the file
 names it:

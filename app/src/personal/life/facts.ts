@@ -6,6 +6,8 @@ import { cycleBasis, decades as cycleDecades } from '../dayunCycles';
 import { hidden, natalEvidence } from '../baziStrengthRules';
 import type { PrivateBazi } from '../privateAdapter';
 import { birthRegion, type PrivateBirth } from '../privateInput';
+import type { ZiweiResult } from '../protocol';
+import { starsOf, type Stars } from './stars';
 import { analyse } from './themes';
 
 export type Sex = 'male' | 'female';
@@ -54,11 +56,14 @@ export type Chart = {
   noon: { decades: boolean; month: boolean };
   /** Solar time falls within two minutes of a change of hour or day, so a small error in the record matters. */
   solarEdge: boolean;
+  /** Zi Wei placements for the same hour as the pillars; null when they cannot be named, as without a birth time. */
+  stars: Stars | null;
   result: PrivateBazi;
 };
 export type Engine = {
   chart: (data: PrivateBirth, policy: number, signal: AbortSignal) => Promise<PrivateBazi>;
   offset: (city: string, data: PrivateBirth, signal: AbortSignal) => Promise<number>;
+  ziwei: (data: PrivateBirth, signal: AbortSignal) => Promise<ZiweiResult>;
 };
 
 /** Same day, but the hour stem follows the next day: what common chart programs do. */
@@ -91,6 +96,23 @@ export async function solarChart(data: PrivateBirth, policy: number, engine: Eng
   const away = result.solarMinute! % 60 < 30 ? 1 : -1;
   const clear = await engine.chart({ ...data, longitude: data.longitude! + away }, policy, signal);
   return { result: { ...result, pillars: clear.pillars, hourBasis: clear.hourBasis }, solarEdge };
+}
+
+/** Follows the clock of the pillars, so that nobody has two birth hours. A failure here never costs the BaZi chart. */
+async function placeStars(data: PrivateBirth, clock: PrivateBazi, engine: Engine, signal: AbortSignal) {
+  if (data.minute === null) return null;
+  let { date, minute } = data;
+  if (clock.solarMinute !== null) {
+    const { year, month, day } = civilParts(date)!;
+    date = new Date(Date.UTC(year, month - 1, day + clock.solarDayShift)).toISOString().slice(0, 10);
+    minute = clock.solarMinute;
+  }
+  try {
+    return starsOf(await engine.ziwei({ ...data, date, minute, longitude: null }, signal));
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return null;
+  }
 }
 
 /** Rejects with 'boundary' when the birth is too close to a solar term to name the year or month. */
@@ -173,6 +195,7 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
         : { minute: solarMinute, shift: solarDayShift, correction },
     noon,
     solarEdge,
+    stars: await placeStars(data, result, engine, signal),
     result,
   };
 }

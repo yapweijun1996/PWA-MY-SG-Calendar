@@ -31,6 +31,15 @@ export async function nodeEngine(): Promise<Engine> {
       if (!('pillars' in reply)) throw new Error('invalid-reply');
       return reply;
     },
+    ziwei: async (b) => {
+      const count = call.private_calculate!(1, raw(b), b.minute ?? -1, region[b.region], 0, 0);
+      const reply = decodePrivate(
+        { method: 'ziwei', input: b, policy: 0 },
+        Array.from({ length: count }, (_, i) => call.private_field!(i)),
+      );
+      if ('pillars' in reply) throw new Error('invalid-reply');
+      return reply;
+    },
     offset: async (_, b) => {
       const offset = call.private_offset_seconds!(raw(b), b.minute ?? -1, region[b.region]);
       if (offset <= 0) throw new Error('clock-change');

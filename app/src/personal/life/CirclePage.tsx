@@ -276,6 +276,14 @@ function Answer({ r }: { r: PairAnswer }) {
   return (
     <div className="answer">
       <p className="verdict">{r.verdict}</p>
+      {r.two && (
+        <p className={`two ${r.two.agree ? 'same' : ''}`}>
+          <b>{r.two.title}</b>
+          {r.two.says.map((x) => (
+            <span key={x}>{x}</span>
+          ))}
+        </p>
+      )}
       {r.turn && (
         <div className="say">
           <small>{r.turn.q}</small>

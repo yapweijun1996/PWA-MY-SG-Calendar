@@ -4,6 +4,7 @@ import { circle as given } from './circle.none';
 import { ageIn, type Chart } from './facts';
 import { readPair, readSelf, type PairFacts } from './reading';
 import type { Words } from './compose';
+import { landing, seat, type Seat } from './stars';
 
 export type Kind = 'family' | 'couple' | 'friend' | 'work';
 export type Level = 'good' | 'plain' | 'bad';
@@ -19,15 +20,20 @@ export type Member = {
   first: number;
   keep: string;
   shares: number[];
+  /** Zi Wei palaces of one person; null when they cannot be named. */
+  stars: Record<'life' | 'wealth' | 'career', Seat> | null;
   /** Has a partner on this page. */
   taken: boolean;
 };
-type Facts = (a: Member, b: Member) => PairFacts;
+/** `fly`: the palaces of `b` that receive the Lu and Ji of `a`; null when either has no Zi Wei chart. */
+type Facts = (a: Member, b: Member) => PairFacts & { fly: ReturnType<typeof landing> | null };
 type Note = { q: string; text: string };
 export type PairAnswer = {
   kind: Kind;
   level: Level;
   verdict: string;
+  /** Whether BaZi and Zi Wei say the same. */
+  two: { agree: boolean; title: string; says: string[] } | null;
   /** Could these friends become a couple? */
   turn: (Note & { title: string; more: string }) | null;
   sees: { who: string; text: string }[];
@@ -81,15 +87,25 @@ export function memberOf(
 ): Member {
   const { first, keep } = readSelf(chart);
   const { me, level, shares, hourKnown } = chart;
-  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, shares };
+  const stars = chart.stars && {
+    life: seat(chart.stars, 0),
+    wealth: seat(chart.stars, 4),
+    career: seat(chart.stars, 8),
+  };
+  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, shares, stars };
 }
 /** Pair facts by member, each calculated once. */
 export function factsOf(charts: Map<string, Chart>, now: Date): Facts {
-  const known = new Map<string, PairFacts>();
+  const known = new Map<string, ReturnType<Facts>>();
   return (a, b) => {
     const key = `${a.id} ${b.id}`;
-    const found = known.get(key) ?? readPair(charts.get(a.id)!, charts.get(b.id)!, now.getFullYear());
-    known.set(key, found);
+    let found = known.get(key);
+    if (!found) {
+      const [one, two] = [charts.get(a.id)!, charts.get(b.id)!];
+      const fly = one.stars && two.stars ? landing(one.stars, two.stars) : null;
+      found = { ...readPair(one, two, now.getFullYear()), fly };
+      known.set(key, found);
+    }
     return found;
   };
 }

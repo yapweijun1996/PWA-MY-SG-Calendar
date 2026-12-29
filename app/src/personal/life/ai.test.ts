@@ -98,9 +98,16 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
 
   test('two people: the AI gets the verdict of the page, and nobody under 18 is read as a partner', async () => {
     const { page, run } = await pageOf(mei, 'zh-Hans');
-    const { result } = await run('read_pair', { number: 1 });
+    const { result, output } = await run('read_pair', { number: 1 });
+    // Zi Wei needs the lunar birth date, which never reaches the AI.
+    expect(output).not.toMatch(/lunar|palaces|Secret/);
     // Only a build with the rules has a verdict. See circle.ts.
-    if (circleFor(page.w)) expect(result.verdict).toMatchObject({ kind: 'friend', turn: expect.anything() });
+    if (circleFor(page.w))
+      expect(result.verdict).toMatchObject({
+        kind: 'friend',
+        turn: expect.anything(),
+        two: expect.anything(),
+      });
     else expect(result).not.toHaveProperty('verdict');
     for (const kind of [0, 3]) {
       page.saved.partners[0]!.kind = kind;
