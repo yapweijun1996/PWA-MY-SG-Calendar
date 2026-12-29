@@ -69,12 +69,13 @@ export const own = {
     '听起来很特别的投资',
     '一直等别人的钱',
   ],
-  gain: (years: string, top: string | null, from: string) =>
-    `接下来，${years}钱最顺${top ? `，${top}尤其好` : ''}，靠的是${from}。`,
-  loss: (years: string, top: string | null, leak: string) =>
-    `${years}会漏财${top ? `，${top}最凶` : ''}，漏在${leak}。`,
+  /** The reason belongs to one year only. The other years are named after it, without a reason. */
+  gain: (year: string, clear: boolean, from: string, others: string | null) =>
+    `接下来，${year}钱${clear ? '最' : '很'}顺，靠的是${from}。${others ? `${others}也进得了钱。` : ''}`,
+  loss: (year: string, clear: boolean, leak: string, others: string | null) =>
+    `${year}${clear ? '漏财最凶' : '会漏财'}，漏在${leak}。${others ? `${others}也要看紧钱包。` : ''}`,
   calm: '往后十年，钱没有大起大落，靠的是每个月固定存一笔。',
-  /** What to do before the worst leak, by its god. */
+  /** What to do before the first leaking year, by the god of the worst one. */
   guard: [
     '把合伙的分成写成白纸黑字',
     '跟熟人讲好，钱只借一次，数目你定',
@@ -148,7 +149,7 @@ export const own = {
     {
       good: '你最不会谈钱。先想好一个数目，谈的时候由你先讲。',
       flat: '你不好意思问薪水。先问清楚底薪，再听他讲前景。',
-      bad: '你手上没留后路。先存几个月的开销，口袋有钱，才有资格说不。',
+      bad: '你手上没留后路。先存几个月的开销，口袋有钱，才敢说不。',
     },
     {
       good: '你最会拖。今天就定一个日期，到了就开口。',
@@ -158,7 +159,7 @@ export const own = {
     {
       good: '你一向边做边学。去之前找一个做过这行的人，问他最难的是什么。',
       flat: '你靠临场反应。先补一样那个职位要的本事，谈价钱才硬。',
-      bad: '你太久没学新东西。这一年先学会一样，明年再谈换工作。',
+      bad: '你太久没学新东西。先补一样新本事，要走的时候才有人抢。',
     },
   ],
 
@@ -173,7 +174,7 @@ export const own = {
       mixed: {
         smooth: `现在这十年不上不下，绕着「${a}」打转。一换运，「${b}」就来帮你，好戏这时候才开始。`,
         mixed: `下一个十年，没有比现在难，也没有比现在轻松，只是题目换成「${b}」。`,
-        heavy: `现在还算好走，是给你准备用的。一换运，「${b}」就压上来，「${a}」也帮不了你多少。`,
+        heavy: `现在这十年绕着「${a}」打转，还有得缓。一换运，「${b}」就压上来，本钱要趁现在存。`,
       },
       smooth: {
         smooth: `好运还没完。「${a}」的力气用完，「${b}」接着来帮你。`,
@@ -191,7 +192,11 @@ export const own = {
     `这十年里，${best}${smooth ? '最顺' : '比较好走'}，${worst}${heavy ? '最难熬' : '要慢一点'}。`,
 
   /** When two periods in a row would get the same sentence. */
-  again: '上一个十年的功课还没做完，这十年接着做。',
+  again: {
+    good: '上一个十年的好处还在，这十年接着用。',
+    bad: '上一个十年的麻烦还没走，这十年还要再应付。',
+    flat: '跟上一个十年差不多，没有大起大落。',
+  } satisfies Record<Sign, string>,
   /** What a period does to this chart: its leading theme, whether the chart had little or plenty of it, and the verdict. */
   meet: [
     {
@@ -202,7 +207,7 @@ export const own = {
       },
       many: {
         good: '你本来就朋友多，这十年人脉真的变成力量。',
-        bad: '你本来就爱讲义气，这十年再来一批兄弟姐妹，钱和机会都被分薄。',
+        bad: '你本来就爱讲义气，这十年找你借钱、拉你合伙的人更多，钱和机会都被分薄。',
         flat: '身边的人来来去去，帮你的和靠你的差不多一样多。',
       },
     },

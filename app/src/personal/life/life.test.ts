@@ -18,6 +18,7 @@ import {
 } from './compose';
 import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
+import { yearsOf } from './luck';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
 
@@ -407,6 +408,10 @@ describe.skipIf(!built)('a verdict that holds together', () => {
       if (c.level === 'strong') expect(about).not.toMatch(/底子薄/);
       if (c.level === 'weak') expect(about).not.toMatch(/骨子很硬/);
       const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);
+      // A warning comes before the first leaking year, not in the middle of them.
+      const warned = /(\d{4})年以前/.exec(cards[0]!);
+      const leaks = yearsOf(c, 2027, 2036).filter((y) => y.money.sign === 'bad');
+      if (warned) expect(leaks[0]!.year).toBe(Number(warned[1]));
       if (f.turn) cards.push(f.turn.text);
       expect(cards.join('')).not.toMatch(/undefined|。。|「」/);
       for (const line of new Set(cards.join('').split(/(?<=[。？！])/)))

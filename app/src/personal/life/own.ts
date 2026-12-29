@@ -44,22 +44,33 @@ export function sayMoney(chart: Chart, self: Self, ten: YearLuck[], w: Words, d:
   ];
   const best = most(gain, (y) => y.money.value);
   const worst = most(loss, (y) => -y.money.value);
-  const names = (list: YearLuck[]) =>
-    yearRuns(
-      list.map((y) => y.year),
-      w,
-    );
-  // One year of several is named only when it stands out from the others.
-  const apart = (list: YearLuck[], top: YearLuck) =>
-    list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05) && list.length > 1
-      ? w.yearName(top.year)
-      : null;
+  const others = (list: YearLuck[], top: YearLuck) => {
+    const rest = list.filter((y) => y !== top).map((y) => y.year);
+    return rest.length ? yearRuns(rest, w) : null;
+  };
+  // A year is called the best or the worst only when it stands out from the others.
+  const clear = (list: YearLuck[], top: YearLuck) =>
+    list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05);
   return [
     o.money[self.first]![column]!,
-    best ? o.gain(names(gain), apart(gain, best), o.moneyFrom[best.money.side.god]!) : '',
-    worst ? o.loss(names(loss), apart(loss, worst), o.moneyLeak[worst.money.side.god]!) : '',
+    best
+      ? o.gain(
+          w.yearName(best.year),
+          clear(gain, best),
+          o.moneyFrom[best.money.side.god]!,
+          others(gain, best),
+        )
+      : '',
     worst
-      ? o.before(worst === ten[0] ? null : w.yearName(worst.year), o.guard[worst.money.side.god]!)
+      ? o.loss(
+          w.yearName(worst.year),
+          clear(loss, worst),
+          o.moneyLeak[worst.money.side.god]!,
+          others(loss, worst),
+        )
+      : '',
+    worst
+      ? o.before(loss[0] === ten[0] ? null : w.yearName(loss[0]!.year), o.guard[worst.money.side.god]!)
       : best
         ? o.goIn(w.yearName(best.year), o.go[best.money.side.theme]!)
         : o.calm,
@@ -130,7 +141,7 @@ export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[]) {
     ({ theme, sign }) => d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign],
   ) as [string, string];
   if (!said.includes(one)) return one;
-  return second.sign === 'flat' || said.includes(two) ? d.own.again : two;
+  return second.sign === 'flat' || said.includes(two) ? d.own.again[first.sign] : two;
 }
 /** Whether the running period brings money that helps. */
 export const paysNow = (chart: Chart, x: Decade) => {

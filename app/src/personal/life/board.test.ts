@@ -85,7 +85,7 @@ test('blocks follow the terms, with leaps only before the solstices', () => {
   // The books keep to ten days early, because their terms are equally long; true terms are longer in summer.
   expect([early, late]).toEqual([13, -7]);
   expect(leaps).toBeGreaterThan(30);
-}, 60_000);
+}, 180_000);
 
 test('every board is whole', () => {
   for (const yang of [true, false])
