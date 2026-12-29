@@ -43,6 +43,7 @@ export type Chart = {
   firm: boolean;
   /** The full chart page names the same helpful elements. */
   helpAgreed: boolean;
+  contested: boolean;
   /** Helpful themes, most helpful first. */
   help: number[];
   /** Pillars that hide the reader's own element. */
@@ -203,6 +204,11 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
     firm: !!natal && (natal.stronger || natal.weaker),
     help,
     helpAgreed: typeof natal?.use === 'number',
+    // The shares decided against the month, so some practitioners reach the opposite verdict.
+    contested:
+      !(natal?.stronger || natal?.weaker) &&
+      level !== 'even' &&
+      (level === 'strong') !== own(theme(me, hidden[pillars[1]!.branch]![0]!)),
     roots: natalRoots(pillars, me),
     decades,
     born: { year, month, day },

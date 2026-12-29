@@ -35,6 +35,11 @@ const nobles = [
   [3, 5],
 ] as const;
 
+// The month where each day stem is at 临官 (禄) and at 帝旺. Only a yang stem has a blade (刃) there.
+const salary = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0] as const;
+const peak = [3, 2, 6, 5, 6, 5, 9, 8, 0, 11] as const;
+export type PeerType = 'salary' | 'blade' | 'peer';
+
 export function readSelf(chart: Chart) {
   const { pillars, me, shares, roots } = chart;
   const [year, month, day, hour] = pillars as [Pair, Pair, Pair, Pair?];
@@ -49,9 +54,18 @@ export function readSelf(chart: Chart) {
   // Chart type: a hidden stem of the birth month that also shows on top, else the main one.
   const monthStems = hidden[month.branch]!;
   const tops = pillars.filter((_, i) => i !== 2).map((p) => p.stem);
-  const visible = monthStems.find((s) => tops.includes(s));
-  const typeStem = theme(me, monthStems[0]!) === 0 ? monthStems[0]! : (visible ?? monthStems[0]!);
   const command = theme(me, monthStems[0]!);
+  // A peer makes a type only by the month itself: 建禄 and 月刃 are names of months, not of a stem that shows.
+  const seat =
+    salary[me] === month.branch
+      ? ('salary' as const)
+      : me % 2 === 0 && peak[me] === month.branch
+        ? ('blade' as const)
+        : null;
+  const visible = monthStems.find((s) => tops.includes(s) && (seat !== null || theme(me, s) !== 0));
+  // The four earth months hold several stems, so there an earth stem still looks for another one.
+  const typeStem = command === 0 && Math.floor(me / 2) !== 2 ? monthStems[0]! : (visible ?? monthStems[0]!);
+  const peerType: PeerType | null = theme(me, typeStem) === 0 ? (seat ?? 'peer') : null;
   const steady = shares[3]! + shares[4]!,
     free = shares[1]! + shares[2]!;
   const element = Math.floor(me / 2);
@@ -67,7 +81,7 @@ export function readSelf(chart: Chart) {
     rooted: roots.length >= 2,
     outer: god(me, month.stem),
     inner: god(me, mainOf(day)),
-    type: { god: god(me, typeStem), stem: typeStem, shown: typeStem === visible },
+    type: { god: god(me, typeStem), stem: typeStem, shown: tops.includes(typeStem), peer: peerType },
     workGod: god(me, mainOf(month)),
     workStyle:
       steady - free > 8 ? ('steady' as const) : free - steady > 8 ? ('free' as const) : ('both' as const),
@@ -98,6 +112,7 @@ export function readSelf(chart: Chart) {
   };
 }
 export type Self = ReturnType<typeof readSelf>;
+export type WorkStyle = Self['workStyle'];
 
 export type YearLink = { kind: 'clash' | 'combine'; seat: number } | { kind: 'decade'; decade: Decade };
 export type YearFacts = Pair & { year: number; theme: number; lead: YearLink | null; weight: number };

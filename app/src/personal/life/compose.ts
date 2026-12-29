@@ -142,7 +142,15 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   const helps = s.helpElements.map((e) => w.elements[e]!);
   const themeOf = (g: number) => Math.floor(g / 2);
   const [natureTitle, nature] = w.nature[me]!;
-  const ground = `${s.ownSeason ? 'own' : 'out'}${s.rooted ? 'Roots' : 'Light'}` as keyof Words['ground'];
+  const ground =
+    !s.ownSeason && !s.rooted && chart.level === 'strong'
+      ? 'carried'
+      : s.ownSeason && s.rooted && chart.level === 'weak'
+        ? 'loaded'
+        : (`${s.ownSeason ? 'own' : 'out'}${s.rooted ? 'Roots' : 'Light'}` as const);
+  // The verdict that some practitioners give instead, and what would help then.
+  const rival = !chart.contested ? null : chart.level === 'strong' ? ('weak' as const) : ('strong' as const);
+  const rivalHelps = (rival === 'weak' ? [4, 0] : [1, 2]).map((t) => w.elements[(elementOf(me) + t) % 5]!);
   const core: Part = {
     id: 'me-core',
     title: natureTitle,
@@ -156,11 +164,11 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     ),
   };
   const [typeTitle, typeText, typeTip] = w.types[s.type.god]!;
-  const typeName = w.typeName(s.type.god);
+  const typeName = w.typeName(s.type.god, s.type.peer);
   const type: Part & { line: string } = {
     id: 'me-type',
     title: w.typeTitle(typeName, typeTitle),
-    line: w.typeLine(w.stem(me), element, level, typeName),
+    line: w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : ''),
     text: [typeText],
     tip: typeTip,
     why: join(w, [
@@ -205,7 +213,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   const help: Part = {
     id: 'me-help',
     title: w.helpTitle(helps, chart.level),
-    text: [w.helpText(chart.level, helps)],
+    text: [
+      w.helpText(chart.level, helps, s.workStyle),
+      ...(rival ? [w.helpRival(level, w.levels[rival], rivalHelps)] : []),
+    ],
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
   const [workTitle, workText] = w.work[s.workGod]!;

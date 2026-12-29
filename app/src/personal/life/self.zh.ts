@@ -1,6 +1,7 @@
 // The deep page in the bold voice of direct.zh.ts, for an adult reader. It replaces only these keys of words.zh.ts:
 // a child or an older reader keeps the calmer wording there. The same two lines stay: nothing about illness or length
 // of life, and nothing about what another person has secretly done. Not reviewed by a practitioner.
+import type { WorkStyle } from './reading';
 import type { Words } from './words.zh';
 
 const areas: Words['ui']['areas'] = {
@@ -51,6 +52,8 @@ export const selfWords = {
     ownLight: '你有冲劲，但一个人走不远。有人一起做，你越做越起劲；单打独斗，很快就泄气。',
     outRoots: '外面一直给你压力，你偏偏撑得住。你从不喊累，别人就当你不累。',
     outLight: '你自己的底子薄，去哪里都得先适应别人。迁就久了，就忘了自己要什么。',
+    carried: '你站得稳，靠的是身边帮手多，不是你一个人硬。帮手一散，你会比谁都慌。',
+    loaded: '你骨子硬，可是压在你身上的事更重。你不是没本事，是一个人接得太多。',
   },
   outer: [
     '有主见，不求人，有点难亲近',
@@ -233,7 +236,7 @@ export const selfWords = {
     both: '打工和自己做都行。想创业，先当副业试。',
   },
   money: {
-    open: ['你的钱要自己去追', '跑客户、谈生意、抓机会，钱就来。来得快，去得也快，留得住才算你的。'],
+    open: ['你的钱要自己去追', '去谈价、抢业绩、抓机会，钱就来。来得快，去得也快，留得住才算你的。'],
     inside: ['你会赚钱，就是不敢开价', '事情做得漂亮，价钱却由别人说了算。你少拿的，都是没开口的那一份。'],
     none: ['你越追着钱跑，钱越不来', '先把本事和名声做起来，钱会跟着来。'],
   },
@@ -279,10 +282,10 @@ export const selfWords = {
   laterText: '没有孩子的话，你带的后辈也是这样。',
   helpTitle: (_els: string[], level: string) =>
     ({ strong: '把力气用出去，才会旺', weak: '先找人帮，再往前冲', even: '缺一样补一样，别跟风' })[level]!,
-  helpText: (level: string, els: string[]) =>
+  helpText: (level: string, els: string[], style: WorkStyle) =>
     `${
       {
-        strong: '去做作品、跑生意、争位置。闷着不动，反而最不顺。',
+        strong: `${{ steady: '去争更高的职位，去接别人不敢接的事', free: '去做作品、跑生意、自己开路', both: '去做作品、接项目、争位置' }[style]}。闷着不动，反而最不顺。`,
         weak: '多学一样本事，多靠近肯帮你的人。自己硬拼，只会更累。',
         even: '你本来就平衡。别人说旺的东西，你照抄没有用。',
       }[level]!

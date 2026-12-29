@@ -143,6 +143,8 @@ export const en: Words = {
     outRoots:
       'A lot is asked of you, and you can carry it. People think it is easy because you do not say otherwise.',
     outLight: 'You adapt well to what is around you. The risk is forgetting what you want yourself.',
+    carried: 'You stand firm because of the people around you. Without them you quickly feel lost.',
+    loaded: 'You can take a lot, but you carry more than others do. Hand some of it over.',
   },
   coreWhy: (me, el, command, own, roots) =>
     `Your day master is ${me}, which is ${el}. Your birth month is led by ${command}, which ${own ? 'supports you' : 'does not support you directly'}. ${
@@ -347,12 +349,17 @@ export const en: Words = {
       'Watch out for leaning on others and putting off your own decisions.',
     ],
   ],
-  typeName: (g) =>
-    g === 0
-      ? 'Prosperity pattern 建禄格'
-      : g === 1
-        ? 'Month Blade pattern 月刃格'
-        : `${gods[g]!.slice(0, -3)} pattern ${gods[g]!.slice(-2)}格`,
+  typeName: (g, peer) =>
+    peer
+      ? {
+          salary: 'Prosperity pattern 建禄格',
+          blade: 'Month Blade pattern 月刃格',
+          peer: 'Month Peer pattern 月劫格',
+        }[peer]
+      : `${gods[g]!.slice(0, -3)} pattern ${gods[g]!.slice(-2)}格`,
+  typeRival: (level) => ` (some practitioners say ${level})`,
+  helpRival: (mine, other, els) =>
+    `Practitioners read your chart in two ways. Those who call it ${other} choose ${both(els)} instead. This page keeps to ${mine}.`,
   typeTitle: (_name, title) => `${title[0]!.toUpperCase()}${title.slice(1)}`,
   levels: { strong: 'strong', weak: 'gentle', even: 'balanced' },
   typeLine: (me, el, level, name) => `${me} ${el} day master, ${level}, ${name}`,

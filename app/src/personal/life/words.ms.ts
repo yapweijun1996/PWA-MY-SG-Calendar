@@ -143,6 +143,8 @@ export const ms: Words = {
     outRoots:
       'Banyak yang diminta daripada anda, dan anda mampu menanggungnya. Orang sangka mudah kerana anda tidak bersuara.',
     outLight: 'Anda pandai menyesuaikan diri. Risikonya, lama-lama anda lupa apa yang anda sendiri mahu.',
+    carried: 'Anda teguh kerana orang di sekeliling. Tanpa mereka, anda cepat rasa kehilangan.',
+    loaded: 'Anda tahan lasak, tetapi beban anda lebih banyak daripada orang lain. Serahkan sebahagiannya.',
   },
   coreWhy: (me, el, command, own, roots) =>
     `Tuan hari anda ialah ${me}, unsur ${el}. Bulan lahir anda dipimpin oleh ${command}, yang ${own ? 'menyokong anda' : 'tidak menyokong anda secara langsung'}. ${
@@ -354,12 +356,17 @@ export const ms: Words = {
       'Berhati-hati supaya tidak terlalu bergantung dan menangguhkan keputusan sendiri.',
     ],
   ],
-  typeName: (g) =>
-    g === 0
-      ? 'corak Kemakmuran 建禄格'
-      : g === 1
-        ? 'corak Bilah Bulan 月刃格'
-        : `corak ${gods[g]!.slice(0, -3)} ${gods[g]!.slice(-2)}格`,
+  typeName: (g, peer) =>
+    peer
+      ? {
+          salary: 'corak Kemakmuran 建禄格',
+          blade: 'corak Bilah Bulan 月刃格',
+          peer: 'corak Rakan Bulan 月劫格',
+        }[peer]
+      : `corak ${gods[g]!.slice(0, -3)} ${gods[g]!.slice(-2)}格`,
+  typeRival: (level) => ` (ada pengamal menganggapnya ${level})`,
+  helpRival: (mine, other, els) =>
+    `Pengamal membaca carta anda dengan dua cara. Yang menganggapnya ${other} memilih ${both(els)}. Halaman ini kekal dengan ${mine}.`,
   typeTitle: (_name, title) => `${title[0]!.toUpperCase()}${title.slice(1)}`,
   levels: { strong: 'kuat', weak: 'lembut', even: 'seimbang' },
   typeLine: (me, el, level, name) => `Tuan hari ${me} ${el}, ${level}, ${name}`,

@@ -332,3 +332,52 @@ test('tools describe themselves and saved records are checked', () => {
   expect(isQuestion({ tool: 'years', years: [] })).toBe(false);
   expect(suggestions(2026, false).every(isQuestion)).toBe(true);
 });
+
+// Checked by hand against 渊海子平 and 子平真诠: 建禄 and 月刃 belong to one birth month for each day stem.
+describe.skipIf(!built)('a verdict that holds together', () => {
+  const many = async (count: number) => {
+    const engine = await nodeEngine();
+    let n = 77;
+    const roll = (k: number) => (n = (n * 48271) % 2147483647) % k;
+    const two = (x: number) => String(x).padStart(2, '0');
+    const births = Array.from({ length: count }, () =>
+      person({
+        sex: roll(2) ? 'male' : 'female',
+        city: 'SG',
+        date: `${1962 + roll(46)}-${two(1 + roll(12))}-${two(1 + roll(28))}`,
+        minute: roll(1440),
+      }),
+    );
+    const charts: Chart[] = [];
+    // A birth beside a solar term has no chart.
+    for (const b of births)
+      await buildChart(b, engine, signal).then(
+        (c) => charts.push(c),
+        (e: Error) => expect(e.message).toBe('boundary'),
+      );
+    return charts;
+  };
+
+  test('the pattern is named after the right month', async () => {
+    const w = wordsFor('zh-Hans');
+    const months: Record<string, string> = {
+      建禄格: '寅卯巳午巳午申酉亥子',
+      月刃格: '卯 午 午 酉 子 ',
+    };
+    const seen = new Map<string, number>();
+    for (const c of await many(600)) {
+      const { line } = composeSelf(c, w, now).type;
+      const name = /「(.+?)」/.exec(line)![1]!;
+      seen.set(name, (seen.get(name) ?? 0) + 1);
+      const month = w.branch(c.pillars[1]!.branch);
+      if (months[name]) expect(months[name][c.me], `${line} ${month}`).toBe(month);
+      expect(line.includes('有的师傅')).toBe(c.contested);
+    }
+    // 庚 in 巳 with another 庚 on top: 七杀, not 建禄.
+    const metal = await chartOf('1990-05-15', 600);
+    expect(composeSelf(metal, w, now).type.line).toBe('庚金命，传统叫「七杀格」，偏强（有的师傅看成偏弱）');
+    expect(seen.size).toBeGreaterThan(9);
+  });
+  const chartOf = async (date: string, minute: number) =>
+    buildChart(person({ city: 'SG', date, minute, solar: false }), await nodeEngine(), signal);
+});

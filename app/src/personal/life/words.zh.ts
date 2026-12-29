@@ -1,5 +1,6 @@
 // Chinese wording for the BaZi reading. Traditional tendencies in plain speech; not yet reviewed by a practitioner.
 import { branches, stems } from '../../domain/day-cycle';
+import type { PeerType, WorkStyle } from './reading';
 
 type Two = [string, string];
 type Three = [string, string, string];
@@ -43,6 +44,10 @@ export const zh = {
     ownLight: '你平时很有动力，但要有人和你站在一起，才走得久。',
     outRoots: '你身边的要求一直不少，但你撑得住。别人以为你很轻松，其实你只是没说。',
     outLight: '你很会看场面调整自己。难的是，久了会忘记自己真正想要什么。',
+    /** Strong through the people around, without own ground. */
+    carried: '你站得稳，靠的是身边有人帮。少了这些人，你会一下子觉得很空。',
+    /** Firm ground, and still more to carry than it holds. */
+    loaded: '你本来很能撑，只是身上的事比别人多。分一些出去，你会轻松很多。',
   },
   coreWhy: (me: string, el: string, command: string, own: boolean, roots: string[]) =>
     `你出生那天的第一个字代表你，性格先从它看。${
@@ -193,7 +198,11 @@ export const zh = {
     ['钻研的命', '想法特别，一门学问钻进去，别人很难追上。', '最怕想得太多，把自己关起来。'],
     ['有人扶持的命', '学得进去，也常遇到愿意教你、帮你的人。', '最怕太依赖，迟迟不肯自己作主。'],
   ] as Three[],
-  typeName: (g: number) => (g === 0 ? '建禄格' : g === 1 ? '月刃格' : `${gods[g]}格`),
+  typeName: (g: number, peer: PeerType | null) =>
+    peer ? { salary: '建禄格', blade: '月刃格', peer: '月劫格' }[peer] : `${gods[g]}格`,
+  typeRival: (level: string) => `（有的师傅看成${level}）`,
+  helpRival: (mine: string, other: string, els: string[]) =>
+    `你的盘有两种看法：别的师傅看成${other}，就会说最旺你的是${both(els)}。这里照${mine}讲到底。`,
   typeTitle: (_name: string, title: string) => title,
   levels: { strong: '偏强', weak: '偏弱', even: '平衡' },
   typeLine: (me: string, el: string, level: string, name: string) =>
@@ -301,12 +310,12 @@ export const zh = {
     `孩子和晚年，看的是你出生的时辰。⟦时支「${branch}」以「${main}」为主，是${g}。⟧`,
 
   helpTitle: ((els) => `${both(els)}对你比较有帮助`) as (els: string[], level: string) => string,
-  helpText: ((level) =>
+  helpText: ((level: string) =>
     ({
       strong: '你自己的力量够了，适合把力气用出去，做出东西、换成成果。',
       weak: '你自己的力量不多，适合先补：多学习、多靠近支持你的人。',
       even: '你整体算平衡，补最少的那一块就好。',
-    })[level]!) as (level: string, els: string[]) => string,
+    })[level]!) as (level: string, els: string[], style: WorkStyle) => string,
   helpOpen: '⟦另一套更严格的算法没有选出用神，所以这里只当参考。⟧',
   helpWhy: (side: number, level: string, els: string[]) =>
     `${level === '偏弱' ? '你的八字里，拖累你的比帮你的多，所以要找能帮你的' : level === '偏强' ? '你的八字里，帮你的比拖累你的多，所以要找能让你发挥的' : '你的八字算平衡，所以补最少的那一样'}。金木水火土只是分类，不用去买东西。⟦帮你的五行占${side}%，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
