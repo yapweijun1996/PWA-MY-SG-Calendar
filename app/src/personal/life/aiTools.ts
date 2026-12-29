@@ -23,7 +23,7 @@ export type AiPage = {
   chartOf: (partner: Partner) => Promise<Chart>;
 };
 /** What a tool changed or read, so the page can point at it. */
-export type Shown = { card?: Question; part?: string; days?: DayAsk };
+export type Shown = { card?: Question; part?: string; days?: DayAsk & { people: string[] } };
 type Args = Record<string, unknown>;
 
 const cardKinds = ['compare_years', 'months', 'find_years', 'energy'] as const;
@@ -142,6 +142,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
           : refuse('people must list at most 5 names');
     const list = await Promise.all(
       others.map(async (p, i, all) => ({
+        id: p.id,
         chart: await page.chartOf(p),
         kin: p.kind,
         // What they are to the reader, counted when there are several.
@@ -158,7 +159,8 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const taken = saved.partners.some((p) => p.kind === 0);
     return {
       result: await answerDays(circle, ask, { chart, taken }, fit, w.ui.you, now, refuse),
-      shown: { days: ask },
+      // The page opens with the same people, so that it shows what the AI says.
+      shown: { days: { ...ask, people: ['', ...fit.map((p) => p.id)] } },
     };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);

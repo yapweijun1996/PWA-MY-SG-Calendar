@@ -152,7 +152,9 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       const { output, shown, result } = await run('pick_days', ask);
       expect(output).not.toMatch(/Secret|1992|1994|2019/);
       expect(output.length).toBeLessThan(12_000);
-      expect(shown).toEqual({ days: { event: 'marry', span: 180, weekend: false, date: '2027-02-14' } });
+      expect(shown).toEqual({
+        days: { event: 'marry', span: 180, weekend: false, date: '2027-02-14', people: ['', 'p'] },
+      });
       const birth = { date: '1992-04-17', time: '14:30', sex: 'female', place: 'MY-14' };
       const other = { date: '1994-08-12', time: '09:20', sex: 'female', place: 'SG' };
       const agent = await callTool(

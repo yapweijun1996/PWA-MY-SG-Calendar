@@ -21,7 +21,7 @@ export function DaysPage({
   chartOf: ChartOf;
   pick: DayPick;
   setPick: (pick: DayPick) => void;
-  add: () => void;
+  add: (event: Event) => void;
 }) {
   const life = useLife();
   const { w, now } = life;
@@ -89,7 +89,7 @@ export function DaysPage({
               {m.name}
             </button>
           ))}
-          <button onClick={add}>＋ {w.ui.addPair}</button>
+          <button onClick={() => add(event)}>＋ {w.ui.addPair}</button>
         </div>
         <p className="small bad" role="status">
           {full && circle.words.full(max, full)}

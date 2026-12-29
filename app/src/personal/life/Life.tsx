@@ -190,7 +190,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
         setTab(1);
         show(part);
       } else if (days && calling && !who) {
-        setDayPick((old) => ({ ...old, ...days }));
+        const { people: group, ...ask } = days;
+        setDayPick((old) => ({ ...ask, groups: { ...old.groups, [ask.event]: group } }));
         setTab(3);
         show(days.date ? 'day-asked' : 'days');
       }
@@ -436,9 +437,11 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                         chartOf={chartOf}
                         pick={dayPick}
                         setPick={setDayPick}
-                        add={() =>
-                          startAdding({ marry: 0, move: 1, open: 4, sign: 4, travel: 3 }[dayPick.event])
-                        }
+                        add={(event) => {
+                          // A child starts at an event that is not the first one.
+                          setDayPick({ ...dayPick, event });
+                          startAdding({ marry: 0, move: 1, open: 4, sign: 4, travel: 3 }[event]);
+                        }}
                       />
                     </LifeContext>
                   )}

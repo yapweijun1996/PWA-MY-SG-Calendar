@@ -172,6 +172,7 @@ await window.baziTools.call('bazi_reading', {
 | `bazi_months` | Twelve months of a year |
 | `bazi_find_years` | Years that suit love, money, work or study |
 | `bazi_pair` | Two people |
+| `bazi_pick_days` | The best days, the worst day and one given day for a wedding, a move, an opening, a contract or a trip (Chinese only) |
 
 Tools take birth details from the call. They cannot read the saved record. Wrong
 input returns a message that names the field instead of a guess. Agents should
