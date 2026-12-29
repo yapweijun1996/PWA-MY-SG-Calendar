@@ -378,6 +378,49 @@ describe.skipIf(!built)('a verdict that holds together', () => {
     expect(composeSelf(metal, w, now).type.line).toBe('庚金命，传统叫「七杀格」，偏强（有的师傅看成偏弱）');
     expect(seen.size).toBeGreaterThan(9);
   });
+  test('one reading never says two opposite things, and the three first cards are about this person', async () => {
+    const w = wordsFor('zh-Hans');
+    const steady = /你当老板会很辛苦/;
+    // Each pair once stood on the same page.
+    const clashing: [RegExp, RegExp][] = [
+      [steady, /跑生意|自己开路|跑客户|自己出去接活/],
+      [/你不适合一直听人指挥/, /打工比当老板划算/],
+      [/熟人坑钱/, /存得住钱/],
+      [/你不爱争/, /你一定跟对方吵/],
+      [/说断就断/, /迁就久了/],
+    ];
+    const seen = new Map<string, number>();
+    let people = 0;
+    for (const c of await many(500)) {
+      const d = directPage(w, c, now);
+      if (!d) continue;
+      people++;
+      const f = composeFront(c, w, d, now, 2027);
+      const self = composeSelf(c, w, now);
+      const about = [
+        f.now?.title,
+        ...f.asks.flatMap((a) => [a.a, a.text]),
+        ...self.all.map((p) => sayPart(p, w)),
+      ].join(' | ');
+      for (const [a, b] of clashing) expect(a.test(about) && b.test(about), `${a} ${b} ${about}`).toBe(false);
+      if (/财神上门/.test(f.now?.title ?? '')) expect(f.asks[0]!.a).not.toMatch(/门路不多/);
+      if (c.level === 'strong') expect(about).not.toMatch(/底子薄/);
+      if (c.level === 'weak') expect(about).not.toMatch(/骨子很硬/);
+      const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);
+      if (f.turn) cards.push(f.turn.text);
+      expect(cards.join('')).not.toMatch(/undefined|。。|「」/);
+      for (const line of new Set(cards.join('').split(/(?<=[。？！])/)))
+        seen.set(line, (seen.get(line) ?? 0) + 1);
+      // The first page and the deep page do not repeat the same passage.
+      const turns = self.time?.turns.map((t) => t.text) ?? [];
+      expect(turns).not.toContain(f.now?.text);
+      expect(turns).not.toContain(f.turn?.text);
+    }
+    expect(people).toBeGreaterThan(400);
+    const [line, count] = [...seen].sort((a, b) => b[1] - a[1])[0]!;
+    expect(count / people, line).toBeLessThan(0.2);
+  });
+
   const chartOf = async (date: string, minute: number) =>
     buildChart(person({ city: 'SG', date, minute, solar: false }), await nodeEngine(), signal);
 });

@@ -403,7 +403,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const young = await chart({ date: '2002-05-21', minute: null });
     const front = composeFront(young, w, directFor(w, young, 2027)!, now, 2027);
     const deep = composeSelf(young, w, now).time!.turns.find((t) => t.now)!;
-    expect([deep.title, deep.text]).toEqual([front.now!.title, front.now!.text]);
+    // One verdict on both pages. The deep page then says what it means for this person, and does not repeat.
+    expect(deep.title).toBe(front.now!.title);
+    expect(deep.text).not.toBe(front.now!.text);
     expect(adviceNow(young, w, now, null, null).lead).toBe(front.now!.text);
     const older = await chart({ sex: 'female', date: '1963-08-12', minute: 97 });
     const ten = composeFront(older, w, directFor(w, older, 2027)!, now, 2027).ten[0]!.years;

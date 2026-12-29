@@ -19,7 +19,10 @@ import {
   type YearLuck,
 } from './luck';
 import { decadeAt, god, readSelf } from './reading';
+import { paysNow, sayJob, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
 import { plainFirst, type Words } from './words.zh';
+
+export { sayMeet, yearRuns };
 
 /** The wording speaks of jobs, money and partners, so it is for adult years only. Every page and tool asks here. */
 const adult = 18;
@@ -261,21 +264,6 @@ export function bringsDecade(chart: Chart, x: Decade, d: Direct) {
     .replace('这段时间', '');
 }
 
-/** 2027 and 2028 become one name when they follow each other. */
-export function yearRuns(years: number[], w: Words) {
-  const runs: [number, number][] = [];
-  for (const y of years) {
-    const last = runs.at(-1);
-    if (last && last[1] === y - 1) last[1] = y;
-    else runs.push([y, y]);
-  }
-  return w.list(
-    runs.map(([a, b]) =>
-      a === b ? w.yearName(a) : b === a + 1 ? `${a}、${w.yearName(b)}` : `${a}到${w.yearName(b)}`,
-    ),
-  );
-}
-
 export const views = ['all', 'work', 'money', 'love'] as const;
 export type View = (typeof views)[number];
 /** The verdict of one year for the whole or for one part of life. */
@@ -394,20 +382,10 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const next = chart.decades[at + 1];
   const year = ten[0]!;
   const said = sayYear(chart, year, w, d);
-  const good = ten
-    .filter((y) => y.year > focus && y.work.sign === 'good')
-    .slice(0, 3)
-    .map((y) => y.year);
   const love = sayLove(chart, focus, focus + 9, w, d);
   const self = readSelf(chart);
   const style = self.workStyle;
   const rich = richKind(chart);
-  const paid = (sign: Sign) => ten.filter((y) => y.money.sign === sign).map((y) => y.year);
-  const [gain, loss] = [paid('good'), paid('bad')];
-  const leaks =
-    loss.length > 2
-      ? yearRuns(loss, w)
-      : w.list(loss.map((y) => d.ask.richLeak(w.yearName(y), yearOf(chart, y, w, d).areas[1]!.verdict)));
   const values = themeValues(chart);
   // The heaviest burden, and among equals the one that weighs most in the chart.
   const watch = [0, 1, 2, 3, 4].reduce((a, b) =>
@@ -426,7 +404,13 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   return {
     now: current ? { ...sayDecade(chart, current, w, d), decade: current } : null,
     year: said,
-    turn: next ? { ...sayDecade(chart, next, w, d, { brief: true }), decade: next } : null,
+    turn: next
+      ? {
+          ...sayDecade(chart, next, w, d, { brief: true }),
+          text: sayTurn(chart, current ?? null, next, chart.born.year + old - 1, w, d),
+          decade: next,
+        }
+      : null,
     temper: {
       id: 'temper',
       text: d.temper[manner]!,
@@ -438,11 +422,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       {
         id: 'rich',
         q: d.ask.rich,
-        a: d.ask.richTitle[rich],
-        text:
-          d.ask.richText[rich] +
-          (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
-          (loss.length ? d.ask.richWorst(leaks) : ''),
+        a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
+        text: sayMoney(chart, self, ten, w, d),
         why:
           d.ask.richWhy(
             w.elements[(elementOf(chart.me) + wealth) % 5]!,
@@ -472,8 +453,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           year.work.sign === 'bad' && year.work.moves
             ? d.ask.jobMove
             : { good: d.ask.jobYes, flat: d.ask.jobMaybe, bad: d.ask.jobNo }[year.work.sign],
-        text:
-          d.ask.jobHow + (year.work.sign === 'good' || !good.length ? '' : d.ask.better(yearRuns(good, w))),
+        text: sayJob(self, ten, w, d),
         why: said.whyWork,
       },
       {

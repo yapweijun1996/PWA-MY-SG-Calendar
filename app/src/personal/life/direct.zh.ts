@@ -2,24 +2,12 @@
 // The owner wants a bold, entertaining reading that answers what people came to ask. Two lines stay: nothing about
 // illness or length of life, and nothing about what another person has secretly done.
 // English and Malay follow after the owner approves this wording. Not reviewed by a practitioner.
+import { own, things } from './own.zh';
 import type { AreaId, LoveSign, Sign, Tone, YearLuck } from './luck';
 
 type Pick = Record<Sign, [string, string]>;
 type Advice = Record<'good' | 'bad', [string, string]>;
 
-/** What each of the ten gods means in daily life, in the order of `gods`: when it helps, and when it burdens. */
-const things = [
-  ['肯帮忙的同辈', '跟你抢机会的人'],
-  ['朋友的门路', '还不完的人情'],
-  ['拿手的手艺', '懒散'],
-  ['好点子', '管不住的嘴'],
-  ['外快', '留不住的钱'],
-  ['稳定的收入', '固定开销'],
-  ['大挑战', '工作压力'],
-  ['升职机会', '管你的人和规矩'],
-  ['专长', '胡思乱想'],
-  ['贵人', '太依赖别人'],
-] as const;
 /** The five themes, for a year that completes a group of three branches. */
 const themesPlain = ['朋友和同辈', '才华和点子', '钱', '压力和规矩', '学习和贵人'];
 /** The strength of a chart as something a reader can feel. */
@@ -30,6 +18,8 @@ const strengthPlain = (level: string) =>
   })[level] ?? '你的八字里，帮你的和拖累你的差不多，所以好坏要看那一年来的是什么。';
 
 export const direct = {
+  things,
+  own,
   tones: { smooth: '顺', mixed: '平', heavy: '累' } satisfies Record<Tone, string>,
   /**
    * What each of the ten gods brings, in a few words and in one sentence: peer, rob wealth, eating god,
@@ -43,7 +33,7 @@ export const direct = {
     },
     {
       good: ['朋友带路', '有人拉你进新圈子，门路比以前多。钱怎么分，先写下来。'],
-      bad: ['熟人坑钱', '开口借钱的、拉你合伙的，都是熟人。最后吃亏的是你。'],
+      bad: ['熟人来借钱', '开口借钱的、拉你合伙的，都是熟人。心一软，吃亏的是你。'],
       flat: ['应酬多', '见的人多了，花的也多。'],
     },
     {
@@ -338,7 +328,7 @@ export const direct = {
   },
   /** A period changes inside the year. `halves` holds the verdicts before and after, when they differ. */
   turn: (month: string, halves: [string, string] | null, next: string | null) =>
-    `这一年要分两段看：${month}左右，你会走进下一个十年${halves ? `，之前「${halves[0]}」，之后「${halves[1]}」` : ''}。${next === null ? '新的十年，和这一年是同一个主题。' : `新的十年，主题是「${next}」。`}`,
+    `这一年要分两段看：${halves ? `${month}以前「${halves[0]}」，以后到年底「${halves[1]}」。` : ''}${month}左右，你会走进下一个十年。${next === null ? '新的十年，和这一年是同一个主题。' : `新的十年，主题是「${next}」。`}`,
   /** One lasting piece of advice for a ten-year period, by its deciding god. */
   decadeTip: [
     '找两三个可以长期合作的人。',
@@ -512,24 +502,14 @@ export const direct = {
     /** By the strength of the chart and the weight of wealth in it. */
     richTitle: {
       big: '有大钱命，也扛得起',
-      seek: '会赚钱，缺的是机会',
+      seek: '本事够大，钱的门路不多',
+      /** The same chart in a period that brings money. */
+      seekNow: '平常门路少，偏偏这十年有',
       flow: '赚得到大钱，守不住',
       small: '稳稳赚可以，别赌大的',
       skill: '没有横财命，靠本事吃饭',
       enough: '不会穷，也不会暴富',
     },
-    richText: {
-      big: '你扛得起大钱，生意和投资的机会都轮得到你。怕的是摊子铺太大。',
-      seek: '你有本事，也肯拼，但钱不会自己找上门。待在没有提成的位置，是浪费你。',
-      flow: '你身边从来不缺赚钱的机会。可是钱一多，事就多，人一累就乱花，最后留不住。',
-      small: '做熟的行业，钱会慢慢来。一贪快、一跟风，就要倒贴。',
-      skill: '你的钱跟着本事和职位走。彩票、内幕消息、跟风投资，都轮不到你赚。',
-      enough: '该有的都会有，日子过得去。想突然翻身，盘上看不到。',
-    },
-    richBest: (years: string) => `接下来，钱顺的是${years}。`,
-    richWorst: (years: string) => `容易漏财的是${years}。`,
-    /** Each leaking year with its own way of leaking. */
-    richLeak: (when: string, how: string) => `${when}（${how}）`,
     richWhy: (element: string, share: number, level: string) =>
       `代表钱的字，在你的八字里${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthPlain(level)}⟦属${element}的字代表钱，占${share}%。整体${level}。⟧`,
     richFlow: '赚钱的机会多，你却顾不过来，所以赚得到却留不住。⟦传统叫「富屋贫人」。⟧',
@@ -538,8 +518,6 @@ export const direct = {
     jobMaybe: '可以谈，条件好很多才跳。',
     jobNo: '别急着跳，跳了更累。',
     jobMove: '你不想换，工作也会变。',
-    jobHow: '比三样：底薪、谁是直属上司、有没有人帮你。只加责任不加薪的，直接拒绝。',
-    better: (years: string) => `真想跳，${years}胜算大得多。`,
     love: '我的桃花和婚事在哪一年？',
     single: (years: string) => `桃花看${years}`,
     either: (years: string) => `桃花和婚事都看${years}`,

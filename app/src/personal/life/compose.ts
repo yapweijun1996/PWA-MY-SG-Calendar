@@ -3,7 +3,7 @@ import { ageIn, mod, theme, type Chart, type Decade } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { circleFor } from './circle';
 import { hidden } from '../baziStrengthRules';
-import { bringsDecade, directDecade, directFor, directPage, sayDecade, yearOf } from './direct';
+import { bringsDecade, directDecade, directFor, directPage, sayDecade, sayMeet, yearOf } from './direct';
 import { focusYear, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
@@ -310,6 +310,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   };
 
   const at = decadeAt(chart, now);
+  const met: string[] = [];
   const turns = (['past', 'now', 'next'] as const).flatMap((when, i) => {
     const d = at < 0 ? undefined : chart.decades[at - 1 + i];
     if (!d) return [];
@@ -317,6 +318,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     const wording = directDecade(w, chart, d, now);
     const plain =
       wording && sayDecade(chart, d, w, wording, { beside: when === 'past' ? chart.decades[at] : undefined });
+    const meet = wording && sayMeet(chart, d, wording, met);
+    if (meet) met.push(meet);
     const place = s.order.indexOf(t);
     const how =
       chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
@@ -326,7 +329,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
         label: w.turnLabels[when],
         when: span(w, d),
         title: plain?.title ?? w.decade[t]![0],
-        text: plain?.text ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
+        // The first page says what the period brings; this page says what it does to this person.
+        text: meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
         why: wording
           ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
           : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
