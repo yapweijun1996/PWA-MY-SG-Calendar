@@ -255,6 +255,64 @@ async function circle(page, app, name, step) {
   await shut();
 }
 
+/** Choosing a day: every event, a day of the reader's own, and the same answer for agents. Follows circle(), whose people are saved. */
+async function days(page, app, name, step) {
+  await app.locator('.tabs button').nth(3).click();
+  const kinds = app.locator('main > .kinds button');
+  await app.locator('#days').waitFor();
+  assert.equal(await kinds.count(), 5);
+  const title = app.locator('#days .verdict');
+  const seen = new Set();
+  for (let i = 0; i < 5; i++) {
+    await kinds.nth(i).click();
+    seen.add(await title.innerText());
+    const pool = await app.locator('main .chips').first().locator('button').allTextContents();
+    if (!i) assert.ok(!pool.some((x) => /小雨|小杰|秀兰|大伟/.test(x)), `wedding pool ${pool}`);
+    assert.equal(await app.locator('.picked .day').count(), 3, `${name} best days ${i}`);
+    await step(`12-days${i}`, false);
+    await page.screenshot({ path: `${output}/${name}-12-days${i}.png` });
+  }
+  assert.ok(seen.size > 3, [...seen].join());
+  await kinds.nth(3).click();
+  const best = await app.locator('.picked .when').allTextContents();
+  const agent = await page.evaluate(
+    (birth) => window.baziTools.call('bazi_pick_days', { birth, event: 'sign', lang: 'zh-Hans' }),
+    agentBirth,
+  );
+  assert.deepEqual(
+    agent.result.best.map((d) => d.when),
+    best,
+    `${name} page and tool`,
+  );
+  await readable(page, `${name} days`);
+  await app.locator('.day .acts .text').first().click();
+  await app.locator('.day').first().scrollIntoViewIfNeeded();
+  await app
+    .locator('.day')
+    .first()
+    .evaluate((d) => d.scrollIntoView({ block: 'start' }));
+  await page.screenshot({ path: `${output}/${name}-12-days-best.png` });
+  // A listed day opens at the top, and a day by hand gets its own verdict.
+  const other = app.locator('.chips').last().locator('button').first();
+  await other.click();
+  await app.locator('#day-asked').waitFor();
+  await step('12-days-asked', false);
+  await page.screenshot({ path: `${output}/${name}-12-days-asked.png` });
+  // Everybody at once: at most six, and it says so.
+  await kinds.nth(1).click();
+  const people = app.locator('main .chips').first().locator('button[aria-pressed]');
+  for (let i = 0; i < (await people.count()); i++)
+    if ((await people.nth(i).getAttribute('aria-pressed')) === 'false') await people.nth(i).click();
+  assert.equal(await app.locator('main .chips').first().locator('[aria-pressed=true]').count(), 6);
+  assert.match(await app.locator('main .chips + [role=status]').first().innerText(), /先点掉一个/);
+  // Weekends within a month: a list or a plain no, never a broken page.
+  await app.locator('.lens').nth(1).locator('button').first().click();
+  await app.locator('.check input').check();
+  assert.match(await title.innerText(), /选|没有一天/);
+  await step('12-days-few', false);
+  await page.screenshot({ path: `${output}/${name}-12-days-few.png` });
+}
+
 async function journey({ width, language, dark }) {
   const name = `${language.id}-${width}${dark ? '-dark' : ''}`;
   const { context, page, problems } = await open({ width, language, dark });
@@ -414,8 +472,11 @@ async function journey({ width, language, dark }) {
     await step('9-pair-form', false);
     await app.locator('form > .text').click();
     await app.locator('#pair-top, #pair-answer').waitFor();
-    if (await app.locator('#pair-answer').count()) await circle(page, app, name, step);
-    else {
+    if (await app.locator('#pair-answer').count()) {
+      await circle(page, app, name, step);
+      await days(page, app, name, step);
+    } else {
+      assert.equal(await app.locator('.tabs button').count(), 3);
       for (let kind = 0; kind < 6; kind++) {
         await app.locator('#pair-top .chips button').nth(kind).click();
         await step(`10-pair${kind}`, kind === 0);

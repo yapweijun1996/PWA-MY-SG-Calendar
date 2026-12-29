@@ -1,6 +1,7 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
 import { circleFor } from './circle';
 import { comparePair } from './comparePair';
+import { answerDays, events, firstDay, lastDay, spans, type DayAsk } from './days';
 import { pageAnswers } from './direct';
 import { focusYear } from './luck';
 import { addDays, civilParts } from '../../domain/civil-date';
@@ -52,6 +53,19 @@ const lived = (value: unknown, key: string, chart: Chart) => {
   const y = year(value, key);
   return y >= chart.born.year ? y : refuse(`${key} must not be before the year of birth`);
 };
+/** A question about days, from an agent or from the built-in AI. */
+export function dayAsk(args: Json, now: Date): DayAsk {
+  const event = choice(args, 'event', events);
+  const span =
+    spans.find((n) => n === (args.within_days ?? 90)) ??
+    refuse(`within_days must be one of: ${spans.join(', ')}`);
+  const { weekend = false, date = '' } = args;
+  if (typeof weekend !== 'boolean') return refuse('weekend must be true or false');
+  const [from, to] = [firstDay(now), lastDay(now)];
+  if (typeof date !== 'string' || (date && !(civilParts(date) && date >= from && date <= to)))
+    return refuse(`date must be YYYY-MM-DD from ${from} to ${to}`);
+  return { event, span, weekend, date };
+}
 /** Checks an agent's birth object strictly, so a wrong field never turns into a silent wrong chart. */
 export function readBirth(value: unknown, key: string, now: Date): Birth {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return refuse(`${key} must be an object`);
@@ -302,6 +316,52 @@ export const tools: Tool[] = [
       const a = await chartOf(args.birth, 'birth', use);
       const b = await chartOf(args.other, 'other', use);
       return comparePair(a.chart, b.chart, kind, w, use.now);
+    },
+  },
+  {
+    name: 'bazi_pick_days',
+    description:
+      'Choose a day (择日) for a wedding, a move, opening a business, signing or a long trip: the best three days, the worst day, and whether one given day is good. From the almanac and the charts of the people. Only with lang zh-Hans.',
+    inputSchema: schema(
+      {
+        ...one,
+        event: text('What the day is for', { enum: events }),
+        within_days: { type: 'integer', enum: spans, description: 'How far to look. Default 90' },
+        weekend: { type: 'boolean', description: 'Only Saturdays and Sundays. Default false' },
+        date: text('One day to judge, YYYY-MM-DD, from today to two years ahead'),
+        others: {
+          type: 'array',
+          maxItems: 5,
+          description: 'Other people who take part. A wedding takes one adult who is not a relative',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['birth', 'relation'],
+            properties: {
+              birth: birthSchema('another person'),
+              relation: text('What they are to the first person', { enum: kinds }),
+            },
+          },
+        },
+      },
+      ['birth', 'event'],
+    ),
+    run: async (args, use) => {
+      const w = wordsOf(args);
+      const circle = circleFor(w) ?? refuse('lang: days are chosen in zh-Hans only, for now');
+      const { others = [] } = args;
+      if (!Array.isArray(others) || others.length > 5) return refuse('others must list at most 5 people');
+      const ask = dayAsk(args, use.now);
+      const { chart } = await chartOf(args.birth, 'birth', use);
+      const list = [];
+      for (const [i, x] of (others as unknown[]).entries()) {
+        const other = x && typeof x === 'object' ? (x as Json) : refuse(`others[${i}] must be an object`);
+        const kin = kinds.indexOf(choice(other, 'relation', kinds));
+        const found = await chartOf(other.birth, `others[${i}].birth`, use);
+        list.push({ chart: found.chart, kin, name: `${w.pairKinds[kin]!}${others.length > 1 ? i + 1 : ''}` });
+      }
+      const taken = list.some((p) => p.kin === 0);
+      return { ...(await answerDays(circle, ask, { chart, taken }, list, w.ui.you, use.now, refuse)) };
     },
   },
 ];

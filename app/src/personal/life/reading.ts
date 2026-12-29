@@ -11,7 +11,7 @@ const mainOf = (p: Pair) => hidden[p.branch]![0]!;
 /** Index 0 to 9: peer, rob wealth, eating god, hurting officer, indirect and direct wealth, killings, officer, resources. */
 export const god = (me: number, stem: number) => stemRelation(me, stem);
 
-function link(a: number, b: number): Link {
+export function link(a: number, b: number): Link {
   const kinds = branchRelations(a, b);
   return kinds.includes('clash')
     ? 'clash'

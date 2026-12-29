@@ -1,13 +1,15 @@
 // The tools the built-in AI may use. They run here, beside the chart, so birth details and names never leave the page.
 import definitions from './ai-tools.json';
 import { answer, sameQuestion, topics, type Question } from './cards';
+import { circleFor } from './circle';
 import { comparePair } from './comparePair';
-import { adviceNow, cardOf, composeSelf, isChild, type Words } from './compose';
+import { adviceNow, cardOf, composeSelf, isChild, isMinor, type Words } from './compose';
+import { answerDays, type DayAsk } from './days';
 import { pageAnswers } from './direct';
 import type { Chart } from './facts';
 import { focusYear } from './luck';
 import type { Partner, Saved } from './store';
-import { choice, describeChart, loves, refuse, situations, ToolError, year } from './tools';
+import { choice, dayAsk, describeChart, loves, refuse, situations, ToolError, year } from './tools';
 
 export type AiPage = {
   w: Words;
@@ -21,7 +23,7 @@ export type AiPage = {
   chartOf: (partner: Partner) => Promise<Chart>;
 };
 /** What a tool changed or read, so the page can point at it. */
-export type Shown = { card?: Question; part?: string };
+export type Shown = { card?: Question; part?: string; days?: DayAsk };
 type Args = Record<string, unknown>;
 
 const cardKinds = ['compare_years', 'months', 'find_years', 'energy'] as const;
@@ -123,6 +125,41 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
         ? (people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`))
         : named(people, String(args.name));
     return { result: comparePair(chart, await page.chartOf(partner), partner.kind, w, now) };
+  }
+  if (name === 'pick_days') {
+    const circle = circleFor(w) ?? refuse('This page chooses days in Chinese only, for now.');
+    const { people: said, ...rest } = args;
+    const ask = dayAsk(rest, now);
+    const others =
+      said === undefined
+        ? saved.partners
+            .filter(({ kind }) =>
+              (({ marry: [0], move: [0, 1] }) as Record<string, number[]>)[ask.event]?.includes(kind),
+            )
+            .slice(0, 5)
+        : Array.isArray(said) && said.length < 6
+          ? [...new Set(said.map((x) => named(saved.partners, String(x))))]
+          : refuse('people must list at most 5 names');
+    const list = await Promise.all(
+      others.map(async (p, i, all) => ({
+        chart: await page.chartOf(p),
+        kin: p.kind,
+        // What they are to the reader, counted when there are several.
+        name:
+          w.pairKinds[p.kind]! +
+          (all.filter((q) => q.kind === p.kind).length > 1
+            ? all.slice(0, i + 1).filter((q) => q.kind === p.kind).length
+            : ''),
+      })),
+    );
+    // A saved partner who is not an adult takes no part in a wedding that nobody named them for.
+    const fit =
+      ask.event === 'marry' && said === undefined ? list.filter((p) => !isMinor(p.chart, now)) : list;
+    const taken = saved.partners.some((p) => p.kind === 0);
+    return {
+      result: await answerDays(circle, ask, { chart, taken }, fit, w.ui.you, now, refuse),
+      shown: { days: ask },
+    };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
 }

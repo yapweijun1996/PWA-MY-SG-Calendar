@@ -8,6 +8,7 @@ import { ask, type Question } from './cards';
 import { cardOf, composeSelf, wordsFor } from './compose';
 import { composeFront, directPage } from './direct';
 import { buildChart, usualPolicy, type Birth } from './facts';
+import { callTool } from './tools';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
 const now = new Date('2026-12-28T04:00:00Z');
@@ -133,6 +134,55 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect(at).toEqual({ part: `me-${part}` });
     }
   });
+
+  test.skipIf(!circleFor(wordsFor('zh-Hans')))(
+    'choosing a day: people by relation only, checked questions, and the page and agents agree',
+    async () => {
+      const { page, run } = await pageOf(mei, 'zh-Hans');
+      const [ali] = page.saved.partners;
+      const partner = { ...ali!, id: 'p', kind: 0, birth: { ...ali!.birth, name: 'Bo-Secret' } };
+      const kid = {
+        ...ali!,
+        id: 'k',
+        kind: 1,
+        birth: { ...ali!.birth, name: 'Kid-Secret', date: '2019-06-15' },
+      };
+      page.saved.partners.push(partner, kid);
+      const ask = { event: 'marry', within_days: 180, date: '2027-02-14' };
+      const { output, shown, result } = await run('pick_days', ask);
+      expect(output).not.toMatch(/Secret|1992|1994|2019/);
+      expect(output.length).toBeLessThan(12_000);
+      expect(shown).toEqual({ days: { event: 'marry', span: 180, weekend: false, date: '2027-02-14' } });
+      const birth = { date: '1992-04-17', time: '14:30', sex: 'female', place: 'MY-14' };
+      const other = { date: '1994-08-12', time: '09:20', sex: 'female', place: 'SG' };
+      const agent = await callTool(
+        'bazi_pick_days',
+        { ...ask, birth, others: [{ birth: other, relation: 'partner' }], lang: 'zh-Hans' },
+        { engine: await nodeEngine(), now, signal },
+      );
+      expect(agent).toMatchObject(result);
+      // Everybody the reader names takes part; children only in what a child can do.
+      expect(
+        (await run('pick_days', { event: 'travel', people: ['Kid-Secret', 'ali-secret'] })).result,
+      ).toHaveProperty('best');
+      for (const wrong of [
+        { event: 'funeral' },
+        { event: 'marry', people: ['Kid-Secret'] },
+        { event: 'open', people: ['Kid-Secret'] },
+        { event: 'marry', people: ['Nobody'] },
+        { event: 'move', date: '2026-12-01' },
+        { event: 'move', date: '2027-02-30' },
+        { event: 'move', within_days: 45 },
+      ]) {
+        const refused = await run('pick_days', wrong);
+        expect(refused.result, JSON.stringify(wrong)).toHaveProperty('error');
+        expect(refused.output).not.toMatch(/Secret/);
+      }
+      expect(
+        (await pageOf(mei, 'en').then((p) => p.run('pick_days', { event: 'move' }))).result,
+      ).toHaveProperty('error');
+    },
+  );
 
   test.skipIf(!circleFor(wordsFor('zh-Hans')))(
     'star signs: page and tools say the same, without degrees',

@@ -235,6 +235,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
       ['bazi_timeline', { birth: agentBirth, from: 2020, to: 2090 }, /0 to 29/],
       ['bazi_timeline', { birth: agentBirth, from: 1901, to: 1901 }, /before the year of birth/],
       ['bazi_chart', { birth: agentBirth, extra: 1 }, /not a known argument/],
+      ['bazi_pick_days', { birth: agentBirth, event: 'marry', lang: 'en' }, /zh-Hans only/],
     ];
     for (const [name, args, message] of wrong) {
       const failure = await callTool(name, args, use).catch((e: unknown) => e);
@@ -267,7 +268,7 @@ test('all languages have the same shape', () => {
 });
 
 test('tools describe themselves and saved records are checked', () => {
-  expect(tools.map((t) => t.name)).toHaveLength(8);
+  expect(tools.map((t) => t.name)).toHaveLength(9);
   for (const t of tools) expect(t.inputSchema).toMatchObject({ type: 'object', additionalProperties: false });
   expect(isBirth(person())).toBe(true);
   expect(isBirth({ ...person(), city: 'constructor' })).toBe(false);

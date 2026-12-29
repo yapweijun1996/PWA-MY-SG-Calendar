@@ -105,5 +105,33 @@
       },
       "additionalProperties": false
     }
+  },
+  {
+    "name": "pick_days",
+    "description": "Choose a day (择日): the best days, the worst day, and whether one given day is good, for a wedding, moving house, opening a business, signing a contract or a long trip. Days come from the almanac and from the charts of the people. Leave out people to use the usual ones: the partner for a wedding, partner and children for a move, only the reader for the rest.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "event": { "type": "string", "enum": ["marry", "move", "open", "sign", "travel"] },
+        "within_days": {
+          "type": "integer",
+          "enum": [30, 90, 180, 365],
+          "description": "How far to look. Default 90"
+        },
+        "weekend": { "type": "boolean", "description": "Only Saturdays and Sundays. Default false" },
+        "date": {
+          "type": "string",
+          "description": "One day that the reader asks about, YYYY-MM-DD, from today to two years ahead"
+        },
+        "people": {
+          "type": "array",
+          "items": { "type": "string", "maxLength": 40 },
+          "maxItems": 5,
+          "description": "Names of other people who take part, exactly as the reader said them"
+        }
+      },
+      "required": ["event"],
+      "additionalProperties": false
+    }
   }
 ]

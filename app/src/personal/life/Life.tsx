@@ -11,11 +11,13 @@ import type { Question } from './cards';
 import { isMinor, wordsFor, type Words } from './compose';
 import { circleFor } from './circle';
 import { CirclePage, type Pick } from './CirclePage';
+import { DaysPage, firstPick, type DayPick } from './DaysPage';
 import { engine } from './engine';
 import { focusYear } from './luck';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
 import { FullChart } from './FullChart';
 import { exampleOther, PairPage } from './PairPage';
+import { peopleOf } from './people';
 import { PersonForm } from './PersonForm';
 import { SelfPage } from './SelfPage';
 import {
@@ -68,6 +70,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const who = saved?.partners.some((p) => p.id === chosen) ? chosen : '';
   const { chartOf, put } = useCharts(saved ? [saved.person, ...saved.partners.map((p) => p.birth)] : []);
   const [pick, setPick] = useState<Pick>({ kind: 'family', groups: {} });
+  const [dayPick, setDayPick] = useState<DayPick>(firstPick);
   const [kept, keep] = useState(true);
   const [form, fill] = useState<'edit' | 'add' | ''>('');
   const [kin, setKin] = useState(3);
@@ -177,7 +180,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
             chartOf: (p) => buildChart(p.birth, engine, AbortSignal.timeout(20_000)),
           }
         : null,
-    point: ({ card, part }, calling) => {
+    point: ({ card, part, days }, calling) => {
       // An open sheet covers the page, and the conversation shows the card there.
       if (sheet) return;
       if (card) {
@@ -186,6 +189,10 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       } else if (part && calling) {
         setTab(1);
         show(part);
+      } else if (days && calling && !who) {
+        setDayPick((old) => ({ ...old, ...days }));
+        setTab(3);
+        show(days.date ? 'day-asked' : 'days');
       }
     },
   });
@@ -243,6 +250,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     const added: Partner = { id: crypto.randomUUID(), kind: kin, birth };
     put(birth, next);
     setSaved((data) => data && { ...data, partners: [...data.partners, added] });
+    if (tab === 3) {
+      const { event, groups } = dayPick;
+      const group =
+        groups[event] ?? (circle?.days.start(event, peopleOf(owner!, chartOf).people) ?? []).map((m) => m.id);
+      setDayPick({ ...dayPick, groups: { ...groups, [event]: [...group, added.id] } });
+      fill('');
+      return top();
+    }
     if (tab !== 2) return lookAt(added.id);
     const kind = (['couple', 'family', 'family', 'friend', 'work', 'family'] as const)[kin]!;
     const group = pick.groups[kind];
@@ -266,6 +281,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       setSaved(null);
       choose('');
       setPick({ kind: 'family', groups: {} });
+      setDayPick(firstPick);
       open('');
       setTab(0);
       fill('');
@@ -361,7 +377,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     </button>
                   </Top>
                   <div className="seg tabs" role="group" aria-label={u.title}>
-                    {u.tabs.map((name, i) => (
+                    {[...u.tabs, ...(circle ? [circle.days.words.tab] : [])].map((name, i) => (
                       <button key={name} aria-pressed={tab === i} onClick={() => go(i)}>
                         {name}
                       </button>
@@ -411,6 +427,19 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                           />
                         )
                       )}
+                    </LifeContext>
+                  )}
+                  {tab === 3 && owner && circle && (
+                    <LifeContext value={owner}>
+                      <DaysPage
+                        circle={circle}
+                        chartOf={chartOf}
+                        pick={dayPick}
+                        setPick={setDayPick}
+                        add={() =>
+                          startAdding({ marry: 0, move: 1, open: 4, sign: 4, travel: 3 }[dayPick.event])
+                        }
+                      />
                     </LifeContext>
                   )}
                 </main>

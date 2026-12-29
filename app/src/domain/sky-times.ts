@@ -298,5 +298,15 @@ export function solarTermOn(date: string): number | null {
   const next = (Math.ceil(longitude / 15) * 15) % 360;
   return termMinute(date, next) === null ? null : next;
 }
+/** Whether the new Moon, the first day of a Chinese lunar month, falls on this civil day. */
+export function newMoonOn(date: string): boolean {
+  if (!inRange(date)) return false;
+  const lead = (jd: number) => {
+    const { sun, moon } = siderealPlaces(jd);
+    return half(moon - sun);
+  };
+  // The Moon only gains on the Sun, so the lead turns from minus to plus at new Moon alone.
+  return lead(midnight(date)) < 0 && lead(midnight(date) + 1) >= 0;
+}
 export const clock = (minute: number) =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;

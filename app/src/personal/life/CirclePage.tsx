@@ -1,17 +1,10 @@
 // Several people together, or any two of them. What it says comes from circle.ts.
 import { useMemo, useState } from 'react';
 import { Layer, useLife } from './bits';
-import {
-  factsOf,
-  memberOf,
-  type Circle,
-  type Kind,
-  type Level,
-  type Member,
-  type PairAnswer,
-} from './circle';
+import { factsOf, type Circle, type Kind, type Level, type Member, type PairAnswer } from './circle';
 import type { Birth, Chart } from './facts';
 import { PairResult } from './PairPage';
+import { peopleOf } from './people';
 import type { Partner } from './store';
 
 /** Kept by the page above, so that it survives a look at another tab. */
@@ -37,24 +30,14 @@ export function CirclePage({
   patch: (id: string, change: Partial<Partner>) => void;
   remove: (id: string) => void;
 }) {
-  const { w, chart, now, saved } = useLife();
+  const { w, now, saved } = useLife();
   const t = circle.words;
   const [lit, light] = useState('');
   const [only, show] = useState<Level | ''>('');
   const [two, open] = useState<{ pair: string[]; kind: Kind } | null>(null);
   const [deep, dive] = useState('');
   const [full, fill] = useState('');
-  const found = saved.partners.map((p) => ({ p, chart: chartOf(p.birth) }));
-  const waiting = found.some((x) => !x.chart);
-  const failed = found.filter((x) => x.chart === 'failed').map((x) => x.p.birth.name);
-  const taken = saved.partners.some((p) => p.kind === 0);
-  const charts = new Map<string, Chart>([['', chart]]);
-  const people: Member[] = [memberOf(chart, now, { id: '', name: saved.person.name, kin: null, taken })];
-  for (const { p, chart: c } of found) {
-    if (!c || c === 'failed') continue;
-    charts.set(p.id, c);
-    people.push(memberOf(c, now, { id: p.id, name: p.birth.name, kin: p.kind, taken: p.kind === 0 }));
-  }
+  const { people, charts, waiting, failed } = peopleOf(useLife(), chartOf);
   const facts = factsOf(charts, now);
   const by = (id: string) => people.find((m) => m.id === id);
 

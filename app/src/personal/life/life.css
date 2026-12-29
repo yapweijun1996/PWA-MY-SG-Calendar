@@ -453,6 +453,22 @@
     margin: 12px 0 4px;
     background: var(--line);
   }
+  .day h3 {
+    font-size: 22px;
+  }
+  .day .tone {
+    float: none;
+    width: fit-content;
+    margin: 0;
+  }
+  .spans button {
+    padding-inline: 2px;
+    white-space: nowrap;
+  }
+  .day .when {
+    min-height: 44px;
+    padding-top: 8px;
+  }
   .when {
     color: var(--main);
     font-weight: 700;
@@ -1393,7 +1409,8 @@
     }
     .duo,
     .grid,
-    .found {
+    .found,
+    .picked {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 0 14px;
