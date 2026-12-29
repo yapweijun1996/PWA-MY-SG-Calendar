@@ -486,7 +486,9 @@ export const direct = {
     love: '有桃花的年份多出门，能定下来的年份把话谈开。这不代表一定会结婚。',
   },
   compare: {
-    title: (best: string, hard: string) => `${best}最顺，${hard}最累`,
+    /** "Best" and "hardest" only when the years really are good and hard, not just better or worse than the rest. */
+    title: (best: string, hard: string, good: boolean, bad: boolean) =>
+      `${best}${good ? '最顺' : '好走一点'}，${hard}${bad ? '最累' : '普通'}`,
     even: (years: string) => `${years}差不多，没有哪一年特别突出`,
     line: (when: string, tag: string, title: string) => `${when}（${tag}）：${title}。`,
   },

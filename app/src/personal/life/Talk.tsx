@@ -29,9 +29,16 @@ export function Chat({
   const t = w.ai;
   const log = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  const calling = ai.live !== null;
   useEffect(() => {
-    if (ai.turns.length) log.current!.scrollTop = log.current!.scrollHeight;
-  }, [ai.turns, ai.busy]);
+    const box = log.current!;
+    if (!ai.turns.length) return;
+    // A long answer starts at its question. A call and a short answer stay at the end.
+    const asked = calling ? null : [...box.querySelectorAll<HTMLElement>('.user')].at(-1);
+    const top =
+      asked && asked.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8;
+    box.scrollTop = Math.min(top ?? Infinity, box.scrollHeight);
+  }, [ai.turns, ai.busy, calling]);
 
   const state = ai.access;
   const open = state?.access === 'open' ? state : null;

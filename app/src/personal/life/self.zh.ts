@@ -11,7 +11,7 @@ const areas: Words['ui']['areas'] = {
   home: '你和父母',
   kids: '孩子和你的晚年',
   guide: '贵人在哪里？',
-  health: '健康和寿命',
+  health: '身体要顾哪里？',
   luck: '怎样转运？',
 };
 

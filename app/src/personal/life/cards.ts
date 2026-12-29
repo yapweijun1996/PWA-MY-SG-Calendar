@@ -75,7 +75,12 @@ function find(q: Question, chart: Chart, w: Words): Answer {
                   w,
                 ),
               )
-          : d.compare.title(yearRuns(best, w), yearRuns(equal(low), w)),
+          : d.compare.title(
+              yearRuns(best, w),
+              yearRuns(equal(low), w),
+              high.tone === 'smooth',
+              low.tone === 'heavy',
+            ),
         say: years.map((y) => d.compare.line(y.when, y.tag, y.title)).join(''),
         why: whyLevel(chart, w, d),
         years,

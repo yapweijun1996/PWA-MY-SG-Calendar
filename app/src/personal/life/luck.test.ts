@@ -338,11 +338,16 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(card).toMatchObject({ top: 2032 });
   });
 
+  test('a middling year is not called the best one', async () => {
+    const card = answer({ tool: 'years', years: [2027, 2034, 2035] }, await chart(), wordsFor('zh-Hans'));
+    expect(card.title).toBe('2035年好走一点，2027年最累');
+  });
+
   test('two years are never both the best and the hardest', async () => {
     const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
     for (let a = 2027; a < 2040; a++) {
       const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'));
-      const [best, hard] = title.split('最顺，');
+      const [best, hard] = title.split(/(?:最顺|好走一点)，/);
       if (hard) expect(hard).not.toContain(best);
     }
   });
