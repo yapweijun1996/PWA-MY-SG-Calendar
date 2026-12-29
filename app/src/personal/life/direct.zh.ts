@@ -347,7 +347,10 @@ export const direct = {
       easy: '每一步大运都在帮你。别人要拼命才有的，你走着走着就到手了。',
       hard: '你这辈子没有一步是白送的。每样东西都要自己打下来，所以打下来的，谁也拿不走。',
     },
-    best: (from: number, to: number) => `最旺的十年，是${from}岁到${to}岁。`,
+    best: (from: number, to: number, smooth: boolean) =>
+      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁。`,
+    /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
+    weaker: (from: number, to: number) => `没那么顺的，是${from}岁到${to}岁，但也不算难。`,
     hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${from}岁到${to}岁，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
     soon: (year: string) => `不用干等到老：${year}就会先顺一次。`,
@@ -427,9 +430,9 @@ export const direct = {
   },
   past: {
     clash: '你和最亲近的人，有没有整个月没好好说过话？',
-    moved: '你有没有换工作或换上司？',
-    join: '有没有开始一段感情，或者和对象定下来？',
-    smooth: '有没有一位上司、前辈或朋友，实实在在帮过你？',
+    moved: '你有没有换工作？',
+    join: '有没有和一个人确定关系？',
+    smooth: '有没有一个人，在关键时刻拉了你一把？',
     heavy: '这一年存下来的钱，是不是比前一年少？',
   },
   topicSay: {
@@ -446,7 +449,6 @@ export const direct = {
     rich: '我会不会发财？',
     /** By the strength of the chart and the weight of wealth in it. */
     richTitle: {
-      follow: '跟对人就发，单打独斗就难',
       big: '会赚钱，也守得住',
       seek: '有力气赚，缺的是门路',
       flow: '赚得到大钱，守不住',
@@ -455,7 +457,6 @@ export const direct = {
       enough: '不会穷，也不会暴富',
     },
     richText: {
-      follow: '你的命要借势：跟着大公司、大客户、旺的行业走，钱来得又快又多。样样靠自己硬撑，只会白忙。',
       big: '你扛得起大钱，生意和投资的机会都轮得到你。怕的是摊子铺太大。',
       seek: '你有本事，也肯拼，但钱不会自己找上门。待在没有提成的位置，是浪费你。',
       flow: '你身边从来不缺赚钱的机会，缺的是留住它的力气。钱一多，人就累，最后多半花回去。',

@@ -149,7 +149,13 @@ export function lifeRun(chart: Chart) {
               : hardest.decade.age > best.decade.age
                 ? ('peak' as const)
                 : ('late' as const);
-  return { best: best.decade, hardest: hardest.decade, shape };
+  return {
+    best: best.decade,
+    hardest: hardest.decade,
+    shape,
+    bestTone: toneOf(best.score),
+    hardestTone: toneOf(hardest.score),
+  };
 }
 
 /** The period that starts inside a solar year. Months are the finest step that the periods have. */

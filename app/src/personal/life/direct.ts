@@ -309,8 +309,6 @@ const wealth = 2;
 function richKind(chart: Chart) {
   const { level, shares } = chart;
   const share = shares[wealth]!;
-  // Following needs all four pillars, and only a chart that follows wealth says anything about money.
-  if (mayFollow(chart) && chart.pillars.length === 4 && share === Math.max(...shares)) return 'follow';
   if (level === 'even') return 'enough';
   if (level === 'strong') return share >= 15 ? 'big' : 'seek';
   return share >= 25 ? 'flow' : share >= 10 ? 'small' : 'skill';
@@ -332,7 +330,10 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
       t.text[shape] +
       (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
-        : t.best(best.age, best.age + 9) + t.hardest(hardest.age, hardest.age + 9, when)) +
+        : t.best(best.age, best.age + 9, run.bestTone === 'smooth') +
+          (run.hardestTone === 'heavy'
+            ? t.hardest(hardest.age, hardest.age + 9, when)
+            : t.weaker(hardest.age, hardest.age + 9))) +
       early,
     why: t.why(w.pair(best.stem, best.branch), w.pair(hardest.stem, hardest.branch)) + whyLevel(chart, w, d),
   };
@@ -390,11 +391,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         a: d.ask.richTitle[rich],
         text:
           d.ask.richText[rich] +
-          // The years are judged by the usual rule, which a chart that follows wealth would turn around.
-          (rich === 'follow'
-            ? ''
-            : (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
-              (loss.length ? d.ask.richWorst(leaks) : '')),
+          (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
+          (loss.length ? d.ask.richWorst(leaks) : ''),
         why:
           d.ask.richWhy(
             w.elements[(elementOf(chart.me) + wealth) % 5]!,
@@ -402,7 +400,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
             w.levels[chart.level],
           ) +
           (rich === 'flow' ? d.ask.richFlow : '') +
-          (rich === 'follow' ? d.why.follow : ''),
+          (mayFollow(chart) ? d.why.follow : ''),
       },
       { id: 'love', q: d.ask.love, a: love.title, text: love.text, why: love.why },
       {
