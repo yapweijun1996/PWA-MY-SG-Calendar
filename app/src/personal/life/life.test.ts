@@ -5,7 +5,8 @@ import { natalEvidence } from '../baziStrengthRules';
 import { aiBrief } from './brief';
 import { isBirth } from './birth';
 import { answer, isQuestion, suggestions } from './cards';
-import { adviceNow, cardOf, composePair, composeSelf, sayPart, wordsFor } from './compose';
+import { adviceNow, cardOf, composePair, composeSelf, decadeCard, sayPart, wordsFor } from './compose';
+import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
@@ -100,6 +101,31 @@ describe.skipIf(!built)('readings from the real engine', () => {
     }
     expect(open).toBeGreaterThan(0);
     expect(open).toBeLessThan(60);
+  });
+
+  // Checks only the sentences that we wrote. Health keeps its careful wording.
+  test('Chinese answers give a verdict and do not take it back', async () => {
+    const engine = await nodeEngine();
+    const w = wordsFor('zh-Hans');
+    const soft = /可能|多半|传统上|比较容易|较容易|倾向|不代表|不一定|看情况|仅供参考|未必|大方向/;
+    const all: Chart[] = [];
+    for (let i = 0; i < 90; i++) {
+      const date = `${1948 + ((i * 7) % 70)}-${String(1 + (i % 12)).padStart(2, '0')}-${String(1 + ((i * 5) % 28)).padStart(2, '0')}`;
+      const minute = i % 6 ? (i * 97) % 1440 : null;
+      all.push(await buildChart(person({ date, minute, sex: i % 2 ? 'male' : 'female' }), engine, signal));
+    }
+    for (const [i, c] of all.entries()) {
+      const child = now.getFullYear() - c.born.year < 14;
+      const said = [
+        composeSelf(c, w, now).all.filter((p) => p.id !== 'me-health'),
+        directPage(w, c, now) && composeFront(c, w, directPage(w, c, now)!, now, 2027),
+        c.decades.map((d) => decadeCard(c, d, w, now)),
+        suggestions(2026, child).map((q) => answer(q, c, w)),
+        child ? null : adviceNow(c, w, now, i % w.situations.length, i % w.loves.length),
+        composePair(c, all[(i + 1) % all.length]!, 'A', i % 6, w, now),
+      ];
+      expect(JSON.stringify(said).match(new RegExp(`.{0,20}(${soft.source}).{0,20}`))?.[0]).toBeUndefined();
+    }
   });
 
   test('every sentence is complete in three languages for many different people', async () => {

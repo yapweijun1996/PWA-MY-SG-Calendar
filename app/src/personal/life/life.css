@@ -1244,6 +1244,18 @@
     display: grid;
     gap: 10px;
     padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+    > .top {
+      position: sticky;
+      z-index: 1;
+      top: 0;
+      justify-content: space-between;
+      margin: -22px -18px 0;
+      padding: 8px 8px 6px 18px;
+      background: var(--bg);
+      h2 {
+        margin: 0;
+      }
+    }
   }
   .tall {
     height: 100dvh;

@@ -157,7 +157,15 @@ async function circle(page, app, name, step) {
     await kinds.first().waitFor();
   }
   const sheet = app.locator('.layer');
-  const shut = () => sheet.locator('> div > .text').last().click();
+  // The names and the close button stay in view at the end of a long sheet.
+  const shut = async () => {
+    await sheet.evaluate((d) => (d.scrollTop = d.scrollHeight));
+    const close = sheet.locator('.top .ic');
+    const [box, frame] = [await close.boundingBox(), await sheet.boundingBox()];
+    assert.ok(box.y >= frame.y && box.y < frame.y + 60 && box.width >= 44, `${name} close button`);
+    await close.click();
+    await sheet.waitFor({ state: 'detached' });
+  };
   for (let kind = 0; kind < 4; kind++) {
     await kinds.nth(kind).click();
     const people = app.locator('main .chips').first().locator('button');
@@ -168,6 +176,15 @@ async function circle(page, app, name, step) {
     for (let i = 0; i < pool.length; i++)
       if ((await people.nth(i).getAttribute('aria-pressed')) === 'false') await people.nth(i).click();
     await app.locator('#circle').waitFor();
+    // A full group says so instead of quietly dropping somebody.
+    const chosen = () => app.locator('main .chips [aria-pressed=true]').allTextContents();
+    const free = app.locator('main .chips [aria-pressed=false]').first();
+    if (await free.count()) {
+      const group = await chosen();
+      await free.click();
+      assert.deepEqual(await chosen(), group);
+      assert.match(await app.locator('main .chips + [role=status]').innerText(), /先点掉一个/);
+    }
     await step(`10-circle${kind}`, false);
     await page.locator('dialog.pc').evaluate((d) => (d.scrollTop = 0));
     await page.screenshot({ path: `${output}/${name}-10-circle${kind}.png` });
@@ -328,7 +345,7 @@ async function journey({ width, language, dark }) {
       await app.locator('.layer [role=status]:not(:empty)').waitFor();
       const copied = await page.evaluate(() => navigator.clipboard.readText());
       assert.ok(copied.length > 1500 && !/1992|Mei/.test(copied), `${name} copied text`);
-      await app.locator('.layer > div > .text').last().click();
+      await app.locator('.layer .top .ic').click();
     }
     assert.ok((await app.locator('.asked .card').count()) >= 5, `${name} cards`);
     for (const why of await app.locator('.asked .acts .text:first-child').all()) await why.click();

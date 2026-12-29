@@ -456,8 +456,12 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                 </Layer>
               )}
               {sheet === 'menu' && (
-                <Layer label={u.data(life.saved.person.name)} className="sheet" close={() => open('')}>
-                  <h2>{u.whose}</h2>
+                <Layer
+                  label={u.data(life.saved.person.name)}
+                  title={u.whose}
+                  className="sheet"
+                  close={() => open('')}
+                >
                   <div className="persons">
                     {[
                       { id: '', birth: saved!.person, tag: u.self },
@@ -513,9 +517,6 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     }}
                   >
                     {u.clear}
-                  </button>
-                  <button className="text" onClick={() => open('')}>
-                    {u.close}
                   </button>
                 </Layer>
               )}

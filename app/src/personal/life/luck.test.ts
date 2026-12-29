@@ -235,7 +235,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const asked = (id: string) => f.asks.find((a) => a.id === id)!;
     expect(f.asks.map((a) => a.id)).toEqual(['rich', 'love', 'mate', 'job', 'boss', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
-    expect(asked('job').a).toBe('别急着跳，跳了多半更累。');
+    expect(asked('job').a).toBe('别急着跳，跳了更累。');
     expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.

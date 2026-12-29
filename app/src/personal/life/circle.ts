@@ -19,6 +19,8 @@ export type Member = {
   level: string;
   first: number;
   keep: string;
+  /** Better employed, better on their own, or both, as the page of one person says it. */
+  style: string;
   shares: number[];
   /** Zi Wei palaces of one person; null when they cannot be named. */
   stars: Record<'life' | 'wealth' | 'career', Seat> | null;
@@ -65,6 +67,10 @@ export type Circle = {
   words: {
     what: string;
     pick: (max: number) => string;
+    /** A full group needs a free place first. */
+    full: (max: number, name: string) => string;
+    /** Chosen or just added, but without a place. */
+    left: (max: number, names: string) => string;
     as: (name: string) => string;
     whole: string;
     only: (name: string) => string;
@@ -85,14 +91,14 @@ export function memberOf(
   now: Date,
   who: { id: string; name: string; kin: number | null; taken: boolean },
 ): Member {
-  const { first, keep } = readSelf(chart);
+  const { first, keep, workStyle: style } = readSelf(chart);
   const { me, level, shares, hourKnown } = chart;
   const stars = chart.stars && {
     life: seat(chart.stars, 0),
     wealth: seat(chart.stars, 4),
     career: seat(chart.stars, 8),
   };
-  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, shares, stars };
+  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, style, shares, stars };
 }
 /** Pair facts by member, each calculated once. */
 export function factsOf(charts: Map<string, Chart>, now: Date): Facts {

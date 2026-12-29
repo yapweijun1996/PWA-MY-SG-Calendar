@@ -83,15 +83,19 @@ export function Bar({ value }: { value: number }) {
 /** A modal layer. The native dialog keeps focus inside and closes on Escape or the back gesture. */
 export function Layer({
   label,
+  title,
   className,
   close,
   children,
 }: {
   label: string;
+  /** Stays at the top with a close button while a long sheet scrolls. */
+  title?: string;
   className: string;
   close: () => void;
   children: ReactNode;
 }) {
+  const { w } = useLife();
   const node = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const dialog = node.current!;
@@ -110,7 +114,17 @@ export function Layer({
         close();
       }}
     >
-      <div className="layer-body">{children}</div>
+      <div className="layer-body">
+        {title && (
+          <header className="top">
+            <h2>{title}</h2>
+            <button className="ic" aria-label={w.ui.close} onClick={close}>
+              <Glyph name="close" />
+            </button>
+          </header>
+        )}
+        {children}
+      </div>
     </dialog>
   );
 }

@@ -43,6 +43,7 @@ export function CirclePage({
   const [only, show] = useState<Level | ''>('');
   const [two, open] = useState<{ pair: string[]; kind: Kind } | null>(null);
   const [deep, dive] = useState('');
+  const [full, fill] = useState('');
   const found = saved.partners.map((p) => ({ p, chart: chartOf(p.birth) }));
   const waiting = found.some((x) => !x.chart);
   const failed = found.filter((x) => x.chart === 'failed').map((x) => x.p.birth.name);
@@ -63,17 +64,19 @@ export function CirclePage({
   const chosen = pool.filter((m) => pick.groups[kind]?.includes(m.id));
   // Somebody who was just added comes last, and takes the last place in a full group.
   const fits = chosen.length > max ? [...chosen.slice(0, max - 1), chosen.at(-1)!] : chosen;
+  const left = chosen.filter((m) => !fits.includes(m)).map((m) => m.name);
+  const notice = full ? t.full(max, full) : left.length ? t.left(max, left.join('、')) : '';
   const group = fits.length > 1 ? fits : circle.start(kind, people);
   const clear = () => {
+    fill('');
     light('');
     show('');
   };
   function toggle(id: string) {
     const ids = group.map((m) => m.id);
-    let next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
+    const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
     if (next.length < 2) return;
-    // A full group lets its last person go.
-    if (next.length > max) next = [...ids.slice(0, max - 1), id];
+    if (next.length > max) return fill(by(id)!.name);
     clear();
     setPick({ ...pick, groups: { ...pick.groups, [kind]: next } });
   }
@@ -129,6 +132,9 @@ export function CirclePage({
           ))}
           <button onClick={add}>＋ {w.ui.addPair}</button>
         </div>
+        <p className="small bad" role="status">
+          {notice}
+        </p>
         {!!failed.length && (
           <p className="small bad" role="status">
             {t.failed(failed.join('、'))}
@@ -157,8 +163,12 @@ export function CirclePage({
     const views = circle.views(a, b);
     const now_ = views.includes(two!.kind) ? two!.kind : circle.natural(a, b);
     return (
-      <Layer label={`${a.name} · ${b.name}`} className="sheet wide" close={() => open(null)}>
-        <h2>{names(a, b)}</h2>
+      <Layer
+        label={`${a.name} · ${b.name}`}
+        title={names(a, b)}
+        className="sheet wide"
+        close={() => open(null)}
+      >
         {views.length > 1 && (
           <div className="lens kinds" role="group" aria-label={t.what}>
             {views.map((k) => (
@@ -170,9 +180,6 @@ export function CirclePage({
         )}
         <Answer r={circle.pair(now_, a, b, facts)} />
         {deeper(two!.pair)}
-        <button className="text" onClick={() => open(null)}>
-          {w.ui.close}
-        </button>
       </Layer>
     );
   };
