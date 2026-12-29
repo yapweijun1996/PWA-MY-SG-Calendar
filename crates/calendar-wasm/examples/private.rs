@@ -1,6 +1,6 @@
 //! Local-only worker ABI. A fresh instance is discarded after a single request.
 mod shared;
-use calendar_core::personal::{bazi, lunar, Birth, InputError, LunarError, Region};
+use calendar_core::personal::{bazi, lunar, western, Birth, InputError, LunarError, Region};
 use calendar_core::CivilDate;
 use std::cell::RefCell;
 
@@ -10,7 +10,7 @@ thread_local! {
 
 #[no_mangle]
 pub extern "C" fn private_abi() -> i32 {
-    2
+    3
 }
 
 fn civil(date: i32) -> Result<CivilDate, i32> {
@@ -138,6 +138,34 @@ pub extern "C" fn private_calculate(
     size
 }
 
+/// Sun, Moon and rising sign, each followed by its neighbour or -1. Always the civil clock of the birth.
+/// Degrees stay inside: together they would give away the birth time.
+#[no_mangle]
+pub extern "C" fn private_signs(
+    date: i32,
+    minute: i32,
+    region: i32,
+    latitude: f64,
+    longitude: f64,
+) -> i32 {
+    let row = birth(date, minute, region)
+        .ok()
+        .and_then(|b| western::signs(b, latitude, longitude))
+        .map(|s| {
+            [Some(s.sun), Some(s.moon), s.rising]
+                .into_iter()
+                .flat_map(|x| {
+                    let code = |n: Option<u8>| n.map_or(-1., f64::from);
+                    [code(x.map(|x| x.sign)), code(x.and_then(|x| x.other))]
+                })
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default();
+    let size = row.len() as i32;
+    RECORD.set(row);
+    size
+}
+
 #[no_mangle]
 pub extern "C" fn private_field(index: i32) -> f64 {
     RECORD.with_borrow(|row| row.get(index as usize).copied().unwrap_or(f64::NAN))
@@ -147,8 +175,8 @@ pub extern "C" fn private_field(index: i32) -> f64 {
 mod tests {
     use super::*;
     #[test]
-    fn abi_v2_scalar_conversions_do_not_depend_on_a_prior_calculation() {
-        assert_eq!(private_abi(), 2);
+    fn scalar_conversions_do_not_depend_on_a_prior_calculation() {
+        assert_eq!(private_abi(), 3);
         assert_eq!(private_offset_seconds(19000101, 0, 1), 24_406);
         assert_eq!(private_offset_seconds(19700601, 720, 0), 27_000);
         assert_eq!(private_offset_seconds(19440601, -1, 2), 32_400);
@@ -170,6 +198,25 @@ mod tests {
         assert_eq!(private_gregorian(20240101, 1), -1);
         assert_eq!(private_gregorian(20230215, 2), -1);
         assert_eq!(private_gregorian(21010101, 0), -3);
+    }
+
+    #[test]
+    fn signs_have_six_fields_and_clear_a_failed_request() {
+        let fields = || (0..6).map(|i| private_field(i)).collect::<Vec<_>>();
+        assert_eq!(private_signs(19920417, 870, 1, 3.14, 101.69), 6);
+        assert_eq!(fields()[..2], [0., -1.]);
+        assert!(fields()[4] >= 0.);
+        assert_eq!(private_signs(19920417, -1, 1, 3.14, 101.69), 6);
+        assert_eq!(fields()[4..], [-1., -1.]);
+        for (date, minute, region, latitude) in [
+            (19920230, 0, 1, 3.14),
+            (19920417, 1440, 1, 3.14),
+            (19811231, 1410, 0, 1.29),
+            (19920417, 870, 1, 51.5),
+        ] {
+            assert_eq!(private_signs(date, minute, region, latitude, 101.69), 0);
+            assert!(private_field(0).is_nan());
+        }
     }
 
     #[test]

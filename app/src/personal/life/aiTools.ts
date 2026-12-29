@@ -81,7 +81,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const part = parts.find((p) => p.id === id);
     return part
       ? { result: part, shown: { part: id } }
-      : refuse('This chart has no such part, because of age or an unknown birth time.');
+      : refuse('This chart has no such part, because of age, language or an unknown birth time.');
   }
   if (name === 'read_answers')
     return {

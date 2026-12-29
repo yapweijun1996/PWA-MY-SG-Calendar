@@ -7,6 +7,7 @@ import { hidden, natalEvidence } from '../baziStrengthRules';
 import type { PrivateBazi } from '../privateAdapter';
 import { birthRegion, type PrivateBirth } from '../privateInput';
 import type { ZiweiResult } from '../protocol';
+import type { Signs } from './signs';
 import { starsOf, type Stars } from './stars';
 import { analyse } from './themes';
 
@@ -58,12 +59,15 @@ export type Chart = {
   solarEdge: boolean;
   /** Zi Wei placements for the same hour as the pillars; null when they cannot be named, as without a birth time. */
   stars: Stars | null;
+  /** Sun, Moon and rising sign, always from the civil clock; null when the calculation failed. */
+  signs: Signs | null;
   result: PrivateBazi;
 };
 export type Engine = {
   chart: (data: PrivateBirth, policy: number, signal: AbortSignal) => Promise<PrivateBazi>;
   offset: (city: string, data: PrivateBirth, signal: AbortSignal) => Promise<number>;
   ziwei: (data: PrivateBirth, signal: AbortSignal) => Promise<ZiweiResult>;
+  signs: (city: string, data: PrivateBirth, signal: AbortSignal) => Promise<Signs>;
 };
 
 /** Same day, but the hour stem follows the next day: what common chart programs do. */
@@ -109,6 +113,16 @@ async function placeStars(data: PrivateBirth, clock: PrivateBazi, engine: Engine
   }
   try {
     return starsOf(await engine.ziwei({ ...data, date, minute, longitude: null }, signal));
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return null;
+  }
+}
+
+/** The sky does not follow solar time or the 23:00 rule. A failure here never costs the BaZi chart either. */
+async function placeSigns({ city }: Birth, data: PrivateBirth, engine: Engine, signal: AbortSignal) {
+  try {
+    return await engine.signs(city, { ...data, longitude: null }, signal);
   } catch (error) {
     if (signal.aborted) throw error;
     return null;
@@ -174,6 +188,10 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
           return { stem, branch, theme: theme(me, stem), start, end, age: Math.floor(earliest / 12) };
         });
   const { solarMinute, solarDayShift, correction } = result;
+  const [stars, signs] = await Promise.all([
+    placeStars(data, result, engine, signal),
+    placeSigns(birth, data, engine, signal),
+  ]);
   return {
     pillars,
     me,
@@ -195,7 +213,8 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
         : { minute: solarMinute, shift: solarDayShift, correction },
     noon,
     solarEdge,
-    stars: await placeStars(data, result, engine, signal),
+    stars,
+    signs,
     result,
   };
 }

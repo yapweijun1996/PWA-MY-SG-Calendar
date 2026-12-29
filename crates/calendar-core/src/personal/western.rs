@@ -1,0 +1,277 @@
+//! Western signs of one birth: Sun, Moon and rising sign, tropical zodiac. Method: docs/WESTERN-SIGNS.md.
+use super::Birth;
+use crate::chinese::{delta_t_seconds, sun_longitude};
+
+/// Families round a birth time, so a sign that changes within this many minutes is named with its neighbour.
+const DOUBT_MIN: f64 = 15.0;
+/// Error allowance of the Sun's short series, in degrees.
+const SUN_ERROR: f64 = 0.02;
+
+/// Signs count from Aries (0) to Pisces (11).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Sign {
+    pub sign: u8,
+    /// The neighbour that a small error in the time would give. For an unknown time, the sign at the end of the day.
+    pub other: Option<u8>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Signs {
+    pub sun: Sign,
+    pub moon: Sign,
+    /// None without a birth time.
+    pub rising: Option<Sign>,
+}
+
+fn sin(degrees: f64) -> f64 {
+    degrees.to_radians().sin()
+}
+fn cos(degrees: f64) -> f64 {
+    degrees.to_radians().cos()
+}
+
+// Meeus, Astronomical Algorithms, 2nd edition, table 47.A: multiples of D, M, M', F and the sine
+// coefficient of the longitude in millionths of a degree. Checked against JPL DE441 in the tests.
+#[rustfmt::skip]
+const MOON: [[i32; 5]; 59] = [
+    [0, 0, 1, 0, 6288774],
+    [2, 0, -1, 0, 1274027],
+    [2, 0, 0, 0, 658314],
+    [0, 0, 2, 0, 213618],
+    [0, 1, 0, 0, -185116],
+    [0, 0, 0, 2, -114332],
+    [2, 0, -2, 0, 58793],
+    [2, -1, -1, 0, 57066],
+    [2, 0, 1, 0, 53322],
+    [2, -1, 0, 0, 45758],
+    [0, 1, -1, 0, -40923],
+    [1, 0, 0, 0, -34720],
+    [0, 1, 1, 0, -30383],
+    [2, 0, 0, -2, 15327],
+    [0, 0, 1, 2, -12528],
+    [0, 0, 1, -2, 10980],
+    [4, 0, -1, 0, 10675],
+    [0, 0, 3, 0, 10034],
+    [4, 0, -2, 0, 8548],
+    [2, 1, -1, 0, -7888],
+    [2, 1, 0, 0, -6766],
+    [1, 0, -1, 0, -5163],
+    [1, 1, 0, 0, 4987],
+    [2, -1, 1, 0, 4036],
+    [2, 0, 2, 0, 3994],
+    [4, 0, 0, 0, 3861],
+    [2, 0, -3, 0, 3665],
+    [0, 1, -2, 0, -2689],
+    [2, 0, -1, 2, -2602],
+    [2, -1, -2, 0, 2390],
+    [1, 0, 1, 0, -2348],
+    [2, -2, 0, 0, 2236],
+    [0, 1, 2, 0, -2120],
+    [0, 2, 0, 0, -2069],
+    [2, -2, -1, 0, 2048],
+    [2, 0, 1, -2, -1773],
+    [2, 0, 0, 2, -1595],
+    [4, -1, -1, 0, 1215],
+    [0, 0, 2, 2, -1110],
+    [3, 0, -1, 0, -892],
+    [2, 1, 1, 0, -810],
+    [4, -1, -2, 0, 759],
+    [0, 2, -1, 0, -713],
+    [2, 2, -1, 0, -700],
+    [2, 1, -2, 0, 691],
+    [2, -1, 0, -2, 596],
+    [4, 0, 1, 0, 549],
+    [0, 0, 4, 0, 537],
+    [4, -1, 0, 0, 520],
+    [1, 0, -2, 0, -487],
+    [2, 1, 0, -2, -399],
+    [0, 0, 2, -2, -381],
+    [1, 1, 1, 0, 351],
+    [3, 0, -2, 0, -340],
+    [4, 0, -3, 0, 330],
+    [2, -1, 2, 0, 327],
+    [0, 2, 1, 0, -323],
+    [1, 1, -1, 0, 299],
+    [2, 0, 3, 0, 294],
+];
+
+/// Apparent longitude of the Moon, ecliptic of date, for an instant in terrestrial time.
+fn moon_longitude(jde: f64) -> f64 {
+    let t = (jde - 2_451_545.0) / 36_525.0;
+    let mean = 218.316_447_7 + 481_267.881_234_21 * t - 0.001_578_6 * t * t + t.powi(3) / 538_841.0;
+    let d = 297.850_192_1 + 445_267.111_403_4 * t - 0.001_881_9 * t * t + t.powi(3) / 545_868.0;
+    let m = 357.529_109_2 + 35_999.050_290_9 * t - 0.000_153_6 * t * t;
+    let mp = 134.963_396_4 + 477_198.867_505_5 * t + 0.008_741_4 * t * t + t.powi(3) / 69_699.0;
+    let f = 93.272_095_0 + 483_202.017_523_3 * t - 0.003_653_9 * t * t;
+    let e = 1.0 - 0.002_516 * t - 0.000_007_4 * t * t;
+    let series: f64 = MOON
+        .iter()
+        .map(|&[a, b, c, g, size]| {
+            let angle = f64::from(a) * d + f64::from(b) * m + f64::from(c) * mp + f64::from(g) * f;
+            f64::from(size) * e.powi(b.abs()) * sin(angle)
+        })
+        .sum::<f64>()
+        + 3958.0 * sin(119.75 + 131.849 * t)
+        + 1962.0 * sin(mean - f)
+        + 318.0 * sin(53.09 + 479_264.29 * t);
+    let node = 125.044_52 - 1_934.136_261 * t;
+    let sun = 280.4665 + 36_000.77 * t;
+    let nutation =
+        -17.2 * sin(node) - 1.32 * sin(2.0 * sun) - 0.23 * sin(2.0 * mean) + 0.21 * sin(2.0 * node);
+    (mean + series / 1e6 + nutation / 3600.0).rem_euclid(360.0)
+}
+
+/// The degree of the ecliptic that rises in the east, for an instant in universal time.
+fn ascendant(ut: f64, latitude: f64, longitude: f64) -> f64 {
+    let days = ut - 2_451_545.0;
+    let t = days / 36_525.0;
+    let meridian = 280.460_618_37 + 360.985_647_366_29 * days + 0.000_387_933 * t * t + longitude;
+    let tilt = 23.439_291 - 0.013_004_2 * t;
+    cos(meridian)
+        .atan2(-(sin(meridian) * cos(tilt) + latitude.to_radians().tan() * sin(tilt)))
+        .to_degrees()
+        .rem_euclid(360.0)
+}
+
+fn sign_of(longitude: f64) -> u8 {
+    (longitude.rem_euclid(360.0) / 30.0) as u8 % 12
+}
+
+/// Latitude and longitude of the birth place in degrees. The clock is always the civil one.
+pub fn signs(birth: Birth, latitude: f64, longitude: f64) -> Option<Signs> {
+    if !(0.0..=8.0).contains(&latitude) || !(99.0..=120.0).contains(&longitude) {
+        return None;
+    }
+    let (start, end) = birth.ut_interval();
+    let later = delta_t_seconds(birth.date().year) / 86_400.0;
+    let known = birth.minute().is_some();
+    let doubt = if known { DOUBT_MIN / 1440.0 } else { 0.0 };
+    let read = |margin: f64, at: &dyn Fn(f64) -> f64| {
+        let first = sign_of(at(start - doubt) - margin);
+        let last = sign_of(at(end + doubt) + margin);
+        // A whole unknown day starts with its first sign. A known minute has a sign of its own.
+        let sign = if known { sign_of(at(start)) } else { first };
+        let other = [last, first].into_iter().find(|&s| s != sign);
+        Sign { sign, other }
+    };
+    Some(Signs {
+        sun: read(SUN_ERROR, &|ut| sun_longitude(ut + later)),
+        moon: read(0.0, &|ut| moon_longitude(ut + later)),
+        rising: known.then(|| read(0.0, &|ut| ascendant(ut, latitude, longitude))),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::Region;
+    use super::*;
+    use crate::chinese::phase_jde;
+    use crate::CivilDate;
+
+    fn apart(a: f64, b: f64) -> f64 {
+        ((a - b + 540.0).rem_euclid(360.0) - 180.0).abs()
+    }
+    fn birth(day: &str, minute: Option<u16>) -> Birth {
+        Birth::new(
+            CivilDate::parse(day).unwrap(),
+            minute,
+            Region::PeninsularMalaysia,
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn moon_and_sun_agree_with_jpl() {
+        let table = include_str!("../../../../tests/fixtures/moon-sun-jpl-1900-2100.csv");
+        let (mut rows, mut moon, mut sun) = (0, [0.0_f64; 2], 0.0_f64);
+        for line in table
+            .lines()
+            .filter(|l| l.starts_with("tt") || l.starts_with("ut"))
+        {
+            let cells: Vec<&str> = line.split(',').collect();
+            let [jd, want_moon, want_sun] = [1, 2, 3].map(|i| cells[i].parse::<f64>().unwrap());
+            let universal = cells[0] == "ut";
+            let year = CivilDate::from_jdn(jd.round() as i64).year;
+            let jde = jd
+                + if universal {
+                    delta_t_seconds(year) / 86_400.0
+                } else {
+                    0.0
+                };
+            let worst = &mut moon[usize::from(universal)];
+            *worst = worst.max(apart(moon_longitude(jde), want_moon) * 60.0);
+            sun = sun.max(apart(sun_longitude(jde), want_sun) * 60.0);
+            rows += 1;
+        }
+        println!(
+            "{rows} moments, arcminutes: Moon TT {:.3}, UT {:.3}, Sun {sun:.3}",
+            moon[0], moon[1]
+        );
+        assert_eq!(rows, 922);
+        assert!(moon[0] < 0.4 && moon[1] < 0.4 && sun < SUN_ERROR * 60.0);
+    }
+
+    #[test]
+    fn moon_phases_fall_where_the_two_lights_say() {
+        for i in -4_900..4_900 {
+            let k = f64::from(i) / 4.0;
+            let jde = phase_jde(k);
+            let gap = moon_longitude(jde) - sun_longitude(jde);
+            assert!(apart(gap, 360.0 * k.rem_euclid(1.0)) < 0.03, "phase {k}");
+        }
+    }
+
+    #[test]
+    fn the_rising_degree_is_on_the_eastern_horizon() {
+        for i in 0..4_000 {
+            let ut = 2_415_021.0 + f64::from(i) * 18.351_7;
+            let (lat, lon) = (
+                1.3 + f64::from(i % 50) / 10.0,
+                100.0 + f64::from(i % 160) / 10.0,
+            );
+            let point = ascendant(ut, lat, lon);
+            let days = ut - 2_451_545.0;
+            let tilt = 23.439_291 - 0.013_004_2 * days / 36_525.0;
+            let declination = (sin(tilt) * sin(point)).asin().to_degrees();
+            let right = (sin(point) * cos(tilt)).atan2(cos(point)).to_degrees();
+            let hour = 280.460_618_37 + 360.985_647_366_29 * days + lon - right;
+            let height =
+                (sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hour)).asin();
+            assert!(
+                height.to_degrees().abs() < 0.001 && sin(hour) < 0.0,
+                "{ut} {height}"
+            );
+        }
+    }
+
+    #[test]
+    fn names_one_sign_and_its_neighbour_only_near_a_border() {
+        let plain = |sign| Sign { sign, other: None };
+        let one = signs(birth("1992-04-17", Some(870)), 3.14, 101.69).unwrap();
+        assert_eq!(one.sun, plain(0));
+        assert!(one.rising.is_some());
+        let whole = signs(birth("1992-04-17", None), 3.14, 101.69).unwrap();
+        assert_eq!((whole.sun, whole.rising), (plain(0), None));
+        // Over a year of whole days the Sun changes sign on 12 of them, the Moon on about 160.
+        let (mut sun, mut moon) = (0, 0);
+        for i in 0..365 {
+            let date = CivilDate::new(1993, 1, 1).unwrap().add_days(i);
+            let day = signs(
+                Birth::new(date, None, Region::Singapore).unwrap(),
+                1.29,
+                103.85,
+            )
+            .unwrap();
+            for (s, n) in [(day.sun, &mut sun), (day.moon, &mut moon)] {
+                *n += s.other.map_or(0, |o| {
+                    assert_eq!(o, (s.sign + 1) % 12);
+                    1
+                });
+            }
+        }
+        assert_eq!(sun, 12);
+        assert!((155..165).contains(&moon), "{moon}");
+        assert!(signs(birth("1992-04-17", None), 51.5, 101.69).is_none());
+        assert!(signs(birth("1992-04-17", None), 3.14, f64::NAN).is_none());
+    }
+}

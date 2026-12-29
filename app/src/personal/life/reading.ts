@@ -5,7 +5,7 @@ import { stemRelation } from '../protocol';
 import { mod, theme, type Chart, type Decade, type Pair } from './facts';
 import { startYear } from './solarYear';
 
-export const READING_VERSION = 'BZ-LIFE-2';
+export const READING_VERSION = 'BZ-LIFE-3';
 export type Link = 'clash' | 'combine' | 'harm' | 'none';
 const mainOf = (p: Pair) => hidden[p.branch]![0]!;
 /** Index 0 to 9: peer, rob wealth, eating god, hurting officer, indirect and direct wealth, killings, officer, resources. */

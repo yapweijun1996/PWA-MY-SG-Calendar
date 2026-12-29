@@ -1,9 +1,11 @@
 // Runs the real engine inside Node for tests. The page uses the same file through a worker.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { capitals } from '../../domain/capitals';
 import type { PrivateBirth } from '../privateInput';
 import { decodePrivate } from '../privateProtocol';
 import type { Engine } from './facts';
+import { decodeSigns } from './signs';
 
 const file = fileURLToPath(new URL('../../../../target/private-assets/wasm/private.wasm', import.meta.url));
 /** The engine needs Rust to build, so a checkout without it skips these tests, like the other engine tests. */
@@ -39,6 +41,14 @@ export async function nodeEngine(): Promise<Engine> {
       );
       if ('pillars' in reply) throw new Error('invalid-reply');
       return reply;
+    },
+    signs: async (city, b) => {
+      const { latitude, longitude } = capitals[city]!;
+      const count = call.private_signs!(raw(b), b.minute ?? -1, region[b.region], latitude, longitude);
+      return decodeSigns(
+        Array.from({ length: count }, (_, i) => call.private_field!(i)),
+        b.minute !== null,
+      );
     },
     offset: async (_, b) => {
       const offset = call.private_offset_seconds!(raw(b), b.minute ?? -1, region[b.region]);

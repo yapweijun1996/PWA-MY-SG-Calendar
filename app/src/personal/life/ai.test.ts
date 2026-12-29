@@ -120,8 +120,12 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
 
   test('every part in the list can be read and says what the page says', async () => {
     const { page, run } = await pageOf(mei);
-    const parts = definitions.find((d) => d.name === 'read_person')!.parameters.properties.part!.enum;
     const shown = composeSelf(page.chart, page.w, now).all;
+    // Star signs have no English wording.
+    expect((await run('read_person', { part: 'sky' })).result.error).toMatch(/no such part/);
+    const parts = definitions
+      .find((d) => d.name === 'read_person')!
+      .parameters.properties.part!.enum.filter((p) => p !== 'sky');
     expect(shown.map((p) => p.id)).toEqual(expect.arrayContaining(parts.map((p) => `me-${p}`)));
     for (const part of parts) {
       const { result, shown: at } = await run('read_person', { part });
@@ -129,6 +133,23 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect(at).toEqual({ part: `me-${part}` });
     }
   });
+
+  test.skipIf(!circleFor(wordsFor('zh-Hans')))(
+    'star signs: page and tools say the same, without degrees',
+    async () => {
+      const { page, run } = await pageOf(mei, 'zh-Hans');
+      const shown = composeSelf(page.chart, page.w, now);
+      const { result } = await run('read_person', { part: 'sky' });
+      expect(result).toEqual(JSON.parse(JSON.stringify(shown.sky)));
+      expect(shown.all).toContain(shown.sky);
+      const chart = await run('read_chart');
+      expect(Object.keys(chart.result.westernSigns as object)).toEqual(['sun', 'moon', 'rising']);
+      const pair = await run('read_pair', { number: 1 });
+      for (const output of [chart.output, pair.output, JSON.stringify(result)])
+        expect(output).not.toMatch(/\d\s*[°度]|longitude|latitude/);
+      expect((pair.result.verdict as { sky: object }).sky).toHaveProperty('title');
+    },
+  );
 
   test('the AI reads the same answers as the first page', async () => {
     const { page, run } = await pageOf(mei, 'zh-Hans');

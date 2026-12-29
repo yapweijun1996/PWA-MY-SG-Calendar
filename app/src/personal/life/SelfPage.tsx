@@ -29,6 +29,16 @@ function Body({ part, area, children }: { part: Part; area?: string; children?: 
   );
 }
 
+const Rows = ({ rows }: { rows: { name: string; habits: string[] }[] }) =>
+  rows.map((r) => (
+    <div key={r.name} className="habit">
+      <b>{r.name}</b>
+      {r.habits.map((x) => (
+        <p key={x}>{x}</p>
+      ))}
+    </div>
+  ));
+
 export function SelfPage({ full }: { full: () => void }) {
   const life = useLife();
   const { w, chart, now, saved, update, show } = life;
@@ -40,6 +50,7 @@ export function SelfPage({ full }: { full: () => void }) {
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
   const targets = [
+    s.sky && 'me-sky',
     child ? null : 'me-now',
     'me-type',
     'me-face',
@@ -78,7 +89,7 @@ export function SelfPage({ full }: { full: () => void }) {
           (id, i) =>
             id && (
               <button key={id} onClick={() => show(id)}>
-                {u.jumps[i]}
+                {i ? u.jumps[i - 1] : u.sky}
               </button>
             ),
         )}
@@ -98,6 +109,11 @@ export function SelfPage({ full }: { full: () => void }) {
         ))}
         <Foot part={s.core} />
       </Card>
+      {s.sky && (
+        <Body part={s.sky} area={u.sky}>
+          <Rows rows={s.sky.rows} />
+        </Body>
+      )}
       <div className="grid">
         {!child && (
           <Card id="me-now">
@@ -198,14 +214,7 @@ export function SelfPage({ full }: { full: () => void }) {
           </Card>
         )}
         <Body part={s.luck} area={u.areas.luck}>
-          {s.luck.rows.map((r) => (
-            <div key={r.name} className="habit">
-              <b>{r.name}</b>
-              {r.habits.map((x) => (
-                <p key={x}>{x}</p>
-              ))}
-            </div>
-          ))}
+          <Rows rows={s.luck.rows} />
         </Body>
       </div>
       {s.time && (

@@ -1,6 +1,7 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
 import { ageIn, mod, theme, type Chart, type Decade } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
+import { circleFor } from './circle';
 import { hidden } from '../baziStrengthRules';
 import { bringsDecade, directDecade, directFor, directPage, sayDecade, yearOf } from './direct';
 import { focusYear, loveYears as strongest } from './luck';
@@ -329,8 +330,11 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
         ),
       }
     : null;
+  // Western signs, where a build has their wording.
+  const sky = (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now))) ?? null;
   const parts = [
     core,
+    sky,
     type,
     face,
     pull,
@@ -351,6 +355,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   for (const x of turns) x.why = plainFirst(x.why);
   return {
     core,
+    sky,
     type,
     face,
     pull,

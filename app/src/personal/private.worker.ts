@@ -5,7 +5,9 @@ import { isPrivateBirth, type PrivateBirth } from './privateInput';
 import type { CalendarKind } from './birthCalendar';
 
 type Lookup =
-  { action: 'review'; input: PrivateBirth; kind: CalendarKind } | { action: 'lunar'; date: string };
+  | { action: 'review'; input: PrivateBirth; kind: CalendarKind }
+  | { action: 'lunar'; date: string }
+  | { action: 'signs'; input: PrivateBirth; place: [latitude: number, longitude: number] };
 function lookup(value: unknown): value is Lookup {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
   const req = value as Partial<Lookup>;
@@ -13,6 +15,14 @@ function lookup(value: unknown): value is Lookup {
     return (
       Object.keys(value).length === 2 &&
       isPrivateBirth({ date: req.date, region: 'SG', minute: null, longitude: null })
+    );
+  if (req.action === 'signs')
+    return (
+      Object.keys(value).length === 3 &&
+      isPrivateBirth(req.input) &&
+      Array.isArray(req.place) &&
+      req.place.length === 2 &&
+      req.place.every((n) => Number.isFinite(n))
     );
   if (req.action !== 'review' || Object.keys(value).length !== 3 || !req.input) return false;
   if (req.kind === 'civil') return isPrivateBirth(req.input);
@@ -53,10 +63,12 @@ async function run(data: unknown) {
       private_offset_seconds,
       private_lunar,
       private_gregorian,
+      private_signs,
     } = instance.exports;
     if (
       typeof private_abi !== 'function' ||
-      private_abi() !== 2 ||
+      private_abi() !== 3 ||
+      typeof private_signs !== 'function' ||
       typeof private_lunar !== 'function' ||
       typeof private_gregorian !== 'function' ||
       typeof private_offset_seconds !== 'function' ||
@@ -68,6 +80,16 @@ async function run(data: unknown) {
       if (data.action === 'lunar') {
         const lunar = private_lunar(Number(data.date.replaceAll('-', '')));
         return lunar > 0 ? lunar : calendarError(lunar);
+      }
+      if (data.action === 'signs') {
+        const { date, minute, region } = data.input;
+        const count = private_signs(
+          Number(date.replaceAll('-', '')),
+          minute ?? -1,
+          { SG: 0, MY: 1, EAST: 2 }[region],
+          ...data.place,
+        );
+        return count === 6 ? Array.from({ length: 6 }, (_, i) => private_field(i)) : 'bad-request';
       }
       const { kind, input } = data;
       const raw = Number(input.date.replaceAll('-', ''));

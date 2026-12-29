@@ -11,7 +11,7 @@
   },
   {
     "name": "read_person",
-    "description": "The personal reading with its reasons. Name one part, or leave it out for all parts.",
+    "description": "The personal reading with its reasons. Name one part, or leave it out for all parts. sky is the Western star signs (星座): Sun, Moon and rising.",
     "parameters": {
       "type": "object",
       "properties": {
@@ -19,6 +19,7 @@
           "type": "string",
           "enum": [
             "core",
+            "sky",
             "type",
             "face",
             "pull",

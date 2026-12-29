@@ -325,7 +325,19 @@ function Answer({ r }: { r: PairAnswer }) {
           <b>{r.todo.text}</b>
         </div>
       )}
-      <p className="small soft gap">{r.note}</p>
+      {r.sky && (
+        <div className="say">
+          <small>{r.sky.q}</small>
+          <b>{r.sky.title}</b>
+          {r.sky.lines.map((x) => (
+            <p key={x}>{x}</p>
+          ))}
+        </div>
+      )}
+      <p className="small soft gap">
+        {r.note}
+        {r.sky?.note}
+      </p>
     </div>
   );
 }

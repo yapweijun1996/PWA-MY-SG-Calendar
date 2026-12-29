@@ -201,6 +201,7 @@ async function circle(page, app, name, step) {
         if (await views.count()) await views.nth(v).click();
         await fits(page, `${name} ${pair} ${v}`);
         const text = await sheet.innerText();
+        assert.match(text, /星座怎么看/, `${pair} star signs`);
         if (/小雨|小杰|秀兰|大伟/.test(pair)) assert.doesNotMatch(text, /当情侣看|变成情侣/, pair);
       }
       // BaZi and Zi Wei are both named, unless a birth time is missing.
@@ -393,7 +394,16 @@ async function journey({ width, language, dark }) {
     while (await closed.count()) await closed.first().click();
     await step('8-self-open', false);
     await page.screenshot({ path: `${output}/${name}-8-now.png` });
-    for (const id of ['me-help', 'me-work', 'me-health', 'me-luck', 'me-time']) {
+    // Star signs: three rows in Chinese, nothing in a language without wording.
+    assert.equal(await app.locator('#me-sky .habit').count(), direct ? 3 : 0, `${name} star signs`);
+    for (const id of [
+      ...(direct ? ['me-sky'] : []),
+      'me-help',
+      'me-work',
+      'me-health',
+      'me-luck',
+      'me-time',
+    ]) {
       await page.evaluate((x) => document.getElementById(x).scrollIntoView(), id);
       if (width === 390 || width === 1360) await page.screenshot({ path: `${output}/${name}-8-${id}.png` });
     }

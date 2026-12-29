@@ -4,6 +4,7 @@
 pub mod bazi;
 pub mod lunar;
 mod time;
+pub mod western;
 pub mod ziwei;
 
 pub use time::{Birth, InputError, Region, FIRST_YEAR, LAST_YEAR, TZDB_VERSION};

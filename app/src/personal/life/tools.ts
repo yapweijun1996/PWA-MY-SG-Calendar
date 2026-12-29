@@ -1,4 +1,5 @@
 // The tools an outside agent can call. They take birth details in the call and never read what the page saved.
+import { circleFor } from './circle';
 import { comparePair } from './comparePair';
 import { pageAnswers } from './direct';
 import { focusYear } from './luck';
@@ -101,6 +102,7 @@ async function chartOf(value: unknown, key: string, use: Use) {
 /** The chart itself in words and numbers. */
 export function describeChart(birth: Birth, chart: Chart, w: Words) {
   const day = (d: Date) => d.toISOString().slice(0, 7);
+  const circle = circleFor(w);
   return {
     pillars: chart.pillars.map((p, i) => ({ pillar: w.seats[i]!, value: word(w, p) })),
     dayMaster: `${w.stem(chart.me)} (${w.elements[Math.floor(chart.me / 2)]!})`,
@@ -108,6 +110,7 @@ export function describeChart(birth: Birth, chart: Chart, w: Words) {
     strength: { level: w.levels[chart.level], supportPercent: chart.side, monthRuleAgrees: chart.firm },
     helpfulElements: chart.help.map((t) => w.elements[(Math.floor(chart.me / 2) + t) % 5]!),
     shares: w.themes.map((name, t) => ({ name, percent: chart.shares[t]! })),
+    ...(chart.signs && circle && { westernSigns: circle.sky.say(chart.signs) }),
     clock:
       chart.solar === null
         ? { used: 'civil', time: clockText(birth.minute) }
@@ -196,14 +199,14 @@ const question = (q: Question, chart: Chart, w: Words) => ({ ...answer(q, chart,
 export const tools: Tool[] = [
   single(
     'bazi_chart',
-    'Calculate a BaZi (Four Pillars) chart: pillars, day master, strength, helpful elements, true solar time and ten-year periods.',
+    'Calculate a BaZi (Four Pillars) chart: pillars, day master, strength, helpful elements, true solar time and ten-year periods. In Chinese also the Western Sun, Moon and rising sign.',
     {},
     [],
     ({ birth, chart, w }) => describeChart(birth, chart, w),
   ),
   single(
     'bazi_reading',
-    'The full personal reading: character, chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. For an adult in Chinese it also has the direct answers of the first page: money, love, partner, job, own business and helpful people.',
+    'The full personal reading: character, Western star signs (Chinese only), chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. For an adult in Chinese it also has the direct answers of the first page: money, love, partner, job, own business and helpful people.',
     {},
     [],
     ({ chart, w, now }) => ({ answers: pageAnswers(chart, w, now), parts: composeSelf(chart, w, now).all }),

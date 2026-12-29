@@ -1,6 +1,6 @@
 # BaZi reading: past, present and future
 
-**R09 · BZ-LIFE-2 · built and checked by machine, 2026-12-29. Not released: the owner reviews it first.** The pillars and
+**R09 · BZ-LIFE-3 · built and checked by machine, 2026-12-29. Live in Pomelo; the owner tests it with real people.** The pillars and
 dates are checked calculations. The interpretations are simplified tradition: no
 practitioner and no native Malay or English reader has reviewed them. Every page
 says that the reading is for reference and entertainment.
@@ -206,7 +206,10 @@ for it. The meaning and the weight belong to the rules file. A missing birth tim
 that Zi Wei cannot place, leaves the reading to BaZi alone. The page of two people and the
 ten-year view use BaZi only.
 
-The rules and the wording for groups are not in this repository. `circle.ts` is the
+`signs.ts` adds the Western Sun, Moon and rising sign of each person, always from the civil
+clock and the place of birth. Method and limits: [WESTERN-SIGNS.md](WESTERN-SIGNS.md).
+
+The rules and the wording for groups and for the signs are not in this repository. `circle.ts` is the
 contract, and `circle.none.ts` stands in for the missing file. A build that has the file
 names it:
 

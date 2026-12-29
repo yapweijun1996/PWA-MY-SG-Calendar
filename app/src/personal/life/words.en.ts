@@ -1113,6 +1113,8 @@ export const en: Words = {
     listen: 'Read it to me',
     stop: 'Stop reading',
     noVoice: 'This device has no voice for this language.',
+    /** Only shown where a build has wording for the signs. */
+    sky: 'Star signs',
     jumps: [
       'You now',
       'Type',

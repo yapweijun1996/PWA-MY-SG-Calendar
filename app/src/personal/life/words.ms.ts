@@ -1135,6 +1135,8 @@ export const ms: Words = {
     listen: 'Bacakan untuk saya',
     stop: 'Berhenti membaca',
     noVoice: 'Peranti ini tiada suara untuk bahasa ini.',
+    /** Only shown where a build has wording for the signs. */
+    sky: 'Bintang',
     jumps: [
       'Anda kini',
       'Jenis',

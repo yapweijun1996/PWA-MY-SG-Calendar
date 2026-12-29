@@ -3,7 +3,8 @@
 import { circle as given } from './circle.none';
 import { ageIn, type Chart } from './facts';
 import { readPair, readSelf, type PairFacts } from './reading';
-import type { Words } from './compose';
+import type { Part, Words } from './compose';
+import type { Signs } from './signs';
 import { landing, seat, type Seat } from './stars';
 
 export type Kind = 'family' | 'couple' | 'friend' | 'work';
@@ -24,6 +25,8 @@ export type Member = {
   shares: number[];
   /** Zi Wei palaces of one person; null when they cannot be named. */
   stars: Record<'life' | 'wealth' | 'career', Seat> | null;
+  /** Sun, Moon and rising sign; null when they cannot be named. */
+  signs: Signs | null;
   /** Has a partner on this page. */
   taken: boolean;
 };
@@ -36,6 +39,8 @@ export type PairAnswer = {
   verdict: string;
   /** Whether BaZi and Zi Wei say the same. */
   two: { agree: boolean; title: string; says: string[] } | null;
+  /** The Western signs of both, as a second opinion that never changes the verdict. */
+  sky: { level: Level; q: string; title: string; lines: string[]; note: string } | null;
   /** Could these friends become a couple? */
   turn: (Note & { title: string; more: string }) | null;
   sees: { who: string; text: string }[];
@@ -64,6 +69,12 @@ export type Circle = {
   pair: (kind: Kind, a: Member, b: Member, f: Facts) => PairAnswer;
   /** At least three people. */
   group: (kind: Kind, people: Member[], f: Facts) => GroupAnswer;
+  sky: {
+    /** The names of the signs. */
+    say: (signs: Signs) => Record<keyof Signs, string>;
+    /** The part of the personal reading about them. */
+    person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
+  };
   words: {
     what: string;
     pick: (max: number) => string;
@@ -92,13 +103,25 @@ export function memberOf(
   who: { id: string; name: string; kin: number | null; taken: boolean },
 ): Member {
   const { first, keep, workStyle: style } = readSelf(chart);
-  const { me, level, shares, hourKnown } = chart;
+  const { me, level, shares, hourKnown, signs } = chart;
   const stars = chart.stars && {
     life: seat(chart.stars, 0),
     wealth: seat(chart.stars, 4),
     career: seat(chart.stars, 8),
   };
-  return { ...who, age: ageIn(chart, now), hour: hourKnown, me, level, first, keep, style, shares, stars };
+  return {
+    ...who,
+    age: ageIn(chart, now),
+    hour: hourKnown,
+    me,
+    level,
+    first,
+    keep,
+    style,
+    shares,
+    stars,
+    signs,
+  };
 }
 /** Pair facts by member, each calculated once. */
 export function factsOf(charts: Map<string, Chart>, now: Date): Facts {
