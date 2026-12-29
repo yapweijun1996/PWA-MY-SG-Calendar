@@ -61,7 +61,9 @@ export function CirclePage({
   const { max } = circle.kinds.find((k) => k.id === kind)!;
   const pool = circle.pool(kind, people);
   const chosen = pool.filter((m) => pick.groups[kind]?.includes(m.id));
-  const group = chosen.length > 1 ? chosen : circle.start(kind, people);
+  // Somebody who was just added comes last, and takes the last place in a full group.
+  const fits = chosen.length > max ? [...chosen.slice(0, max - 1), chosen.at(-1)!] : chosen;
+  const group = fits.length > 1 ? fits : circle.start(kind, people);
   const clear = () => {
     light('');
     show('');
