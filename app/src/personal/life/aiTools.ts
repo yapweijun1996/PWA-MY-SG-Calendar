@@ -48,6 +48,24 @@ function questionOf(args: Args, { chart, now }: AiPage): Question {
   };
 }
 
+/** The reader said the name; the page finds the person. No answer and no error repeats a saved name. */
+function named(people: Partner[], said: string) {
+  const plain = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const name = plain(said);
+  const same = people.filter((p) => plain(p.birth.name) === name);
+  const found = same.length
+    ? same
+    : people.filter(
+        (p) => name && (plain(p.birth.name).includes(name) || name.includes(plain(p.birth.name))),
+      );
+  if (found.length === 1) return found[0]!;
+  return refuse(
+    found.length
+      ? 'Several saved people fit that name. Ask the reader for the full name.'
+      : 'Nobody with that name is saved for this reading. Do not guess: ask the reader to add the person on the 合盘 (Two people) page, or to switch to their own reading.',
+  );
+}
+
 async function perform(name: string, args: Args, page: AiPage): Promise<{ result: unknown; shown?: Shown }> {
   const { w, chart, now, saved } = page;
   if (name === 'read_chart') {
@@ -98,9 +116,12 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   }
   if (name === 'read_pair') {
     const people = saved.partners;
-    if (args.number === undefined)
+    if (args.name === undefined && args.number === undefined)
       return { result: people.map((p, i) => ({ number: i + 1, relation: w.pairKinds[p.kind] })) };
-    const partner = people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`);
+    const partner =
+      args.name === undefined
+        ? (people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`))
+        : named(people, String(args.name));
     return { result: comparePair(chart, await page.chartOf(partner), partner.kind, w, now) };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);

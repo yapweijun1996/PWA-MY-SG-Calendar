@@ -71,6 +71,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [kept, keep] = useState(true);
   const [form, fill] = useState<'edit' | 'add' | ''>('');
   const [kin, setKin] = useState(3);
+  /** The person whom the reader is asked about before removing. */
+  const [leaving, leave] = useState('');
   const [full, showFull] = useState(false);
   const [tab, setTab] = useState(0);
   const [year, setYear] = useState(() => focusYear(now));
@@ -248,9 +250,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     fill('');
     top();
   }
+  function askRemove(id: string) {
+    leave(id);
+    open('remove');
+  }
   function drop(id: string) {
-    if (id === who) ai.reset();
     setSaved((data) => data && { ...data, partners: data.partners.filter((p) => p.id !== id) });
+    if (id === who) lookAt('');
+    else open('');
   }
   async function clear() {
     ai.reset();
@@ -283,6 +290,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     />
   );
   const viewed = saved?.partners.find((p) => p.id === who);
+  const gone = saved?.partners.find((p) => p.id === leaving);
   return (
     <dialog
       ref={dialog}
@@ -379,7 +387,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   {tab === 2 && owner && (
                     <LifeContext value={owner}>
                       {!circle ? (
-                        <PairPage />
+                        <PairPage remove={askRemove} />
                       ) : (
                         addForm || (
                           <CirclePage
@@ -399,7 +407,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                               fill('edit');
                             }}
                             patch={patchPartner}
-                            remove={drop}
+                            remove={askRemove}
                           />
                         )
                       )}
@@ -490,7 +498,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     {copied}
                   </p>
                   {viewed && (
-                    <button className="line" onClick={() => open('remove')}>
+                    <button className="line" onClick={() => askRemove(who)}>
                       {u.removePair}
                     </button>
                   )}
@@ -526,17 +534,11 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   </button>
                 </Layer>
               )}
-              {sheet === 'remove' && viewed && (
-                <Layer label={u.removeAsk(viewed.birth.name)} className="sheet" close={() => open('')}>
-                  <h2>{u.removeAsk(viewed.birth.name)}</h2>
+              {sheet === 'remove' && gone && (
+                <Layer label={u.removeAsk(gone.birth.name)} className="sheet" close={() => open('')}>
+                  <h2>{u.removeAsk(gone.birth.name)}</h2>
                   <p>{u.removeText}</p>
-                  <button
-                    className="go"
-                    onClick={() => {
-                      drop(who);
-                      lookAt('');
-                    }}
-                  >
+                  <button className="go" onClick={() => drop(gone.id)}>
                     {u.removePair}
                   </button>
                   <button className="text" onClick={() => open('')}>

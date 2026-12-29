@@ -91,10 +91,17 @@
   },
   {
     "name": "read_pair",
-    "description": "Compare the reader with a person saved on the Two people page. Leave out number to list the saved people.",
+    "description": "Compare the reader with another saved person. When the reader names someone, pass name. Leave out both to list the numbers and relations; use a number only when exactly one person has the relation that the reader means.",
     "parameters": {
       "type": "object",
-      "properties": { "number": { "type": "integer", "minimum": 1, "maximum": 50 } },
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "The name exactly as the reader said it"
+        },
+        "number": { "type": "integer", "minimum": 1, "maximum": 50 }
+      },
       "additionalProperties": false
     }
   }

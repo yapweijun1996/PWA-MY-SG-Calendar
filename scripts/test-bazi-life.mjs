@@ -497,6 +497,7 @@ async function extras() {
     if (await app.locator('#pair-answer').count()) await app.locator('#pair-answer .line').click();
     assert.equal(await app.locator('#pair-top .chips button').nth(2).getAttribute('aria-pressed'), 'true');
     await app.locator('#pair-top .acts .text').nth(1).click();
+    await app.locator('.layer .go').click();
     await app.locator('form.entry').waitFor();
 
     // Escape closes one layer at a time and gives the focus back.

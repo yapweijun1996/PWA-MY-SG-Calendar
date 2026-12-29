@@ -77,6 +77,25 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     }
   });
 
+  test('the AI finds the person whom the reader names, and never guesses', async () => {
+    const { page, run } = await pageOf(mei, 'zh-Hans');
+    const [ali] = page.saved.partners;
+    const add = (id: string, name: string, date: string) =>
+      page.saved.partners.push({ id, kind: 3, birth: { ...ali!.birth, name, date } });
+    add('y', 'Zhiwei-Secret', '1989-12-03');
+    add('z', 'Zhiwei Tan-Secret', '1991-09-26');
+    const by = async (args: object) => (await run('read_pair', args)).output;
+    expect(await by({ name: 'ali-secret ' })).toBe(await by({ number: 1 }));
+    expect(await by({ name: 'Zhiwei-Secret' })).toBe(await by({ number: 2 }));
+    expect(await by({ name: 'Zhiwei Tan' })).toBe(await by({ number: 3 }));
+    expect(await by({ name: 'Ali' })).not.toBe(await by({ number: 2 }));
+    for (const name of ['Zhiwei', 'Nobody', ' ']) {
+      const output = await by({ name });
+      expect(JSON.parse(output)).toHaveProperty('error');
+      expect(output).not.toMatch(/Secret|Tan|Ali/);
+    }
+  });
+
   test('two people: the AI gets the verdict of the page, and nobody under 18 is read as a partner', async () => {
     const { page, run } = await pageOf(mei, 'zh-Hans');
     const { result } = await run('read_pair', { number: 1 });

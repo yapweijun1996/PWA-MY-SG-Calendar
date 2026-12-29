@@ -16,7 +16,7 @@ export const exampleOther = (name: string): Birth => ({
   policy: usualPolicy,
 });
 
-export function PairPage() {
+export function PairPage({ remove }: { remove: (id: string) => void }) {
   const { w, chart, now, saved, update } = useLife();
   const u = w.ui;
   const [id, choose] = useState(saved.partners[0]?.id ?? '');
@@ -77,10 +77,7 @@ export function PairPage() {
         partner={partner}
         setKind={(k) => patch(partner, { kind: k })}
         edit={() => open('edit')}
-        remove={() => {
-          update({ partners: saved.partners.filter((p) => p.id !== partner.id) });
-          if (saved.partners.length === 1) open('new');
-        }}
+        remove={() => remove(partner.id)}
       />
     </>
   );
