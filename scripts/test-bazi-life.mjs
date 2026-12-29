@@ -519,15 +519,22 @@ async function conversation({ width, language }) {
     await step('2-box');
     await go.click();
     await panel.getByText('ANSWER ONE').waitFor();
-    assert.equal(await panel.locator('.made').count(), 3);
+    // The AI asked for two cards; one answer keeps the first.
+    assert.equal(await panel.locator('.made').count(), 2);
     await panel.getByText('97').first().waitFor();
-    assert.equal(await app.locator('.asked .card').count(), 3, 'all cards are kept');
+    assert.equal(await app.locator('.asked .card').count(), 2, 'one card for each answer');
     await step('3-answer');
     await readable(page, `${name} answer`);
     assert.equal(said('chat')[0].csrf, 'page-token');
     assert.deepEqual(
       said('chat')[1].body.messages.map((m) => m.role),
       ['user', 'assistant', 'user', 'assistant', 'tool', 'tool'],
+    );
+    assert.deepEqual(
+      said('chat')[1]
+        .body.messages.slice(-2)
+        .map((m) => JSON.parse(m.content).saved),
+      [true, false],
     );
     // A refused question is not lost.
     await box.fill('QUESTION TWO');

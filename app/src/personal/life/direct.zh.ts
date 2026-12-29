@@ -216,7 +216,7 @@ export const direct = {
     some: ['有小桃花', '会有人对你示好，热度不长。先聊得开心，别急着认真。'],
     clash: ['最容易闹分手', '一件小事也能吵成大事。想留住这个人，就别在气头上说分手。'],
     strain: ['又爱又吵', '想更进一步，偏偏也最容易吵。先别急着办大事，磨合好再说。'],
-    quiet: ['没什么桃花', '单身的，别抱太大期待，先顾好工作和钱。有对象的，平淡就是好事。'],
+    quiet: ['没什么桃花', '单身的，先顾好工作和钱。有对象的，平淡就是好事。'],
   } satisfies Record<YearLuck['love']['kind'], [string, string]>,
   /** The same kind of year read by its own sign, so two such years do not sound alike. */
   loveBy: {
@@ -244,6 +244,19 @@ export const direct = {
       '对方不会明讲。肯再约你第二次的，就是他。有对象的，别只等对方开口，你先说。',
     ],
   } satisfies Partial<Record<LoveSign | 'showdown', [string, string]>>,
+  /** A year without signs of love, by the god of its stem. Ten years in a row have ten different ones. */
+  quietLove: [
+    ['朋友比恋人多', '单身的，身边都是兄弟姐妹，没有心动的。有对象的，别老是丢下另一半去陪朋友。'],
+    ['饭局很多，对象没有', '单身的，应酬认识的人，热闹完就散。有对象的，先说好请客花多少，别为这个吵。'],
+    ['一个人也过得舒服', '单身的，太舒服了，懒得去认识人。有对象的，一起吃顿好的，比讲大道理有用。'],
+    ['嘴巴赢了，人跑了', '单身的，太挑，还没开始就先扣分。有对象的，少纠正对方一句，就少吵一次。'],
+    ['心思都在赚钱', '单身的，这一年忙着找钱，没空谈情。有对象的，钱花去哪里讲清楚，别让对方猜。'],
+    ['平平淡淡过日子', '单身的，没人让你冲昏头。有对象的，柴米油盐就是这一年的主题。'],
+    ['累到没力气谈情', '单身的，下班只想躺着。有对象的，别把工作的气带回家撒。'],
+    ['家里比你还急', '单身的，会有人催你、帮你安排，不喜欢就直说。有对象的，两家人的意见会多起来。'],
+    ['想得多，动得少', '单身的，心里演完一整出戏，一句话都没说出口。有对象的，别一个人生闷气。'],
+    ['被人照顾，不是心动', '单身的，对你好的人像长辈，不像恋人。有对象的，别什么都等对方来做。'],
+  ] satisfies [string, string][],
   areas: { work: '工作', money: '钱', love: '感情' },
   /** The stem of a year speaks for its first half and the branch for the second, a common convention. */
   /** The second half of a year, for each god: the same subject as `gods`, seen from its result. */
@@ -321,7 +334,7 @@ export const direct = {
         bad: ['样样等人安排的一年', '每个月自己定一件事，自己做完。'],
       },
     ] satisfies Advice[],
-    why: '这一年和你这十年是同一个主题，所以十年里的事，这一年最明显。',
+    why: '这十年的好坏，这一年又来一次，所以特别明显。',
   },
   /** A period changes inside the year. `halves` holds the verdicts before and after, when they differ. */
   turn: (month: string, halves: [string, string] | null, next: string | null) =>
@@ -403,6 +416,9 @@ export const direct = {
         ? `这段时间有${x}和${y}，两样都${does[first]}。`
         : `这段时间，${x}${does[first]}，${y}${does[second]}。`;
     },
+    /** For a question about work alone. */
+    work: (god: number, sign: Sign) =>
+      `看工作，这一年碰到的是「${things[god]![sign === 'bad' ? 1 : 0]}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
     char: (name: string, element: string, god: string, sign: Sign) =>
       `⟦「${name}」属${element}，对你来说是${god}，${{ good: '是助力', bad: '是负担', flat: '影响不大' }[sign]}。⟧`,
     inside: (branch: string, name: string) => `⟦「${branch}」里主要起作用的是「${name}」。⟧`,

@@ -17,7 +17,7 @@ import {
 import { answer } from './cards';
 import { readYear } from './reading';
 import { adviceNow, cardOf, composeSelf, wordsFor } from './compose';
-import { composeFront, directDecade, directFor, directPage } from './direct';
+import { composeFront, directDecade, directFor, directPage, yearOf } from './direct';
 import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
@@ -336,6 +336,17 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const card = answer({ tool: 'years', years: [2032, 2035] }, c, w);
     expect(card.title).toMatch(/2032年好一点，2035年差一点/);
     expect(card).toMatchObject({ top: 2032 });
+  });
+
+  test('ten years without romance do not repeat one text', async () => {
+    const w = wordsFor('zh-Hans');
+    const c = await chart();
+    const d = directFor(w, c, 2027)!;
+    const quiet = Array.from({ length: 10 }, (_, i) => 2027 + i)
+      .filter((y) => judgeYear(c, y).love.kind === 'quiet')
+      .map((y) => yearOf(c, y, w, d).areas[2]!.text);
+    expect(quiet.length).toBeGreaterThan(2);
+    expect(new Set(quiet).size).toBe(quiet.length);
   });
 
   test('a middling year is not called the best one', async () => {

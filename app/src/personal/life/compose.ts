@@ -297,7 +297,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     if (!d) return [];
     const t = d.theme;
     const wording = directDecade(w, chart, d, now);
-    const plain = wording && sayDecade(chart, d, w, wording);
+    const plain =
+      wording && sayDecade(chart, d, w, wording, { beside: when === 'past' ? chart.decades[at] : undefined });
     const place = s.order.indexOf(t);
     const how =
       chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';

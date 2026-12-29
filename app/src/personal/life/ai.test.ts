@@ -112,6 +112,14 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     expect(addCard(cards, { tool: 'shares' })).toBe(cards);
   });
 
+  test('one answer keeps one card, but the AI still gets the facts of a second', async () => {
+    const { page, kept } = await pageOf(mei, 'zh-Hans');
+    const args = JSON.stringify({ card: 'compare_years', years: [2027, 2034] });
+    const { output, shown } = await runAiTool('make_card', args, { ...page, full: true });
+    expect(JSON.parse(output)).toMatchObject({ saved: false, title: expect.stringContaining('2027') });
+    expect([shown, kept]).toEqual([undefined, []]);
+  });
+
   test('a card about one year is about that year, not about "these years"', async () => {
     const { run, page } = await pageOf(mei);
     const { result } = await run('make_card', { card: 'compare_years', years: [2027] });

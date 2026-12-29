@@ -44,6 +44,8 @@ export function useAi(options: Options) {
   const chat = useRef<AbortController | null>(null);
 
   const token = useRef('');
+  /** The typed question that is being answered has its card. */
+  const made = useRef(false);
 
   const refresh = useCallback(async () => {
     const found = await readAccess(AbortSignal.timeout(15_000));
@@ -90,9 +92,15 @@ export function useAi(options: Options) {
   async function run(name: string, args: string) {
     const page = latest.current.page();
     if (!page) return JSON.stringify({ error: 'The chart is closed.' });
-    const { output, shown } = await runAiTool(name, args, page);
+    const { output, shown } = await runAiTool(name, args, {
+      ...page,
+      full: made.current && !call.current,
+    });
     if (shown) {
-      if (shown.card) add({ role: 'card', card: shown.card });
+      if (shown.card) {
+        made.current = true;
+        add({ role: 'card', card: shown.card });
+      }
       latest.current.point(shown, !!call.current);
     }
     return output;
@@ -115,6 +123,7 @@ export function useAi(options: Options) {
       const { title, say } = answer(t.card, page.chart, page.w);
       return [{ role: 'assistant', text: `${title} ${say}` }];
     });
+    made.current = false;
     setBusy(true);
     setTrouble(null);
     setDraft('');

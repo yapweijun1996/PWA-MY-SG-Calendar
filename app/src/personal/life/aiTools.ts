@@ -15,6 +15,8 @@ export type AiPage = {
   saved: Saved;
   /** Saves a card on the page. */
   keep: (q: Question) => void;
+  /** This answer already has its card. A second one would push the answer off the screen. */
+  full?: boolean;
   chartOf: (partner: Partner) => Promise<Chart>;
 };
 /** What a tool changed or read, so the page can point at it. */
@@ -88,6 +90,8 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   if (name === 'make_card') {
     const card = questionOf(args, page);
     const result = answer(card, chart, w);
+    if (page.full)
+      return { result: { saved: false, note: 'This answer already has its one card.', ...result } };
     page.keep(card);
     return { result: { saved: true, ...result }, shown: { card } };
   }
