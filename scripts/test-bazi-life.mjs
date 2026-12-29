@@ -775,13 +775,42 @@ async function conversation({ width, language }) {
     await bar.getByText('2:').waitFor();
     await bar.locator('.quiet').click();
     assert.equal(await bar.locator('.quiet').getAttribute('aria-pressed'), 'true');
+    const askDay = async () => {
+      if (language.id !== 'zh-Hans') return;
+      // A question about a day opens the page of days, with the same answer. An open chat would cover it.
+      const args = JSON.stringify({ event: 'sign', date: '2027-03-01', weekend: true });
+      await say({
+        type: 'response.event',
+        event: {
+          type: 'response.output_item.done',
+          item: { type: 'function_call', name: 'pick_days', arguments: args, call_id: 'c2' },
+        },
+      });
+      await page.waitForFunction(() => window.voice.sent.some((m) => m.item?.call_id === 'c2'));
+      const told = JSON.parse(
+        (await page.evaluate(() => window.voice.sent.find((m) => m.item?.call_id === 'c2'))).item.output,
+      );
+      await app.locator('#day-asked').waitFor({ state: 'attached' });
+      assert.equal(await app.locator('#day-asked h3').textContent(), told.asked.title);
+      assert.equal(await app.locator('#days .verdict').textContent(), told.title);
+      assert.equal(await app.locator('main .check input').isChecked(), true);
+      assert.equal(await app.locator('main .chips').first().locator('[aria-pressed=true]').count(), 1);
+      await page.waitForTimeout(300);
+      const top = await app.locator('#day-asked').evaluate((d) => d.getBoundingClientRect().top);
+      assert.ok(top > -5 && top < 500, `the day is at ${top}`);
+      await step('6-call-days');
+    };
     if (phone) {
       // The call goes on, with its own bar, when the chat is closed.
       await panel.locator('header .ic').click();
       await step('6-call-page');
+      await askDay();
       await app.locator('.callbar.fixed .end').click();
       await openPanel();
-    } else await bar.locator('.end').click();
+    } else {
+      await askDay();
+      await bar.locator('.end').click();
+    }
     await bar.waitFor({ state: 'detached' });
     await panel.getByText('61').first().waitFor();
     await page.waitForFunction(() => window.voice.open === 0);

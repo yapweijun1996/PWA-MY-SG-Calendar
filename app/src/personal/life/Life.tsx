@@ -140,10 +140,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     );
   const show = useCallback((id: string) => {
     point(id);
-    // Two frames: the tab or card may still have to appear.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: 'start' })),
-    );
+    // The tab or card may still have to appear, and the almanac to load.
+    const until = performance.now() + 5000;
+    const look = () => {
+      const found = document.getElementById(id);
+      if (found) found.scrollIntoView({ block: 'start' });
+      else if (performance.now() < until) requestAnimationFrame(look);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(look));
   }, []);
   /** The record of the person on screen, and their chart. */
   const mine = saved && viewOf(saved, who);

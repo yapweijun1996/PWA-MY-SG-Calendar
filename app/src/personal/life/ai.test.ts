@@ -163,6 +163,10 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
         { engine: await nodeEngine(), now, signal },
       );
       expect(agent).toMatchObject(result);
+      // A second saved partner does not stop a wedding that names nobody.
+      page.saved.partners.push({ ...partner, id: 'q', birth: { ...partner.birth, name: 'Cy-Secret' } });
+      expect((await run('pick_days', ask)).shown).toEqual(shown);
+      page.saved.partners.pop();
       // Everybody the reader names takes part; children only in what a child can do.
       expect(
         (await run('pick_days', { event: 'travel', people: ['Kid-Secret', 'ali-secret'] })).result,

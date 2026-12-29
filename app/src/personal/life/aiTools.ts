@@ -130,37 +130,30 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const circle = circleFor(w) ?? refuse('This page chooses days in Chinese only, for now.');
     const { people: said, ...rest } = args;
     const ask = dayAsk(rest, now);
-    const others =
+    const usual = ({ marry: [0], move: [0, 1] } as Record<string, number[]>)[ask.event] ?? [];
+    const chosen =
       said === undefined
-        ? saved.partners
-            .filter(({ kind }) =>
-              (({ marry: [0], move: [0, 1] }) as Record<string, number[]>)[ask.event]?.includes(kind),
-            )
-            .slice(0, 5)
+        ? saved.partners.filter((p) => usual.includes(p.kind))
         : Array.isArray(said) && said.length < 6
           ? [...new Set(said.map((x) => named(saved.partners, String(x))))]
           : refuse('people must list at most 5 names');
-    const list = await Promise.all(
-      others.map(async (p, i, all) => ({
-        id: p.id,
-        chart: await page.chartOf(p),
-        kin: p.kind,
-        // What they are to the reader, counted when there are several.
-        name:
-          w.pairKinds[p.kind]! +
-          (all.filter((q) => q.kind === p.kind).length > 1
-            ? all.slice(0, i + 1).filter((q) => q.kind === p.kind).length
-            : ''),
-      })),
-    );
-    // A saved partner who is not an adult takes no part in a wedding that nobody named them for.
-    const fit =
-      ask.event === 'marry' && said === undefined ? list.filter((p) => !isMinor(p.chart, now)) : list;
+    let others = await Promise.all(chosen.map(async (p) => ({ p, chart: await page.chartOf(p) })));
+    // Without names: as many of the usual people as fit, and nobody under age at a wedding. Like the page.
+    if (said === undefined)
+      others = others
+        .filter((x) => ask.event !== 'marry' || !isMinor(x.chart, now))
+        .slice(0, circle.days.max(ask.event) - 1);
+    const list = others.map(({ p, chart }, i) => {
+      // What they are to the reader, counted when there are several.
+      const same = others.filter((x) => x.p.kind === p.kind);
+      const count = same.length > 1 ? same.indexOf(others[i]!) + 1 : '';
+      return { chart, kin: p.kind, name: `${w.pairKinds[p.kind]!}${count}` };
+    });
     const taken = saved.partners.some((p) => p.kind === 0);
     return {
-      result: await answerDays(circle, ask, { chart, taken }, fit, w.ui.you, now, refuse),
+      result: await answerDays(circle, ask, { chart, taken }, list, w.ui.you, now, refuse),
       // The page opens with the same people, so that it shows what the AI says.
-      shown: { days: { ...ask, people: ['', ...fit.map((p) => p.id)] } },
+      shown: { days: { ...ask, people: ['', ...others.map((x) => x.p.id)] } },
     };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
