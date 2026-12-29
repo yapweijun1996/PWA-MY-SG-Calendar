@@ -1,7 +1,7 @@
 // Question cards. Each one is an algorithm with small inputs; the page and outside agents run the same function.
 import type { Chart } from './facts';
 import { cardOf, word, type Words, type YearCard } from './compose';
-import { directFor, lastDirect, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
+import { directFor, lastDirect, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
 import { judgeYear, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
@@ -120,8 +120,12 @@ export function answer(q: Question, chart: Chart, w: Words): Answer {
       why: love.why,
       years: love.years.map((y) => {
         const card = cardOf(chart, y, w);
-        // Years after the last age of this wording have no areas.
-        return { ...card, title: card.areas?.find((a) => a.id === 'love')?.verdict ?? card.title };
+        // Years after the last age of this wording have no areas, but the card still answers the question about love.
+        const said = yearOf(chart, y, w, d);
+        const { verdict, text } = said.areas[2]!;
+        return card.areas
+          ? { ...card, title: verdict }
+          : { ...card, title: verdict, text, tip: d.ask.pairedNote, why: said.why };
       }),
       top: null,
     };

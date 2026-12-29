@@ -17,13 +17,15 @@ export type Life = {
 export const LifeContext = createContext<Life | null>(null);
 export const useLife = () => use(LifeContext)!;
 
-export function Reason({ children }: { children: ReactNode }) {
+/** `about` names the subject for screen readers, because one page has many of these buttons. */
+export function Reason({ about, children }: { about?: string; children: ReactNode }) {
   const { w } = useLife();
   const [open, set] = useState(false);
   return (
     <>
       <button className="text" aria-expanded={open} onClick={() => set(!open)}>
         {open ? w.ui.whyHide : w.ui.why}
+        {about && <span className="sr"> {about}</span>}
       </button>
       {open && <p className="why">{children}</p>}
     </>

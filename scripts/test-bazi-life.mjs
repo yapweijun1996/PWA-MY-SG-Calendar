@@ -176,6 +176,13 @@ async function journey({ width, language, dark }) {
         seen.add(await run.innerText());
       }
       assert.equal(seen.size, 4);
+      // The example: work says hold in 2028, money says even.
+      const tagIn = async (view) => {
+        await app.locator('.lens button').nth(view).click();
+        return app.locator('.ten button', { hasText: '2028' }).locator('b').innerText();
+      };
+      assert.deepEqual([await tagIn(1), await tagIn(2)], ['守', '平']);
+      assert.equal(await app.locator('article[id^="q-"]').count(), 6);
       await app.locator('.ten button').nth(4).click();
       await app.locator('#focus').waitFor();
       assert.match(await app.locator('#year .when').innerText(), /2031/);

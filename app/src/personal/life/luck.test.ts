@@ -32,7 +32,15 @@ const person = (patch: Partial<Birth> = {}): Birth => ({
   ...patch,
 });
 const fake = (patch: Partial<Chart>) =>
-  ({ level: 'weak', sure: true, help: [4, 0], pillars: [], ...patch }) as unknown as Chart;
+  ({
+    level: 'weak',
+    sure: true,
+    help: [4, 0],
+    roots: [0],
+    side: 30,
+    pillars: [],
+    ...patch,
+  }) as unknown as Chart;
 
 describe('what helps a chart', () => {
   // Classic cases: 官杀重用印, 财重用比劫, 食伤重用印, and a strong chart full of peers.
@@ -107,11 +115,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(turn.halves).toEqual(['heavy', 'mixed']);
     expect(turn.score).toBeCloseTo((-0.312 * 2 + -0.114 * 10) / 12, 2);
     // 子 completes 申子辰 (water, peers); 卯 completes 亥卯未 (wood, output).
-    expect([judgeYear(c, 2032).trine, judgeYear(c, 2035).trine, judgeYear(c, 2029).trine]).toEqual([
-      0,
-      1,
-      null,
-    ]);
+    expect([2032, 2035, 2029].map((y) => judgeYear(c, y).completes)).toEqual([[0], [1], []]);
     expect(judgeYear(c, 2030).work.moves).toBe(true);
     expect(judgeYear(c, 2025).love.kind).toBe('clash');
   });
@@ -151,6 +155,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const [man, woman] = [await chart(), await chart({ sex: 'female' })];
     const signs = (c: Chart, y: number) => judgeYear(c, y).love.signs;
     expect(signs(man, 2027)).toEqual(['star', 'phoenix']);
+    expect(signs(man, 2035)).toEqual(['trio']);
     expect(signs(man, 2034)).toEqual(['join']);
     // 戊 is the officer of 癸 and also combines with it.
     expect(signs(woman, 2028)).toEqual(['bond']);
@@ -229,6 +234,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const asked = (id: string) => f.asks.find((a) => a.id === id)!;
     expect(f.asks.map((a) => a.id)).toEqual(['rich', 'love', 'mate', 'job', 'boss', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
+    expect(asked('job').a).toBe('别急着跳，跳了多半更累。');
     expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
@@ -241,7 +247,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       expect(signs(2)[y.year]).toBe(y.money.sign);
     }
     // The year card does not repeat the period card above it, and leaves settling down to the settling years.
-    expect(f.year.title).toBe('漏财最凶的一年');
+    expect(f.year.title).toBe('漏财加倍的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
     const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w));
@@ -261,6 +267,37 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(answer({ tool: 'years', years: [2027, 2031] }, c, w).top).toBe(2031);
   });
 
+  test('a year good for work gets the opposite job answer', async () => {
+    const c = await chart();
+    const w = wordsFor('zh-Hans');
+    expect(judgeYear(c, 2031).work.sign).toBe('good');
+    const f = composeFront(c, w, directFor(w, c, 2031)!, new Date(2031, 5, 1), 2031);
+    expect(f.asks.find((a) => a.id === 'job')!.a).toBe('能，而且要主动。');
+  });
+
+  test('a period that clashes with the partner pillar for part of a year also spoils that year', async () => {
+    const c = await chart({ sex: 'female', date: '1993-07-23', minute: null });
+    expect(judgeYear(c, 2028).halves).not.toBeNull();
+    expect(loveYears(c, 2027, 2036).settle).not.toContain(2028);
+    // The last period still counts in the year in which it ends.
+    const old = await chart({ date: '1926-03-07' });
+    expect(judgeYear(old, 2035).decade).toBe(old.decades.at(-1));
+  });
+
+  test('a life of heavy periods is not called calm, and a rootless chart says that schools differ', async () => {
+    const w = wordsFor('zh-Hans');
+    const now = new Date(2026, 11, 29);
+    const front = (c: Chart) => composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
+    const hard = front(await chart({ date: '1963-10-16', minute: 765 }));
+    expect(hard.life!.title).not.toBe('一路平稳');
+    const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
+    expect(follow.asks[0]!.a).toBe('跟对人就发，单打独斗就难');
+    expect(follow.asks[0]!.why).toMatch(/从格/);
+    // Nobody to watch when nothing burdens the chart.
+    const light = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
+    expect(light.asks.at(-1)!.text).not.toMatch(/要防/);
+  });
+
   test('two years are never both the best and the hardest', async () => {
     const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
     for (let a = 2027; a < 2040; a++) {
@@ -273,7 +310,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
   test('a three-branch group that the chart already has gives nothing new', async () => {
     const c = await chart({ sex: 'female', date: '1970-01-25', minute: null });
     expect(c.pillars.map((p) => branches[p.branch]).join('')).toBe('酉丑巳');
-    expect(judgeYear(c, 2029).trine).toBeNull();
+    expect(judgeYear(c, 2029).completes).toEqual([]);
   });
 
   test('money and work weigh every hidden stem, not only the main one', async () => {

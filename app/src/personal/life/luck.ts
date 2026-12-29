@@ -16,6 +16,11 @@ export const toneOf = (score: number): Tone =>
 export const signOf = (value: number): Sign =>
   value >= 0.2 - near ? 'good' : value <= near - 0.2 ? 'bad' : 'flat';
 
+/**
+ * A day master without a root and almost without help may be read as following the strongest force (从格), where help
+ * and burden change places. Schools disagree on when, so such a chart is judged with half a vote and says so.
+ */
+export const mayFollow = ({ level, roots, side }: Chart) => level === 'weak' && !roots.length && side <= 10;
 const supports = (t: number) => t === 0 || t === 4;
 /**
  * What each theme does for this chart, from -1 to 1. Two traditional rules are averaged:
@@ -25,7 +30,7 @@ const supports = (t: number) => t === 0 || t === 4;
  */
 export function themeValues(chart: Chart): number[] {
   const { level, sure, shares, help } = chart;
-  const trust = sure ? 1 : 0.5;
+  const trust = sure && !mayFollow(chart) ? 1 : 0.5;
   const wanted = (t: number) => (level === 'even' ? help.includes(t) : (level === 'weak') === supports(t));
   const values = shares.map((_, t) =>
     level === 'even' ? (wanted(t) ? 0.5 : 0) : wanted(t) ? trust : -trust,
@@ -122,17 +127,17 @@ export function judgeDecade(chart: Chart, d: Pair) {
   return { ...j, score, trine, tone: toneOf(score) };
 }
 
-/** The best and the hardest period between about 16 and 75, or null when no periods are known. */
+/** The best and the hardest period that touches the ages 16 to 75, or null when no periods are known. */
 export function lifeRun(chart: Chart) {
   const list = chart.decades
-    .filter((d) => d.age >= 15 && d.age <= 67)
+    .filter((d) => d.age + 9 >= 16 && d.age <= 66)
     .map((decade) => ({ decade, score: judgeDecade(chart, decade).score }));
   const best = strongest(list, (x) => x.score);
   const hardest = strongest(list, (x) => -x.score);
   if (!best || !hardest) return null;
   const shape =
     best.score - hardest.score < 0.15
-      ? ('level' as const)
+      ? ({ smooth: 'easy', mixed: 'level', heavy: 'hard' } as const)[toneOf(best.score)]
       : best.decade.age < 34
         ? ('early' as const)
         : best.decade.age < 50
@@ -147,6 +152,15 @@ export const decadeFrom = (chart: Chart, year: number) =>
 /** The periods that run in a solar year, each with its part of the year. Null stands for a time without a period. */
 function runsIn(chart: Chart, year: number): { decade: Decade | null; share: number }[] {
   const starts = chart.decades.findIndex((d) => startYear(d) === year);
+  const last = chart.decades.at(-1);
+  // The last known period ends inside this year. After it there is no period to count.
+  if (starts < 0 && last && startYear({ start: last.end }) === year) {
+    const share = startShare({ start: last.end });
+    return [
+      { decade: last, share },
+      { decade: null, share: 1 - share },
+    ].filter((x) => x.share > 0);
+  }
   if (starts < 0)
     return [
       {
@@ -170,7 +184,8 @@ const middleBranch = (n: number) => n % 3 === 0;
 const blossom = (b: number) => [9, 6, 3, 0][b % 4]!;
 export const redPhoenix = (yearBranch: number) => mod(3 - yearBranch, 12);
 
-export type LoveSign = 'bond' | 'star' | 'starInside' | 'phoenix' | 'joy' | 'blossom' | 'join' | 'half';
+export type LoveSign =
+  'bond' | 'star' | 'starInside' | 'phoenix' | 'joy' | 'blossom' | 'join' | 'trio' | 'half';
 /** Signs of meeting someone, and signs of a relationship that settles. They answer different questions. */
 const meetWeight: Partial<Record<LoveSign, number>> = {
   bond: 3,
@@ -180,12 +195,20 @@ const meetWeight: Partial<Record<LoveSign, number>> = {
   joy: 1,
   blossom: 1,
 };
-const settleWeight: Partial<Record<LoveSign, number>> = { join: 3, half: 2 };
+const settleWeight: Partial<Record<LoveSign, number>> = { join: 3, trio: 3, half: 2 };
 export function loveSigns(chart: Chart, p: Pair) {
   const partner = chart.sex === 'male' ? 2 : 3;
   const home = chart.pillars[2]!.branch;
   const born = chart.pillars[0]!.branch;
   const phoenix = redPhoenix(born);
+  // The whole three-branch group with the partner branch, once another pillar brings the third branch.
+  const natal = chart.pillars.map((x) => x.branch);
+  const group = natal.includes(p.branch)
+    ? undefined
+    : trines.find(
+        ({ branches: t }) =>
+          t.includes(p.branch) && t.includes(home) && t.every((b) => b === p.branch || natal.includes(b)),
+      )?.branches;
   const signs: LoveSign[] = [];
   if (theme(chart.me, p.stem) === partner)
     signs.push(stemCombination(p.stem, chart.me) === null ? 'star' : 'bond');
@@ -194,6 +217,7 @@ export function loveSigns(chart: Chart, p: Pair) {
   if (p.branch === mod(phoenix + 6, 12)) signs.push('joy');
   if (p.branch === blossom(born) || p.branch === blossom(home)) signs.push('blossom');
   if (branchRelations(p.branch, home).includes('combine')) signs.push('join');
+  else if (group?.includes(home)) signs.push('trio');
   else if (isTrinePair(p.branch, home) && (middleBranch(p.branch) || middleBranch(home))) signs.push('half');
   const sum = (weights: Partial<Record<LoveSign, number>>) =>
     signs.reduce((n, s) => n + (weights[s] ?? 0), 0);
@@ -227,7 +251,7 @@ export function judgeYear(chart: Chart, year: number) {
   const total = (pick: (x: (typeof parts)[number]) => number) =>
     parts.reduce((sum, x) => sum + pick(x) * x.share, 0);
   const inPeriod = (own: number) => total((x) => x.within(own));
-  const trine = parts.find((x) => x.decade === decade)!.trine;
+  const completes = [...new Set(parts.flatMap((x) => (x.trine === null ? [] : [x.trine])))];
   const score = total((x) => x.score);
   const tone = toneOf(score);
   const halves = parts.length === 2 ? parts.map((x) => toneOf(x.score)) : null;
@@ -265,7 +289,9 @@ export function judgeYear(chart: Chart, year: number) {
   const money = area('money');
   const love = loveSigns(chart, pair);
   // A running period that clashes with the partner pillar spoils the years for settling down.
-  const strained = !!decade && branchRelations(decade.branch, chart.pillars[2]!.branch).includes('clash');
+  const strained = runs.some(
+    (x) => x.decade && branchRelations(x.decade.branch, chart.pillars[2]!.branch).includes('clash'),
+  );
   const kind = has('clash', 2)
     ? ('clash' as const)
     : love.settle && !strained && love.meet >= 3
@@ -295,7 +321,8 @@ export function judgeYear(chart: Chart, year: number) {
     starts,
     /** The verdict before and after a change of period inside the year. */
     halves,
-    trine,
+    /** The themes of the three-branch groups that the year completes, with either period. */
+    completes,
     /** The year has the pair of the running period (岁运并临), so the same subject returns. */
     twice: runs.some((x) => x.decade && x.decade !== starts && same(x.decade, pair)),
     /** The period that starts in the year has the pair of the year. */

@@ -8,10 +8,12 @@ import {
   judgeYear,
   lifeRun,
   loveYears,
+  mayFollow,
   pastYears,
   themeValues,
   yearsOf,
   type AreaId,
+  type LoveSign,
   type Side,
   type Sign,
   type YearLuck,
@@ -57,6 +59,25 @@ function both(j: { stem: Side; branch: Side }, d: Direct) {
   const but = a.sign !== b.sign && a.sign !== 'flat';
   return { title: d.title(title, also, but), text: `${text}${but ? d.but : ''}${more}` };
 }
+/** The words of a whole year: the stem for the first half, the branch for the second. */
+function byHalves(y: YearLuck, d: Direct) {
+  const words = (s: Side) => d.gods[s.god]![s.sign][1];
+  return y.stem.god === y.branch.god && y.stem.sign === y.branch.sign
+    ? words(y.stem)
+    : d.halfYear(words(y.stem), words(y.branch));
+}
+/** Relationship words by the sign that makes the year, so that two years of one kind differ. */
+function sayLoveYear(y: YearLuck, d: Direct): [string, string] {
+  const { kind, signs } = y.love;
+  const has = (s: LoveSign) => signs.includes(s);
+  if (kind === 'settle') {
+    if (has('join') && y.seats.some((s) => s.kind === 'clash')) return d.loveBy.showdown;
+    return has('join') ? d.loveBy.join : has('trio') ? d.loveBy.trio : d.love.settle;
+  }
+  if (kind === 'some')
+    for (const s of ['star', 'joy', 'blossom', 'starInside'] as const) if (has(s)) return d.loveBy[s];
+  return d.love[kind];
+}
 type Judged = { stem: Side; branch: Side; against: { stem: number; god: number } | null };
 function whyChars(w: Words, d: Direct, p: { stem: number; branch: number }, j: Judged) {
   const char = (name: string, s: Side) =>
@@ -74,7 +95,7 @@ export function whyLevel(chart: Chart, w: Words, d: Direct) {
   const burden = themeValues(chart).flatMap((v, t) => (v <= -0.5 ? [name(t)] : []));
   return (
     d.why.level(w.levels[chart.level], chart.side, w.list(chart.help.map(name)), w.list(burden)) +
-    (chart.sure ? '' : d.why.unsure)
+    (mayFollow(chart) ? d.why.follow : chart.sure ? '' : d.why.unsure)
   );
 }
 
@@ -120,7 +141,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
   const areas = [
     area('work', sayArea(y, 'work', d)),
     area('money', sayArea(y, 'money', d)),
-    area('love', d.love[y.love.kind]),
+    area('love', sayLoveYear(y, d)),
   ];
   const link = (s: YearLuck['seats'][number]) =>
     d.why[s.kind](w.branch(y.pair.branch), w.branch(chart.pillars[s.seat]!.branch), w.places[s.seat]!);
@@ -147,7 +168,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
         ? d.why.period(w.pair(y.decade.stem, y.decade.branch))
         : '',
     y.twice ? d.twice.why : '',
-    y.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + y.trine) % 5]!),
+    ...y.completes.map((t) => d.why.trine(w.elements[(elementOf(chart.me) + t) % 5]!)),
   ].join('');
   return {
     id: `year-${y.year}`,
@@ -156,7 +177,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
     tone: y.tone,
     tag: d.tones[y.tone],
     title: again ? again[0] : said.title,
-    text: [again ? again[1] : said.text, ...seats, turn].join(''),
+    text: [again ? again[1] : byHalves(y, d), ...seats, turn].join(''),
     /** The first advice of the year, for places that show no areas. */
     tip: areas[0]!.text,
     areas,
@@ -267,8 +288,10 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
 
 const wealth = 2;
 /** Will I get rich: the strength of the chart against the weight of wealth in it. */
-function richKind({ level, shares }: Chart) {
+function richKind(chart: Chart) {
+  const { level, shares } = chart;
   const share = shares[wealth]!;
+  if (mayFollow(chart)) return 'follow';
   if (level === 'even') return 'enough';
   if (level === 'strong') return share >= 15 ? 'big' : 'seek';
   return share >= 25 ? 'flow' : share >= 10 ? 'small' : 'skill';
@@ -284,7 +307,7 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct) {
     title: t.title[shape],
     text:
       t.text[shape] +
-      (shape === 'level'
+      (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
         : t.best(best.age, best.age + 9) + t.hardest(hardest.age, hardest.age + 9, when)),
     why: t.why(w.pair(best.stem, best.branch), w.pair(hardest.stem, hardest.branch)) + whyLevel(chart, w, d),
@@ -310,6 +333,10 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const rich = richKind(chart);
   const paid = (sign: Sign) => ten.filter((y) => y.money.sign === sign).map((y) => y.year);
   const [gain, loss] = [paid('good'), paid('bad')];
+  const leaks =
+    loss.length > 2
+      ? yearRuns(loss, w)
+      : w.list(loss.map((y) => d.ask.richLeak(w.yearName(y), yearOf(chart, y, w, d).areas[1]!.verdict)));
   const values = themeValues(chart);
   // The heaviest burden, and among equals the one that weighs most in the chart.
   const watch = [0, 1, 2, 3, 4].reduce((a, b) =>
@@ -339,12 +366,15 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         text:
           d.ask.richText[rich] +
           (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
-          (loss.length ? d.ask.richWorst(yearRuns(loss, w)) : ''),
-        why: d.ask.richWhy(
-          w.elements[(elementOf(chart.me) + wealth) % 5]!,
-          chart.shares[wealth]!,
-          w.levels[chart.level],
-        ),
+          (loss.length ? d.ask.richWorst(leaks) : ''),
+        why:
+          d.ask.richWhy(
+            w.elements[(elementOf(chart.me) + wealth) % 5]!,
+            chart.shares[wealth]!,
+            w.levels[chart.level],
+          ) +
+          (rich === 'flow' ? d.ask.richFlow : '') +
+          (rich === 'follow' ? d.why.follow : ''),
       },
       { id: 'love', q: d.ask.love, a: love.title, text: love.text, why: love.why },
       {
@@ -381,8 +411,12 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         id: 'people',
         q: d.ask.people,
         a: d.ask.peopleTitle(w.list(self.nobles.map((b) => w.animals[b]!))),
-        text: d.ask.helper[chart.help[0]!]! + d.ask.watch[watch]!,
-        why: d.ask.peopleWhy(w.stem(chart.me), w.list(self.nobles.map((b) => w.branch(b))), w.themes[watch]!),
+        text: d.ask.helper[chart.help[0]!]! + (values[watch]! < 0 ? d.ask.watch[watch]! : ''),
+        why: d.ask.peopleWhy(
+          w.stem(chart.me),
+          w.list(self.nobles.map((b) => w.branch(b))),
+          values[watch]! < 0 ? w.themes[watch]! : null,
+        ),
       },
     ],
     past: pastYears(chart, now).map((y) => ({

@@ -52,7 +52,7 @@ function Verdict({
       {children}
       {p.tip && <p className="tip">{p.tip}</p>}
       <div className="acts">
-        <Reason>{p.why}</Reason>
+        <Reason about={when}>{p.why}</Reason>
         {more}
       </div>
     </Card>
@@ -133,7 +133,7 @@ export function Front({
             <h3>{a.a}</h3>
             <p>{a.text}</p>
             <div className="acts">
-              <Reason>{a.why}</Reason>
+              <Reason about={a.q}>{a.why}</Reason>
             </div>
           </Card>
         ))}
@@ -176,7 +176,7 @@ export function Front({
           <h2>{f.life.title}</h2>
           <p>{f.life.text}</p>
           <div className="acts">
-            <Reason>{f.life.why}</Reason>
+            <Reason about={d.life.head}>{f.life.why}</Reason>
           </div>
         </Card>
       )}
@@ -184,7 +184,7 @@ export function Front({
         <p className="when">{u.temper}</p>
         <p>{f.temper.text}</p>
         <div className="acts">
-          <Reason>{f.temper.why}</Reason>
+          <Reason about={u.temper}>{f.temper.why}</Reason>
         </div>
       </Card>
       {f.past.length > 0 && (
@@ -205,7 +205,7 @@ export function Front({
             </p>
           )}
           <div className="acts">
-            <Reason>
+            <Reason about={u.past}>
               {f.past.map((p) => (
                 <span key={p.id} className="row">
                   {p.why}
