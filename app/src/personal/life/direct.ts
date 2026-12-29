@@ -423,7 +423,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         id: 'rich',
         q: d.ask.rich,
         a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
-        text: sayMoney(chart, self, ten, w, d),
+        text: sayMoney(chart, self, rich, ten, w, d),
         why:
           d.ask.richWhy(
             w.elements[(elementOf(chart.me) + wealth) % 5]!,

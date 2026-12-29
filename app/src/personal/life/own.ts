@@ -27,38 +27,34 @@ const most = <T>(list: T[], size: (x: T) => number) =>
   list.reduce<T | null>((best, x) => (!best || size(x) > size(best) ? x : best), null);
 const thing = (d: Direct, { god, sign }: Side) => d.things[god]![sign === 'bad' ? 1 : 0];
 
-export function sayMoney(chart: Chart, self: Self, ten: YearLuck[], w: Words, d: Direct) {
+const othersOf = (list: YearLuck[], top: YearLuck, w: Words) => {
+  const rest = list.filter((y) => y !== top).map((y) => y.year);
+  return rest.length ? yearRuns(rest, w) : null;
+};
+
+export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[], w: Words, d: Direct) {
   const o = d.own;
   const share = chart.shares[wealth]!;
-  const column =
-    self.first === wealth
-      ? { weak: 0, even: 1, strong: 2 }[chart.level]
-      : share < 10
-        ? 0
-        : share < 20
-          ? 1
-          : 2;
+  // A chart said to have few ways to money is never told that it earns easily.
+  const few = share < 10 || (rich === 'seek' && self.first === 0);
+  const column = self.first === wealth ? (chart.level === 'weak' ? 0 : 1) : few ? 0 : share < 20 ? 1 : 2;
   const [gain, loss] = (['good', 'bad'] as const).map((sign) => ten.filter((y) => y.money.sign === sign)) as [
     YearLuck[],
     YearLuck[],
   ];
   const best = most(gain, (y) => y.money.value);
   const worst = most(loss, (y) => -y.money.value);
-  const others = (list: YearLuck[], top: YearLuck) => {
-    const rest = list.filter((y) => y !== top).map((y) => y.year);
-    return rest.length ? yearRuns(rest, w) : null;
-  };
   // A year is called the best or the worst only when it stands out from the others.
   const clear = (list: YearLuck[], top: YearLuck) =>
     list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05);
   return [
-    o.money[self.first]![column]!,
+    rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
     best
       ? o.gain(
           w.yearName(best.year),
           clear(gain, best),
           o.moneyFrom[best.money.side.god]!,
-          others(gain, best),
+          othersOf(gain, best, w),
         )
       : '',
     worst
@@ -66,7 +62,7 @@ export function sayMoney(chart: Chart, self: Self, ten: YearLuck[], w: Words, d:
           w.yearName(worst.year),
           clear(loss, worst),
           o.moneyLeak[worst.money.side.god]!,
-          others(loss, worst),
+          othersOf(loss, worst, w),
         )
       : '',
     worst
@@ -87,13 +83,7 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct) {
     o.work[Math.floor(self.workGod / 2)]![self.workStyle],
     o.jobYear(w.yearName(year.year), thing(d, { ...side, sign }), sign),
     sign !== 'good' && best
-      ? o.jobBetter(
-          yearRuns(
-            good.map((y) => y.year),
-            w,
-          ),
-          thing(d, best.work.side),
-        )
+      ? o.jobBetter(w.yearName(best.year), thing(d, best.work.side), othersOf(good, best, w))
       : '',
     o.jobAct[self.last]![sign],
   ].join('');

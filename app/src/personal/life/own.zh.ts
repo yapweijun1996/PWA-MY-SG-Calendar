@@ -17,7 +17,7 @@ export const things = [
 ] as const;
 
 export const own = {
-  /** Money by the heaviest theme (rows) and by how much money the chart holds, or by strength when money leads. */
+  /** Money by the heaviest theme (rows) and by how much money the chart holds. Where money leads: weak, or even. */
   money: [
     [
       '你身边同辈多，钱却少。有好处大家分，有账单你来付。',
@@ -32,7 +32,6 @@ export const own = {
     [
       '你满眼都是赚钱的机会，时间却只有一份。样样都接，累的是你，赚的是别人。',
       '你对钱很敏感，算得也准。坏处是看到数字就放不下，睡前还在算。',
-      '赚钱的机会多，你也扛得起。最怕同时开三四个摊，一个都没收好。',
     ],
     [
       '你扛的责任多，拿的钱少。事情做完了，加薪那一句一直没说出口。',
@@ -44,6 +43,14 @@ export const own = {
       '你靠懂的东西吃饭，钱来得慢，但不容易断。你缺的是开口要价的胆。',
       '机会摆在眼前，你还要再研究一下。等你看懂了，价钱也涨上去了。',
     ],
+  ],
+  /** Strong and with plenty of money in the chart. The title says it can be carried, so the fault is never a leak. */
+  moneyBig: [
+    '你接得住大钱，身边也不缺人。越多人想跟你一起赚，分账越要先讲明。',
+    '你靠本事赚钱，来多少都接得住。可惜点子太多，最赚钱的那个反而没做到底。',
+    '赚钱的机会多，你样样都看得见。最怕同时开三四个摊，一个都没收好。',
+    '你敢接别人不敢接的大单，钱跟着担子一起来。坏处是样样自己来，赚到了也没空花。',
+    '你看得懂门道，也接得住大钱。输就输在动手慢，等你看懂，价钱已经涨上去了。',
   ],
   moneyFrom: [
     '一起做事的同伴',
@@ -133,7 +140,9 @@ export const own = {
       flat: `${when}有「${thing}」，但好处不会自己掉下来，条件要你开口谈。`,
       bad: `${when}碰上「${thing}」，这时候跳，只是换个地方受气。`,
     })[sign],
-  jobBetter: (years: string, thing: string) => `真想动，看${years}，那时「${thing}」站在你这边。`,
+  /** The reason belongs to the best year only. */
+  jobBetter: (year: string, thing: string, others: string | null) =>
+    `真想动，看${year}，那时「${thing}」站在你这边。${others ? `${others}也可以。` : ''}`,
   /** The next step at work: the reader's thinnest side (rows), and whether to go, to talk or to stay. */
   jobAct: [
     {

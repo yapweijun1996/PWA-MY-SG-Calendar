@@ -408,6 +408,13 @@ describe.skipIf(!built)('a verdict that holds together', () => {
       if (c.level === 'strong') expect(about).not.toMatch(/底子薄/);
       if (c.level === 'weak') expect(about).not.toMatch(/骨子很硬/);
       const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);
+      // The opening of the money card agrees with its title.
+      const title = f.asks.find((a) => a.id === 'rich')!.a;
+      if (/有大钱命/.test(title))
+        expect(cards[0]).not.toMatch(/手一松|请了客|松掉|钱来得慢|没说出口|没开价|忘了问|钱却少|赚得却不多/);
+      if (/门路/.test(title)) expect(cards[0]).not.toMatch(/钱你赚得到|满眼都是赚钱的机会/);
+      // A reason is given for one year, never for a list of years.
+      expect(cards.join('')).not.toMatch(/看[^，。]*年[^，。]*年，那时/);
       // A warning comes before the first leaking year, not in the middle of them.
       const warned = /(\d{4})年以前/.exec(cards[0]!);
       const leaks = yearsOf(c, 2027, 2036).filter((y) => y.money.sign === 'bad');
