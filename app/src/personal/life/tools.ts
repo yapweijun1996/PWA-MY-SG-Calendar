@@ -54,6 +54,11 @@ export function year(value: unknown, key: string): number {
     ? value
     : refuse(`${key} must be a whole year from 1900 to 2200`);
 }
+/** A year of the person's own life. A forecast for a year before the birth would be nonsense. */
+const lived = (value: unknown, key: string, chart: Chart) => {
+  const y = year(value, key);
+  return y >= chart.born.year ? y : refuse(`${key} must not be before the year of birth`);
+};
 /** Checks an agent's birth object strictly, so a wrong field never turns into a silent wrong chart. */
 export function readBirth(value: unknown, key: string, now: Date): Birth {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return refuse(`${key} must be an object`);
@@ -234,7 +239,7 @@ export const tools: Tool[] = [
     { from: years, to: years },
     ['from', 'to'],
     ({ chart, w, args, now }) => {
-      const from = year(args.from, 'from'),
+      const from = lived(args.from, 'from', chart),
         to = year(args.to, 'to');
       if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
       return {
@@ -252,7 +257,7 @@ export const tools: Tool[] = [
       const list = args.years;
       if (!Array.isArray(list) || !list.length || list.length > 20)
         return refuse('years must list 1 to 20 years');
-      return question({ tool: 'years', years: list.map((y) => year(y, 'years')) }, chart, w);
+      return question({ tool: 'years', years: list.map((y) => lived(y, 'years', chart)) }, chart, w);
     },
   ),
   single(
@@ -260,7 +265,7 @@ export const tools: Tool[] = [
     'Look at the twelve solar months of one year.',
     { year: years },
     ['year'],
-    ({ chart, w, args }) => question({ tool: 'months', year: year(args.year, 'year') }, chart, w),
+    ({ chart, w, args }) => question({ tool: 'months', year: lived(args.year, 'year', chart) }, chart, w),
   ),
   single(
     'bazi_find_years',
@@ -277,7 +282,7 @@ export const tools: Tool[] = [
         {
           tool: 'topic',
           topic,
-          from: args.from === undefined ? focusYear(now) : year(args.from, 'from'),
+          from: args.from === undefined ? focusYear(now) : lived(args.from, 'from', chart),
         },
         chart,
         w,

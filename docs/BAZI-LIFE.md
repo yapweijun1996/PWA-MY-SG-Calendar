@@ -64,8 +64,8 @@ practitioner has reviewed them. The weights were set before any chart was read.
 | Same pair | A year with the pair of the period that already runs for at least half of it (岁运并临) says that the subject of the period returns. With the pair of the period that starts, it says that the new subject begins. It is no omen |
 | Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed. Equal years are shown as equal |
 | Work, money | Each has its own verdict, from every hidden stem that speaks about it. A clash with the month pillar means a move, and the verdict says whether to ask for it. An area never contradicts the title of its year |
-| Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination or whole group with the day branch) are counted apart, at most two years each. A year is not recommended when it, or any period that runs in it, clashes with the day branch |
-| Whole life | The best and the hardest period that lie mostly between the ages 16 and 75 give the shape: early, middle, late, or level. When every period is heavy, or every one smooth, the words say that |
+| Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination or whole group with the day branch) are counted apart, at most two years each. Nobody is told to settle down before 20. A year is not recommended when it, or any period that runs in it, clashes with the day branch |
+| Whole life | The best and the hardest period that lie mostly between the ages 16 and 75 give the shape: early, middle, late, a late peak with a hard period after it, or level. When every period is heavy, or every one smooth, the words say that |
 | Solar year | From the calculated moment of Li Chun (`solarYear.ts`), between 3 and 5 February. A period that starts in January belongs to the year before |
 | First year shown | The running solar year, or the next one from 4 November. Pages and tools share it |
 | Past years to check | Finished adult years in the last ten, each for one reason and with one question. "No" is an answer |

@@ -317,6 +317,28 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(light.asks.at(-1)!.text).not.toMatch(/要防/);
   });
 
+  test('pages and tools agree on the period, the wedding years and the shape of a life', async () => {
+    const w = wordsFor('zh-Hans');
+    // Eighteen during the period that ends that year: both pages use the direct words.
+    const young = await chart({ date: '2008-01-03' });
+    const day = new Date(2026, 7, 29);
+    const running = young.decades.find((x) => x.start <= day && day < x.end)!;
+    expect(directDecade(w, young, running, day)).not.toBeNull();
+    // Nobody is told to settle before 20.
+    const teen = await chart({ date: '2008-07-17', minute: null });
+    const { settle } = loveYears(teen, 2027, 2036);
+    expect(settle.every((y) => y >= 2028)).toBe(true);
+    const love = composeSelf(teen, w, new Date(2026, 11, 29)).all.find((x) => x.id === 'me-love')!;
+    expect(love.text.join('')).toContain(w.list(settle.map((y) => w.yearName(y))));
+    // A late peak with a hard period after it does not promise "better and better".
+    expect(lifeRun(await chart({ date: '1963-01-17', minute: null }))!.shape).toBe('peak');
+    // The compare card names the better year although both have the same verdict.
+    const c = await chart({ sex: 'female', date: '1975-07-10', minute: 1254 });
+    const card = answer({ tool: 'years', years: [2032, 2035] }, c, w);
+    expect(card.title).toMatch(/2032年好一点，2035年差一点/);
+    expect(card).toMatchObject({ top: 2032 });
+  });
+
   test('two years are never both the best and the hardest', async () => {
     const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
     for (let a = 2027; a < 2040; a++) {

@@ -333,6 +333,7 @@ export const direct = {
       early: '少年得志',
       middle: '中年发力',
       late: '大器晚成',
+      peak: '好戏在后头',
       level: '一路平稳',
       easy: '一路顺风',
       hard: '一路硬仗',
@@ -341,6 +342,7 @@ export const direct = {
       early: '你的好运来得早。年轻时打下的底子，要够你用后半生。',
       middle: '你的命不在起跑，在中段。别人开始累的时候，才轮到你发力。',
       late: '前面辛苦是真的，后面好也是真的。你是越老越顺的那种人。',
+      peak: '前面都是铺垫，真正的好戏来得晚。那十年放手去做，之后见好就收。',
       level: '没有大起，也没有大落。别人羡慕的安稳，你本来就有。',
       easy: '每一步大运都在帮你。别人要拼命才有的，你走着走着就到手了。',
       hard: '你这辈子没有一步是白送的。每样东西都要自己打下来，所以打下来的，谁也拿不走。',
@@ -407,6 +409,7 @@ export const direct = {
       money: ['钱最顺的是', '最会漏财的是', '每年都平平，照预算过就好。'],
       love: ['桃花最旺或能定下来的是', '最容易闹分手的是', '没有特别明显的年份。'],
     } satisfies Record<string, [string, string, string]>,
+    someLove: (years: string) => `有小桃花的是${years}。`,
     /** Without any marked year, the relatively best and hardest still have names. */
     slight: (best: string, hard: string) => `硬要挑，${best}好一点，${hard}差一点。`,
     asks: '你最想问的',

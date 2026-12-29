@@ -207,6 +207,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
       ['bazi_chart', { birth: { ...agentBirth, name: 'X' } }, /not a known field/],
       ['bazi_months', { birth: agentBirth, year: '2027' }, /year must be/],
       ['bazi_timeline', { birth: agentBirth, from: 2020, to: 2090 }, /0 to 29/],
+      ['bazi_timeline', { birth: agentBirth, from: 1901, to: 1901 }, /before the year of birth/],
       ['bazi_chart', { birth: agentBirth, extra: 1 }, /not a known argument/],
     ];
     for (const [name, args, message] of wrong) {

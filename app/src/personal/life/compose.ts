@@ -213,8 +213,8 @@ export function composeSelf(chart: Chart, w: Words, now: Date) {
       s.moneySeats.map((i) => w.seats[i]!),
     ),
   };
-  const adultFrom = Math.max(focusYear(now), chart.born.year + 20);
-  const loveYears = strongest(chart, adultFrom, adultFrom + 9).settle;
+  const from = focusYear(now);
+  const loveYears = strongest(chart, from, from + 9).settle;
   const love: Part | null = isChild(chart, now)
     ? null
     : {

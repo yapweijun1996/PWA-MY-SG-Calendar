@@ -42,7 +42,11 @@ export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Dire
   const grown = ageIn(chart, now) >= adult;
   // The first page also shows the next period, which can start after the last age of this wording.
   const last = directPage(w, chart, now) ? old + 10 : old;
-  return w.lang === 'zh-Hans' && from + (grown ? 9 : 0) >= adult && from < last ? zh : null;
+  return w.lang === 'zh-Hans' &&
+    (grown ? d.end.getUTCFullYear() - chart.born.year : from) >= adult &&
+    from < last
+    ? zh
+    : null;
 };
 
 const elementOf = (stem: number) => Math.floor(stem / 2);
@@ -260,6 +264,9 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct) {
       [bad, named('bad')],
     ] as const
   ).flatMap(([lead, list]) => (list.length ? [`${lead}${yearRuns(list, w)}。`] : []));
+  // Some charm is no recommendation, but a single reader still wants to know the year.
+  const some = view === 'love' ? years.filter((y) => y.love.kind === 'some').map((y) => y.year) : [];
+  if (some.length) parts.push(d.ui.someLove(yearRuns(some, w)));
   // Without any marked year, name the relatively best and hardest, unless they are nearly equal.
   const value = (y: YearLuck) => (view === 'work' || view === 'money' ? y[view].value : y.score);
   const order = [...years].sort((a, b) => value(b) - value(a) || a.year - b.year);
@@ -383,8 +390,11 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         a: d.ask.richTitle[rich],
         text:
           d.ask.richText[rich] +
-          (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
-          (loss.length ? d.ask.richWorst(leaks) : ''),
+          // The years are judged by the usual rule, which a chart that follows wealth would turn around.
+          (rich === 'follow'
+            ? ''
+            : (gain.length ? d.ask.richBest(yearRuns(gain, w)) : '') +
+              (loss.length ? d.ask.richWorst(leaks) : '')),
         why:
           d.ask.richWhy(
             w.elements[(elementOf(chart.me) + wealth) % 5]!,

@@ -146,7 +146,9 @@ export function lifeRun(chart: Chart) {
             ? ('early' as const)
             : best.decade.age < 50
               ? ('middle' as const)
-              : ('late' as const);
+              : hardest.decade.age > best.decade.age
+                ? ('peak' as const)
+                : ('late' as const);
   return { best: best.decade, hardest: hardest.decade, shape };
 }
 
@@ -343,8 +345,10 @@ export const yearsOf = (chart: Chart, from: number, to: number) =>
 /** Years for meeting someone and years for settling down, at most two each. A clash with the partner pillar is no recommendation. */
 export function loveYears(chart: Chart, from: number, to: number) {
   const all = yearsOf(chart, from, to).filter((y) => y.love.kind !== 'clash');
+  // Nobody is told to settle down before 20, on any page.
   const pick = (id: 'meet' | 'settle') =>
     all
+      .filter((y) => id === 'meet' || y.year - chart.born.year >= 20)
       .filter((y) => y.love.kind === id || y.love.kind === 'both')
       .sort((a, b) => b.love[id] - a.love[id] || a.year - b.year)
       .slice(0, 2)
