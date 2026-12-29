@@ -21,11 +21,16 @@ export const useLife = () => use(LifeContext)!;
 export function Reason({ about, children }: { about?: string; children: ReactNode }) {
   const { w } = useLife();
   const [open, set] = useState(false);
+  const name = open ? w.ui.whyHide : w.ui.why;
   return (
     <>
-      <button className="text" aria-expanded={open} onClick={() => set(!open)}>
-        {open ? w.ui.whyHide : w.ui.why}
-        {about && <span className="sr"> {about}</span>}
+      <button
+        className="text"
+        aria-expanded={open}
+        aria-label={about && `${name} ${about}`}
+        onClick={() => set(!open)}
+      >
+        {name}
       </button>
       {open && <p className="why">{children}</p>}
     </>
