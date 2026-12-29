@@ -22,6 +22,7 @@ import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
 const signal = new AbortController().signal;
+const today = new Date(2026, 11, 28);
 const person = (patch: Partial<Birth> = {}): Birth => ({
   name: '',
   sex: 'male',
@@ -251,21 +252,21 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.year.title).toBe('漏财特别凶的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
-    const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w));
+    const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w, today));
     expect(new Set(years.map((y) => y.title)).size).toBe(10);
     // The cards say the same years as the first screen.
-    const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w);
+    const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today);
     expect([card.title, card.years!.map((y) => y.year)]).toEqual([asked('love').a, [2027, 2034, 2035]]);
-    const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w);
+    const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w, today);
     expect(work.title).toContain(f.ten[1]!.text);
   });
 
   test('equal years share the first place', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
-    const even = answer({ tool: 'years', years: [2032, 2035] }, c, w);
+    const even = answer({ tool: 'years', years: [2032, 2035] }, c, w, today);
     expect([even.top, even.title]).toEqual([null, '2032年和2035年差不多，没有哪一年特别突出']);
-    expect(answer({ tool: 'years', years: [2027, 2031] }, c, w).top).toBe(2031);
+    expect(answer({ tool: 'years', years: [2027, 2031] }, c, w, today).top).toBe(2031);
   });
 
   test('a year good for work gets the opposite job answer', async () => {
@@ -333,7 +334,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(lifeRun(await chart({ date: '1963-01-17', minute: null }))!.shape).toBe('peak');
     // The compare card names the better year although both have the same verdict.
     const c = await chart({ sex: 'female', date: '1975-07-10', minute: 1254 });
-    const card = answer({ tool: 'years', years: [2032, 2035] }, c, w);
+    const card = answer({ tool: 'years', years: [2032, 2035] }, c, w, today);
     expect(card.title).toMatch(/2032年好一点，2035年差一点/);
     expect(card).toMatchObject({ top: 2032 });
   });
@@ -350,14 +351,19 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
   });
 
   test('a middling year is not called the best one', async () => {
-    const card = answer({ tool: 'years', years: [2027, 2034, 2035] }, await chart(), wordsFor('zh-Hans'));
+    const card = answer(
+      { tool: 'years', years: [2027, 2034, 2035] },
+      await chart(),
+      wordsFor('zh-Hans'),
+      today,
+    );
     expect(card.title).toBe('2035年好走一点，2027年最累');
   });
 
   test('two years are never both the best and the hardest', async () => {
     const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
     for (let a = 2027; a < 2040; a++) {
-      const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'));
+      const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'), today);
       const [best, hard] = title.split(/(?:最顺|好走一点)，/);
       if (hard) expect(hard).not.toContain(best);
     }
@@ -402,7 +408,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const older = await chart({ sex: 'female', date: '1963-08-12', minute: 97 });
     const ten = composeFront(older, w, directFor(w, older, 2027)!, now, 2027).ten[0]!.years;
     expect(ten.at(-1)!.year).toBe(2027);
-    for (const y of ten) expect(cardOf(older, y.year, w).tag).toBe(y.tag);
+    for (const y of ten) expect(cardOf(older, y.year, w, today).tag).toBe(y.tag);
   });
 
   test('many people: whole sentences, different readings, and nothing about illness, death or orders', async () => {

@@ -51,9 +51,9 @@ export function Timeline({
   const shown = spans[at]!;
   const d = shown.decade;
   const isNow = d !== null && d === chart.decades[current];
-  const card = cardOf(chart, year, w);
+  const card = cardOf(chart, year, w, now);
   const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
-  const nextCard = next && yearCard(chart, next, w);
+  const nextCard = next && yearCard(chart, next, w, now);
   const self = composeSelf(chart, w, now);
   const head = d ? decadeCard(chart, d, w, now) : null;
   const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i);
@@ -265,7 +265,7 @@ export function useStory() {
   const thisYear = now.getFullYear();
   const self = composeSelf(chart, w, now);
   const d = chart.decades[decadeAt(chart, now)];
-  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w);
+  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w, now);
   const comma = w.lang === 'zh-Hans' ? '，' : ', ';
   return [
     {
@@ -278,12 +278,12 @@ export function useStory() {
       past: false,
     },
     ...keyYears(chart, thisYear - 12, thisYear - 1, 1).map((y) => {
-      const c = yearCard(chart, y, w);
+      const c = yearCard(chart, y, w, now);
       return { ...c, label: `${u.past}${comma}${c.when}`, tip: '', past: true };
     }),
     { ...today, tip: today.tip ?? '', label: `${u.now}${comma}${d ? span(w, d) : today.when}`, past: false },
     ...keyYears(chart, thisYear + 1, thisYear + 10, 2).map((y) => {
-      const c = yearCard(chart, y, w);
+      const c = yearCard(chart, y, w, now);
       return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
     }),
   ];

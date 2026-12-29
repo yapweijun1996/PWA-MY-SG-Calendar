@@ -224,7 +224,7 @@ const single = (
     return run({ ...(await chartOf(args.birth, 'birth', use)), w, args, now: use.now });
   },
 });
-const question = (q: Question, chart: Chart, w: Words) => ({ ...answer(q, chart, w) });
+const question = (q: Question, chart: Chart, w: Words, now: Date) => ({ ...answer(q, chart, w, now) });
 
 export const tools: Tool[] = [
   single(
@@ -253,6 +253,8 @@ export const tools: Tool[] = [
       if (isChild(chart, now)) refuse('birth: situations are for people aged 13 and over');
       const job =
         args.situation === undefined ? null : situations.indexOf(choice(args, 'situation', situations));
+      if (args.relationship !== undefined && isMinor(chart, now))
+        refuse('relationship: for people aged 18 and over');
       const love =
         args.relationship === undefined ? null : loves.indexOf(choice(args, 'relationship', loves));
       return { ...adviceNow(chart, w, now, job, love) };
@@ -269,7 +271,7 @@ export const tools: Tool[] = [
       if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
       return {
         decades: chart.decades.map((d) => decadeCard(chart, d, w, now)),
-        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w)),
+        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now)),
       };
     },
   ),
@@ -278,11 +280,11 @@ export const tools: Tool[] = [
     'Compare 1 to 20 years and name the one that deserves the most attention.',
     { years: { type: 'array', items: years, minItems: 1, maxItems: 20 } },
     ['years'],
-    ({ chart, w, args }) => {
+    ({ chart, w, args, now }) => {
       const list = args.years;
       if (!Array.isArray(list) || !list.length || list.length > 20)
         return refuse('years must list 1 to 20 years');
-      return question({ tool: 'years', years: list.map((y) => lived(y, 'years', chart)) }, chart, w);
+      return question({ tool: 'years', years: list.map((y) => lived(y, 'years', chart)) }, chart, w, now);
     },
   ),
   single(
@@ -290,7 +292,8 @@ export const tools: Tool[] = [
     'Look at the twelve solar months of one year.',
     { year: years },
     ['year'],
-    ({ chart, w, args }) => question({ tool: 'months', year: lived(args.year, 'year', chart) }, chart, w),
+    ({ chart, w, args, now }) =>
+      question({ tool: 'months', year: lived(args.year, 'year', chart) }, chart, w, now),
   ),
   single(
     'bazi_find_years',
@@ -302,7 +305,7 @@ export const tools: Tool[] = [
     ['topic'],
     ({ chart, w, args, now }) => {
       const topic = choice<Topic>(args, 'topic', topics);
-      if (topic === 'love' && isChild(chart, now)) refuse('topic: love is for people aged 13 and over');
+      if (topic === 'love' && isMinor(chart, now)) refuse('topic: love is for people aged 18 and over');
       return question(
         {
           tool: 'topic',
@@ -311,6 +314,7 @@ export const tools: Tool[] = [
         },
         chart,
         w,
+        now,
       );
     },
   ),

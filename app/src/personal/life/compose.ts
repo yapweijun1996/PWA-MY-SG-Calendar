@@ -35,9 +35,9 @@ export const monthYear = (w: Words, d: Date) =>
   new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
 export const span = (w: Words, d: { start: Date; end: Date }) =>
   `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
-/** Under 13 the page speaks to the parent and leaves out love, partners and present situations. */
+/** Under 13 the page speaks to the parent and leaves out present situations. */
 export const isChild = (chart: Chart, now: Date) => ageIn(chart, now) < 13;
-/** Under 18 nobody is read as a partner. */
+/** Under 18 no page, card or tool speaks of love, and nobody is read as a partner. The age is that of today, also for years ahead. */
 export const isMinor = (chart: Chart, now: Date) => ageIn(chart, now) < 18;
 const stemWhy = (w: Words, chart: Chart, stem: number) =>
   w.stemWhy(
@@ -48,15 +48,18 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
     theme(chart.me, stem),
   );
 
-export function yearCard(chart: Chart, y: YearFacts, w: Words): YearCard {
-  const card = composeYear(chart, y, w);
+export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date): YearCard {
+  const card = composeYear(chart, y, w, now);
   return { ...card, why: plainFirst(card.why) };
 }
-function composeYear(chart: Chart, y: YearFacts, w: Words): YearCard {
+function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date): YearCard {
   const d = directFor(w, chart, y.year);
   if (d) {
-    const { id, year, when, title, text, tip, tag, why, areas } = yearOf(chart, y.year, w, d);
-    return { id, year, when, key: isKey(y), title, text, tip, tag, why, areas };
+    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(chart, y.year, w, d);
+    const card = { id, year, when, key: isKey(y), title, text, tip, tag };
+    return isMinor(chart, now)
+      ? { ...card, why: whyYoung, areas: areas.filter((a) => a.id !== 'love') }
+      : { ...card, why, areas };
   }
   const { lead } = y;
   const base = {
@@ -98,7 +101,8 @@ function composeYear(chart: Chart, y: YearFacts, w: Words): YearCard {
     why: join(w, [own[0]!, seatWhy, own[1]!, w.liChun]),
   };
 }
-export const cardOf = (chart: Chart, year: number, w: Words) => yearCard(chart, readYear(chart, year), w);
+export const cardOf = (chart: Chart, year: number, w: Words, now: Date) =>
+  yearCard(chart, readYear(chart, year), w, now);
 
 export function decadeCard(
   chart: Chart,
@@ -227,7 +231,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   };
   const from = focusYear(now);
   const loveYears = strongest(chart, from, from + 9).settle;
-  const love: Part | null = isChild(chart, now)
+  const love: Part | null = isMinor(chart, now)
     ? null
     : {
         id: 'me-love',
@@ -251,7 +255,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =
-    s.childGod === null || isChild(chart, now)
+    s.childGod === null || isMinor(chart, now)
       ? null
       : {
           id: 'me-kids',
@@ -410,7 +414,10 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
     id: 'me-now',
     lead: !d ? null : wording ? sayDecade(chart, d, w, wording).text : w.nowTheme[d.theme]!,
     job: job === null ? null : { name: w.situations[job]!, text: w.advice[job]![s.first]! },
-    love: love === null ? null : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
+    love:
+      love === null || isMinor(chart, now)
+        ? null
+        : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
     why: plainFirst(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
   };
 }

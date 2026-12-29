@@ -1,6 +1,6 @@
-import { answer, ask as wording, sameQuestion, suggestions, type Question } from './cards';
+import { allowed, answer, ask as wording, sameQuestion, suggestions, type Question } from './cards';
 import { Bar, Card, Reason, useLife } from './bits';
-import { isChild } from './compose';
+import { isMinor } from './compose';
 import { focusYear } from './luck';
 
 export type AskFn = (q: Question) => void;
@@ -8,8 +8,9 @@ export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, 
 
 /** The answer to a ready question. The page and the chat show the same one. */
 export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) => void }) {
-  const { w, chart } = useLife();
-  const r = answer(q, chart, w);
+  const { w, chart, now } = useLife();
+  if (!allowed(q, chart, now)) return null;
+  const r = answer(q, chart, w, now);
   return (
     <>
       <h3>{r.title}</h3>
@@ -53,9 +54,10 @@ export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) 
 
 /** Cards the reader asked for, newest first. */
 export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) => void }) {
-  const { w, chart, saved, update } = useLife();
+  const { w, chart, now, saved, update } = useLife();
   const u = w.ui;
-  if (!saved.cards.length)
+  const cards = saved.cards.filter((q) => allowed(q, chart, now));
+  if (!cards.length)
     return (
       <section className="empty">
         <h2>{u.cards}</h2>
@@ -67,8 +69,8 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
     <section>
       <h2 className="head">{u.cards}</h2>
       <div className="asked">
-        {saved.cards.map((q) => {
-          const r = answer(q, chart, w);
+        {cards.map((q) => {
+          const r = answer(q, chart, w, now);
           const label = wording(q, w);
           return (
             <Card key={cardId(q)} id={cardId(q)}>
@@ -94,7 +96,7 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
 
 export function Questions({ ask }: { ask: AskFn }) {
   const { w, chart, now, saved } = useLife();
-  const left = suggestions(now.getFullYear(), isChild(chart, now), focusYear(now)).filter(
+  const left = suggestions(now.getFullYear(), isMinor(chart, now), focusYear(now)).filter(
     (q) => !saved.cards.some((c) => sameQuestion(c, q)),
   );
   return (

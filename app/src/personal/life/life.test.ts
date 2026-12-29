@@ -4,8 +4,18 @@ import { capitals } from '../../domain/capitals';
 import { natalEvidence } from '../baziStrengthRules';
 import { aiBrief } from './brief';
 import { isBirth } from './birth';
-import { answer, isQuestion, suggestions } from './cards';
-import { adviceNow, cardOf, composePair, composeSelf, decadeCard, sayPart, wordsFor } from './compose';
+import { allowed, answer, isQuestion, suggestions } from './cards';
+import {
+  adviceNow,
+  ageIn,
+  cardOf,
+  composePair,
+  composeSelf,
+  decadeCard,
+  sayPart,
+  wordsFor,
+  type Words,
+} from './compose';
 import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
@@ -84,7 +94,52 @@ describe.skipIf(!built)('readings from the real engine', () => {
     expect(composePair(await chart(person()), c, 'A', 0, w, now).relation).toBe(w.pairKinds[3]);
     const birth = { ...agentBirth, date: '2020-05-23' };
     await expect(callTool('bazi_advice_now', { birth, situation: 'employed' }, use)).rejects.toThrow(/13/);
-    await expect(callTool('bazi_find_years', { birth, topic: 'love' }, use)).rejects.toThrow(/13/);
+    await expect(callTool('bazi_find_years', { birth, topic: 'love' }, use)).rejects.toThrow(/18/);
+  });
+
+  test('nobody under 18 is told about love, on any page, card, year ahead or tool', async () => {
+    const day = (y: number, m: number, d: number) => new Date(y, m - 1, d, 12);
+    const romance: Record<string, RegExp> = {
+      'zh-Hans': /感情|恋爱|桃花|单身|伴侣|对象|婚|另一半|暧昧|谈情/,
+      en: /romance|relationship|marri|with a partner|\blove\b(?!,)/i,
+      ms: /cinta|kahwin|jodoh|hubungan rapat/i,
+    };
+    // Values only: a key such as "love" is no sentence.
+    const sentences = (x: unknown): string =>
+      typeof x === 'string'
+        ? x
+        : x && typeof x === 'object'
+          ? Object.values(x).map(sentences).join(' | ')
+          : '';
+    const birth = person({ date: '2008-12-30' });
+    const c = await chart(birth);
+    const said = (w: Words, on: Date, minor: boolean) =>
+      sentences([
+        composeSelf(c, w, on).all,
+        Array.from({ length: 30 }, (_, i) => cardOf(c, 2020 + i, w, on)),
+        c.decades.map((d) => decadeCard(c, d, w, on)),
+        suggestions(2026, minor).map((q) => answer(q, c, w, on)),
+        [0, 1, 2, 3, 4, 5].map((job) => adviceNow(c, w, on, job, 1)),
+      ]);
+    for (const lang of locales) {
+      const w = wordsFor(lang);
+      const last = said(w, day(2026, 12, 29), true);
+      expect(
+        last.match(new RegExp(`.{0,30}(${romance[lang]!.source}).{0,30}`, 'i'))?.[0],
+        lang,
+      ).toBeUndefined();
+      expect(said(w, day(2026, 12, 30), false), lang).toMatch(romance[lang]!);
+    }
+    const love = { tool: 'topic', topic: 'love', from: 2027 } as const;
+    expect(allowed(love, c, day(2026, 12, 29))).toBe(false);
+    expect(allowed(love, c, day(2026, 12, 30))).toBe(true);
+    const teen = { ...agentBirth, date: '2011-06-15' };
+    const use = { engine: await nodeEngine(), now, signal };
+    await expect(callTool('bazi_find_years', { birth: teen, topic: 'love' }, use)).rejects.toThrow(/18/);
+    await expect(callTool('bazi_advice_now', { birth: teen, relationship: 'single' }, use)).rejects.toThrow(
+      /18/,
+    );
+    await callTool('bazi_advice_now', { birth: teen, situation: 'studying' }, use);
   });
 
   test('helpful elements say when the stricter rule names none', async () => {
@@ -115,12 +170,12 @@ describe.skipIf(!built)('readings from the real engine', () => {
       all.push(await buildChart(person({ date, minute, sex: i % 2 ? 'male' : 'female' }), engine, signal));
     }
     for (const [i, c] of all.entries()) {
-      const child = now.getFullYear() - c.born.year < 14;
+      const child = ageIn(c, now) < 18;
       const said = [
         composeSelf(c, w, now).all.filter((p) => p.id !== 'me-health'),
         directPage(w, c, now) && composeFront(c, w, directPage(w, c, now)!, now, 2027),
         c.decades.map((d) => decadeCard(c, d, w, now)),
-        suggestions(2026, child).map((q) => answer(q, c, w)),
+        suggestions(2026, child).map((q) => answer(q, c, w, now)),
         child ? null : adviceNow(c, w, now, i % w.situations.length, i % w.loves.length),
         composePair(c, all[(i + 1) % all.length]!, 'A', i % 6, w, now),
       ];
@@ -161,11 +216,11 @@ describe.skipIf(!built)('readings from the real engine', () => {
         self.all.map((p) => sayPart(p, w)),
         adviceNow(c, w, now, i % 6, i % 2),
         composePair(c, other, 'A', i % 5, w, now),
-        suggestions(2026, false).map((q) => answer(q, c, w)),
-        Array.from({ length: 20 }, (_, y) => cardOf(c, 2016 + y, w)),
+        suggestions(2026, ageIn(c, now) < 18).map((q) => answer(q, c, w, now)),
+        Array.from({ length: 20 }, (_, y) => cardOf(c, 2016 + y, w, now)),
         aiBrief(c, w, now),
       ]);
-      expect(output).not.toMatch(/undefined|NaN|\[object|null,"why"|""(?!,"past")/);
+      expect(output).not.toMatch(/undefined|NaN|\[object|(?<!"love":)null,"why"|""(?!,"past")/);
       if (w.lang !== 'zh-Hans') expect(output.replace(/[甲-鿿]{1,4}/g, '')).not.toMatch(/[，。！？]/);
       if (w.lang === 'en') self.all.forEach((p) => seen.add(p.title));
     });
@@ -200,13 +255,13 @@ describe.skipIf(!built)('readings from the real engine', () => {
         plain(adviceNow(c, w, now, 1, 0)),
       );
       expect(await call('bazi_months', { year: 2027 })).toMatchObject(
-        plain(answer({ tool: 'months', year: 2027 }, c, w)),
+        plain(answer({ tool: 'months', year: 2027 }, c, w, now)),
       );
       expect(await call('bazi_compare_years', { years: [2027, 2028] })).toMatchObject(
-        plain(answer({ tool: 'years', years: [2027, 2028] }, c, w)),
+        plain(answer({ tool: 'years', years: [2027, 2028] }, c, w, now)),
       );
       expect(await call('bazi_find_years', { topic: 'love' })).toMatchObject(
-        plain(answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w)),
+        plain(answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, now)),
       );
       const other = { date: '1994-08-12', time: '09:20', sex: 'female', place: 'SG' };
       const b = await chart(person({ date: '1994-08-12', minute: 560, sex: 'female', city: 'SG' }));

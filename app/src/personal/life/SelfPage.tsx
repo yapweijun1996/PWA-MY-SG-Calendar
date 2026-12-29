@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { adviceNow, composeSelf, isChild, sayPart, selfFor, word, type Part } from './compose';
+import { adviceNow, composeSelf, isChild, isMinor, sayPart, selfFor, word, type Part } from './compose';
 import { Card, Fit, Listen, Reason, useLife } from './bits';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
@@ -120,7 +120,7 @@ export function SelfPage({ full }: { full: () => void }) {
             <h2>{u.nowTitle}</h2>
             <p className="small soft">{u.nowSub}</p>
             {choose('job', w.situations)}
-            {choose('love', w.loves)}
+            {!isMinor(chart, now) && choose('love', w.loves)}
             {(today.job || today.love) && (
               <>
                 {today.lead && <p className="gap">{today.lead}</p>}

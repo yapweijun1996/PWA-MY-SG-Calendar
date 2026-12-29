@@ -273,12 +273,25 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
   test('a card about one year is about that year, not about "these years"', async () => {
     const { run, page } = await pageOf(mei);
     const { result } = await run('make_card', { card: 'compare_years', years: [2027] });
-    const year = cardOf(page.chart, 2027, page.w);
+    const year = cardOf(page.chart, 2027, page.w, page.now);
     expect(result).toMatchObject({ title: year.title, why: year.why });
     expect(ask({ tool: 'years', years: [2027] }, wordsFor('zh-Hans'))).toBe('2027年怎么样？');
     expect(ask({ tool: 'years', years: [2027, 2028, 2029] }, wordsFor('zh-Hans'))).toBe(
       '比较2027年、2028年和2029年',
     );
+  });
+
+  test('a reader of 15 gets work advice and no love', async () => {
+    const { kept, run } = await pageOf({ ...mei, date: '2011-05-23' });
+    expect((await run('read_chart')).result).toMatchObject({ readerIsChild: false, readerIsUnder18: true });
+    expect((await run('advice_now', { situation: 'studying' })).result.error).toBeUndefined();
+    for (const [name, args] of [
+      ['make_card', { card: 'find_years', topic: 'love' }],
+      ['advice_now', { relationship: 'single' }],
+      ['read_person', { part: 'love' }],
+    ] as const)
+      expect((await run(name, args)).result.error, name).toBeTruthy();
+    expect(kept).toEqual([]);
   });
 
   test('a child gets no love, partner or work advice', async () => {

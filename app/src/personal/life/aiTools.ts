@@ -37,8 +37,7 @@ function questionOf(args: Args, { chart, now }: AiPage): Question {
   if (card === 'months') return { tool: 'months', year: year(args.year, 'year') };
   if (card === 'find_years') {
     const topic = choice(args, 'topic', topics);
-    if (topic === 'love' && isChild(chart, now))
-      refuse('This chart belongs to a child. Do not discuss love.');
+    if (topic === 'love' && isMinor(chart, now)) refuse('This reader is under 18. Do not discuss love.');
     return {
       tool: 'topic',
       topic,
@@ -77,7 +76,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     // The clock holds the birth date and time, so it stays here.
     const facts: Partial<ReturnType<typeof describeChart>> = describeChart(saved.person, chart, w);
     delete facts.clock;
-    return { result: { ...facts, readerIsChild: isChild(chart, now) } };
+    return { result: { ...facts, readerIsChild: isChild(chart, now), readerIsUnder18: isMinor(chart, now) } };
   }
   if (name === 'read_person') {
     const parts = composeSelf(chart, w, now).all;
@@ -101,6 +100,8 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
       refuse('This chart belongs to a child. Speak to the parent about habits instead.');
     const job =
       args.situation === undefined ? saved.job : situations.indexOf(choice(args, 'situation', situations));
+    if (args.relationship !== undefined && isMinor(chart, now))
+      refuse('This reader is under 18. Do not discuss love.');
     const love =
       args.relationship === undefined ? saved.love : loves.indexOf(choice(args, 'relationship', loves));
     return { result: adviceNow(chart, w, now, job, love), shown: { part: 'me-now' } };
@@ -109,11 +110,11 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const from = year(args.from, 'from'),
       to = year(args.to, 'to');
     if (to < from || to - from > 11) refuse('to must be 0 to 11 years after from');
-    return { result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w)) };
+    return { result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now)) };
   }
   if (name === 'make_card') {
     const card = questionOf(args, page);
-    const result = answer(card, chart, w);
+    const result = answer(card, chart, w, now);
     if (page.full)
       return { result: { saved: false, note: 'This answer already has its one card.', ...result } };
     page.keep(card);

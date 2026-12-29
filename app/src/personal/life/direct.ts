@@ -185,6 +185,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
     y.twice ? d.twice.why : '',
     ...y.completes.map((t) => d.why.trine(w.elements[(elementOf(chart.me) + t) % 5]!, t)),
   ].join('');
+  // The period has already said what the same pair brings.
+  const whole = (y.twice ? base.replace(brings, '') : base) + clashes.join('') + also.join('') + period;
   return {
     id: `year-${y.year}`,
     year: y.year,
@@ -218,15 +220,9 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
             .join('') +
           period,
       ),
-    // The period has already said what the same pair brings.
-    why: plainFirst(
-      (y.twice ? base.replace(brings, '') : base) +
-        clashes.join('') +
-        also.join('') +
-        period +
-        love +
-        w.liChun,
-    ),
+    why: plainFirst(whole + love + w.liChun),
+    /** For a reader under 18. */
+    whyYoung: plainFirst(whole + w.liChun),
   };
 }
 export type SaidYear = ReturnType<typeof sayYear>;

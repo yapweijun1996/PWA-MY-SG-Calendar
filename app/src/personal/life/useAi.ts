@@ -12,7 +12,7 @@ import {
 } from './aiService';
 import { runAiTool, type AiPage, type Shown } from './aiTools';
 import { startCall, type Call, type End, type Phase } from './call';
-import { answer, ask as wording, type Question } from './cards';
+import { allowed, answer, ask as wording, type Question } from './cards';
 
 type Said = { role: 'user' | 'assistant'; text: string };
 export type Turn = { key: number } & (Said | { role: 'card'; card: Question; here?: boolean });
@@ -120,7 +120,8 @@ export function useAi(options: Options) {
     const said = before.flatMap((t): Said[] => {
       if (t.role !== 'card') return [t];
       if (!t.here) return [];
-      const { title, say } = answer(t.card, page.chart, page.w);
+      if (!allowed(t.card, page.chart, page.now)) return [];
+      const { title, say } = answer(t.card, page.chart, page.w, page.now);
       return [{ role: 'assistant', text: `${title} ${say}` }];
     });
     made.current = false;

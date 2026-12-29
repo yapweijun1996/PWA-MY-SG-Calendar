@@ -3,7 +3,7 @@ import { Result } from './Asked';
 import { Glyph, useLife } from './bits';
 import { canCall } from './call';
 import { ask as wording, sameQuestion, suggestions, type Question } from './cards';
-import { cardOf, isChild, yearCard } from './compose';
+import { cardOf, isMinor, yearCard } from './compose';
 import { directPage } from './direct';
 import { focusYear } from './luck';
 import { solarYear } from './solarYear';
@@ -46,9 +46,9 @@ export function Chat({
   const next = keyYears(chart, solarYear(now) + 1, solarYear(now) + 10, 1)[0];
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
-  const first = direct && cardOf(chart, focus, w);
-  const turn = next ? yearCard(chart, next, w) : null;
-  const ready = suggestions(now.getFullYear(), isChild(chart, now), focusYear(now))
+  const first = direct && cardOf(chart, focus, w, now);
+  const turn = next ? yearCard(chart, next, w, now) : null;
+  const ready = suggestions(now.getFullYear(), isMinor(chart, now), focusYear(now))
     .filter((q) => !saved.cards.some((c) => sameQuestion(c, q)))
     .slice(0, 3);
   const off = ai.busy || !open?.credit;

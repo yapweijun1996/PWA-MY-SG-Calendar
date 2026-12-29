@@ -1,6 +1,6 @@
 // Question cards. Each one is an algorithm with small inputs; the page and outside agents run the same function.
 import type { Chart } from './facts';
-import { cardOf, word, type Words, type YearCard } from './compose';
+import { cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
 import { directFor, lastDirect, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
 import { judgeYear, loveYears, yearsOf } from './luck';
@@ -26,16 +26,20 @@ export type Answer = {
   shares?: { name: string; percent: number }[];
 };
 
-export function answer(q: Question, chart: Chart, w: Words): Answer {
-  const found = find(q, chart, w);
+/** A question about love is not for a reader under 18, also when a card with it was saved before. */
+export const allowed = (q: Question, chart: Chart, now: Date) =>
+  !(q.tool === 'topic' && q.topic === 'love' && isMinor(chart, now));
+export function answer(q: Question, chart: Chart, w: Words, now: Date): Answer {
+  if (!allowed(q, chart, now)) throw new Error('minor');
+  const found = find(q, chart, w, now);
   return { ...found, why: plainFirst(found.why) };
 }
-function find(q: Question, chart: Chart, w: Words): Answer {
+function find(q: Question, chart: Chart, w: Words, now: Date): Answer {
   const t = w.tools;
   if (q.tool === 'years') {
     const facts = q.years.map((y) => readYear(chart, y));
     const best = facts.reduce((a, b) => (b.weight > a.weight ? b : a));
-    const years = q.years.map((y) => cardOf(chart, y, w));
+    const years = q.years.map((y) => cardOf(chart, y, w, now));
     if (years.length === 1) {
       const [only] = years;
       return {
@@ -133,7 +137,7 @@ function find(q: Question, chart: Chart, w: Words): Answer {
       say: `${d.topicSay.love}${love.text}`,
       why: love.why,
       years: love.years.map((y) => {
-        const card = cardOf(chart, y, w);
+        const card = cardOf(chart, y, w, now);
         // Years after the last age of this wording have no areas, but the card still answers the question about love.
         const said = yearOf(chart, y, w, d);
         const { verdict, text } = said.areas[2]!;
@@ -161,7 +165,7 @@ function find(q: Question, chart: Chart, w: Words): Answer {
       years: all
         .filter((y) => viewSign(y, topic) !== 'flat')
         .map((y) => {
-          const card = cardOf(chart, y.year, w);
+          const card = cardOf(chart, y.year, w, now);
           return { ...card, title: card.areas!.find((a) => a.id === topic)!.verdict };
         }),
       top: null,
@@ -171,7 +175,7 @@ function find(q: Question, chart: Chart, w: Words): Answer {
     q.topic === 'love'
       ? loveYears(chart, q.from, q.from + 9).all
       : topicYears(chart, topicTheme[q.topic], q.from, q.from + 9).map((y) => y.year)
-  ).map((y) => cardOf(chart, y, w));
+  ).map((y) => cardOf(chart, y, w, now));
   return {
     title: t.topicTitle(t.topics[q.topic], w.list(years.map((y) => w.yearName(y.year)))),
     say: t.topicSay[q.topic],
@@ -189,11 +193,11 @@ export function ask(q: Question, w: Words) {
   return q.tool === 'shares' ? w.questions.shares : w.questions[q.topic];
 }
 /** `focus` is the year that the page talks about first. */
-export const suggestions = (year: number, child: boolean, focus = year): Question[] => [
+export const suggestions = (year: number, minor: boolean, focus = year): Question[] => [
   { tool: 'years', years: [year + 1, year + 2, year + 3] },
   { tool: 'months', year: year + 1 },
   ...topics
-    .filter((t) => !child || t !== 'love')
+    .filter((t) => !minor || t !== 'love')
     .map((topic): Question => ({ tool: 'topic', topic, from: focus })),
   { tool: 'shares' },
 ];
