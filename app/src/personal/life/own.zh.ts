@@ -136,7 +136,7 @@ export const own = {
   jobYear: (when: string, thing: string, sign: Sign, better: { year: string; thing: string } | null) =>
     better
       ? sign === 'bad'
-        ? `${when}碰上「${thing}」，别冲动，${better.year}有「${better.thing}」帮你，那时走才划算。`
+        ? `${when}碰上「${thing}」，别冲动，${better.year}才有「${better.thing}」帮你。`
         : `${when}有「${thing}」，想要更好的，看${better.year}，有「${better.thing}」帮你。`
       : {
           good: `${when}有「${thing}」帮你，这时候动，人家肯听。`,
@@ -198,7 +198,7 @@ export const own = {
       heavy: `「${b}」还要再缠你十年，上一次怎么熬过来的，这次早一点用。`,
     })[to],
   within: (best: string, smooth: boolean, worst: string, heavy: boolean) =>
-    `换运后，${best}${smooth ? '最顺' : '比较好走'}，${worst}${heavy ? '最难熬' : '要慢一点'}。`,
+    `新的十年里，${best}${smooth ? '最顺' : '比较好走'}，${worst}${heavy ? '最难熬' : '要慢一点'}。`,
 
   /** When two periods in a row would get the same sentence. */
   again: {
