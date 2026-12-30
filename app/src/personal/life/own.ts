@@ -1,5 +1,5 @@
-// The three cards that a reader opens first: money, work and the next ten years. Each says a verdict, two facts of this
-// chart that explain it, and one thing to do. The verdicts come from luck.ts; only the wording is chosen here.
+// The three cards that a reader opens first: money, work and the next ten years. Each says one thing about
+// this person, the best and the hardest year, and one thing to do, in about four short sentences. The verdicts come from luck.ts; only the wording is chosen here.
 import type { Direct } from './direct.zh';
 import type { Chart, Decade } from './facts';
 import { judgeDecade, yearsOf, type Side, type Tone, type YearLuck } from './luck';
@@ -27,11 +27,6 @@ const most = <T>(list: T[], size: (x: T) => number) =>
   list.reduce<T | null>((best, x) => (!best || size(x) > size(best) ? x : best), null);
 const thing = (d: Direct, { god, sign }: Side) => d.things[god]![sign === 'bad' ? 1 : 0];
 
-const othersOf = (list: YearLuck[], top: YearLuck, w: Words) => {
-  const rest = list.filter((y) => y !== top).map((y) => y.year);
-  return rest.length ? yearRuns(rest, w) : null;
-};
-
 export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[], w: Words, d: Direct) {
   const o = d.own;
   const share = chart.shares[wealth]!;
@@ -49,26 +44,16 @@ export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[]
     list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05);
   return [
     rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
-    best
-      ? o.gain(
-          w.yearName(best.year),
-          clear(gain, best),
-          o.moneyFrom[best.money.side.god]!,
-          othersOf(gain, best, w),
-        )
-      : '',
+    best ? o.gain(w.yearName(best.year), clear(gain, best), o.moneyFrom[best.money.side.god]!) : '',
     worst
       ? o.loss(
           w.yearName(worst.year),
           clear(loss, worst),
           o.moneyLeak[worst.money.side.god]!,
-          othersOf(loss, worst, w),
+          o.guard[worst.money.side.god]!,
         )
-      : '',
-    worst
-      ? o.before(loss[0] === ten[0] ? null : w.yearName(loss[0]!.year), o.guard[worst.money.side.god]!)
       : best
-        ? o.goIn(w.yearName(best.year), o.go[best.money.side.theme]!)
+        ? o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
 }
@@ -81,10 +66,12 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct) {
   const best = most(good, (y) => y.work.value);
   return [
     o.work[Math.floor(self.workGod / 2)]![self.workStyle],
-    o.jobYear(w.yearName(year.year), thing(d, { ...side, sign }), sign),
-    sign !== 'good' && best
-      ? o.jobBetter(w.yearName(best.year), thing(d, best.work.side), othersOf(good, best, w))
-      : '',
+    o.jobYear(
+      w.yearName(year.year),
+      thing(d, { ...side, sign }),
+      sign,
+      sign !== 'good' && best ? { year: w.yearName(best.year), thing: thing(d, best.work.side) } : null,
+    ),
     o.jobAct[self.last]![sign],
   ].join('');
 }

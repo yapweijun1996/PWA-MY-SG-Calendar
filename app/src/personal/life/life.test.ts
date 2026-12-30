@@ -18,7 +18,6 @@ import {
 } from './compose';
 import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
-import { yearsOf } from './luck';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
 
@@ -415,10 +414,12 @@ describe.skipIf(!built)('a verdict that holds together', () => {
       if (/门路/.test(title)) expect(cards[0]).not.toMatch(/钱你赚得到|满眼都是赚钱的机会/);
       // A reason is given for one year, never for a list of years.
       expect(cards.join('')).not.toMatch(/看[^，。]*年[^，。]*年，那时/);
-      // A warning comes before the first leaking year, not in the middle of them.
-      const warned = /(\d{4})年以前/.exec(cards[0]!);
-      const leaks = yearsOf(c, 2027, 2036).filter((y) => y.money.sign === 'bad');
-      if (warned) expect(leaks[0]!.year).toBe(Number(warned[1]));
+      // Short enough to read at a glance, and no year is named twice.
+      for (const t of f.turn ? [...cards, f.turn.text] : cards) {
+        expect(t.length, t).toBeLessThanOrEqual(90);
+        const years = t.match(/\d{4}年/g) ?? [];
+        expect(new Set(years).size, t).toBe(years.length);
+      }
       if (f.turn) cards.push(f.turn.text);
       expect(cards.join('')).not.toMatch(/undefined|。。|「」/);
       for (const line of new Set(cards.join('').split(/(?<=[。？！])/)))
