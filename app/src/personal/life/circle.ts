@@ -62,7 +62,8 @@ export type GroupAnswer = {
   note: string;
   pairs: { a: string; b: string; level: Level; word: string }[];
 };
-type Said = { title: string; text: string; why: string };
+/** `work`: the story happens at a workplace. */
+type Said = { title: string; text: string; why: string; work?: boolean };
 /** The personal reading: who somebody is. `title` is the verdict, `ids` name the chosen paragraphs. */
 export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said> & {
   /** How the day branch meets the others, as this reading counts it. */

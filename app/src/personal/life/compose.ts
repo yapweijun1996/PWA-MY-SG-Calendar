@@ -8,7 +8,7 @@ import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
-import { situation } from './situation.zh';
+import { atWork, situation } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -162,10 +162,11 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   // The verdict that some practitioners give instead, and what would help then.
   const rival = !chart.contested ? null : chart.level === 'strong' ? ('weak' as const) : ('strong' as const);
   const rivalHelps = (rival === 'weak' ? [4, 0] : [1, 2]).map((t) => w.elements[(elementOf(me) + t) % 5]!);
+  const direct = directPage(words, chart, now) !== null;
   const own = personOf(chart, words, now);
   const said = (id: string, key: 'core' | 'money' | 'match'): Part => {
     const { title, text, why } = own![key];
-    return { id, title, text: [text], why, mark: own!.ids[key] };
+    return { id, title, text: [direct ? atWork(own![key], who) : text], why, mark: own!.ids[key] };
   };
   const core: Part = own
     ? said('me-core', 'core')
@@ -251,14 +252,13 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
   // The direct wording speaks of living parents and of having children, which must fit the reader.
-  const direct = directPage(words, chart, now) !== null;
   const older = direct && ageIn(chart, now) >= 55;
   const [workTitle, workText] = w.work[s.workGod]!;
   const work: Part & { jobs: string[]; fields: string } = {
     id: 'me-work',
     title: workTitle,
     text: [...(own ? [] : [workText]), direct ? suits(s, who) : w.workStyle[s.workStyle]],
-    jobs: w.jobs[s.workGod]!,
+    jobs: direct && [1, 5].includes(who.job ?? 0) ? situation.trades[s.workGod]! : w.jobs[s.workGod]!,
     fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
     why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
   };
@@ -286,7 +286,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const love: Part | null = isMinor(chart, now)
     ? null
     : own
-      ? sayStatus(own, who.love, settle)
+      ? sayStatus(own, who, settle)
       : {
           id: 'me-love',
           title: w.need[themeOf(s.inner)]!,
@@ -363,7 +363,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     const wording = directDecade(w, chart, d, now);
     const plain =
       wording && sayDecade(chart, d, w, wording, { beside: when === 'past' ? chart.decades[at] : undefined });
-    const meet = wording && sayMeet(chart, d, wording, met, !own);
+    const meet = wording && !own ? sayMeet(chart, d, wording, met) : null;
     if (meet) met.push(meet);
     const place = s.order.indexOf(t);
     const how =
@@ -374,8 +374,13 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         label: w.turnLabels[when],
         when: span(w, d),
         title: plain?.title ?? w.decade[t]![0],
-        // The first page says what the period brings; this page says what it does to this person.
-        text: meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
+        // One text for a period on every page. A period that is over needs only its name.
+        text:
+          own && plain
+            ? when === 'past'
+              ? ''
+              : plain.text
+            : (meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1])),
         why: wording
           ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
           : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
@@ -450,22 +455,23 @@ function suits({ workGod, workStyle }: ReturnType<typeof readSelf>, { job }: Rea
   return situation.suits.any[workStyle];
 }
 /** Love as it is for this reader. Before the reader says which, both, each with its condition. */
-function sayStatus(own: Person, status: number | null, settle: string[]): Part {
+function sayStatus(own: Person, who: Reader, settle: string[]): Part {
+  const status = who.love;
   const part = { id: 'me-love', why: `${own.pair.why}${personWords.yearsWhy}` };
   if (status !== null) {
     const key = status ? 'pair' : 'single';
-    const { title, text, why } = own[key];
+    const { title, why } = own[key];
     return {
       ...part,
       title,
-      text: [text, ...settle],
+      text: [atWork(own[key], who), ...settle],
       why: `${why}${personWords.yearsWhy}`,
       mark: own.ids[key],
     };
   }
   const both = ([1, 0] as const).map((i) => {
-    const { title, text } = own[i ? 'pair' : 'single'];
-    return `${personWords.either[i]}${title}。${text}`;
+    const part = own[i ? 'pair' : 'single'];
+    return `${personWords.either[i]}${part.title}。${atWork(part, who)}`;
   });
   return {
     ...part,
@@ -496,7 +502,9 @@ export function sayPart(p: Part, w: Words) {
       jobs &&
         `${w.ui.consider}${w.lang === 'zh-Hans' ? '：' : ': '}${jobs.join(w.lang === 'zh-Hans' ? '、' : ', ')}`,
       ...(rows ?? []).flatMap((r) => [r.name, ...r.habits]),
-      ...(turns ?? []).flatMap((x) => [`${x.label}${w.lang === 'zh-Hans' ? '，' : ', '}${x.title}`, x.text]),
+      ...(turns ?? []).flatMap((x) =>
+        [`${x.label}${w.lang === 'zh-Hans' ? '，' : ', '}${x.title}`, x.text].filter(Boolean),
+      ),
       p.tip,
     ]
       .filter((x) => !!x)

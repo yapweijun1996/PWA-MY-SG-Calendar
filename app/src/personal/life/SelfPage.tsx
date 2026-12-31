@@ -224,7 +224,7 @@ export function SelfPage({ full }: { full: () => void }) {
                 <p className="when">{x.label}</p>
                 <small>{x.when}</small>
                 <h3>{x.title}</h3>
-                <p>{x.text}</p>
+                {x.text && <p>{x.text}</p>}
               </li>
             ))}
           </ol>

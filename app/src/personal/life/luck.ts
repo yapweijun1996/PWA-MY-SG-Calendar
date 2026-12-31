@@ -180,6 +180,8 @@ export type Way = 'up' | 'same' | 'down';
 export function wayTo(chart: Chart, from: Decade, to: Decade): Way {
   const run = lifeRun(chart);
   const change = judgeDecade(chart, to).score - judgeDecade(chart, from).score;
+  // A heavier childhood is left out of the comparison of the whole life.
+  if (to === run?.hardest && change > 0) return 'same';
   if (to === run?.best || from === run?.hardest || change >= 0.1) return change > near ? 'up' : 'same';
   if (to === run?.hardest || from === run?.best || change <= -0.1) return change < -near ? 'down' : 'same';
   return 'same';

@@ -4,15 +4,17 @@
 import { expect, test, vi } from 'vitest';
 import { composeSelf, monthYear } from './compose';
 import { composeFront, directDecade, directPage, yearOf } from './direct';
+import { direct } from './direct.zh';
 import { judgeDecade, judgeYear, lifeRun } from './luck';
 import { built } from './nodeEngine.fixture';
 import { focus, nobody, now, people, w } from './people.fixture';
+import { situation } from './situation.zh';
 
 vi.mock('./circle.none', () => import('./circle.fixture'));
 vi.setConfig({ testTimeout: 60_000 });
 
 test.skipIf(!built)('one verdict for each period and each year, on every part of the page', async () => {
-  const seen = { leak: 0, charm: 0, against: 0, best: 0, hardest: 0, until: 0, rare: 0 };
+  const seen = { harder: 0, leak: 0, charm: 0, against: 0, best: 0, hardest: 0, until: 0, rare: 0 };
   for (const c of await people(1000)) {
     const f = composeFront(c, w, directPage(w, c, now)!, now, focus, nobody);
     const born = c.pillars.map((p) => w.pair(p.stem, p.branch)).join(' ');
@@ -74,16 +76,32 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
         expect(areas[2]!.verdict + areas[2]!.text, born).not.toMatch(/没有心动|没有新面孔|心动少/);
       }
     }
-    // A mixed period is never told by its burden alone.
+    // One period has one title and one text, wherever it is told. A period that is over has only its name.
     for (const t of composeSelf(c, w, now, nobody).time?.turns ?? []) {
-      if (/不过|好处还在，麻烦也还在/.test(t.text)) continue;
       const x = c.decades.find((y) => t.when.startsWith(monthYear(w, y.start)));
-      // A period of childhood has the calm wording.
       if (!x || !c.hourKnown || !directDecade(w, c, x, now)) continue;
-      const j = judgeDecade(c, x);
-      const sides = [j.stem, j.branch];
-      const against = sides.some((s) => s.sign === 'good') && sides.some((s) => s.sign === 'bad');
-      if (against && sides[0]!.theme !== sides[1]!.theme) expect.fail(`${born} ${t.when} ${t.text}`);
+      const first = t.now ? f.now : f.turn?.decade === x ? f.turn : null;
+      if (first) expect(t.title, born).toBe(first.title);
+      if (t.now) expect(f.now!.text.startsWith(t.text), born).toBe(true);
+      if (!t.now && !first) expect(t.text, born).toBe('');
+    }
+    // "Harder" needs a burden and "easier" needs help, or the sentence would not follow from its subjects.
+    if (f.turn) {
+      const j = judgeDecade(c, f.turn.decade);
+      const signs = [j.stem.sign, j.branch.sign];
+      if (j.tone === 'mixed' && f.turn.text.includes('比现在吃力')) {
+        seen.harder++;
+        expect(signs, `${born} ${f.turn.text}`).toContain('bad');
+      }
+      if (j.tone === 'mixed' && /换运.*比现在好走/.test(f.turn.text)) expect(signs, born).toContain('good');
+    }
+    // "Right now" is not said of a best period that has no good year left.
+    if (/最旺的十年[^。]*，就是现在。|比较好走的十年[^。]*，就是现在。/.test(f.life?.text ?? '')) {
+      const end = lifeRun(c)!.best.end.getUTCFullYear();
+      expect(
+        f.ten[0]!.years.some((y) => y.year < end && judgeYear(c, y.year).tone === 'smooth'),
+        born,
+      ).toBe(true);
     }
     const ask = (id: string) => f.asks.find((a) => a.id === id)!;
     // "Not until" names the first good year of the list on the same page.
@@ -110,4 +128,16 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
   }
   // A check that nobody reaches proves nothing.
   for (const [name, count] of Object.entries(seen)) expect(count, name).toBeGreaterThan(50);
+});
+
+test('the lines about work, money and love leave the year itself to its headline', () => {
+  const { work, mixed, moves } = situation;
+  const strings = (x: unknown): string[] =>
+    typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : [];
+  const said = (x: unknown, bad: RegExp) => strings(x).filter((t) => bad.test(t));
+  // Whether people help, praise or gather belongs to the headline, which can say the opposite.
+  const people = /有人帮|没有人(会|帮|替)|有人撑|有人夸|人缘好|聚会多|应酬(多|变少)/;
+  expect(said([work, mixed, moves, direct.money, direct.mixedMoney], people)).toEqual([]);
+  // A purchase belongs to the line about money.
+  expect(said([direct.love, direct.loveBy, direct.quietLove], /买房|贷款|大件|投资/)).toEqual([]);
 });

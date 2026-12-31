@@ -134,17 +134,14 @@ export const own = {
       both: '你学得快，就是一直觉得还没准备好，位置便让给了胆大的。',
     },
   ],
+  /** For a student: a name like "extra income" says nothing about an exam. */
+  studyYear: (better: string) => `想等顺一点的年份再考大的，看${better}。`,
   /** The title has already said whether to go, so a better year takes the place of the reason. */
-  jobYear: (
-    when: string,
-    thing: string,
-    sign: Sign,
-    better: { year: string; thing: string | null } | null,
-  ) =>
+  jobYear: (when: string, thing: string, sign: Sign, better: string | null) =>
     better
       ? sign === 'bad'
-        ? `${when}碰上「${thing}」，${better.year}才${better.thing ? `有「${better.thing}」帮你` : '好走'}。`
-        : `${when}有「${thing}」，想要更好的，看${better.year}${better.thing ? `，有「${better.thing}」帮你` : ''}。`
+        ? `${when}碰上「${thing}」，${better}才好走。`
+        : `${when}有「${thing}」，想要更好的，看${better}。`
       : {
           good: `${when}有「${thing}」帮你，这时候开口，人家肯听。`,
           flat: `${when}有「${thing}」，好处要你开口才有。`,
@@ -155,9 +152,12 @@ export const own = {
     ({
       heavy: {
         smooth: `压着你的「${a}」走了，轮到「${b}」来帮你，这一段苦日子熬到头了。`,
-        mixed: `压着你的「${a}」会轻一点，重点换成「${b}」，慢慢好走。`,
+        mixed:
+          way === 'up'
+            ? `压着你的「${a}」会轻一点，重点换成「${b}」，比现在好走。`
+            : `压着你的「${a}」会轻一点，重点换成「${b}」，还不算轻松。`,
         heavy: {
-          up: `「${a}」会退一步，换「${b}」来，还是累，但比现在轻一点。`,
+          up: `重点从「${a}」变成「${b}」，还是累，但比现在轻一点。`,
           same: `别以为换运就轻松，「${a}」还没走远，「${b}」又跟着来。`,
           down: `「${a}」还没走远，「${b}」又跟着来，比现在更累。`,
         }[way],
@@ -178,8 +178,8 @@ export const own = {
       },
     })[from][to],
   /** One of two subjects leaves, the other stays. */
-  turnLess: (gone: string, stays: string, to: Tone, way: Way) =>
-    `一换运，「${gone}」就退场，剩下「${stays}」${
+  turnLess: (stays: string, to: Tone, way: Way) =>
+    `一换运，重点就剩下「${stays}」${
       to === 'smooth'
         ? '继续帮你，路会顺很多'
         : { up: '，比现在好走', same: '，日子跟现在差不多', down: '，比现在吃力' }[way]
@@ -205,44 +205,13 @@ export const own = {
       .filter(Boolean)
       .join('，')}。`,
 
-  /** Both halves of a period that pulls two ways. */
-  twoSides: (one: string, two: string) => `${one}不过，${two.replace(/^这十年/, '')}`,
-  someYears: (n: number) => `里面有${n}年`,
-  againBoth: '跟上一个十年一样，好处还在，麻烦也还在。',
+  someYears: (n: number, next: boolean) => `${next ? '那十年里' : '接下来'}有${n}年`,
   /** When two periods in a row would get the same sentence. */
   again: {
     good: '上一个十年的好处还在，这十年接着用。',
     bad: '这十年还是不轻松，要扛的事不会少。',
     flat: '跟上一个十年差不多，没有大起大落。',
   } satisfies Record<Sign, string>,
-  /** What a period does, for a build with the personal reading: without a word about what the reader is like. */
-  meetOnly: [
-    {
-      good: '这十年有人肯跟你站在一起，人脉真的变成力量。',
-      bad: '这十年身边来抢的、来借钱的都多，钱和机会都被分薄。',
-      flat: '这十年身边的人多了几个，热闹有了，帮忙不多。',
-    },
-    {
-      good: '这十年你的本事有了舞台，一拿出来就有人要。',
-      bad: '这十年事情铺得太开，收得了尾的不多。',
-      flat: '这十年会多出一些想法，做成的还不多。',
-    },
-    {
-      good: '这十年钱路比平常宽，赚得到，也留得下。',
-      bad: '这十年钱的事一件接一件，进来的多，留下的少。',
-      flat: '这十年钱照样进进出出，谈不上发财，也不至于缺。',
-    },
-    {
-      good: '这十年别人开始把你当一回事，你扛下来的都算数。',
-      bad: '这十年规矩多，责任也多，担子一件加一件。',
-      flat: '这十年规矩多一点，但还过得去。',
-    },
-    {
-      good: '这十年有人肯教你，学的东西真的派得上用场。',
-      bad: '这十年要学、要问、要等的事多，能马上定下来的少。',
-      flat: '这十年适合慢慢学、慢慢准备，差的是动手那一步。',
-    },
-  ] satisfies Record<Sign, string>[],
   /** What a period does to this chart: its leading theme, whether the chart had little or plenty of it, and the verdict. */
   meet: [
     {

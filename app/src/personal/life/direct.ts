@@ -20,10 +20,10 @@ import {
   type Sign,
   type YearLuck,
 } from './luck';
-import { personOf } from './circle';
+import { personOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
-import { byJob, workText } from './situation.zh';
+import { atWork, byJob, workText } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
 
 export { sayMeet, yearRuns };
@@ -403,6 +403,9 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
     shape === 'late' && soon && best.start.getUTCFullYear() > soon ? t.soon(w.yearName(soon)) : '';
   const at = (x: Decade) => (now >= x.end ? 'past' : now >= x.start ? 'now' : 'next');
   const when = at(hardest);
+  // The best period runs, but none of its years that are left is a good one.
+  const over =
+    at(best) === 'now' && !ten.some((y) => y.tone === 'smooth' && y.year < best.end.getUTCFullYear());
   return {
     id: 'life',
     title:
@@ -415,7 +418,7 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
       t.text[shape] +
       (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
-        : t.best(best.age, best.age + 9, run.bestTone === 'smooth', at(best)) +
+        : t.best(best.age, best.age + 9, run.bestTone === 'smooth', over ? 'fading' : at(best)) +
           (run.hardestTone === 'heavy'
             ? t.hardest(hardest.age, hardest.age + 9, when)
             : t.weaker(hardest.age, hardest.age + 9))) +
@@ -439,7 +442,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const love = sayLove(chart, focus, last, w, d, who);
   // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
   const own = personOf(chart, w, now);
-  const say = ({ title, text }: { title: string; text: string }) => ({ title, text });
+  const say = ({ title, ...rest }: Person['core']) => ({ title, text: atWork(rest, who) });
   const self = readSelf(chart);
   const job = sayJob(self, ten, w, d, who, !own);
   const boss = byJob(d.situation.boss, who);
@@ -477,7 +480,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       : null,
     temper: {
       id: 'temper',
-      text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
+      text: own ? `${own.core.title}。${atWork(own.core, who)}` : d.temper[manner]!,
       why: plainFirst(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),
@@ -503,7 +506,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
             id: 'mate',
             q: d.ask.match,
             a: own.match.title,
-            text: own.match.text,
+            text: atWork(own.match, who),
             why: plainFirst(own.match.why),
           }
         : {

@@ -108,7 +108,13 @@ chooses, the wording fits anybody. Shared tables may not name a boss, a salary o
 `agree.test.ts` compares the pages with each other on 1,000 invented charts: title against verdict, next period against
 the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
 every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
-used. Known limit: the stories of the personal reading are the same for everybody, so some mention a workplace.
+used. The stories of the personal reading are the same for everybody. A build marks those about a workplace (`work`),
+and `atWork` puts a first line before them for a reader without one.
+
+**One owner for each claim.** More sentences about one year mean more ways to disagree, so each statement has one place.
+The headline of a year says whether people help, praise or gather. The line about work says how to handle work, the line
+about money what comes in and goes out, the line about love nothing about a purchase. A period has one title and one
+text on every page; one that is over has only its title. A test reads the wording tables for sentences in the wrong place.
 
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and

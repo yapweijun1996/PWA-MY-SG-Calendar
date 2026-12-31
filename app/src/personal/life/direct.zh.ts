@@ -121,7 +121,7 @@ export const direct = {
       bad: ['学费和杂费变多', '报名之前，先问清楚一共要多少。'],
     },
     {
-      good: ['有人帮你省一笔', '该拿的福利和优惠，先用足。'],
+      good: ['省下来的，就是赚到', '该拿的福利和优惠，先用足。'],
       bad: ['别等别人的钱', '先把自己那份收入顾好。'],
     },
   ] satisfies Advice[],
@@ -143,7 +143,7 @@ export const direct = {
     both: [
       '遇得到，也定得下来',
       '这一年遇到的人，有机会走到最后。',
-      '还没结婚的，该谈婚事就谈；结了婚的，买房、搬家这类大事，这一年定。',
+      '还没结婚的，该谈婚事就谈；结了婚的，两个人一直没谈拢的事，这一年谈得拢。',
       '大事可以定下来',
     ],
     settle: ['越走越近', '先看身边已经认识的人。', '以后住哪里、钱怎么管，这一年谈得拢。'],
@@ -190,7 +190,7 @@ export const direct = {
     ],
     phoenix: ['喜事临门的一年', '亲友的喜酒多去几次，会有人介绍。', '家里容易有喜事，两个人一起出面。'],
     joy: [
-      '聚会多，机会就在饭桌上',
+      '有人跟你聊得来',
       '聊得来就当场约下一次，散场就没了。',
       '适合一起办件开心的事。',
       '喜事多，两个人一起出席',
@@ -282,13 +282,8 @@ export const direct = {
   ],
   halfYear: (first: string, second: string) => `上半年：${first}下半年：${second}`,
   seats: {
-    clash: ['老家或长辈那边会有事找你。', '', '', '原本的长远计划，这一年要改。'],
-    combine: [
-      '和长辈、老朋友会走得更近。',
-      '这一年有机会跟人合作，条件先写清楚。',
-      '',
-      '长远的计划，这一年有人肯坐下来谈。',
-    ],
+    clash: ['老家或长辈那边会有事找你。', '', '', ''],
+    combine: ['和长辈、老朋友会走得更近。', '', '', ''],
   },
   /** The year repeats the pair of the running period. */
   twice: {
@@ -312,7 +307,7 @@ export const direct = {
       },
       {
         good: ['财运特别旺的一年', '挑一两个最有把握的做，不要每个都抓。'],
-        bad: ['漏财特别凶的一年', '这十年钱本来就难留，这一年最明显。不急的大开销和借钱给人，都往后放。'],
+        bad: ['又一次漏财的一年', '这十年钱本来就难留。不急的大开销和借钱给人，都往后放。'],
       },
       {
         good: ['收入特别稳的一年', '定一个存款数目，每个月钱一进来就先存。'],
@@ -381,7 +376,7 @@ export const direct = {
       hard: '一路硬仗',
     },
     text: {
-      early: '最好的一段来得早，那时候打下的底子，后面一直用得到。',
+      early: '最好的一段来得比多数人早，那时候打下的底子，后面一直用得到。',
       middle: '最好的一段在中年。年轻时练的本事，到那时候最值钱。',
       late: '最好的一段来得晚。前面的辛苦不会白费，都是在打底。',
       peak: '前面都在打底，最好的十年来得晚。那十年挑顺的年份放手去做，之后见好就收。',
@@ -392,10 +387,10 @@ export const direct = {
     /** The title of a late peak that has already begun. */
     peakNow: '好戏正在上演',
     peakPast: '最好的十年来得晚',
-    best: (from: number, to: number, smooth: boolean, when: 'past' | 'now' | 'next') =>
-      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁${{ past: '，已经走过了', now: '，就是现在', next: '' }[when]}。`,
+    best: (from: number, to: number, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next') =>
+      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的几年没有那么顺', next: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
-    weaker: (from: number, to: number) => `没那么顺的，是${from}岁到${to}岁，但也不算难。`,
+    weaker: (from: number, to: number) => `最弱的一段，是${from}岁到${to}岁。`,
     hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${from}岁到${to}岁，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
     soon: (year: string) => `不用干等到老：${year}就会先顺一次。`,
@@ -503,7 +498,7 @@ export const direct = {
   },
   topicSay: {
     work: '好的年份主动开口，难的年份先把条件问清楚。',
-    money: '钱顺的年份，开口谈价，也多存一点。漏财的年份少做大笔开销，也别替人担保。',
+    money: '钱进来先存一笔，大笔开销先等三天，别替人担保。',
     love: '有桃花的年份多出门，能定下来的年份把话谈开。',
     lovePair: '',
   },

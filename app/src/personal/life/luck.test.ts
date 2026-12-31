@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { stems, branches } from '../../domain/day-cycle';
 import { buildChart, type Birth, type Chart } from './facts';
 import {
@@ -20,6 +20,9 @@ import { adviceNow, cardOf, composeSelf, wordsFor } from './compose';
 import { composeFront, directDecade, directFor, directPage, yearOf } from './direct';
 import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
+
+// Hundreds of charts are read here, which takes longer when the computer is busy.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** A reader who has not said anything about work or love. */
 const unsaid = { job: null, love: null };

@@ -91,21 +91,15 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
   const steps = byJob<Record<Sign, string>[]>(d.situation.jobAct, who);
   // The first good year, because the sentence says that it takes until then.
   const next = sign === 'good' ? undefined : ten.find((y) => y !== year && y.work.sign === 'good');
-  // Help that comes before that year is nothing to wait for.
-  const before = ten.slice(0, next && ten.indexOf(next));
-  const here = [side, ...before.flatMap((y) => [y.stem, y.branch])]
-    .filter((s) => s.sign === 'good')
-    .map((s) => s.god);
-  const better = next && {
-    year: w.yearName(next.year),
-    thing: here.includes(next.work.side.god) ? null : thing(d, next.work.side),
-  };
+  const better = next ? w.yearName(next.year) : null;
   return {
     q: ask.q(year.year),
     a: sign === 'bad' && moves ? ask.moves : ask[sign],
     text: [
       habits && !who.job ? o.work[Math.floor(self.workGod / 2)]![self.workStyle] : '',
-      o.jobYear(w.yearName(year.year), thing(d, { ...side, sign }), sign, better ?? null),
+      who.job === 4
+        ? better && o.studyYear(better)
+        : o.jobYear(w.yearName(year.year), thing(d, { ...side, sign }), sign, better),
       steps[self.last % steps.length]![sign],
     ].join(''),
   };
@@ -120,10 +114,10 @@ function subject(d: Direct, j: Judged) {
   return j.tone === 'mixed' && one !== two ? [one, two] : [one];
 }
 /** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
-function sayAgainst(years: YearLuck[], tone: Tone | null, w: Words, d: Direct) {
+function sayAgainst(years: YearLuck[], tone: Tone | null, next: boolean, w: Words, d: Direct) {
   const list = years.filter((y) => y.tone === tone).map((y) => y.year);
   if (!tone || list.length < 2) return '';
-  return d.own.against(list.length > 3 ? d.own.someYears(list.length) : yearRuns(list, w), tone);
+  return d.own.against(list.length > 3 ? d.own.someYears(list.length, next) : yearRuns(list, w), tone);
 }
 /** The same for the years that are left of the period that runs now. */
 export function sayLeft(
@@ -137,7 +131,7 @@ export function sayLeft(
   const { tone } = judgeDecade(chart, now);
   const end = next ? startYear(next) + (startShare(next) >= 0.5 ? 1 : 0) : Infinity;
   const left = ten.filter((y) => y.year < end);
-  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, w, d);
+  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, false, w, d);
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
 export function sayTurn(
@@ -156,7 +150,13 @@ export function sayTurn(
   // What stays is no change, so only the rest is told as one.
   const [gone, come] = [had.filter((x) => !has.includes(x)), has.filter((x) => !had.includes(x))];
   const say = (list: string[]) => list.join('」和「');
-  const way = now ? wayTo(chart, now, next) : 'same';
+  // Only good subjects and "harder than now", or only burdens and "easier", would contradict each other in one sentence.
+  const signs = [to.stem.sign, to.branch.sign];
+  const moved = now ? wayTo(chart, now, next) : 'same';
+  const odd =
+    to.tone === 'mixed' &&
+    ((moved === 'down' && !signs.includes('bad')) || (moved === 'up' && !signs.includes('good')));
+  const way = odd ? 'same' : moved;
   // A year belongs to the period that has most of it.
   const start = startYear(next) + (startShare(next) >= 0.5 ? 1 : 0);
   const years = yearsOf(chart, Math.max(start, focus), Math.min(start + 9, last));
@@ -169,12 +169,12 @@ export function sayTurn(
       : to.tone === 'heavy' || way === 'down'
         ? 'smooth'
         : null;
-  const against = sayAgainst(years, other, w, d);
+  const against = sayAgainst(years, other, true, w, d);
   return [
     !from || (!gone.length && !come.length)
       ? o.turnSame(to.tone, say(has))
       : !come.length
-        ? o.turnLess(say(gone), say(has), to.tone, way)
+        ? o.turnLess(say(has), to.tone, way)
         : !gone.length
           ? o.turnMore(say(had), say(come), way)
           : o.turn(from.tone, to.tone, say(gone), say(come), way),
@@ -185,24 +185,18 @@ export function sayTurn(
   ].join('');
 }
 
-/** What a period does to this chart. `said` is what the page has said about the periods before it; `habits` as in sayMoney. */
-export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[], habits: boolean) {
-  const j = judgeDecade(chart, x);
-  const [first, second] = speakers(j);
-  const [one, two] = [first, second].map(({ theme, sign }) =>
-    habits
-      ? d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign]
-      : d.own.meetOnly[theme]![sign],
+/** What a period does to this chart, for a build without the personal reading. `said`: about the periods before it. */
+export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[]) {
+  const [first, second] = speakers(judgeDecade(chart, x));
+  const [one, two] = [first, second].map(
+    ({ theme, sign }) => d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign],
   ) as [string, string];
-  // A period that pulls two ways is told with both, or the page would call its best ten years a burden.
-  const against = [first.sign, second.sign].sort().join() === 'bad,good';
-  if (!habits && against && first.theme !== second.theme) {
-    const heard = (x: string) => said.some((s) => s.includes(x.replace(/^这十年/, '')));
-    if (heard(one) && heard(two)) return d.own.againBoth;
-    return d.own.twoSides(one, two);
-  }
   if (!said.includes(one)) return one;
-  return second.sign === 'flat' || against || said.includes(two) ? d.own.again[first.sign] : two;
+  return second.sign === 'flat' ||
+    [first.sign, second.sign].sort().join() === 'bad,good' ||
+    said.includes(two)
+    ? d.own.again[first.sign]
+    : two;
 }
 /** Whether the running period brings money that helps. */
 export const paysNow = (chart: Chart, x: Decade) => {
