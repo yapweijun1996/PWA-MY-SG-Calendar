@@ -178,7 +178,13 @@ test.skipIf(!built)(
           if (love === 1) expect(answer.a, at).toContain(named);
         }
         if (love !== 1) {
-          const none = loveYears(c, focus, lastDirect(focus)).all.length === 0;
+          const { all } = loveYears(c, focus, lastDirect(focus));
+          const none = all.length === 0;
+          for (const year of all) {
+            expect(answer.a.split(w.yearName(year)), at).toHaveLength(2);
+            expect(answer.text, at).not.toContain(w.yearName(year));
+          }
+          expect(answer.a + answer.text, at).not.toMatch(/[，。！？：、；]{2}/);
           expect(answer.a.includes(d.ask.loveNone), at).toBe(none);
           expect(answer.text.includes(d.ask.loveNoneNote), at).toBe(none);
           const hard = kinds.filter((y) => y.kind === 'clash').map((y) => y.year);

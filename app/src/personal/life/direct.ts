@@ -347,7 +347,10 @@ export function sayDecade(
     tone: j.tone,
     tag: d.tones[j.tone],
     ...both(j, d, beside && judgeDecade(chart, beside), scene?.period),
-    tip: scene?.tip(j.branch.god) ?? d.decadeTip[j.branch.god]!,
+    tip:
+      scene && speakers(j).some((s) => s.god === 8 && s.sign === 'bad')
+        ? d.unclear[scene.slot]!
+        : (scene?.tip(j.branch.god) ?? d.decadeTip[j.branch.god]!),
     why: plainFirst(
       w.decadeWhy(w.pair(x.stem, x.branch)) +
         whyChars(w, d, x, j) +
@@ -422,8 +425,7 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: 
 /** The answer about relationship years. Meeting someone and settling down are two questions. */
 export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Direct, who: Reader) {
   const { meet, settle, all } = loveYears(chart, from, to);
-  const lines = (years: number[]) =>
-    years.map((y) => `${w.yearName(y)}：${sayLoveYear(judgeYear(chart, y), d, who)[0]}。`).join('');
+  const slot = scenes(chart, who).slot;
   const reasons = (years: number[]) =>
     plainFirst(
       years
@@ -452,27 +454,40 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
       settle,
       title: both.length ? `${both.join('；')}。` : d.ask.pairNone,
       text:
-        (settle.length ? d.ask.pairNote : '') +
-          (hard.length ? d.ask.hardNote : '') +
-          (mixed.length ? d.ask.strainAdvice[scenes(chart, who).slot]! : '') || d.ask.pairNoneNote,
+        (settle.length ? d.ask.pairNote[slot]! : '') +
+          (hard.length ? d.ask.hardNote[slot]! : '') +
+          (mixed.length ? d.ask.strainAdvice[slot]! : '') || d.ask.pairNoneNote,
       why: reasons(years),
     };
   }
-  const [one, two] = [yearRuns(meet, w), yearRuns(settle, w)];
-  const parts = (
-    one === two ? [one && d.ask.either(one)] : [one && d.ask.single(one), two && d.ask.paired(two)]
-  ).filter(Boolean);
-  if (hard.length) parts.push(d.ask.singleHard(yearRuns(hard, w)));
+  // A year can feature in both lists. Give it one verdict, respecting the age cut-off.
+  const parts = all.map((year) => {
+    const y = run[year - from]!;
+    const verdict =
+      y.love.kind !== 'both' || (meet.includes(year) && settle.includes(year))
+        ? sayLoveYear(y, d, who)[0]
+        : meet.includes(year)
+          ? d.love.meet[0]
+          : d.love.settle[0];
+    return w.yearName(year) + '：' + verdict;
+  });
+  // Advice follows the relevant year: meeting, committing and waiting need different steps.
+  const advice = (years: number[], lines: string[]) =>
+    years.length
+      ? lines[(slot + chart.pillars[2]!.branch + run[years[0]! - from]!.stem.god) % lines.length]!
+      : '';
+  if (hard.length) parts.push(d.ask.singleHard(yearRuns(hard, w)) + '，' + advice(hard, d.ask.singleWait));
   if (mixed.length) parts.push(d.ask.singleMixed(yearRuns(mixed, w)));
   return {
     q: d.ask.love,
     years,
     settle,
-    title: (all.length ? '' : d.ask.loveNone) + (parts.length ? `${parts.join('；')}。` : ''),
+    title: (all.length ? '' : d.ask.loveNone) + (parts.length ? `${parts.join('。')}。` : ''),
     text:
-      (lines(all) || d.ask.loveNoneNote) +
-      (meet.length ? byJob(d.ask.singleNote, who) : '') +
-      (mixed.length ? d.ask.singleMixedNote : ''),
+      (!all.length ? d.ask.loveNoneNote : '') +
+      advice(meet, byJob(d.ask.singleNote, who)) +
+      advice(settle, meet.some((year) => settle.includes(year)) ? d.ask.bothNote : d.ask.settleNote) +
+      advice(mixed, d.ask.singleMixedNote),
     why: reasons(years),
   };
 }
@@ -594,10 +609,11 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     {
       id: 'rich',
       q: `往后十年（${focus}到${last}年），${d.ask.rich}`,
-      a:
-        money.title +
-        '。' +
-        d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
+      a: money.saving
+        ? money.title
+        : money.title +
+          '。' +
+          d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
       text: money.text,
       why:
         d.ask.richWhy(

@@ -11,9 +11,9 @@ import { ageIn, buildChart } from './facts';
 import { judgeYear, judgeDecade, speakers } from './luck';
 import { readSelf, isKey, readYear, upcomingKeys } from './reading';
 import { solarYear } from './solarYear';
-import { schoolTime } from './direct';
+import { schoolTime, youngQuestions } from './direct';
 import { scenes } from './scenes.zh';
-import { readerFor } from './stage';
+import { stageOf } from './stage';
 import { direct } from './direct.zh';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { focus, now, w } from './people.fixture';
@@ -304,21 +304,21 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
       [50, 64],
       [65, 89],
     ] as const;
-    // Measured with the same fixture stream and optional provider before scene selection.
+    // Previous release, same fixture stream and optional provider, in percent.
     const randomBefore = [
-      [7.428, 7.356],
-      [6.262, 5.906],
-      [8.558, 8.116],
-      [8.255, 7.835],
-      [8.359, 7.693],
-      [6.866, 6.379],
+      [4.815, 4.253],
+      [4.527, 3.752],
+      [7.051, 6.307],
+      [6.853, 6.097],
+      [6.624, 5.633],
+      [5.335, 4.43],
     ];
-    const sameBefore = [25.812, 26.347, 23.455, 11.817, 11.464, 11.031, 10.216];
+    const sameBefore = [12.204, 12.325, 10.698, 9.893, 9.435, 8.712, 8.082];
     const situationBefore = [
-      [13.963, 13.024, 11.583, 12.801, 11.569, 12.893, 9.8, 10.025, 10.585, 10.389, 13.127, 11.973],
-      [11.799, 11.481, 13.122, 12.203, 10.049, 14.361, 10.696, 10.937, 10.959, 11.868, 9.891, 10.017],
-      [10.853, 12.597, 13.619, 10.639, 11.042, 10.987, 12.126, 10.815, 9.536, 10.908, 9.591, 9.38],
-      [10.049, 10.386, 10.634, 11.905, 11.682, 12.227, 12.325, 8.257, 8.521, 8.593, 8.406, 9.249],
+      [10.406, 10.053, 9.446, 9.695, 9.143, 10.704, 8.942, 8.387, 10.043, 9.536, 10.927, 11.582],
+      [9.307, 8.301, 10.426, 9.998, 7.623, 10.987, 9.152, 9.881, 8.993, 10.367, 8.581, 9.597],
+      [7.348, 9.017, 10.332, 8.15, 8.373, 8.073, 9.264, 9.332, 8.781, 9.592, 9.022, 7.245],
+      [7.717, 7.547, 7.766, 8.469, 8.744, 9.66, 9.711, 7.061, 7.521, 7.461, 7.371, 7.829],
     ];
     for (const [index, [low, high]] of bands.entries()) {
       let total = 0,
@@ -364,6 +364,7 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
       if (low < 18 && !privateYouth) continue;
       const pending = new Map<string, Life>();
       const scores: number[] = [];
+      let matching = 0;
       for (let i = 0; i < 3000 && scores.length < pairs; i++) {
         const value = await sample(
           engine,
@@ -388,6 +389,17 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
         }
         if (first.saved.person.date === value.saved.person.date) continue;
         pending.delete(profile);
+        if (low < 18) {
+          const short = (v: Life) =>
+            youngQuestions(v.chart, w, now)!
+              .filter(({ id }) => ['core', 'study', 'talent', 'trade'].includes(id))
+              .map(({ a }) => a);
+          const a = short(first),
+            b = short(value);
+          expect(a).toHaveLength(4);
+          expect(b).toHaveLength(4);
+          if (a.every((title, i) => title === b[i])) matching++;
+        }
         const slot = scores.length;
         const pages = [first, value].map((v) => {
           if (low >= 18) {
@@ -399,14 +411,24 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
         scores.push(share(pages[0]!, pages[1]!));
       }
       expect(scores).toHaveLength(pairs);
+      if (low < 18) {
+        process.stderr.write(
+          `four titles ${low}-${high} ${matching}/${pairs} ${((100 * matching) / pairs).toFixed(1)}%\n`,
+        );
+        expect.soft(matching).toBe(0);
+      }
       const pct = (scores.reduce((a, b) => a + b, 0) * 100) / pairs;
       if (low >= 18) {
         const choices = Array.from({ length: 12 }, (_, i) => {
           const bucket = scores.filter((_, j) => j % 12 === i);
           expect(bucket.length).toBeGreaterThanOrEqual(16);
           const value = (100 * bucket.reduce((a, b) => a + b, 0)) / bucket.length;
-          if (privateYouth) expect.soft(value).toBeLessThan(15);
-          return (privateYouth ? situationBefore[index - 3]![i]!.toFixed(3) + '->' : '') + value.toFixed(3);
+          const before = situationBefore[index - 3]![i]!;
+          if (privateYouth) {
+            expect.soft(value).toBeLessThan(15);
+            expect.soft(Number(value.toFixed(3))).toBeLessThanOrEqual(before);
+          }
+          return (privateYouth ? before.toFixed(3) + '->' : '') + value.toFixed(3);
         });
         process.stderr.write(
           `same ${low}-${high} by job (single then partnered) % ` + choices.join('/') + '\n',
@@ -415,7 +437,10 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
       process.stderr.write(
         `same ${low}-${high} 12+ ${privateYouth ? sameBefore[index]!.toFixed(3) + '% -> ' : ''}${pct.toFixed(3)}%\n`,
       );
-      if (privateYouth) expect.soft(pct).toBeLessThan(15);
+      if (privateYouth) {
+        expect.soft(pct).toBeLessThan(15);
+        expect.soft(Number(pct.toFixed(3))).toBeLessThanOrEqual(sameBefore[index]!);
+      }
     }
     process.stderr.write(JSON.stringify([...frequency].sort((a, b) => b[1] - a[1]).slice(0, 10)) + '\n');
   },
@@ -485,13 +510,13 @@ test.skipIf(!built)('one year and verdict have four bodies per situation and sta
   const y = judgeYear((await sample(engine, 36, 0, 16)).chart, focus);
   const four = (lines: string[]) => {
     expect(new Set(lines).size).toBe(4);
-    expect(lines.join('')).not.toMatch(/[@#&]|undefined|意外|生病|事故|去世/);
+    expect(lines.join('')).not.toMatch(/[，。！？：、；]{2}|[@#&]|undefined|意外|生病|事故|去世/);
   };
   for (const age of [22, 36, 58, 71]) {
     const { chart } = await sample(engine, age, 0, 6);
     for (const job of [null, 0, 1, 2, 3, 4, 5]) {
-      const variants = (love: number) =>
-        [0, 1, 2, 3].map((me) => scenes({ ...chart, me }, readerFor(chart, now, { job, love })));
+      const variants = (love: number | null) =>
+        [0, 1, 2, 3].map((me) => scenes({ ...chart, me }, { job, love, stage: stageOf(chart, now) }));
       const group = variants(0);
       for (const god of Array.from({ length: 10 }, (_, i) => i)) {
         four(group.map((x) => x.tip(god)));
@@ -504,13 +529,16 @@ test.skipIf(!built)('one year and verdict have four bodies per situation and sta
           for (const moves of [false, true]) four(group.map((x) => x.job({ ...y.work, side, sign, moves })));
         }
       }
-      for (const kind of ['both', 'meet', 'settle', 'quiet', 'some', 'strain', 'clash'] as const) {
-        for (const love of [0, 1]) {
-          const lines = variants(love).map((x) => x.love({ ...y, love: { ...y.love, kind } }));
-          four(lines);
-          if (love) expect(lines.join('')).not.toMatch(/示好|认识你|新恋情|单身|交换联络/);
+      for (let god = 0; god < 10; god++)
+        for (const kind of ['both', 'meet', 'settle', 'quiet', 'some', 'strain', 'clash'] as const) {
+          for (const love of [null, 0, 1]) {
+            const lines = variants(love).map((x) =>
+              x.love({ ...y, stem: { ...y.stem, god }, love: { ...y.love, kind } }),
+            );
+            four(lines);
+            if (love) expect(lines.join('')).not.toMatch(/示好|认识你|新恋情|单身|交换联络/);
+          }
         }
-      }
     }
   }
 });

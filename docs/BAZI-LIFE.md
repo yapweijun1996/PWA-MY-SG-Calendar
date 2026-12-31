@@ -127,7 +127,10 @@ identified in both reasons. Family comparisons describe the influence of advice
 without assuming who lives with or takes care of the child.
 Each of the six answers has at least four bodies per profile in each school
 age band (6–8, 9–12, 13–17). Stable natal facts including the day stem, hour
-and runner-up share select examples. The first three answers distinguish a
+and runner-up share select examples. The two older bands use schoolwork and
+group tasks distinct from the youngest band's introductory exercises.
+Core, study, talent, guidance or friendship, and trade each have at least three
+headings per profile and band. The same scene selects the heading and body. The first three answers distinguish a
 habit, a learning obstacle and a skill. The type and strength lines explain
 the subject and the child's own response separately.
 
@@ -162,9 +165,11 @@ pairs distinct birth dates with the same provider core profile before its
 scene suffix, viewing 2027. It uses 200 pairs per band starting at 6–8 and
 9–12, then the remaining five bands. Adult pairs cycle through all six work
 situations with each relationship choice, 16 or 17 pairs per combination.
-The optional build compares both random-pair series with their recorded
-baselines and checks a mean below 15% for each same-profile group and adult
-combination. The rates measure shared sentences, not uniqueness guarantees.
+The optional build checks all three tables against the previous release at
+three decimal places. Each same-profile group and adult combination must also
+stay below 15%. In each school band, it prints the fraction of pairs matching
+all four timeline answers for core, study, talent and trade. This must be zero
+in the fixed sample. Other pairs can still match.
 
 **The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
 under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function

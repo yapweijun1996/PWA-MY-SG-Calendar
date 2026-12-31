@@ -61,13 +61,16 @@ export function sayMoney(
   // A refund or a saving is helpful but is not an increase in earnings.
   const earnings = gain.filter(({ money: { side } }) => (unpaid(who) ? side.god === 4 : side.god !== 9));
   const best = most(earnings.length ? earnings : gain, (y) => y.money.value);
-  const title = earnings.length
-    ? '这十年有' + earnings.length + '年能多赚一笔'
-    : gain.length
-      ? '这十年有钱能留下，没看出哪年能明显多赚'
-      : loss.length
-        ? '这十年没看出哪年能明显多赚，先守住手里的钱'
-        : '这十年收支平稳，没看出哪年能明显多赚';
+  const saving = !earnings.length && gain.length > 0 && rich === 'flow';
+  const title = saving
+    ? '平常大笔进账也容易花光。这十年难有大幅增长，倒有机会逐月攒下余钱'
+    : earnings.length
+      ? '这十年有' + earnings.length + '年能多赚一笔'
+      : gain.length
+        ? '这十年有钱能留下，没看出哪年能明显多赚'
+        : loss.length
+          ? '这十年没看出哪年能明显多赚，先守住手里的钱'
+          : '这十年收支平稳，没看出哪年能明显多赚';
   const worst = most(loss, (y) => -y.money.value);
   // A year is called the best or the worst only when it stands out from the others.
   const clear = (list: YearLuck[], top: YearLuck) =>
@@ -89,14 +92,18 @@ export function sayMoney(
       ? ''
       : refund
         ? w.yearName(best.year) + '能收回垫款，补回支出，没多赚一笔。'
-        : // The title says that this chart has little of such money, so a year that brings it is the exception.
-          ['skill', 'seek'].includes(rich) && best.money.side.theme === wealth
-          ? o.gainRare(w.yearName(best.year), o.moneyFrom[best.money.side.god]!)
-          : o.gain(
-              w.yearName(best.year),
-              clear(gain, best) && !gain.some((y) => y.money.value > best.money.value),
-              o.moneyFrom[best.money.side.god]!,
-            ),
+        : best.money.side.god === 4
+          ? (['skill', 'seek'].includes(rich) ? '平时少有额外进账，' : '') +
+            w.yearName(best.year) +
+            '有机会多赚一笔。'
+          : // The title says that this chart has little of such money, so a year that brings it is the exception.
+            ['skill', 'seek'].includes(rich) && best.money.side.theme === wealth
+            ? o.gainRare(w.yearName(best.year), o.moneyFrom[best.money.side.god]!)
+            : o.gain(
+                w.yearName(best.year),
+                clear(gain, best) && !gain.some((y) => y.money.value > best.money.value),
+                o.moneyFrom[best.money.side.god]!,
+              ),
     worst
       ? worst.money.side.god === 1
         ? o.loss(w.yearName(worst.year), clear(loss, worst))
@@ -112,7 +119,7 @@ export function sayMoney(
           : o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
-  return { title, text, why };
+  return { title, text, why, saving };
 }
 
 /** The question about work, its verdict, and the next step, for the reader's situation. `habits` as in sayMoney. */
@@ -133,6 +140,7 @@ export function sayJob(
   // The first good year, because the sentence says that it takes until then.
   const next = sign === 'good' ? undefined : ten.find((y) => y !== year && y.work.sign === 'good');
   const better = next ? w.yearName(next.year) : null;
+  const negotiation = who.job === 0 && sign === 'good' && (side.god === 5 || side.god === 7);
   return {
     q: ask.q(year.year),
     a: sign === 'bad' && moves ? ask.moves : ask[sign],
@@ -140,12 +148,15 @@ export function sayJob(
       habits && !who.job ? o.work[Math.floor(self.workGod / 2)]![self.workStyle] : '',
       who.job === 4
         ? better && o.studyYear(better)
-        : who.job === 1 && sign === 'flat' && side.god === 2
-          ? (year.branch.god === 2 && year.branch.sign === 'bad' ? '下半年' : '') +
-            '容易拖到最后一天才赶着交货，先拿小单试试。' +
-            (better ? better + '再考虑扩张。' : '')
-          : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
-      steps[(self.last + scene) % steps.length]![sign],
+        : negotiation
+          ? w.yearName(year.year) +
+            (side.god === 5
+              ? '收入有保障，谈薪就有余地。先比较底薪和津贴，别急着答应第一份邀约。'
+              : '有机会带队做主。面谈时问清能调配多少人，哪些决定还得请示。')
+          : who.job === 1 && sign === 'flat' && side.god === 2
+            ? '先接一笔小单，能按期交货再增加接单量。' + (better ? better + '再考虑扩张。' : '')
+            : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
+      negotiation ? '' : steps[(self.last + scene) % steps.length]![sign],
     ].join(''),
   };
 }

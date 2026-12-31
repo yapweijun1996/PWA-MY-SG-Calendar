@@ -67,8 +67,8 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      // Adult previews include the shared meal-budget verdict and the action for negotiating terms.
-      expect(hash(minors)).toBe('541e2b2f932a02c65f2f9316c50d69cf34e37174128fdb7df524704c3d1c64b8');
+      // Adult previews include the revised work advice for shared tasks and new methods.
+      expect(hash(minors)).toBe('2aa0691b19792fac23e9ab77842e406b72088cd61309779bb8bf5db7db7e30ae');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),

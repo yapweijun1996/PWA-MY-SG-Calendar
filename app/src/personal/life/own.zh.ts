@@ -144,7 +144,7 @@ export const own = {
         ? `${when}碰上「${thing}」，${better}才好走。`
         : `${when}有「${thing}」，想要更好的，看${better}。`
       : {
-          good: `${when}有「${thing}」帮你，这时候开口，人家肯听。`,
+          good: `${when}的有利条件是「${thing}」。`,
           flat: `${when}有「${thing}」，好处要你开口才有。`,
           bad: `${when}碰上「${thing}」，动了只是换个地方累。`,
         }[sign],
