@@ -320,9 +320,12 @@ export function judgeYear(chart: Chart, year: number) {
     const denied = [j.stem, j.branch].some(
       (x) => x.theme === subject[id] && x.sign !== 'flat' && sign !== 'flat' && x.sign !== sign,
     );
-    return lead && !denied
-      ? { side: lead, value, sign }
-      : { side: strongest(stems, size)!, value, sign: 'flat' as const };
+    if (lead && !denied && sign !== 'flat') return { side: lead, value, sign };
+    // A year whose own words name this subject, for example leaking money, belongs in the list of such years.
+    const named = [j.stem, j.branch].filter((x) => x.theme === subject[id] && x.sign !== 'flat');
+    if (named.length && named.every((x) => x.sign === named[0]!.sign))
+      return { side: named[0]!, value, sign: named[0]!.sign };
+    return { side: (!denied && lead) || strongest(stems, size)!, value, sign: 'flat' as const };
   };
   const work = { ...area('work'), moves: has('clash', 1) };
   const money = area('money');

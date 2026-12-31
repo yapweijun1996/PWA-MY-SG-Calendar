@@ -5,7 +5,7 @@ import type { Chart, Decade, Reader } from './facts';
 import { judgeDecade, speakers, wayTo, yearsOf, type Side, type Sign, type YearLuck } from './luck';
 import type { Self } from './reading';
 import { byJob } from './situation.zh';
-import { startYear } from './solarYear';
+import { startShare, startYear } from './solarYear';
 import type { Words } from './words.zh';
 
 /** 2027 and 2028 become one name when they follow each other. */
@@ -82,8 +82,11 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
   const steps = byJob<Record<Sign, string>[]>(d.situation.jobAct, who);
   // The first good year, because the sentence says that it takes until then.
   const next = sign === 'good' ? undefined : ten.find((y) => y !== year && y.work.sign === 'good');
-  // Help that this year already brings is nothing to wait for.
-  const here = [year.stem, year.branch, side].filter((s) => s.sign === 'good').map((s) => s.god);
+  // Help that comes before that year is nothing to wait for.
+  const before = ten.slice(0, next && ten.indexOf(next));
+  const here = [side, ...before.flatMap((y) => [y.stem, y.branch])]
+    .filter((s) => s.sign === 'good')
+    .map((s) => s.god);
   const better = next && {
     year: w.yearName(next.year),
     thing: here.includes(next.work.side.god) ? null : thing(d, next.work.side),
@@ -103,7 +106,7 @@ type Judged = ReturnType<typeof judgeDecade>;
 /** A mixed period is named by both of its halves. */
 function subject(d: Direct, j: Judged) {
   const [one, two] = speakers(j).map((s) => thing(d, s)) as [string, string];
-  return j.tone === 'mixed' && one !== two ? `${one}」和「${two}` : one;
+  return j.tone === 'mixed' && one !== two ? [one, two] : [one];
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
 export function sayTurn(
@@ -117,20 +120,46 @@ export function sayTurn(
 ) {
   const o = d.own;
   const to = judgeDecade(chart, next);
-  const b = subject(d, to);
   const from = now && judgeDecade(chart, now);
-  const a = from && subject(d, from);
-  const start = startYear(next);
+  const [had, has] = [from ? subject(d, from) : [], subject(d, to)];
+  // What stays is no change, so only the rest is told as one.
+  const [gone, come] = [had.filter((x) => !has.includes(x)), has.filter((x) => !had.includes(x))];
+  const say = (list: string[]) => list.join('」和「');
+  const way = now ? wayTo(chart, now, next) : 'same';
+  // A year belongs to the period that has most of it.
+  const start = startYear(next) + (startShare(next) >= 0.5 ? 1 : 0);
   const years = yearsOf(chart, Math.max(start, focus), Math.min(start + 9, last));
   const best = most(years, (y) => y.score);
   const worst = most(years, (y) => -y.score);
+  // Several years against the direction of the change would look like a mistake in the list of years.
+  const other =
+    to.tone === 'smooth' || (to.tone === 'mixed' && way === 'up')
+      ? 'heavy'
+      : to.tone === 'heavy' || way === 'down'
+        ? 'smooth'
+        : null;
+  const against = years.filter((y) => y.tone === other);
   return [
-    !now || !from || !a || a === b
-      ? o.turnSame(to.tone, b)
-      : o.turn(from.tone, to.tone, a, b, wayTo(chart, now, next)),
-    best && worst && best.score - worst.score >= 0.1
-      ? o.within(w.yearName(best.year), best.tone, w.yearName(worst.year), worst.tone)
-      : '',
+    !from || (!gone.length && !come.length)
+      ? o.turnSame(to.tone, say(has))
+      : !come.length
+        ? o.turnLess(say(gone), say(has), to.tone, way)
+        : !gone.length
+          ? o.turnMore(say(had), say(come), way)
+          : o.turn(from.tone, to.tone, say(gone), say(come), way),
+    against.length > 1
+      ? o.against(
+          against.length > 3
+            ? o.someYears(against.length)
+            : yearRuns(
+                against.map((y) => y.year),
+                w,
+              ),
+          against[0]!.tone,
+        )
+      : best && worst && best.score - worst.score >= 0.1
+        ? o.within(w.yearName(best.year), best.tone, w.yearName(worst.year), worst.tone)
+        : '',
   ].join('');
 }
 
@@ -145,7 +174,11 @@ export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[], habi
   ) as [string, string];
   // A period that pulls two ways is told with both, or the page would call its best ten years a burden.
   const against = [first.sign, second.sign].sort().join() === 'bad,good';
-  if (!habits && against && first.theme !== second.theme) return d.own.twoSides(one, two);
+  if (!habits && against && first.theme !== second.theme) {
+    const heard = (x: string) => said.some((s) => s.includes(x.replace(/^这十年/, '')));
+    if (heard(one) && heard(two)) return d.own.againBoth;
+    return d.own.twoSides(one, two);
+  }
   if (!said.includes(one)) return one;
   return second.sign === 'flat' || against || said.includes(two) ? d.own.again[first.sign] : two;
 }

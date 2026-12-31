@@ -57,7 +57,7 @@ export const own = {
     '朋友介绍的门路',
     '你的手艺',
     '你的点子',
-    '外快和奖金',
+    '外快',
     '稳定的收入',
     '别人不敢接的活',
     '位置往上走',
@@ -79,7 +79,7 @@ export const own = {
   /** One year for each side. The ten-year list on the same page names the other years. */
   gain: (year: string, clear: boolean, from: string) => `${year}钱${clear ? '最' : '很'}顺，靠${from}。`,
   /** A chart with few ways to money, in a year that brings one all the same. */
-  gainRare: (year: string, from: string) => `平时没有这种钱，${year}例外，${from}会进来。`,
+  gainRare: (year: string, from: string) => `平时少有这种钱，${year}最多，${from}会进来。`,
   loss: (year: string, clear: boolean, leak: string, act: string) =>
     `${year}${clear ? '漏财最凶' : '会漏财'}，漏在${leak}，${act}。`,
   calm: '往后十年，钱没有大起大落，靠的是每个月固定存一笔。',
@@ -169,7 +169,7 @@ export const own = {
           same: `日子跟现在差不多，只是「${a}」会换成「${b}」。`,
           down: `一换运，「${a}」会换成「${b}」，比现在吃力。`,
         }[way],
-        heavy: `现在还有得缓，一换运，「${b}」就压上来，本钱要趁现在存。`,
+        heavy: `现在还有得缓，一换运，「${b}」就压上来，能省的先省下来。`,
       },
       smooth: {
         smooth: `好运还没完，「${a}」的力气用完，「${b}」接着来帮你。`,
@@ -177,6 +177,19 @@ export const own = {
         heavy: `趁「${a}」还在帮你，赶快存本钱，一换运，「${b}」就找上门。`,
       },
     })[from][to],
+  /** One of two subjects leaves, the other stays. */
+  turnLess: (gone: string, stays: string, to: Tone, way: Way) =>
+    `一换运，「${gone}」就退场，剩下「${stays}」${
+      to === 'smooth'
+        ? '继续帮你，路会顺很多'
+        : { up: '，比现在好走', same: '，日子跟现在差不多', down: '，比现在吃力' }[way]
+    }。`,
+  /** A subject joins the one that stays. */
+  turnMore: (stays: string, come: string, way: Way) =>
+    `「${stays}」还在，再加上「${come}」，${{ up: '比现在好走', same: '日子跟现在差不多', down: '比现在吃力' }[way]}。`,
+  /** The years that go against the direction of the change, by name or by number. */
+  against: (years: string, tone: Tone) =>
+    `不过${years}还是${tone === 'heavy' ? '累，要先撑过去' : '顺的，要做的事放在那时候'}。`,
   turnSame: (to: Tone, b: string) =>
     ({
       smooth: `好事再来一次，「${b}」还会再帮你十年。`,
@@ -194,6 +207,8 @@ export const own = {
 
   /** Both halves of a period that pulls two ways. */
   twoSides: (one: string, two: string) => `${one}不过，${two.replace(/^这十年/, '')}`,
+  someYears: (n: number) => `里面有${n}年`,
+  againBoth: '跟上一个十年一样，好处还在，麻烦也还在。',
   /** When two periods in a row would get the same sentence. */
   again: {
     good: '上一个十年的好处还在，这十年接着用。',

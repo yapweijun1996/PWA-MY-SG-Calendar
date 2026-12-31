@@ -252,7 +252,7 @@ export const selfWords = {
     combine: '你一爱就全心投入，对方的事全当成自己的事。爱得深，也容易爱到没有自己。',
     none: '你的感情没有大风大浪，怕的是太平淡。谁都不主动，就会慢慢变成室友。',
   },
-  loveYears: (years: string) => `最适合定下来的，是${years}。`,
+  loveYears: (years: string) => `想定下来的话，先看${years}。`,
   vigour: {
     deep: ['底子算厚，累了恢复得比较快', '小毛病也照样去看，别拖成大的。'],
     even: ['底子中等，看平常怎么养', '作息稳定时，状态会明显好很多。'],
@@ -316,8 +316,12 @@ export const selfAreas = areas;
 
 /** Around the personal reading of a build that has it. */
 export const personWords = {
+  /** For a reader from 55 on, beside the title about the family of the birth chart. */
+  homeOld: '讲的是你长大的那个家。',
+  /** Beside the title about money for children. */
+  laterSave: '没有孩子的话，这笔钱留给自己养老。',
   money: '你怎样用钱？',
-  love: '你的感情怎样？什么时候定下来？',
+  love: '你的感情怎样？',
   match: '你跟怎样的人合得来？',
   type: '命格讲的是你靠什么出头，不是讲你的脾气。',
   /** The years for a couple, beside the paragraph about the two of them. */

@@ -5,12 +5,13 @@ import type { Reader } from './facts';
 import type { Sign } from './luck';
 import type { WorkStyle } from './reading';
 
-/** A verdict, then what to do: for anybody, for an employee, for a founder. */
-type Work = [title: string, anybody: string, employee: string, founder: string];
-export const workText = ([title, ...texts]: Work, { job }: Reader): [string, string] => [
-  title,
-  texts[job === 0 ? 1 : job === 1 ? 2 : 0]!,
-];
+/**
+ * A verdict, then what to do: for anybody, for an employee, for a founder. The last pair replaces both for a reader
+ * without paid work (raising children, studying, retired) where the first ones speak of a post or of pay.
+ */
+type Work = [title: string, anybody: string, employee: string, founder: string, unpaid?: [string, string]];
+export const workText = ([title, any, employee, founder, unpaid]: Work, { job }: Reader): [string, string] =>
+  unpaid && [2, 4, 5].includes(job ?? 0) ? unpaid : [title, job === 0 ? employee : job === 1 ? founder : any];
 /** Index in w.situations: employed, in business, raising children, job hunting, studying, retired. */
 type ByJob<T> = Record<'any' | 0 | 1 | 2 | 3 | 4 | 5, T>;
 export const byJob = <T>(table: ByJob<T>, { job }: Reader): T => table[(job ?? 'any') as keyof ByJob<T>];
@@ -22,8 +23,8 @@ export const situation = {
     0: '工作',
     1: '生意',
     2: '手上的事',
-    3: '找工作',
-    4: '读书',
+    3: '工作',
+    4: '读书和工作',
     5: '手上的事',
   } satisfies ByJob<string>,
 
@@ -55,6 +56,7 @@ export const situation = {
         '做了什么，用讯息留记录，别只靠口头。',
         '做了什么，用邮件或讯息留记录，别只靠口头。',
         '合伙人和熟客的账，每一笔都留记录。',
+        ['功劳算到别人头上', '出了力的事，让大家知道是你做的。'],
       ],
     },
     {
@@ -69,6 +71,7 @@ export const situation = {
         '手上拖最久的那件先做完，再谈新的机会。',
         '手上拖最久的那件先交掉，再谈新的机会。',
         '欠客人的先交掉，再接新的单。',
+        ['拖下去，机会给了别人', '手上拖最久的那件先做完，再开始新的。'],
       ],
     },
     {
@@ -91,12 +94,14 @@ export const situation = {
         '靠成绩算钱的事，这一年数字最漂亮。',
         '跑业务、接项目的，这一年数字最漂亮。',
         '营业额这一年最漂亮，先把老客户的单谈下来。',
+        ['成绩看得见', '花了力气的那一样，这一年看得到结果。'],
       ],
       bad: [
         '条件好听，里面有坑',
         '看起来赚很多的，先问清楚固定拿多少。',
         '看起来加薪的工作，先比底薪，奖金不要算进去。',
         '大单先收订金，没收到钱别开工。',
+        ['条件好听，里面有坑', '听起来很划算的，先问清楚自己要付出什么。'],
       ],
     },
     {
@@ -105,12 +110,14 @@ export const situation = {
         '拿做出来的成绩去谈条件，胜算大。',
         '拿做出来的成绩去谈加薪，胜算大。',
         '老客户的价钱该调就调，他们会接受。',
+        ['这一年开口要，要得到', '想要帮手、想要资源，这一年开口，别人肯给。'],
       ],
       bad: [
         '事情加，钱没加',
         '有人加你事情，就当场问怎么算。别做免费的。',
         '有人加你工作，就当场问薪水怎么算。别做免费的。',
         '客人一直加要求，每加一样就报一次价。',
+        ['事情越加越多', '有人再加你一件，就先问哪一件可以放下。'],
       ],
     },
     {
@@ -119,12 +126,14 @@ export const situation = {
         '接一件别人不敢接的，做成了就有位置。',
         '接一件别人不敢接的，做成了就有位置。',
         '同行不敢接的难单，你接下来，名声就打开了。',
+        ['越难越出头', '挑一件别人不敢碰的，做成了，没有人再看轻你。'],
       ],
       bad: [
-        '最累，还最难讨好',
+        '吃力，还不讨好',
         '新的事先问三件：给多少、谁来帮、谁拍板。没有答案，就别接。',
         '新任务先问三件事：加不加薪、给不给人、谁拍板。没有答案，就别接。',
         '最难缠的客人今年会来。期限和尾款没写清楚，就别接。',
+        ['吃力，还不讨好', '有人找你帮忙，先问要做到什么时候、谁一起做。没有答案，就别接。'],
       ],
     },
     {
@@ -133,6 +142,7 @@ export const situation = {
         '想要的位置，主动开口谈，别等人想起你。',
         '职位和头衔，主动开口谈，别等人想起你。',
         '大机构的合约，这一年主动去谈，拿得下来。',
+        ['有人肯把事情交给你', '想负责的那一件，主动开口，别等人想起你。'],
       ],
       bad: [
         '管你的人变多',
@@ -147,11 +157,12 @@ export const situation = {
         '想学的那一样，这一年学得进去。',
         '考证或转专业，这一年学得进去。',
         '补一样同行不会的本事，价钱就能往上开。',
+        ['学一样，成一样', '想学的那一样，这一年学得进去。'],
       ],
       bad: [
         '资料太多，反而定不下来',
-        '定一个日期，到了就动手。',
-        '定一个日期，到了就投履历或开口。',
+        '把选项减到两个，问清楚了，再动手。',
+        '把想去的地方减到两家，问清楚了，再开口。',
         '新方向只试一个，三个月没有客人就换。',
       ],
     },
@@ -189,12 +200,14 @@ export const situation = {
       '做了什么，让能决定的人看到。',
       '每个月让上司看一次你做了什么。',
       '客人夸你的那一句，请他写下来给别人看。',
+      ['有人夸，还没有人帮', '做了什么，让能帮你的人看到。'],
     ],
     [
       '有掌声，还没有实权',
       '提新做法之前，先拉一个能拍板的人站在你这边。',
       '提新做法之前，先拉一个能拍板的人站在你这边。',
       '看的人多，买的人少，先问清楚他们嫌什么。',
+      ['有掌声，还没有人点头', '提新做法之前，先拉一个说得上话的人站在你这边。'],
     ],
     [
       '可以动，看条件',
@@ -219,6 +232,7 @@ export const situation = {
       '责任加了，帮手和好处也要一起加。',
       '责任加了，人手和薪水也要一起加。',
       '客人要你多负责，价钱就要跟着加。',
+      ['责任先来，帮手后到', '答应多做一样之前，先讲好谁来分担。'],
     ],
     [
       '差一样本事',
@@ -487,7 +501,7 @@ export const situation = {
     },
   },
   /** Fields of large firms in a chart that leans to an own business, and the other way round. */
-  firmFirst: '先进这种地方打底，学会本事、认识了客人，再出来自己做，赚得更多。',
+  firmFirst: '这种工作，机会在大机构里。想自己做，先在里面认识客人，再出来接，赚得更多。',
   postFirst: '下面这几样，挑有公司请你的职位，比自己接单稳。',
   /** The step for a strong chart. */
   strong: {

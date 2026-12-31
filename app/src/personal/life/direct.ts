@@ -89,7 +89,8 @@ function loveWords(y: YearLuck, d: Direct) {
     return has('join') ? d.loveBy.join : has('trio') ? d.loveBy.trio : d.love.settle;
   }
   if (kind === 'some')
-    for (const s of ['star', 'joy', 'blossom', 'starInside'] as const) if (has(s)) return d.loveBy[s];
+    for (const s of ['star', 'phoenix', 'joy', 'blossom', 'starInside'] as const)
+      if (has(s)) return d.loveBy[s];
   return kind === 'quiet' || kind === 'some' ? d.quietLove[y.stem.god]! : d.love[kind];
 }
 /** Only the half that is for this reader; both before the reader says which. */

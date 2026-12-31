@@ -250,14 +250,14 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     ],
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
+  // The direct wording speaks of living parents and of having children, which must fit the reader.
+  const direct = directPage(words, chart, now) !== null;
+  const older = direct && ageIn(chart, now) >= 55;
   const [workTitle, workText] = w.work[s.workGod]!;
   const work: Part & { jobs: string[]; fields: string } = {
     id: 'me-work',
     title: workTitle,
-    text: [
-      ...(own ? [] : [workText]),
-      directPage(words, chart, now) ? suits(s, who) : w.workStyle[s.workStyle],
-    ],
+    text: [...(own ? [] : [workText]), direct ? suits(s, who) : w.workStyle[s.workStyle]],
     jobs: w.jobs[s.workGod]!,
     fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
     why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
@@ -303,7 +303,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const home: Part = {
     id: 'me-home',
     title: w.home[themeOf(s.homeGod)]!,
-    text: [w.parents[s.parents]],
+    text: [older ? personWords.homeOld : w.parents[s.parents]],
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =
@@ -312,7 +312,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       : {
           id: 'me-kids',
           title: w.later[themeOf(s.childGod)]!,
-          text: [w.laterText],
+          text:
+            direct && who.job === 2
+              ? []
+              : [direct && themeOf(s.childGod) === 2 ? personWords.laterSave : w.laterText],
           why: w.laterWhy(branch(3), main(3), w.gods[s.childGod]!),
         };
   const guide: Part = {
@@ -354,7 +357,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const met: string[] = [];
   const turns = (['past', 'now', 'next'] as const).flatMap((when, i) => {
     const d = at < 0 ? undefined : chart.decades[at - 1 + i];
-    if (!d) return [];
+    // The years of a child had no work and no money of their own.
+    if (!d || (when === 'past' && d.age + 10 <= 18)) return [];
     const t = d.theme;
     const wording = directDecade(w, chart, d, now);
     const plain =
