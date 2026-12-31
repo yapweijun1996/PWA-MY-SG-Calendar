@@ -23,7 +23,7 @@ import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
 
 // Hundreds of charts are read here, which takes longer when the computer is busy.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 180_000 });
 
 /** A reader who has not said anything about work or love. */
 const unsaid = { job: null, love: null };

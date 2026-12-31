@@ -3,6 +3,7 @@ import { composePair, isMinor, join, pairKind } from './compose';
 import { Bar, Card, Fit, Listen, Reason, useLife } from './bits';
 import { engine } from './engine';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
+import { forOwner, relations } from './relations';
 import { PersonForm } from './PersonForm';
 import { mostPeople, type Partner } from './store';
 
@@ -32,8 +33,8 @@ export function PairPage({ remove }: { remove: (id: string) => void }) {
         now={now}
         initial={edited?.birth ?? null}
         relation={{
-          partner: !isMinor(chart, now),
-          kind: edited?.kind ?? kind,
+          minor: isMinor(chart, now),
+          kind: forOwner(edited?.kind ?? kind, isMinor(chart, now)),
           change: (k) => (edited ? patch(edited, { kind: k }) : setKind(k)),
         }}
         example={exampleOther(u.pairExampleName)}
@@ -124,7 +125,6 @@ export function PairResult({
       </section>
     );
   const kind = pairKind(chart, other, partner.kind, now);
-  const single = pairKind(chart, other, 0, now) !== 0;
   const r = composePair(chart, other, birth.name, kind, w, now);
   const names = [saved.person.name, birth.name];
   const lines = [
@@ -140,14 +140,11 @@ export function PairResult({
       <Card id="pair-top">
         <h2>{names.join(w.lang === 'zh-Hans' ? '和' : ' & ')}</h2>
         <div className="chips" role="group" aria-label={u.kind}>
-          {w.pairKinds.map(
-            (name, i) =>
-              (i > 0 || !single) && (
-                <button key={name} aria-pressed={kind === i} onClick={() => setKind(i)}>
-                  {name}
-                </button>
-              ),
-          )}
+          {relations(isMinor(chart, now), kind, isMinor(other, now)).map((i) => (
+            <button key={i} aria-pressed={kind === i} onClick={() => setKind(i)}>
+              {w.pairKinds[i]}
+            </button>
+          ))}
         </div>
         <p className="gap">{r.summary}</p>
         {!r.hourKnown && <p className="small soft">{u.timeUnknownPair}</p>}

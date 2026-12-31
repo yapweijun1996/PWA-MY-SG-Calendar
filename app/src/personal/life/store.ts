@@ -23,7 +23,7 @@ const name = 'my-sg-calendar-bazi';
 export const mostPeople = 12;
 
 /** What the owner is to a person of each kind: a child of theirs has them as a parent. */
-const back = [0, 2, 1, 3, 4, 5];
+const back = [0, 2, 1, 3, 4, 5, 6, 7, 5];
 /** The record as the chosen person sees it. Without an id it is the owner's own. */
 export function viewOf(data: Saved, id: string): Saved {
   const p = data.partners.find((x) => x.id === id);
@@ -78,7 +78,7 @@ export async function load(): Promise<Saved | null> {
     !!p &&
     typeof p === 'object' &&
     typeof (p as Partner).id === 'string' &&
-    within((p as Partner).kind, 6) !== null &&
+    within((p as Partner).kind, back.length) !== null &&
     isBirth((p as Partner).birth);
   const own = (x: Partial<Own>): Own => ({
     job: within(x.job, 6),

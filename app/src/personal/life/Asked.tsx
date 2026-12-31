@@ -1,3 +1,4 @@
+import { selfFor } from './compose';
 import { suitable, answer, ask as wording, sameQuestion, readyFor, readyLabel, type Question } from './cards';
 import { Bar, Card, Reason, useLife } from './bits';
 import { focusYear } from './luck';
@@ -54,7 +55,7 @@ export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) 
 /** Cards the reader asked for, newest first. */
 export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) => void }) {
   const { w, chart, now, saved, update } = useLife();
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const cards = saved.cards.filter((q) => suitable(q, chart, w, now));
   if (!cards.length)
     return (

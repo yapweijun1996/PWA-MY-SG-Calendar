@@ -67,6 +67,15 @@ describe.skipIf(!built)('the personal reading', () => {
   const chart = async (patch?: Partial<Birth>) =>
     buildChart(birth(patch), await nodeEngine(), new AbortController().signal);
 
+  test('the trade answer includes the examples and reason on the card', async () => {
+    const c = await chart({ date: '2003-02-14' });
+    const work = composeSelf(c, zh, now, unsaid).work;
+    const q = pageAnswers(c, zh, now, unsaid)!.questions[0]!;
+    for (const job of work.jobs) expect(q.text).toContain(job);
+    expect(q.text).toContain(work.fields);
+    expect(q.why).toBe(work.why);
+  });
+
   test('replaces every older sentence about what the reader is like', async () => {
     const c = await chart();
     const self = composeSelf(c, zh, now, unsaid);
@@ -82,7 +91,8 @@ describe.skipIf(!built)('the personal reading', () => {
     expect(front.temper.text).toBe('性格结论。性格故事。');
     expect(front.asks.find((a) => a.id === 'mate')).toMatchObject({
       a: '合盘结论',
-      text: '',
+      text: self.match!.text.join(''),
+      why: self.match!.why,
       target: 'me-match',
     });
     expect(self.all.map((p) => p.id)).not.toContain('me-guide');
@@ -143,6 +153,9 @@ describe.skipIf(!built)('the personal reading', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const answers = pageAnswers(c, zh, now, unsaid);
     expect(answers?.questions.map((a) => a.answer)).toEqual(titles);
+    expect(answers?.questions.map(({ text, why }) => [text, why])).toEqual(
+      self.all.slice(0, 6).map((p) => [p.text.join(''), p.why]),
+    );
     const page = { w: zh, chart: c, now, saved: unsaid } as unknown as AiPage;
     expect(JSON.parse((await runAiTool('read_answers', '{}', page)).output)).toEqual(answers);
     expect(

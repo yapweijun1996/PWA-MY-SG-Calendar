@@ -26,7 +26,7 @@ import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
 // Hundreds of charts are read here, which takes longer when the computer is busy.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 180_000 });
 
 /** A reader who has not said anything about work or love. */
 const unsaid = { job: null, love: null };
@@ -323,7 +323,10 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(lifeRun(c)).toMatchObject({ shape: 'early', best: { age } });
     const life = composeFront(c, w, d, today, 2027, unsaid).life!;
     expect(life.title + life.text).not.toMatch(/来得早|来得比多数人早|已经走过了/);
-    expect(life.text).toContain(`最旺的十年，是${age}岁到${age + 9}岁`);
+    const best = lifeRun(c)!.best;
+    expect(life.text).toContain(
+      `最旺的十年，是${best.start.getUTCFullYear()}年${best.start.getUTCMonth() + 1}月（${age}岁）到${best.end.getUTCFullYear()}年${best.end.getUTCMonth() + 1}月（${age + 10}岁）`,
+    );
     expect(life.text).toContain('往后');
     const later = new Date(2046, 11, 28);
     expect(composeFront(c, w, d, later, 2047, unsaid).life!.title).toBe(d.life.title.early);

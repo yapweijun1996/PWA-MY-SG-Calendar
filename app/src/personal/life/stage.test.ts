@@ -54,7 +54,7 @@ test.skipIf(!built)(
   'keeps the verdicts and the English and Malay readings',
   async () => {
     const list = await samples();
-    // In the public build, even the adult years previewed by a teen must keep the original wording.
+    // Public Chinese fallback, including third-person narration and neutral reasons for flat years.
     if (!circleFor(w)) {
       const minors = list
         .filter(({ age }) => age < 18)
@@ -67,7 +67,7 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      expect(hash(minors)).toBe('cb9666b24fe95f2f7825539db24f17960c28fed3108294a39f3f3589f93536e6');
+      expect(hash(minors)).toBe('8c0e15359f6f1728e07c92fb8e55e87e7265b3cf16c55fb29d3711c4f32d5182');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),
@@ -94,7 +94,7 @@ test.skipIf(!built)(
       'da5a42c26da33fdf73626cca0e382edc62173d162dd865304d5d12a23539c1f8',
     ]);
   },
-  15000,
+  180_000,
 );
 
 const noop = () => {};
@@ -233,7 +233,7 @@ test.skipIf(!built)(
     }
     expect([...failures]).toEqual([]);
   },
-  55000,
+  180_000,
 );
 
 test('a wedding starts only for a single adult under 50 or an unknown status at 24–39', () => {

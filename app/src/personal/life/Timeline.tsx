@@ -1,3 +1,4 @@
+import { selfFor } from './compose';
 import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
@@ -25,7 +26,7 @@ export function Timeline({
   deeper: (id?: string) => void;
 }) {
   const { w, chart, now, saved, show } = useLife();
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
   const young = youngQuestions(chart, w, now);
@@ -310,7 +311,7 @@ function Decades({
 /** The highlights, one screen at a time: who you are, the past, now and the future. */
 export function useStory() {
   const { w, chart, now, saved } = useLife();
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const pupil = pupilPage(chart, w, now);
   const thisYear = pupil ? Math.min(now.getFullYear(), chart.born.year + adult - 1) : now.getFullYear();
   const self = composeSelf(chart, w, now, saved);
@@ -344,8 +345,8 @@ export function useStory() {
   ];
 }
 export function Story({ close }: { close: () => void }) {
-  const { w, chart } = useLife();
-  const u = w.ui;
+  const { w, chart, now } = useLife();
+  const u = selfFor(w, chart, now).ui;
   const pages = useStory();
   const [page, turn] = useState(0);
   const p = pages[page]!;

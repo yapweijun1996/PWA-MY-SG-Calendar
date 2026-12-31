@@ -63,3 +63,11 @@ test('a damaged person is left out, and the others stay', async () => {
   } as unknown as Saved);
   expect((await load())!.partners).toMatchObject([{ id: 'x', job: null, cards: [] }]);
 });
+
+test('specific school and family relationships survive reopening and reversing a view', async () => {
+  const partners = [6, 7, 8].map((kind) => ({ ...old.partners[0]!, id: String(kind), kind }));
+  await save({ ...old, partners } as Saved);
+  const data = (await load())!;
+  expect(data.partners).toMatchObject(partners);
+  expect(partners.map(({ id }) => viewOf(data, id).partners[0]!.kind)).toEqual([6, 7, 5]);
+});

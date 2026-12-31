@@ -2,7 +2,7 @@
 // The owner wants a bold, entertaining reading that answers what people came to ask. Two lines stay: nothing about
 // illness or length of life, and nothing about what another person has secretly done.
 // English and Malay follow after the owner approves this wording. Not reviewed by a practitioner.
-import { own, things } from './own.zh';
+import { own, things, signWord } from './own.zh';
 import { situation } from './situation.zh';
 import type { LoveSign, Sign, Tone } from './luck';
 
@@ -145,7 +145,7 @@ const wording = (preview: boolean, free = false) => ({
     },
   ] satisfies Pick[],
   title: (a: string, b: string | null, but: boolean) => (b === null ? a : `${a}，${but ? '但' : ''}${b}`),
-  peak: ['这十年的关键一年', '这十年的起伏，今年最明显。'] as const,
+  peak: ['十年的主题又出现了', '这十年常碰到的事，今年又会遇上。'] as const,
   but: '不过，',
 
   money: [
@@ -525,12 +525,12 @@ const wording = (preview: boolean, free = false) => ({
     /** The title of a late peak that has already begun. */
     peakNow: '好戏正在上演',
     peakPast: '最好的十年来得晚',
-    best: (from: number, to: number, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
-      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
+    best: (span: string, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
+      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${span}${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
-    weaker: (from: number, to: number) => `最弱的一段，是${from}岁到${to}岁。`,
-    hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
-      `最难熬的，是${from}岁到${to}岁，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
+    weaker: (span: string) => `最弱的一段，是${span}。`,
+    hardest: (span: string, when: 'past' | 'now' | 'next') =>
+      `最难熬的，是${span}，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
     soon: (year: string) => `不用等那么久，${year}就会先顺一次。`,
     why: (best: string, hardest: string) =>
       `把你从少年到晚年的每个十年都比过一遍，挑出最帮你的和最拖累你的。⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`,
@@ -544,8 +544,8 @@ const wording = (preview: boolean, free = false) => ({
     brings: (a: number, first: Sign, b: number, second: Sign) => {
       const name = (god: number, sign: Sign) => {
         if (preview && god === 6 && sign === 'bad') return '「工作压力」';
-        if (preview && god === 7 && sign !== 'bad') return '「往上升的机会」';
-        return `「${things[god]![sign === 'bad' ? 1 : 0]}」`;
+        if (preview && god === 7 && sign === 'good') return '「往上升的机会」';
+        return `「${signWord(god, sign)}」`;
       };
       const [x, y] = [name(a, first), name(b, second)];
       const does = { good: '在帮你', bad: '在拖累你', flat: '影响不大' };
@@ -556,7 +556,7 @@ const wording = (preview: boolean, free = false) => ({
     },
     /** For a question about work alone. */
     work: (god: number, sign: Sign, area: string) =>
-      `看${area}，这一年碰到的是「${things[god]![sign === 'bad' ? 1 : 0]}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
+      `看${area}，这一年碰到的是「${signWord(god, sign)}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
     char: (name: string, element: string, god: string, sign: Sign) =>
       `⟦「${name}」属${element}，对你来说是${god}，${{ good: '是助力', bad: '是负担', flat: '影响不大' }[sign]}。⟧`,
     inside: (branch: string, name: string) => `⟦「${branch}」里主要起作用的是「${name}」。⟧`,
@@ -735,8 +735,13 @@ const wording = (preview: boolean, free = false) => ({
     mateNote: '还单身的，你一再爱上的，就是这一种人。',
     mateWhy: (branch: string, main: string, god: string, link: string) =>
       `看的是你出生那天的字，它代表另一半。⟦你的日支（夫妻宫）是「${branch}」，以「${main}」为主，对你是${god}。「${branch}」和${link}。⟧`,
-    bossWhy: (steady: number, free: number) =>
-      `你按规矩做事的那部分占${steady}%，靠自己想办法的占${free}%。两边差不多，两种做法都行。`,
+    bossWhy: (style: import('./reading').WorkStyle, steady: number, free: number) =>
+      `你按规矩做事的那部分占${steady}%，靠自己想办法的占${free}%。` +
+      {
+        steady: '按规矩做事更占优势，有明确的分工和步骤，做起来更顺。',
+        free: '自己想办法更占优势，能自己定做法和进度，更好发挥。',
+        both: '两边差不多，两种做法都行。',
+      }[style],
     partner: (years: string) => `想找人合伙，${years}比较有人肯帮。`,
     people: '谁是贵人，谁是小人？',
     helper: [

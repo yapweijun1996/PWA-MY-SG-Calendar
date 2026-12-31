@@ -12,6 +12,7 @@ import { judgeYear, judgeDecade, speakers } from './luck';
 import { direct } from './direct.zh';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { focus, now, w } from './people.fixture';
+import { personWords } from './self.zh';
 import { SelfPage } from './SelfPage';
 import { Timeline } from './Timeline';
 
@@ -19,27 +20,29 @@ const noop = () => {};
 const pupils =
   /同事|上司|客户|加薪|跳槽|赚钱|投资|担保|老板|换跑道|桃花|升职|进修|创业|带孩子(?=\n)|找工作|退休|上班|工作和压力|收入|开销|生意|职位|合伙|寿命|为钱|谈感情/g;
 const office =
-  /上司|加薪|跳槽|升职|期限|换跑道|老板|同事|业绩|客户|职位|换工作|接难的项目|背锅|开价就|替你介绍生意|上班族|拿下订单/g;
+  /上面的人|日报|上司|加薪|跳槽|升职|期限|换跑道|老板|同事|业绩|客户|职位|换工作|接难的项目|背锅|开价就|替你介绍生意|上班族|拿下订单/g;
 
 async function sample(
   engine: Awaited<ReturnType<typeof nodeEngine>>,
   age: number,
   job: number | null,
   i: number,
+  minute = (i * 73 + 605) % 1440,
+  female = i % 2 === 1,
 ): Promise<Life> {
   const date = new Date(Date.UTC(2026 - age, 0, 1 + i)).toISOString().slice(0, 10);
   const person = {
     name: '',
     date,
-    minute: (i * 73 + 605) % 1440,
+    minute,
     city: 'MY-14',
-    sex: i % 2 ? ('female' as const) : ('male' as const),
+    sex: female ? ('female' as const) : ('male' as const),
     solar: true,
     policy: 1 as const,
   };
   const build = () => buildChart(person, engine, new AbortController().signal);
   const chart = await build().catch((e: Error) => {
-    if (e.message !== 'boundary') throw e;
+    if (e.message !== 'boundary' && e.message !== 'clock-change') throw e;
     person.minute = (person.minute + 360) % 1440;
     return build();
   });
@@ -119,6 +122,20 @@ test.skipIf(!built)(
           );
         }
         const self = composeSelf(c, w, now, saved);
+        if (!minor && self.match) {
+          for (const part of [self.core, self.match, self.money, self.love!]) {
+            if (!part.title.trim() || !part.text.join('').trim())
+              throw new Error('Empty ' + part.id + ' ' + age + '/' + i);
+            for (const line of [part.title, ...part.text]) {
+              for (const [open, close] of [
+                ['“', '”'],
+                ['「', '」'],
+              ] as const)
+                if (line.split(open).length !== line.split(close).length)
+                  throw new Error('Broken quote ' + part.id + ' ' + age + '/' + i);
+            }
+          }
+        }
         more.push(...self.health.text);
         const periods = [];
         for (const d of c.decades) {
@@ -202,5 +219,103 @@ test.skipIf(!built)('career and youth navigation match visible answers', async (
     expect(front).toContain(age === 8 ? '怎样引导？' : '跟朋友怎样相处？');
     expect(front).toContain('看一生每个十年');
     expect(front).not.toMatch(/哪几年钱|往前冲|适合进修/);
+  }
+});
+
+// Compare the two rendered tabs, including folded answers. Keep verdicts and prose,
+// excluding controls, prompts, footnotes and the static health disclaimer.
+test.skipIf(!built || !process.env.LIFE_OVERLAP)(
+  'whole-page sentence overlap by age',
+  async () => {
+    const engine = await nodeEngine();
+    let seed = 20261231;
+    const draw = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const frequency = new Map<string, number>();
+    const pairs = 200;
+    const bands = [
+      [0, 12],
+      [13, 17],
+      [18, 29],
+      [30, 49],
+      [50, 64],
+      [65, 89],
+    ] as const;
+    for (const [low, high] of bands) {
+      let total = 0;
+      for (let pair = 0; pair < pairs; pair++) {
+        const job = low < 18 ? null : draw(6);
+        const love = low < 18 ? null : draw(2);
+        const pages = [];
+        const dates = new Set<number>();
+        for (let k = 0; k < 2; k++) {
+          const range = (high - low + 1) * 365;
+          let offset = draw(range);
+          while (dates.has(offset)) offset = draw(range);
+          dates.add(offset);
+          const value = await sample(
+            engine,
+            low + Math.floor(offset / 365),
+            job,
+            offset % 365,
+            draw(1440),
+            draw(2) === 1,
+          );
+          value.saved.love = love;
+          const { front, deep } = render(value);
+          const self = composeSelf(value.chart, w, now, value.saved);
+          const notes = [
+            w.luckTitle,
+            w.luckNote,
+            w.ui.healthWarn,
+            personWords.care,
+            personWords.type,
+            direct.ui.tenSub,
+            direct.ui.pick,
+            w.ui.dot,
+            w.ui.nowSub,
+            w.ui.consider,
+            w.ui.helpFields + '：',
+            direct.ui.past,
+            ...(self.sky?.text ?? []),
+            ...(self.pupil ? self.type.text : []),
+          ];
+          const html = notes
+            .reduce((page, note) => page.replaceAll(note, ''), front + deep)
+            .replace(
+              /<button\b[^>]*>.*?<\/button>|<p class="(?:foot|when|small soft(?! gap)|soft)[^"]*">.*?<\/p>|<h2 class="head">.*?<\/h2>/gs,
+              '',
+            )
+            .replace(/<summary>.*?<b>/gs, '<b>')
+            .replace(/<div class="recall">.*?<\/div>/gs, '');
+          const sentences = new Set(
+            print(html)
+              .split(/[。？！\n]/)
+              .map((x) => x.trim())
+              .filter((x) => x.length >= 8),
+          );
+          for (const line of sentences) frequency.set(line, (frequency.get(line) ?? 0) + 1);
+          pages.push(sentences);
+        }
+        const [a, b] = pages as [Set<string>, Set<string>];
+        const union = new Set([...a, ...b]).size;
+        expect(union).toBeGreaterThan(0);
+        total += (a.size + b.size - union) / union;
+      }
+      process.stderr.write(low + '-' + high + ' ' + ((100 * total) / pairs).toFixed(3) + '%\n');
+    }
+    process.stderr.write(JSON.stringify([...frequency].sort((a, b) => b[1] - a[1]).slice(0, 10)) + '\n');
+  },
+  180_000,
+);
+
+test.skipIf(!built)('children are spoken about throughout the reading', async () => {
+  const engine = await nodeEngine();
+  for (const age of [0, 6, 12]) {
+    const v = await sample(engine, age, null, 10);
+    const { front, deep } = render(v);
+    const parts = composeSelf(v.chart, w, now, v.saved).all;
+    for (const q of readyFor(v.chart, w, now, focus))
+      expect(JSON.stringify(answer(q, v.chart, w, now, v.saved))).not.toContain('你');
+    expect(print(front + deep) + JSON.stringify(parts)).not.toContain('你');
   }
 });

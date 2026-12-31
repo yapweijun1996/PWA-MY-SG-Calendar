@@ -101,7 +101,9 @@ release.
 
 **First-page order.** `stage.ts` owns the age boundaries, topic order and defaults.
 It never judges a year. The first four answers are open. Later ones show a one-line
-summary and expand on tap. Both agent tools use this order.
+summary and expand on tap. Both agent tools use this order. For a link to a full card they also
+receive its body and reason. Trade includes the examples and fields shown on the card.
+The first page still displays and reads the short answer only.
 
 | Age | Topics in order |
 | --- | --- |
@@ -116,7 +118,11 @@ and returns `core`, `study`, `talent`, `home`, `raise` and `trade`, each with a
 title, text and reason (`why`). Timeline links to their full cards in About me.
 They replace core, face, pull, stress, blind, work, money and the old home card.
 The fifth question covers guidance before 13 and friends thereafter. Without the
-six answers, the general character card remains.
+six answers, the general character card remains. Under 13, the Chinese reading
+speaks about the child in both tabs and their reasons. A scene selection must
+preserve the profile's claim. Talent and trade use the same hour-pillar fact,
+identified in both reasons. Family comparisons describe the influence of advice
+without assuming who lives with or takes care of the child.
 
 Optional Chinese `Circle.youngTime({ age, teen, scope, theme, sign, draw })` supplies
 `title`, `text` and `tip` for years before 18 and periods starting before 18.
@@ -131,6 +137,16 @@ jump unless they chose employment or business.
 charts per group. Use `CALENDAR_CIRCLE` for the four pupil groups. Set `LIFE_PRINT=1`
 to print to stdout or set it to a private file path to append full readings without runner truncation. Keep the output outside this repository.
 
+With the optional module, run `LIFE_OVERLAP=1 npm run test:app -- src/personal/life/audience.test.ts`
+for a repeatable comparison. Seed 20261231 generates 200 pairs per band
+(0–12, 13–17, 18–29, 30–49, 50–64, 65–89), with the same work and relationship
+choices within a pair. Use the two rendered Chinese tabs including folded answers,
+excluding controls, questions and fixed notes. Split at Chinese sentence endings
+and line boundaries. For strings of at least eight characters, average the size
+of each intersection divided by its union. Count each sentence once per page
+for the top ten. Explanations behind buttons and other selectable years are
+outside this rendered-page measure.
+
 **The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
 under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function
 that writes text, so a new page cannot forget it. The verdict never depends on it, only the question, the wording and
@@ -142,13 +158,22 @@ and advice that assumes children. Older readers are never asked to confirm a job
 `agree.test.ts` compares the pages with each other on 1,000 invented charts: title against verdict, next period against
 the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
 every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
-used. A build can mark workplace stories (`work`). `atWork` introduces those examples for business
+used. The `work` input to `Circle.person` controls eligibility before choosing a story.
+The cache distinguishes this flag as well as age. The provider selects a whole
+alternative from the same profile for readers outside paid work. Its optional
+`single.tip` uses the key of the single-life paragraph. An output paragraph can
+mark a workplace story (`work`). `atWork` introduces those examples for business
 owners and job hunters. `forSituation` also checks unmarked sentences without editing the source reading.
 
 **One owner for each claim.** More sentences about one year mean more ways to disagree, so each statement has one place.
 The headline of a year says whether people help, praise or gather. The line about work says how to handle work, the line
 about money what comes in and goes out, the line about love nothing about a purchase. When a year repeats the themes of the running
-period, name the new emphasis or say briefly which theme peaks. With a personal reading, Timeline owns
+period, name the new emphasis or describe the recurrence without ranking the year.
+The three signs have distinct words in yearly, work and period reasons. Work-style
+reasons follow the same style as their verdict. Money and love tips vary by the
+reader's situation. Money comparisons explain the deciding side of each selected
+year. The lifetime summary uses the card's calendar months and ages at the two
+boundaries, ten years apart. With a personal reading, Timeline owns
 the current period, employment versus business, helpers and love years. About me owns the full match
 reading and the trades. Short answers link there. Omit empty cards and their jump buttons. A test reads the wording tables for sentences in the wrong place.
 
@@ -162,6 +187,8 @@ page gets `loveYear` through the seam in `circle.ts`: a wedding day names a year
 
 The day picker respects an explicit event. Otherwise it starts on a wedding for single readers aged
 18–49 and readers with no relationship choice aged 24–39. Everybody else starts on moving.
+Both add-person entry points use the event and group displayed after filtering
+the available events.
 
 The owner chose a bold voice for entertainment (2026-12-29). The page says good and bad plainly. It never speaks about illness or length of life, and never says that a
 real partner is unfaithful. "Heavy" means workload, money or pressure. A test keeps
@@ -279,6 +306,11 @@ an address, widths and `webkit` to run it in the engine that iPhones use:
 One record holds the owner and up to twelve other people. `viewOf` and `patchView` in
 `store.ts` give each person their own cards and answers; older records open unchanged.
 Relations are stored towards the owner. Nobody under 18 is read as a partner.
+For an owner under 18 the choices are parents, siblings, grandparents, other
+family, friends and classmates. Only family and friend comparisons are available.
+Stored indices 0–5 retain their meanings. New indices 6, 7 and 8 identify a
+sibling, classmate and grandparent and use comparison rules 5, 3 and 5. Old
+unavailable choices are interpreted as family or friend without rewriting storage.
 
 `stars.ts` adds the Zi Wei placements of each person, for the same birth hour as the pillars:
 with solar time on, both use it. The four changes follow the lunar year, not the year pillar.

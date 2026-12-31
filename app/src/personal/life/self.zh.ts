@@ -303,7 +303,7 @@ export const selfWords = {
       clash: '别一见钟情就定下来。吵过一次，还能好好和好，才算合。',
       harm: '别让对方猜。喜欢就说喜欢，不舒服当天就说。',
       combine: '别太快投入。先看对方三个月，再决定要给多少。',
-      none: '一次只认真认识一个人，见过三次再决定。',
+      none: '先聊聊平常怎样过日子，看看彼此的习惯合不合。',
     },
     {
       clash: '大事提早一个星期讲。当天才说，一定吵。',
@@ -318,8 +318,6 @@ export const selfAreas = areas;
 /** Around the personal reading of a build that has it. */
 export const personWords = {
   care: '这里只讲日常习惯，身体不舒服请看医生。',
-  /** For later life, beside the title about the family of the birth chart. */
-  homeOld: '讲的是你长大的那个家。',
   /** Beside the title about money for children. */
   laterSave: '没有孩子的话，这笔钱留给自己养老。',
   money: '你怎样用钱？',

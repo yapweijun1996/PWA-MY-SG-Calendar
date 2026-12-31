@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { Layer, useLife } from './bits';
 import { factsOf, type Circle, type Kind, type Level, type Member, type PairAnswer } from './circle';
 import type { Birth, Chart } from './facts';
+import { canCompare } from './relations';
+import { isMinor } from './stage';
 import { PairResult } from './PairPage';
 import { peopleOf } from './people';
 import type { Partner } from './store';
@@ -25,12 +27,12 @@ export function CirclePage({
   chartOf: (birth: Birth) => Chart | 'failed' | undefined;
   pick: Pick;
   setPick: (pick: Pick) => void;
-  add: () => void;
+  add: (kind: Kind) => void;
   edit: (id: string) => void;
   patch: (id: string, change: Partial<Partner>) => void;
   remove: (id: string) => void;
 }) {
-  const { w, now, saved } = useLife();
+  const { w, now, saved, chart } = useLife();
   const t = circle.words;
   const [lit, light] = useState('');
   const [only, show] = useState<Level | ''>('');
@@ -41,8 +43,9 @@ export function CirclePage({
   const facts = factsOf(charts, now);
   const by = (id: string) => people.find((m) => m.id === id);
 
-  const { kind } = pick;
-  const { max } = circle.kinds.find((k) => k.id === kind)!;
+  const minor = isMinor(chart, now);
+  const kinds = circle.kinds.filter((k) => canCompare(k.id, minor));
+  const { id: kind, max } = kinds.find((k) => k.id === pick.kind) ?? kinds[0]!;
   const pool = circle.pool(kind, people);
   const chosen = pool.filter((m) => pick.groups[kind]?.includes(m.id));
   // Somebody who was just added comes last, and takes the last place in a full group.
@@ -61,7 +64,7 @@ export function CirclePage({
     if (next.length < 2) return;
     if (next.length > max) return fill(by(id)!.name);
     clear();
-    setPick({ ...pick, groups: { ...pick.groups, [kind]: next } });
+    setPick({ ...pick, kind, groups: { ...pick.groups, [kind]: next } });
   }
   function node(id: string) {
     const from = lit;
@@ -92,7 +95,7 @@ export function CirclePage({
   const head = (
     <>
       <div className="lens kinds" role="group" aria-label={t.what}>
-        {circle.kinds.map((k) => (
+        {kinds.map((k) => (
           <button
             key={k.id}
             aria-pressed={k.id === kind}
@@ -113,7 +116,7 @@ export function CirclePage({
               {m.name}
             </button>
           ))}
-          <button onClick={add}>＋ {w.ui.addPair}</button>
+          <button onClick={() => add(kind)}>＋ {w.ui.addPair}</button>
         </div>
         <p className="small bad" role="status">
           {notice}
@@ -143,7 +146,7 @@ export function CirclePage({
   const sheet = () => {
     const [a, b] = two!.pair.map(by);
     if (!a || !b) return null;
-    const views = circle.views(a, b);
+    const views = circle.views(a, b).filter((k) => canCompare(k, minor));
     const now_ = views.includes(two!.kind) ? two!.kind : circle.natural(a, b);
     return (
       <Layer

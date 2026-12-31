@@ -873,7 +873,17 @@ export const ms: Words = {
     study: 'Tahun mana sesuai untuk belajar?',
   },
 
-  pairKinds: ['Pasangan', 'Anak', 'Ibu bapa', 'Kawan', 'Rakan sekerja', 'Keluarga lain'],
+  pairKinds: [
+    'Pasangan',
+    'Anak',
+    'Ibu bapa',
+    'Kawan',
+    'Rakan sekerja',
+    'Keluarga lain',
+    'Adik-beradik',
+    'Rakan sekelas',
+    'Datuk atau nenek',
+  ],
   pairStem: [
     [
       'Fikiran serupa, dan sama-sama tidak mahu mengalah',

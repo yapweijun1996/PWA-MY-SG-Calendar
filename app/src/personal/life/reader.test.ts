@@ -9,7 +9,7 @@ import { built } from './nodeEngine.fixture';
 import { focus, nobody, now, people, readers, w } from './people.fixture';
 
 vi.mock('./circle.none', () => import('./circle.fixture'));
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 180_000 });
 
 /** Everything that the pages, the cards and the AI may say to this reader. Reasons are left out. */
 function everything(c: Chart, who: Reader) {

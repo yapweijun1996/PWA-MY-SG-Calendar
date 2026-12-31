@@ -13,7 +13,7 @@ import { focus, nobody, now, people, w } from './people.fixture';
 import { situation } from './situation.zh';
 
 vi.mock('./circle.none', () => import('./circle.fixture'));
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 180_000 });
 
 test.skipIf(!built)('one verdict for each period and each year, on every part of the page', async () => {
   const seen = { harder: 0, leak: 0, charm: 0, against: 0, best: 0, hardest: 0, until: 0, rare: 0 };

@@ -1,7 +1,7 @@
 // Which day to choose for a wedding, a move and so on. What it says comes from circle.ts.
 import { useEffect, useState } from 'react';
 import type { AdvicePack } from '../../domain/day-advice';
-import { Reason, useLife } from './bits';
+import { Reason, useLife, type Life } from './bits';
 import type { Circle } from './circle';
 import { ageIn } from './facts';
 import {
@@ -24,15 +24,30 @@ export type DayPick = Omit<DayAsk, 'event'> & {
 };
 export const firstPick: DayPick = { event: null, span: 90, weekend: false, date: '', groups: {} };
 
+/** Rendering and adding through either the page or the people menu need the same effective selection. */
+export function daySelection(life: Life, chartOf: ChartOf, days: Circle['days'], pick: DayPick) {
+  const { people, ...rest } = peopleOf(life, chartOf);
+  const list = days.events(people);
+  const wanted = defaultEvent(ageIn(life.chart, life.now), life.saved.love, pick.event);
+  const event = list.some((e) => e.id === wanted) ? wanted : list[0]!.id;
+  const max = days.max(event);
+  const pool = days.pool(event, people);
+  const chosen = pool.filter((m) => pick.groups[event]?.includes(m.id));
+  // Somebody who was just added comes last, and takes the last place in a full group.
+  const fits = chosen.length > max ? [...chosen.slice(0, max - 1), chosen.at(-1)!] : chosen;
+  const group = fits.length ? fits : days.start(event, people);
+  return { people, ...rest, list, event, group, pool, max };
+}
+
 export function DaysPage({
   circle,
-  chartOf,
+  selection,
   pick,
   setPick,
   add,
 }: {
   circle: Circle;
-  chartOf: ChartOf;
+  selection: ReturnType<typeof daySelection>;
   pick: DayPick;
   setPick: (pick: DayPick) => void;
   add: (event: Event) => void;
@@ -52,19 +67,10 @@ export function DaysPage({
       current = false;
     };
   }, []);
-  const { people, charts, waiting, failed } = peopleOf(life, chartOf);
-  const list = days.events(people);
-  const wanted = defaultEvent(ageIn(life.chart, now), life.saved.love, pick.event);
-  const event = list.some((e) => e.id === wanted) ? wanted : list[0]!.id;
-  const max = days.max(event);
-  const pool = days.pool(event, people);
-  const chosen = pool.filter((m) => pick.groups[event]?.includes(m.id));
-  // Somebody who was just added comes last, and takes the last place in a full group.
-  const fits = chosen.length > max ? [...chosen.slice(0, max - 1), chosen.at(-1)!] : chosen;
-  const group = fits.length ? fits : days.start(event, people);
+  const { people, charts, waiting, failed, list, event, group, pool, max } = selection;
   const change = (patch: Partial<DayPick>) => {
     fill('');
-    setPick({ ...pick, ...patch });
+    setPick({ ...pick, event, ...patch });
   };
   function toggle(id: string) {
     const ids = group.map((m) => m.id);

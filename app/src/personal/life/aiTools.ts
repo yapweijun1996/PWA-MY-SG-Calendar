@@ -7,6 +7,7 @@ import { comparePair } from './comparePair';
 import { adviceNow, cardOf, composeSelf, isChild, isMinor, type Words } from './compose';
 import { answerDays, type DayAsk } from './days';
 import { pageAnswers } from './direct';
+import { forOwner, ruleKind } from './relations';
 import type { Chart } from './facts';
 import { focusYear } from './luck';
 import type { Partner, Saved } from './store';
@@ -125,7 +126,12 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   if (name === 'read_pair') {
     const people = saved.partners;
     if (args.name === undefined && args.number === undefined)
-      return { result: people.map((p, i) => ({ number: i + 1, relation: w.pairKinds[p.kind] })) };
+      return {
+        result: people.map((p, i) => ({
+          number: i + 1,
+          relation: w.pairKinds[forOwner(p.kind, isMinor(chart, now))],
+        })),
+      };
     const partner =
       args.name === undefined
         ? (people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`))
@@ -137,9 +143,10 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const { people: said, ...rest } = args;
     const ask = dayAsk(rest, now);
     const usual = ({ marry: [0], move: [0, 1] } as Record<string, number[]>)[ask.event] ?? [];
+    const relation = (p: Partner) => forOwner(p.kind, isMinor(chart, now));
     const chosen =
       said === undefined
-        ? saved.partners.filter((p) => usual.includes(p.kind))
+        ? saved.partners.filter((p) => usual.includes(relation(p)))
         : Array.isArray(said) && said.length < 6
           ? [...new Set(said.map((x) => named(saved.partners, String(x))))]
           : refuse('people must list at most 5 names');
@@ -151,11 +158,11 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
         .slice(0, circle.days.max(ask.event) - 1);
     const list = others.map(({ p, chart }, i) => {
       // What they are to the reader, counted when there are several.
-      const same = others.filter((x) => x.p.kind === p.kind);
+      const same = others.filter((x) => relation(x.p) === relation(p));
       const count = same.length > 1 ? same.indexOf(others[i]!) + 1 : '';
-      return { chart, kin: p.kind, name: `${w.pairKinds[p.kind]!}${count}` };
+      return { chart, kin: ruleKind(relation(p)), name: `${w.pairKinds[relation(p)]!}${count}` };
     });
-    const taken = saved.partners.some((p) => p.kind === 0);
+    const taken = saved.partners.some((p) => relation(p) === 0);
     return {
       result: await answerDays(circle, ask, { chart, taken }, list, w.ui.you, now, refuse),
       // The page opens with the same people, so that it shows what the AI says.

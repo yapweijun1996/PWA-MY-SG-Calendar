@@ -846,7 +846,17 @@ export const en: Words = {
     study: 'Which years are good for study?',
   },
 
-  pairKinds: ['Partner', 'Child', 'Parent', 'Friend', 'Colleague', 'Other family'],
+  pairKinds: [
+    'Partner',
+    'Child',
+    'Parent',
+    'Friend',
+    'Colleague',
+    'Other family',
+    'Sibling',
+    'Classmate',
+    'Grandparent',
+  ],
   pairStem: [
     [
       'Alike in thinking, and both reluctant to give in',

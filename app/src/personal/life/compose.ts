@@ -16,11 +16,12 @@ import {
   yearOf,
 } from './direct';
 import { focusYear, lastDirect, loveYears as strongest } from './luck';
+import { forOwner, ruleKind } from './relations';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
 import { adult, isMinor, isChild, readerFor, showTrade, stageOf, unpaid } from './stage';
-import { atWork, forSituation, situation, tradeOf } from './situation.zh';
+import { atWork, forSituation, situation, workCard } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -76,6 +77,17 @@ const schoolPast = [
 
 export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
   const card = composeYear(chart, y, w, now, who);
+  if (aboutChild(w, chart, now))
+    return {
+      ...card,
+      title: childVoice(card.title),
+      text: childVoice(card.text),
+      tip: childVoice(card.tip),
+      why: childVoice(plainFirst(card.why)),
+      ...(card.areas && {
+        areas: card.areas.map((a) => ({ ...a, verdict: childVoice(a.verdict), text: childVoice(a.text) })),
+      }),
+    };
   return { ...card, why: plainFirst(card.why) };
 }
 function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
@@ -158,6 +170,17 @@ export function decadeCard(
   now: Date,
   who: Reader = { job: null, love: null },
 ): Omit<Part, 'text'> & { when: string; text: string } {
+  const card = periodCard(chart, d, w, now, who);
+  if (!aboutChild(w, chart, now)) return card;
+  return {
+    ...card,
+    title: childVoice(card.title),
+    text: childVoice(card.text),
+    why: childVoice(card.why),
+    ...(card.tip && { tip: childVoice(card.tip) }),
+  };
+}
+function periodCard(chart: Chart, d: Decade, w: Words, now: Date, who: Reader) {
   const school = schoolTime(chart, w, now, d);
   if (school) return { id: `decade-${d.start.getUTCFullYear()}`, when: span(w, d), ...school };
   const plain = directDecade(w, chart, d, now);
@@ -188,11 +211,36 @@ export function decadeCard(
 }
 
 export type SelfPage = ReturnType<typeof composeSelf>;
-/** The bold wording of the deep page for the same readers who get the direct first page. */
-export const selfFor = (w: Words, chart: Chart, now: Date): Words =>
-  directPage(w, chart, now)
-    ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas, healthWarn: personWords.care } }
-    : w;
+// Only authored Chinese reading text goes through this function. Names and user input never do.
+export const childVoice = (text: string) =>
+  text.replaceAll('你们', '孩子和身边的人').replaceAll('你', '孩子');
+export const aboutChild = (w: Words, chart: Chart, now: Date) => w.lang === 'zh-Hans' && isChild(chart, now);
+export function selfFor(w: Words, chart: Chart, now: Date): Words {
+  if (directPage(w, chart, now))
+    return { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas, healthWarn: personWords.care } };
+  if (!aboutChild(w, chart, now)) return w;
+  const u = w.ui;
+  return {
+    ...w,
+    ui: {
+      ...u,
+      yourType: '孩子的命格',
+      pullHead: '孩子心里的拉扯',
+      blindHead: '孩子容易忽略的地方',
+      helpFields: '对孩子有帮助的行业',
+      life: '孩子的日常',
+      areas: { ...u.areas, help: '什么对孩子有帮助' },
+      cards: '关于孩子的问题',
+      who: '孩子的性格',
+      andPull: (t) => childVoice(u.andPull(t)),
+      fitCount: (n, of) => `${of}处里有${n}处像孩子。`,
+      pillarsWhy: (me) => `「日」那一栏上面的「${me}」代表孩子，其他七个字合起来看。`,
+      solarEdge: childVoice(u.solarEdge),
+      noonTurn: childVoice(u.noonTurn),
+      noDecades: childVoice(u.noDecades),
+    },
+  };
+}
 /**
  * Everything a reading usually covers, in one fixed order. Where a build has the personal reading, only that says what the reader is like: older sentences about the same subject stay out.
  */
@@ -225,7 +273,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   }));
   const reader = readerFor(chart, now, who);
   if (direct) who = reader;
-  const own = forSituation(personOf(chart, words, now), who);
+  const own = forSituation(personOf(chart, words, now, who), who);
   const pupil = pupilPage(chart, w, now);
   const career = !young && !pupil && (!direct || showTrade(stageOf(chart, now), who.job));
   const personal = own || young || pupil;
@@ -333,20 +381,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   };
   // The direct wording speaks of living parents and of having children, which must fit the reader.
   const older = direct && ['later', 'elder'].includes(stageOf(chart, now));
-  const trade = tradeOf(w, s.workGod, who);
-  const [workTitle, workText] = w.work[s.workGod]!;
-  const work: Part & { jobs: string[]; fields: string } = {
-    id: 'me-work',
-    title: direct ? trade.title : workTitle,
-    text: direct
-      ? own || unpaid(who)
-        ? []
-        : [workText, suits(s, who)]
-      : [workText, w.workStyle[s.workStyle]],
-    jobs: direct ? trade.jobs : w.jobs[s.workGod]!,
-    fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
-    why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
-  };
+  const work = workCard(chart, s, w, who, direct, !!own);
   const [moneyTitle, moneyText] = w.money[s.money];
   const money: Part = own
     ? said('me-money', 'money')
@@ -386,7 +421,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const home: Part = {
     id: 'me-home',
     title: w.home[themeOf(s.homeGod)]!,
-    text: [older ? personWords.homeOld : w.parents[s.parents]],
+    text: older ? [] : [w.parents[s.parents]],
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =
@@ -518,6 +553,25 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     luck,
     time,
   ];
+  if (aboutChild(w, chart, now)) {
+    for (const p of parts) {
+      if (!p || p === sky || young?.includes(p)) continue;
+      p.title = childVoice(p.title);
+      p.text = p.text.map(childVoice);
+      p.why = childVoice(p.why);
+      if ('tip' in p && p.tip) p.tip = childVoice(p.tip);
+    }
+    if (face) {
+      face.outer = childVoice(face.outer);
+      face.inner = childVoice(face.inner);
+    }
+    for (const t of turns) {
+      t.title = childVoice(t.title);
+      t.text = childVoice(t.text);
+      t.why = childVoice(t.why);
+    }
+    if (time) time.title = '孩子的成长阶段';
+  }
   for (const p of parts) if (p) p.why = plainFirst(p.why);
   for (const x of turns) x.why = plainFirst(x.why);
   return {
@@ -544,14 +598,6 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     time,
     all: parts.filter((p) => p !== null) as Part[],
   };
-}
-/** What suits this reader, so that the sentence, the fields beside it and the answer about an own business agree. */
-function suits({ workGod, workStyle }: ReturnType<typeof readSelf>, { job }: Reader) {
-  if (job === 1) return situation.suits[job][workStyle];
-  // Steady income, killings and officer name large firms; peers and output name work on one's own.
-  if (workStyle === 'free' && workGod >= 5 && workGod <= 7) return situation.firmFirst;
-  if (workStyle === 'steady' && workGod <= 4) return situation.postFirst;
-  return situation.suits.any[workStyle];
 }
 /** Love as it is for this reader. Before the reader says which, both, each with its condition. */
 function sayStatus(own: Person, who: Reader): Part {
@@ -618,9 +664,7 @@ export function sayPart(p: Part, w: Words) {
 export function adviceNow(chart: Chart, words: Words, now: Date, job: number | null, love: number | null) {
   const w = selfFor(words, chart, now);
   const s = readSelf(chart);
-  // How the day branch is linked says how two people live together. A single reader of the personal reading is told there
-  // how they fall in love, so the advice here is only the one that fits everybody.
-  const own = personOf(chart, words, now);
+  const own = personOf(chart, words, now, { job, love });
   const direct = directPage(words, chart, now);
   const reader = readerFor(chart, now, { job, love });
   if (direct) job = reader.job;
@@ -650,15 +694,18 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
     love:
       love === null || isMinor(chart, now)
         ? null
-        : { name: w.loves[love]!, text: w.loveAdvice[love]![link]! },
+        : {
+            name: w.loves[love]!,
+            text: love === 0 && own?.single.tip ? own.single.tip : w.loveAdvice[love]![link]!,
+          },
     why: plainFirst(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
   };
 }
 
 export type PairPart = Part & { area: string; tone: PairTone };
-/** `kind` indexes w.pairKinds: partner, child, parent, friend, colleague, other family. A minor has no partner here: the page and the tools treat that choice as a friend. */
+/** Both the page and the tools apply the owner's choices and never pair a minor romantically. */
 export const pairKind = (a: Chart, b: Chart, kind: number, now: Date) =>
-  kind === 0 && (isMinor(a, now) || isMinor(b, now)) ? 3 : kind;
+  kind === 0 && isMinor(b, now) ? 3 : forOwner(kind, isMinor(a, now));
 
 export function composePair(a: Chart, b: Chart, name: string, asked: number, w: Words, now: Date) {
   const kind = pairKind(a, b, asked, now);
@@ -703,7 +750,7 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     relation: w.pairKinds[kind]!,
     summary: w.pairCount(parts.length, count('easy'), count('work')),
     parts,
-    advice: w.pairAdvice[kind]!,
+    advice: w.pairAdvice[ruleKind(kind)]!,
     years: f.years.map((y) => ({ ...y, text: w.pairYear[y.state] })),
     yearsWhy: w.pairYearsWhy,
     note: w.pairNote,

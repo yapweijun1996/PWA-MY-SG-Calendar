@@ -1,3 +1,4 @@
+import { relations } from './relations';
 import { useEffect, useRef, useState } from 'react';
 import { resolveBirth } from '../birthCalendar';
 import { birthRegion, firstBirthYear, isPrivateBirth } from '../privateInput';
@@ -11,7 +12,7 @@ type Props = {
   now: Date;
   initial: Birth | null;
   /** Present when the form is for the other person. */
-  relation?: { partner: boolean; kind: number; change: (kind: number) => void; alone?: boolean };
+  relation?: { minor: boolean; kind: number; change: (kind: number) => void; alone?: boolean };
   example: Birth;
   done: (birth: Birth, chart: Chart) => void;
   cancel?: (() => void) | undefined;
@@ -122,19 +123,16 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
         <div className="lab">
           {u.kind}
           <div className="chips" role="group" aria-label={u.kind}>
-            {w.pairKinds.map(
-              (k, i) =>
-                (i > 0 || relation.partner) && (
-                  <button
-                    type="button"
-                    key={k}
-                    aria-pressed={relation.kind === i}
-                    onClick={() => relation.change(i)}
-                  >
-                    {k}
-                  </button>
-                ),
-            )}
+            {relations(relation.minor, relation.kind).map((i) => (
+              <button
+                type="button"
+                key={i}
+                aria-pressed={relation.kind === i}
+                onClick={() => relation.change(i)}
+              >
+                {w.pairKinds[i]}
+              </button>
+            ))}
           </div>
         </div>
       )}

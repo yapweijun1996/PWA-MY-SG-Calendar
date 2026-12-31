@@ -13,13 +13,13 @@ import { circleFor } from './circle';
 import { CirclePage, type Pick } from './CirclePage';
 import { AskPage, type AskPick } from './AskPage';
 import { momentAt } from './ask';
-import { DaysPage, firstPick, type DayPick } from './DaysPage';
+import { DaysPage, daySelection, firstPick, type DayPick } from './DaysPage';
 import { engine } from './engine';
 import { focusYear } from './luck';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
 import { FullChart } from './FullChart';
 import { exampleOther, PairPage } from './PairPage';
-import { peopleOf } from './people';
+import { forOwner, ruleKind } from './relations';
 import { PersonForm } from './PersonForm';
 import { SelfPage } from './SelfPage';
 import {
@@ -76,7 +76,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const [askPick, setAskPick] = useState<AskPick>({ topic: null, place: '', at: 0 });
   const [kept, keep] = useState(true);
   const [form, fill] = useState<'edit' | 'add' | ''>('');
-  const [kin, setKin] = useState(3);
+  const [requestedKin, setKin] = useState(3);
   /** The person whom the reader is asked about before removing. */
   const [leaving, leave] = useState('');
   const [full, showFull] = useState(false);
@@ -164,7 +164,10 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     saved && owned && owned !== 'failed'
       ? { w, chart: owned, now, saved, glow, show, update: updateAll }
       : null;
+  const minor = !!owner && isMinor(owner.chart, now);
+  const kin = forOwner(requestedKin, minor);
   const circle = circleFor(w);
+  const days = tab === 3 && owner && circle && daySelection(owner, chartOf, circle.days, dayPick);
   const top = () => {
     point('');
     dialog.current!.scrollTop = 0;
@@ -265,16 +268,15 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     const added: Partner = { id: crypto.randomUUID(), kind: kin, birth };
     put(birth, next);
     setSaved((data) => data && { ...data, partners: [...data.partners, added] });
-    if (tab === 3 && dayPick.event) {
-      const { event, groups } = dayPick;
-      const group =
-        groups[event] ?? (circle?.days.start(event, peopleOf(owner!, chartOf).people) ?? []).map((m) => m.id);
-      setDayPick({ ...dayPick, groups: { ...groups, [event]: [...group, added.id] } });
+    if (days) {
+      const { event, group } = days;
+      const ids = [...group.map((m) => m.id), added.id];
+      setDayPick({ ...dayPick, event, groups: { ...dayPick.groups, [event]: ids } });
       fill('');
       return top();
     }
     if (tab !== 2) return lookAt(added.id);
-    const kind = (['couple', 'family', 'family', 'friend', 'work', 'family'] as const)[kin]!;
+    const kind = (['couple', 'family', 'family', 'friend', 'work', 'family'] as const)[ruleKind(kin)]!;
     const group = pick.groups[kind];
     setPick({ kind, groups: { ...pick.groups, ...(group && { [kind]: [...group, added.id] }) } });
     fill('');
@@ -315,7 +317,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       w={w}
       now={now}
       initial={null}
-      relation={{ partner: !isMinor(owner.chart, now), kind: kin, change: setKin, alone: true }}
+      relation={{ minor, kind: kin, change: setKin, alone: true }}
       example={exampleOther(u.pairExampleName)}
       done={join}
       cancel={form === 'add' ? () => fill('') : undefined}
@@ -432,13 +434,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                             chartOf={chartOf}
                             pick={pick}
                             setPick={setPick}
-                            add={() =>
-                              startAdding(
-                                { family: 2, couple: isMinor(owner.chart, now) ? 3 : 0, friend: 3, work: 4 }[
-                                  pick.kind
-                                ],
-                              )
-                            }
+                            add={(kind) => startAdding({ family: 2, couple: 0, friend: 3, work: 4 }[kind])}
                             edit={(id) => {
                               lookAt(id);
                               fill('edit');
@@ -450,16 +446,14 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                       )}
                     </LifeContext>
                   )}
-                  {tab === 3 && owner && circle && (
+                  {days && owner && circle && (
                     <LifeContext value={owner}>
                       <DaysPage
                         circle={circle}
-                        chartOf={chartOf}
+                        selection={days}
                         pick={dayPick}
                         setPick={setDayPick}
                         add={(event) => {
-                          // A child starts at an event that is not the first one.
-                          setDayPick({ ...dayPick, event });
                           startAdding({ marry: 0, move: 1, open: 4, sign: 4, travel: 3 }[event]);
                         }}
                       />
@@ -526,7 +520,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   <div className="persons">
                     {[
                       { id: '', birth: saved!.person, tag: u.self },
-                      ...saved!.partners.map((p) => ({ ...p, tag: w.pairKinds[p.kind]! })),
+                      ...saved!.partners.map((p) => ({ ...p, tag: w.pairKinds[forOwner(p.kind, minor)]! })),
                     ].map((p) => (
                       <button key={p.id} aria-current={p.id === who} onClick={() => lookAt(p.id)}>
                         <span>

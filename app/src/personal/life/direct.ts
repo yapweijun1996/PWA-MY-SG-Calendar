@@ -23,7 +23,7 @@ import { adult, adultTopics, previewEnd, isMinor, readerFor, stageOf, workReader
 import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
-import { atWork, byJob, forSituation, workText, tradeOf } from './situation.zh';
+import { atWork, byJob, forSituation, workText, workCard, moneyStep, loveStep } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
 
 export { sayMeet, yearRuns };
@@ -230,10 +230,15 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
     verdict,
     text,
   });
+  const [money, moneyText] = sayMoneyYear(y, d);
+  const [loveTitle, loveText] = sayLoveYear(y, d, who);
   const areas = [
     area('work', sayWork(y, d, who)),
-    area('money', sayMoneyYear(y, d)),
-    area('love', sayLoveYear(y, d, who)),
+    area('money', [
+      money,
+      d === preview ? moneyText : moneyStep(who, y.money.sign, y.money.side.god, moneyText),
+    ]),
+    area('love', [loveTitle, loveText + (d === preview ? '' : loveStep(who, y.love.kind))]),
   ];
   const link = (s: YearLuck['seats'][number]) => {
     const place =
@@ -487,6 +492,9 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
     shape === 'late' && soon && best.start.getUTCFullYear() > soon ? t.soon(w.yearName(soon)) : '';
   const at = (x: Decade) => (now >= x.end ? 'past' : now >= x.start ? 'now' : 'next');
   const when = at(hardest);
+  // The cards use UTC calendar months. At the end boundary the reader is ten years older.
+  const span = (period: Decade) =>
+    `${monthYear(w, period.start)}（${period.age}岁）到${monthYear(w, period.end)}（${period.age + 10}岁）`;
   // The best period runs, but none of its years that are left is a good one.
   const over =
     at(best) === 'now' && !ten.some((y) => y.tone === 'smooth' && y.year < best.end.getUTCFullYear());
@@ -504,14 +512,10 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
       (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
         : t.best(
-            best.age,
-            best.age + 9,
+            span(best),
             run.bestTone === 'smooth',
             young && at(best) === 'past' ? 'neutral' : over ? 'fading' : at(best),
-          ) +
-          (run.hardestTone === 'heavy'
-            ? t.hardest(hardest.age, hardest.age + 9, when)
-            : t.weaker(hardest.age, hardest.age + 9))) +
+          ) + (run.hardestTone === 'heavy' ? t.hardest(span(hardest), when) : t.weaker(span(hardest)))) +
       early,
     why: plainFirst(
       t.why(w.pair(best.stem, best.branch), w.pair(hardest.stem, hardest.branch)) +
@@ -523,12 +527,12 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
 export type Question = { id: string; q: string; a: string; text: string; why: string; target?: string };
 export function youngQuestions(chart: Chart, w: Words, now: Date): Question[] | undefined {
   const labels = zh.ask.young;
-  return youngOf(chart, w, now)?.map(({ key, title }) => ({
+  return youngOf(chart, w, now)?.map(({ key, title, text, why }) => ({
     id: key,
     q: key === 'raise' && stageOf(chart, now) === 'teen' ? zh.ask.friends : labels[key],
     a: title,
-    text: '',
-    why: '',
+    text,
+    why: plainFirst(why),
     target: 'me-' + key,
   }));
 }
@@ -547,14 +551,15 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const said = sayYear(chart, year, w, d, who, current);
   const love = sayLove(chart, focus, last, w, d, who);
   // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
-  const own = forSituation(personOf(chart, w, now), who);
+  const own = forSituation(personOf(chart, w, now, who), who);
   const say = ({ title, ...rest }: Person['core']) => ({ title, text: atWork(rest, who) });
   const self = readSelf(chart);
   const job = sayJob(self, ten, w, d, workReader(who), !own && !who.elder);
-  const trade = tradeOf(w, self.workGod, who);
+  const trade = workCard(chart, self, w, who, true, !!own);
   const boss = byJob(d.situation.boss, who);
   const [bossTitle, bossText] = boss[self.workStyle];
   const rich = richKind(chart);
+  const money = sayMoney(chart, self, rich, ten, w, d, !own && !unpaid(who) && !who.elder, who);
   const values = themeValues(chart);
   // The heaviest burden, and among equals the one that weighs most in the chart.
   const watch = [0, 1, 2, 3, 4].reduce((a, b) =>
@@ -575,8 +580,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       id: 'trade',
       q: d.ask.trade,
       a: trade.jobs.slice(0, 2).join('、'),
-      text: '',
-      why: '',
+      text: [...trade.text, trade.jobs.join('、') + '。', trade.fields + '。'].join(''),
+      why: trade.why,
       target: 'me-work',
     },
 
@@ -584,13 +589,14 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       id: 'rich',
       q: d.ask.rich,
       a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
-      text: sayMoney(chart, self, rich, ten, w, d, !own && !unpaid(who) && !who.elder),
+      text: money.text,
       why:
         d.ask.richWhy(
           w.elements[(elementOf(chart.me) + wealth) % 5]!,
           chart.shares[wealth]!,
           w.levels[chart.level],
         ) +
+        money.why +
         (rich === 'flow' ? d.ask.richFlow : '') +
         (mayFollow(chart) ? d.why.follow : ''),
     },
@@ -600,8 +606,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           id: 'mate',
           q: d.ask.match,
           a: d.ask.matchShort(own.match.title),
-          text: '',
-          why: '',
+          text: atWork(own.match, who),
+          why: own.match.why,
           target: 'me-match',
         }
       : {
@@ -630,7 +636,11 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       a: bossTitle,
       // Going into business together is no question for a parent at home, a student or a retired reader.
       text: bossText + (partners.length && !unpaid(who) ? d.ask.partner(yearRuns(partners, w)) : ''),
-      why: d.ask.bossWhy(chart.shares[3]! + chart.shares[4]!, chart.shares[1]! + chart.shares[2]!),
+      why: d.ask.bossWhy(
+        self.workStyle,
+        chart.shares[3]! + chart.shares[4]!,
+        chart.shares[1]! + chart.shares[2]!,
+      ),
     },
     {
       id: 'people',
@@ -647,7 +657,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const running = current && sayDecade(chart, current, w, d);
   return {
     now: running
-      ? { ...running, text: running.text + sayLeft(chart, current, next, ten, w, d), decade: current }
+      ? { ...running, text: running.text + sayLeft(chart, current, next, ten, d), decade: current }
       : null,
     year: said,
     /** The sentences that only the ready questions use. The reasons stay on the deep page. */

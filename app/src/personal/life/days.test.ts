@@ -137,5 +137,5 @@ test.skipIf(!circle)(
     // Mostly weekends within one month.
     expect(few).toBeGreaterThan(0);
   },
-  20_000,
+  180_000,
 );

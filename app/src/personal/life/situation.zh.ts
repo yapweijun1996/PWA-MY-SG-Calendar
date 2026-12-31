@@ -1,3 +1,4 @@
+import { hidden } from '../baziStrengthRules';
 // What depends on the reader's present situation: work of a year, the job question, own business or a post, and what suits them.
 // The verdict is the same for everybody; only the question, the reason and the step fit the situation. Until the reader
 // says which one, the wording fits anybody. Not reviewed by a practitioner.
@@ -540,6 +541,27 @@ export const situation = {
 export const atWork = ({ text, work }: { text: string; work?: boolean }, { job }: Reader) =>
   work && (job === 1 || job === 3) ? '拿上班来讲，你会这样。' + text : text;
 
+// Keep the closing mark with its sentence, even when quoted speech spans several sentences.
+function sentences(text: string) {
+  const lines: string[] = [];
+  let start = 0,
+    depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]!;
+    if ('“「'.includes(ch)) depth++;
+    if ('”」'.includes(ch)) depth--;
+    if (
+      !depth &&
+      (/[。！？]/.test(ch) || ('”」'.includes(ch) && /[。！？]/.test(text[i - 1]!) && text[i + 1] !== '。'))
+    ) {
+      lines.push(text.slice(start, i + 1));
+      start = i + 1;
+    }
+  }
+  if (start < text.length) lines.push(text.slice(start));
+  return lines;
+}
+
 // A story can mix a useful observation with an example about a customer, even without the workplace flag.
 // Keep whole sentences only. Never edit the cached reading or invent a replacement trait.
 export function forSituation(person: Person | null, who: Reader & { elder?: boolean }) {
@@ -547,7 +569,7 @@ export function forSituation(person: Person | null, who: Reader & { elder?: bool
   const outside =
     /上司|上班|老板|客户|客人|熟客|客源|顾客|开店|公司|同事|主管|薪水|工资|加薪|升职|奖金|加班|办公室|开会|工作|职位|生意|合伙|创业|接单|订单|跳槽|辞职/;
   const keep = (part: Person['core']) => {
-    const lines = [part.title, ...part.text.split(/(?<=[。！？])/)].filter(
+    const lines = [part.title, ...sentences(part.text)].filter(
       (s) =>
         s &&
         (!who.elder || !/升职|上司|跳槽|换工作|第一笔钱|孩子|父母/.test(s)) &&
@@ -568,7 +590,7 @@ export function forSituation(person: Person | null, who: Reader & { elder?: bool
 }
 
 // The first page names the trade. The deep card owns the list of examples.
-export function tradeOf(w: Words, god: number, who: Reader) {
+function tradeOf(w: Words, god: number, who: Reader) {
   const title = unpaid(who)
     ? [
         '独立带队',
@@ -600,4 +622,301 @@ export function tradeOf(w: Words, god: number, who: Reader) {
       ? situation.trades[god]!
       : w.jobs[god]!;
   return { title, jobs };
+}
+
+/** What suits this reader, so that the sentence, the fields beside it and the answer about an own business agree. */
+function suits({ workGod, workStyle }: import('./reading').Self, { job }: Reader) {
+  if (job === 1) return situation.suits[job][workStyle];
+  // Steady income, killings and officer name large firms; peers and output name work on one's own.
+  if (workStyle === 'free' && workGod >= 5 && workGod <= 7) return situation.firmFirst;
+  if (workStyle === 'steady' && workGod <= 4) return situation.postFirst;
+  return situation.suits.any[workStyle];
+}
+
+export function workCard(
+  chart: import('./facts').Chart,
+  s: import('./reading').Self,
+  w: Words,
+  who: Reader,
+  direct: boolean,
+  own: boolean,
+) {
+  const trade = tradeOf(w, s.workGod, who);
+  const [workTitle, workText] = (direct ? selfWords : w).work[s.workGod]!;
+  const branch = chart.pillars[1]!.branch;
+  return {
+    id: 'me-work',
+    title: direct ? trade.title : workTitle,
+    text: direct
+      ? own || unpaid(who)
+        ? []
+        : [workText, suits(s, who)]
+      : [workText, w.workStyle[s.workStyle]],
+    jobs: direct ? trade.jobs : w.jobs[s.workGod]!,
+    fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
+    why: w.workWhy(w.branch(branch), w.stem(hidden[branch]![0]!), w.gods[s.workGod]!),
+  };
+}
+
+// The same source of a loss appears in the yearly card and in the ten-year answer.
+export function loanRisk({ job }: Reader): [string, string] {
+  switch (job) {
+    case 0:
+      return ['熟人私下借钱', '别动下个月的生活费'];
+    case 1:
+      return ['替人担保和欠款没收回', '别签担保，先追旧账'];
+    case 5:
+      return ['家人开口要钱', '先留够自己的生活费'];
+    case 2:
+      return ['替亲友垫钱', '家用和人情钱分开'];
+    case 4:
+      return ['帮同学垫钱', '各付各的'];
+    default:
+      return ['人情借款', '别借出急用的钱'];
+  }
+}
+
+// Each row follows the same subject as the verdict, then distinguishes an employee,
+// a business owner, a retired reader and a student. Other situations keep the general examples.
+const moneySteps = {
+  good: [
+    [
+      '跟人一起做事，多拿的那份先存起来。',
+      '一起接的单，扣掉成本再分账。',
+      '跟家人一起买常用的东西，省下的钱留作家用。',
+      '跟同学合买材料，先说好每人用多少。',
+    ],
+    [
+      '朋友介绍的差事，先问清报酬。',
+      '熟人介绍新客，谈好介绍费再接单。',
+      '朋友带来省钱的消息，先看看自己用不用得上。',
+      '同学介绍的活动，先问清能不能减免费用。',
+    ],
+    [
+      '下班后用手艺挣的钱，扣掉材料费再存。',
+      '把最拿手的服务单独列价。',
+      '会动手做的东西，先用家里现成的材料。',
+      '用手边的材料自己做，少买现成的。',
+    ],
+    [
+      '把省时的办法整理出来，谈报酬时用得上。',
+      '新点子先问老客户愿不愿意付钱。',
+      '换个办法省下的家用，留给想学的东西。',
+      '换个办法用旧书，省下的钱留给下学期。',
+    ],
+    [
+      '额外拿到的钱另存，别算进每月的薪水。',
+      '多收的一笔先补周转金。',
+      '额外进账留作出门走走的旅费。',
+      '额外拿到的钱，先留一部分买书。',
+    ],
+    [
+      '发薪日安排自动转账，剩下的才拿来花。',
+      '每次收款先扣成本，把结余存进另一个户口。',
+      '每月先留够生活费，余钱分开存，别全贴给家里。',
+      '生活费一到先存一笔，余下的再按周用。',
+    ],
+    [
+      '接难活前把额外报酬问清楚。',
+      '接急单，把赶工的成本也算进去。',
+      '先查重复扣款，把多付的钱要回来。',
+      '查清楚哪些杂费可以申请退回。',
+    ],
+    [
+      '职责变多时，把薪水一起谈。',
+      '多管一项，就在报价里多列一项。',
+      '替家里垫的费用，留着单据一起对账。',
+      '帮小组买了材料，凭收据把钱收齐。',
+    ],
+    [
+      '把刚学会的本领用在手上的事，记下成果。',
+      '把别人做不到的那一步写进报价。',
+      '学会自己处理小问题，省下上门费。',
+      '学会自己修理常用的小东西，省下维修费。',
+    ],
+    [
+      '看看哪些开支可以报销，别错过期限。',
+      '把能折抵的费用逐笔登记。',
+      '出门前查清楚哪些地方有长者优惠。',
+      '报名之前，先问有没有学生优惠。',
+    ],
+  ],
+  bad: [
+    [
+      '一起做的事，先问清奖金怎么分。',
+      '分成之前把每个人出的成本列清楚。',
+      '跟亲友合买前，先问自己用得了多少。',
+      '小组买材料，先问清楚费用怎样平分。',
+    ],
+    null,
+    [
+      '把每天买饮料和点心的钱加起来看。',
+      '小笔杂费也记到账上，月底一起看。',
+      '零碎家用分周留好，别动存款。',
+      '随手买的零食，月底加起来算一算。',
+    ],
+    [
+      '大件分开换，别让分期款挤在同一个月。',
+      '设备要一起换，先换影响交货的。',
+      '家里的大件先修，不能用的才换。',
+      '电脑和课本都要换，先问哪些能借。',
+    ],
+    [
+      '额外报酬到账前，别先拿薪水补。',
+      '尾款没收到，别急着替下一单垫钱。',
+      '家人说会还的钱，先别算进生活费。',
+      '答应发的补贴还没到，先别花掉生活费。',
+    ],
+    [
+      '把月供和薪水放在一起算，留出余地。',
+      '淡月也要付的租金和货款，先留起来。',
+      '固定账单先扣好，再决定能帮家里多少。',
+      '交通费和住宿费先留够，才排其他活动。',
+    ],
+    [
+      '每次发薪留一点，临时要用就不必借。',
+      '留一笔周转金应付临时补货。',
+      '临时要用的钱留在随时能取的户口。',
+      '留点钱应付临时添购的学习用品。',
+    ],
+    [
+      '收到缴费通知就定提醒，别忙到忘了。',
+      '报税和续牌的日期都记进日历。',
+      '把每年的缴费单按月份放好。',
+      '学费和报名费的截止日期，提前设好提醒。',
+    ],
+    [
+      '报课前先问能不能报销。',
+      '算学费时也要算停工的时间。',
+      '先试听，再问清材料另收多少钱。',
+      '选课时，连教材和考试费一起算。',
+    ],
+    [
+      '垫付的款项没退，先追单据。',
+      '旧账没收齐，别继续赊货。',
+      '答应给的家用还没来，先按手上的钱安排。',
+      '借给同学的钱还没回来，别指望它交学费。',
+    ],
+  ],
+  flat: [
+    [
+      '聚餐各付各的，轮流请客也要算一算。',
+      '来往的账分开记，别用下一笔抵上一笔。',
+      '亲友轮流请客，按自己的预算回礼。',
+      '聚餐先问价钱，各自付自己的。',
+    ],
+    [
+      '把礼金从每月薪水里另留出来。',
+      '招待费定个上限，别跟家用混在一起。',
+      '亲友办喜事，礼金量力而为。',
+      '同学一起庆生，凑份子前先定上限。',
+    ],
+    [
+      '按次算的报酬，别拿来供长期账单。',
+      '每单都要扣掉工时才知道赚了多少。',
+      '偶尔拿到的酬劳，留着添点喜欢的东西。',
+      '假期赚来的钱留给下学期，不当固定生活费。',
+    ],
+    [
+      '额外进账先存起来，别当天就花完。',
+      '回款先付该付的货款。',
+      '多进来一笔，不必马上分给家人。',
+      '零用钱到账那天，先把车费分出来。',
+    ],
+    [
+      '发薪后先留存款，再排这个月的花费。',
+      '收款后先留货钱，再看能拿走多少。',
+      '每月先留一笔备用，剩下的再安排。',
+      '先定下学期要存多少，再决定这周花多少。',
+    ],
+    [
+      '靠底薪安排生活，额外的钱另存。',
+      '用固定进账付日常开支，别靠临时大单。',
+      '日常开支照旧，多出来的留作备用。',
+      '每周伙食照预算走，有结余才添文具。',
+    ],
+    [
+      '多做几个钟，先算扣掉车费还剩多少。',
+      '工时长的单，摊开算每小时赚多少。',
+      '能省下的钱跟要花的力气一起算。',
+      '课余帮人做事，先算扣掉交通费还剩多少。',
+    ],
+    [
+      '薪水还没调，先别加月供。',
+      '固定进账没增加，别先扩大开支。',
+      '先照每月进账过日子，少添固定费用。',
+      '生活费没增加，先别添每月扣费的订阅。',
+    ],
+    [
+      '发薪先还利息高的欠款。',
+      '把到期的欠款跟应收款排在一起。',
+      '旧账逐笔核对，收据先别丢。',
+      '整理跟同学互相垫付的账，把差额算清。',
+    ],
+    [
+      '先存应急钱，再考虑长期的安排。',
+      '留下周转的钱再决定要不要添设备。',
+      '留够日常备用的钱，再考虑长远安排。',
+      '留些钱应付临时开支，再安排假期活动。',
+    ],
+  ],
+} as const;
+
+const loveSteps = {
+  both: [
+    '把休息日空出来，看看彼此的日常合不合。',
+    '忙的时候怎么留时间给彼此，趁现在谈。',
+    '往后想住得近还是各有空间，趁现在说开。',
+    '看看课业忙起来时，还能不能互相照应。',
+  ],
+  settle: [
+    '把平日作息和休假计划摊开来谈。',
+    '忙季怎样分担家里的事，先说好。',
+    '先谈往后住哪里，再谈怎么照应家人。',
+    '各自毕业后的打算，趁现在谈谈。',
+  ],
+  meet: [
+    '下班后的邀约，喜欢就答应，没意思就说明。',
+    '谈事情时的客气和私下的好感要分清。',
+    '在常去的活动里慢慢认识，先把界线讲清楚。',
+    '参加感兴趣的社团，先从共同话题聊起。',
+  ],
+  clash: [
+    '忙了一天先歇一歇，别在最累时谈感情。',
+    '事情不顺时先缓一缓，别把火气带进感情里。',
+    '先听完对方的打算，别替人作决定。',
+    '别赶在考试前争个明白，等心静下来再谈。',
+  ],
+  strain: [
+    '看对方忙起来还守不守约。',
+    '临时有事要改约，主动说好下次什么时候见。',
+    '家人的意见先听着，等自己想清楚再答复。',
+    '先顾好课业，别让忽冷忽热的消息牵着走。',
+  ],
+  some: [
+    '下班后聊得来，也要看看平常合不合拍。',
+    '分清人情往来和真心关照。',
+    '平常散步聊聊天，比热闹场合更能看出心意。',
+    '课后聊得投机，也留意对方平常怎样待人。',
+  ],
+  quiet: [
+    '给下班后的生活留点空，不必排满。',
+    '忙完手上的事，留点心思给身边的人。',
+    '找个平常愿意一起做的消遣，顺其自然。',
+    '照自己的步调读书和交朋友。',
+  ],
+} as const;
+const context = ({ job }: Reader) => (job === 0 ? 0 : job === 1 ? 1 : job === 5 ? 2 : job === 4 ? 3 : null);
+export function moneyStep(who: Reader, sign: Sign, god: number, base: string) {
+  const steps = moneySteps[sign][god];
+  if (!steps) {
+    const [source, step] = loanRisk(who);
+    return `钱漏在${source}，${step}。`;
+  }
+  const index = context(who);
+  return index === null ? base : steps[index];
+}
+export function loveStep(who: Reader, kind: keyof typeof loveSteps) {
+  const index = context(who);
+  return index === null ? '' : loveSteps[kind][index];
 }

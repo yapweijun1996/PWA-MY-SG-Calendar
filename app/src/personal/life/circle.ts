@@ -1,6 +1,6 @@
 // How several people get along. The rules and the wording are not part of this repository: a build that has them
 // names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
-import { isMinor, stageOf, youthTopics } from './stage';
+import { unpaid, readerFor, isMinor, stageOf, youthTopics } from './stage';
 import { circle as given } from './circle.none';
 import { ageIn, type Chart, type Pair, type Sex } from './facts';
 import type { Answer, Hour, Matter } from './ask';
@@ -64,7 +64,7 @@ export type GroupAnswer = {
   pairs: { a: string; b: string; level: Level; word: string }[];
 };
 /** `work`: the story happens at a workplace. */
-type Said = { title: string; text: string; why: string; work?: boolean };
+type Said = { title: string; text: string; why: string; work?: boolean; tip?: string };
 /** The personal reading: who somebody is. `title` is the verdict, `ids` name the chosen paragraphs. */
 export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said> & {
   /** How the day branch meets the others, as this reading counts it. */
@@ -92,7 +92,14 @@ export type Circle = {
     ) => Part & { rows: { name: string; habits: string[] }[] };
   };
   /** Null for a reader that it has no words for: under 18, or without a birth time. */
-  person: (row: { sex: Sex; age: number; level: string; pillars: Pair[]; shares: number[] }) => Person | null;
+  person: (row: {
+    sex: Sex;
+    age: number;
+    work: boolean;
+    level: string;
+    pillars: Pair[];
+    shares: number[];
+  }) => Person | null;
   youngTime?: (row: {
     age: number;
     teen: boolean;
@@ -173,16 +180,22 @@ export function youngOf(chart: Chart, w: Words, now: Date) {
   return result ? youthTopics(stage).map((key) => ({ key, ...result[key] })) : null;
 }
 
-const read = new WeakMap<Chart, { age: number; person: Person | null }>();
+const read = new WeakMap<Chart, { age: number; work: boolean; person: Person | null }>();
 /** The personal reading of one chart, where a build has it. It replaces every other sentence about what somebody is like. */
-export function personOf(chart: Chart, w: Words, now: Date): Person | null {
+export function personOf(
+  chart: Chart,
+  w: Words,
+  now: Date,
+  who: import('./facts').Reader = { job: null, love: null },
+): Person | null {
   const circle = circleFor(w);
   if (!circle) return null;
   const age = ageIn(chart, now);
+  const work = !unpaid(readerFor(chart, now, who));
   let known = read.get(chart);
-  if (known?.age !== age) {
+  if (known?.age !== age || known.work !== work) {
     const { sex, level, pillars, shares } = chart;
-    known = { age, person: circle.person({ sex, age, level, pillars, shares }) };
+    known = { age, work, person: circle.person({ sex, age, work, level, pillars, shares }) };
     read.set(chart, known);
   }
   return known.person;

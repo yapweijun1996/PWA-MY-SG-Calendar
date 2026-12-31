@@ -1,5 +1,6 @@
 // The three cards that a reader opens first: money, work and the next ten years. Each says one thing about
 // this person, the best and the hardest year, and one thing to do, in about four short sentences. The verdicts come from luck.ts; only the wording is chosen here.
+import { signWord } from './own.zh';
 import type { Direct } from './direct.zh';
 import type { Chart, Decade, Reader } from './facts';
 import {
@@ -13,7 +14,7 @@ import {
   type YearLuck,
 } from './luck';
 import type { Self } from './reading';
-import { byJob } from './situation.zh';
+import { byJob, loanRisk } from './situation.zh';
 import { startShare, startYear } from './solarYear';
 import type { Words } from './words.zh';
 
@@ -35,7 +36,6 @@ export function yearRuns(years: number[], w: Words) {
 const wealth = 2;
 const most = <T>(list: T[], size: (x: T) => number) =>
   list.reduce<T | null>((best, x) => (!best || size(x) > size(best) ? x : best), null);
-const thing = (d: Direct, { god, sign }: Side) => d.things[god]![sign === 'bad' ? 1 : 0];
 
 /** `habits`: also how this person handles money. A build with the personal reading says that there. */
 export function sayMoney(
@@ -46,6 +46,7 @@ export function sayMoney(
   w: Words,
   d: Direct,
   habits: boolean,
+  who: Reader,
 ) {
   const o = d.own;
   const share = chart.shares[wealth]!;
@@ -61,7 +62,18 @@ export function sayMoney(
   // A year is called the best or the worst only when it stands out from the others.
   const clear = (list: YearLuck[], top: YearLuck) =>
     list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05);
-  return [
+  const reason = (y: YearLuck) => {
+    const { side, sign } = y.money;
+    const stem = w.stem(side.stem);
+    const where =
+      side.stem === y.pair.stem ? `年干「${stem}」` : `年支「${w.branch(y.pair.branch)}」里藏的「${stem}」`;
+    return `${w.yearName(y.year)}，最影响钱的是「${signWord(side.god, sign)}」，${sign === 'good' ? '有助于把钱留下' : '不利于留钱'}。⟦${w.yearName(y.year)}的${where}对你是${w.gods[side.god]}。⟧`;
+  };
+  const why =
+    (best || worst ? '把这十年逐年比较，看每年的字怎样影响钱，再算上当时走的十年运。' : '') +
+    [best, worst].flatMap((y) => (y ? [reason(y)] : [])).join('');
+  const loan = loanRisk(who);
+  const text = [
     !habits ? '' : rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
     !best
       ? ''
@@ -73,13 +85,14 @@ export function sayMoney(
       ? o.loss(
           w.yearName(worst.year),
           clear(loss, worst),
-          o.moneyLeak[worst.money.side.god]!,
-          o.guard[worst.money.side.god]!,
+          worst.money.side.god === 1 ? loan[0] : o.moneyLeak[worst.money.side.god]!,
+          worst.money.side.god === 1 ? loan[1] : o.guard[worst.money.side.god]!,
         )
       : best
         ? o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
+  return { text, why };
 }
 
 /** The question about work, its verdict, and the next step, for the reader's situation. `habits` as in sayMoney. */
@@ -99,50 +112,42 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
       habits && !who.job ? o.work[Math.floor(self.workGod / 2)]![self.workStyle] : '',
       who.job === 4
         ? better && o.studyYear(better)
-        : o.jobYear(w.yearName(year.year), thing(d, { ...side, sign }), sign, better),
+        : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
       steps[self.last % steps.length]![sign],
     ].join(''),
   };
 }
 
 type Judged = ReturnType<typeof judgeDecade>;
-/** A mixed period is named by both of its halves. */
 /** A half that neither helps nor burdens has a name of its own: "helpful peers" would promise too much. */
-const name = (d: Direct, s: Side): string => (s.sign === 'flat' ? d.things[s.god]![2] : thing(d, s));
-function subject(d: Direct, j: Judged) {
-  const [one, two] = speakers(j).map((s) => name(d, s)) as [string, string];
+const name = (s: Side): string => signWord(s.god, s.sign);
+function subject(j: Judged) {
+  const [one, two] = speakers(j).map(name) as [string, string];
   return j.tone === 'mixed' && one !== two ? [one, two] : [one];
 }
 /** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
-function sayAgainst(years: YearLuck[], tone: Tone | null, next: boolean, w: Words, d: Direct) {
+function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct) {
   const list = years.filter((y) => y.tone === tone).map((y) => y.year);
   if (!tone || list.length < 2) return '';
-  return d.own.against(list.length > 3 ? d.own.someYears(list.length, next) : yearRuns(list, w), tone);
+  return d.own.against(list.join('、') + '年', tone);
 }
 /** The same for the years that are left of the period that runs now. */
-export function sayLeft(
-  chart: Chart,
-  now: Decade,
-  next: Decade | undefined,
-  ten: YearLuck[],
-  w: Words,
-  d: Direct,
-) {
+export function sayLeft(chart: Chart, now: Decade, next: Decade | undefined, ten: YearLuck[], d: Direct) {
   const { tone } = judgeDecade(chart, now);
   const end = next ? startYear(next) + (startShare(next) >= 0.5 ? 1 : 0) : Infinity;
   const left = ten.filter((y) => y.year < end);
-  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, false, w, d);
+  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, d);
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
 export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: number, w: Words, d: Direct) {
   const o = d.own;
   const to = judgeDecade(chart, next);
   const from = now && judgeDecade(chart, now);
-  const [had, has] = [from ? subject(d, from) : [], subject(d, to)];
+  const [had, has] = [from ? subject(from) : [], subject(to)];
   // What stays is no change, so only the rest is told as one.
   // The quieter half of the next period stands in its title, so it cannot be called gone either.
-  const quiet = speakers(to).filter((s) => had.includes(name(d, s)) && !has.includes(name(d, s)));
-  const kept = quiet.map((s) => name(d, s));
+  const quiet = speakers(to).filter((s) => had.includes(name(s)) && !has.includes(name(s)));
+  const kept = quiet.map(name);
   const gone = had.filter((x) => !has.includes(x) && !kept.includes(x));
   const come = has.filter((x) => !had.includes(x));
   const opposed = quiet.some((s) => s.sign === (to.tone === 'smooth' ? 'bad' : 'good'));
@@ -166,7 +171,7 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
       : to.tone === 'heavy' || way === 'down'
         ? 'smooth'
         : null;
-  const against = sayAgainst(years, other, true, w, d);
+  const against = sayAgainst(years, other, d);
   return [
     !from || (!gone.length && !come.length)
       ? o.turnSame(to.tone, say(has))

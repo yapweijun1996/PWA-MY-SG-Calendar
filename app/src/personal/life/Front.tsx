@@ -152,7 +152,10 @@ export function Front({
       id: 'turn',
       text: `${u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
     },
-    ...f.asks.map((a) => ({ id: `q-${a.id}`, text: `${a.q}${a.a}。${a.text}`.replaceAll('。。', '。') })),
+    ...f.asks.map((a) => ({
+      id: `q-${a.id}`,
+      text: `${a.q}${a.a}。${a.target ? '' : a.text}`.replaceAll('。。', '。'),
+    })),
     { id: 'ten', text: `${ten}。${f.ten[0]!.text}` },
   ].filter((x) => !!x);
   return (
