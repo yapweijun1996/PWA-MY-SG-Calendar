@@ -3,7 +3,7 @@
 import { circle as given } from './circle.none';
 import { ageIn, type Chart, type Pair, type Sex } from './facts';
 import type { Answer, Hour, Matter } from './ask';
-import type { DayAsk, DayFacts, DayPlan, Event, Meets } from './days';
+import type { DayAsk, DayFacts, DayPlan, Event, LoveYear, Meets } from './days';
 import { readPair, readSelf, type Link, type PairFacts } from './reading';
 import type { Part, Words } from './compose';
 import type { Signs } from './signs';
@@ -112,7 +112,7 @@ export type Circle = {
     pool: (event: Event, people: Member[]) => Member[];
     start: (event: Event, people: Member[]) => Member[];
     max: (event: Event) => number;
-    plan: (ask: DayAsk, days: DayFacts[], people: Member[], meets: Meets) => DayPlan;
+    plan: (ask: DayAsk, days: DayFacts[], people: Member[], meets: Meets, loveYear: LoveYear) => DayPlan;
     words: {
       tab: string;
       what: string;

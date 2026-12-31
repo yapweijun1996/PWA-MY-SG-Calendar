@@ -2,7 +2,7 @@
 import type { Chart, Reader } from './facts';
 import { cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
-import { areaName, directFor, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
+import { areaName, directFor, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
 import { judgeYear, lastDirect, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
@@ -131,33 +131,19 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
   }
   const d = directFor(w, chart, q.from);
   if (d && q.topic === 'love') {
-    const love = sayLove(chart, q.from, lastDirect(chart, q.from), w, d, who);
+    const last = lastDirect(chart, q.from);
+    const love = sayLove(chart, q.from, last, w, d, who);
+    const run = sayRun(yearsOf(chart, q.from, last), 'love', w, d, who);
     return {
       title: love.title,
-      say: `${who.love === 1 ? d.topicSay.lovePair : d.topicSay.love}${love.text}`,
+      say: love.text,
       why: love.why,
-      years: love.years.map((y) => {
-        const card = cardOf(chart, y, w, now, who);
-        // Years after the last age of this wording have no areas, but the card still answers the question about love.
-        const said = yearOf(chart, y, w, d, who);
-        const { verdict, text } = said.areas[2]!;
-        return card.areas
-          ? { ...card, title: verdict }
-          : {
-              ...card,
-              title: verdict,
-              text,
-              tip:
-                who.love === 1
-                  ? love.settle.includes(y)
-                    ? d.ask.pairNote
-                    : d.ask.hardNote
-                  : love.settle.includes(y)
-                    ? d.ask.pairedNote
-                    : d.ask.singleNote,
-              why: said.why,
-            };
-      }),
+      years: run.years
+        .filter(({ year }) => love.years.includes(year))
+        .map(({ year, tag }) => {
+          const card = cardOf(chart, year, w, now, who);
+          return { ...card, tag, title: card.areas!.find((a) => a.id === 'love')!.verdict };
+        }),
       top: null,
     };
   }

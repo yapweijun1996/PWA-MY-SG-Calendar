@@ -102,3 +102,19 @@ test.skipIf(!built)('a story about a workplace says so to a reader who has none'
       expect(said.includes('以后上班，')).toBe(who.job === 4);
     }
 });
+
+test.skipIf(!built)('a past year of growing closer asks a couple about their relationship', async () => {
+  for (const c of await people(20)) {
+    const past = (love: Reader['love']) =>
+      composeFront(c, w, directPage(w, c, now)!, now, focus, { job: null, love }).past;
+    const join = past(null).find((p) => p.id.endsWith('-join'));
+    if (!join) continue;
+    expect(join.q).toBe('有没有和一个人确定关系？');
+    expect(past(0)).toContainEqual(join);
+    // Its own id, or the answer to the other question would count for this one.
+    const pair = past(1).find((p) => p.year === join.year)!;
+    expect(pair).toEqual({ ...join, id: `${join.id}Pair`, q: '你们的感情有没有更进一步？' });
+    return;
+  }
+  throw new Error('No past year of growing closer');
+});

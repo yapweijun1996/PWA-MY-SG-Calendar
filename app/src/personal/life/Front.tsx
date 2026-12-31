@@ -43,10 +43,19 @@ function Verdict({
   more?: ReactNode;
   first?: boolean;
 }) {
+  const [label, dates] = id === 'turn' ? when.split('，') : [when];
   return (
     <Card id={id} className={first ? 'first' : ''}>
       <Badge tone={p.tone}>{p.tag}</Badge>
-      <p className="when">{when}</p>
+      <p className="when">
+        {label}
+        {dates && (
+          <>
+            <br />
+            {dates}
+          </>
+        )}
+      </p>
       <h2 className={first ? 'big' : ''}>{p.title}</h2>
       <p>{p.text}</p>
       {children}

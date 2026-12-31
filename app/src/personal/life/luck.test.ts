@@ -1,4 +1,8 @@
 // @vitest-environment node
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { LifeContext } from './bits';
+import { Front } from './Front';
 import { describe, expect, test, vi } from 'vitest';
 import { stems, branches } from '../../domain/day-cycle';
 import { buildChart, type Birth, type Chart } from './facts';
@@ -158,6 +162,22 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(loveYears(c, 2027, 2036).all).not.toContain(2029);
   });
 
+  test.each([null, 0])('the love card includes mixed and difficult years for reader %s', async (love) => {
+    const c = await chart({ sex: 'female', date: '1978-02-10', minute: 247 });
+    const w = wordsFor('zh-Hans');
+    const who = { job: null, love };
+    const f = composeFront(c, w, directPage(w, c, today)!, today, 2027, who);
+    const ask = f.asks.find((a) => a.id === 'love')!;
+    const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, who);
+    const years = card.years!.map((y) => y.year);
+    expect(years).toEqual([...loveYears(c, 2027, 2036).all, 2027, 2029].sort((a, b) => a - b));
+    expect(card).toMatchObject({ title: ask.a, say: ask.text, why: ask.why });
+    for (const y of card.years!) expect(y.tag).toBe(f.ten[3]!.years.find((x) => x.year === y.year)!.tag);
+    expect(card.years!.find((y) => y.year === 2027)!.title).toContain('难定下来');
+    expect(card.years!.find((y) => y.year === 2029)!.title).toContain('别开始');
+    expect(ask.a + ask.text).not.toMatch(/吵|闹翻|分手/);
+  });
+
   test('relationship years use the partner star of each sex, and keep meeting apart from settling', async () => {
     const [man, woman] = [await chart(), await chart({ sex: 'female' })];
     const signs = (c: Chart, y: number) => judgeYear(c, y).love.signs;
@@ -289,6 +309,35 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     // The last period still counts in the year in which it ends.
     const old = await chart({ date: '1926-03-07' });
     expect(judgeYear(old, 2035).decade).toBe(old.decades.at(-1));
+  });
+
+  test.each([
+    ['2005-04-05', 30],
+    ['2005-04-01', 18],
+    ['2004-04-26', 13],
+    ['2003-04-11', 12],
+  ] as const)('an early best period leaves a young reader looking ahead: %s', async (date, age) => {
+    const c = await chart({ date });
+    const w = wordsFor('zh-Hans');
+    const d = directPage(w, c, today)!;
+    expect(lifeRun(c)).toMatchObject({ shape: 'early', best: { age } });
+    const life = composeFront(c, w, d, today, 2027, unsaid).life!;
+    expect(life.title + life.text).not.toMatch(/来得早|来得比多数人早|已经走过了/);
+    expect(life.text).toContain(`最旺的十年，是${age}岁到${age + 9}岁`);
+    expect(life.text).toContain('往后');
+    const later = new Date(2046, 11, 28);
+    expect(composeFront(c, w, d, later, 2047, unsaid).life!.title).toBe(d.life.title.early);
+  });
+
+  test('the next period starts its full date range on a new line', async () => {
+    const c = await chart();
+    const w = wordsFor('zh-Hans');
+    const d = directPage(w, c, today)!;
+    const saved = { ...unsaid, person: person(), look: null, fit: {}, cards: [], partners: [] };
+    const value = { w, chart: c, now: today, saved, glow: '', update: vi.fn(), show: vi.fn() };
+    const front = createElement(Front, { d, focus: 2027, year: 2027, setYear: vi.fn(), months: vi.fn() });
+    const html = renderToStaticMarkup(createElement(LifeContext, { value }, front));
+    expect(html).toContain('<p class="when">下一个十年<br/>2028年4月到2038年4月</p>');
   });
 
   test('a life of heavy periods is not called calm, and a rootless chart says that schools differ', async () => {

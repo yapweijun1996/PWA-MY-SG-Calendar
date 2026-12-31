@@ -321,7 +321,7 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: 
     view === 'love' && !couple ? years.filter((y) => y.love.kind === 'some').map((y) => y.year) : [];
   if (some.length) parts.push(d.ui.someLove(yearRuns(some, w)));
   const mixed = view === 'love' ? mixedLove(years) : [];
-  if (mixed.length) parts.push(d.ui.mixedLove(yearRuns(mixed, w)));
+  if (mixed.length) parts.push(d.ui.mixedLove(yearRuns(mixed, w), couple));
   // Without any marked year, name the relatively best and hardest, unless they are nearly equal.
   const value = (y: YearLuck) => (view === 'work' || view === 'money' ? y[view].value : y.score);
   const order = [...years].sort((a, b) => value(b) - value(a) || a.year - b.year);
@@ -351,20 +351,21 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
         .map((y) => (whyLove(y, d) ? `${w.yearName(y.year)}：${whyLove(y, d)}。` : ''))
         .join('') || whyLevel(chart, w, d),
     );
+  const run = yearsOf(chart, from, to);
+  const hard = run
+    .filter((y) => y.love.kind === 'clash')
+    .map((y) => y.year)
+    .slice(0, 2);
+  const mixed = mixedLove(run);
+  const marked = [...(who.love === 1 ? settle : all), ...hard].sort((a, b) => a - b);
+  const years = [...marked, ...mixed].sort((a, b) => a - b);
   if (who.love === 1) {
     // A couple has met already: the years that bring them together, and the years that pull them apart.
-    const hard = yearsOf(chart, from, to)
-      .filter((y) => y.love.kind === 'clash')
-      .map((y) => y.year)
-      .slice(0, 2);
-    const mixed = mixedLove(yearsOf(chart, from, to));
     const both = [
       settle.length && d.ask.pairGood(yearRuns(settle, w)),
       hard.length && d.ask.pairHard(yearRuns(hard, w)),
       mixed.length && d.ask.pairMixed(yearRuns(mixed, w)),
     ].filter(Boolean);
-    const marked = [...settle, ...hard].sort((a, b) => a - b);
-    const years = [...marked, ...mixed].sort((a, b) => a - b);
     return {
       q: d.ask.lovePair,
       years,
@@ -382,15 +383,20 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
   const parts = (
     one === two ? [one && d.ask.either(one)] : [one && d.ask.single(one), two && d.ask.paired(two)]
   ).filter(Boolean);
+  if (hard.length) parts.push(d.ask.singleHard(yearRuns(hard, w)));
+  if (mixed.length) parts.push(d.ask.singleMixed(yearRuns(mixed, w)));
   return {
     q: d.ask.love,
-    years: all,
+    years,
     settle,
-    title: parts.length ? `${parts.join('；')}。` : d.ask.loveNone,
+    title: (all.length ? '' : d.ask.loveNone) + (parts.length ? `${parts.join('；')}。` : ''),
     text:
-      lines(all) + (meet.length ? d.ask.singleNote : '') + (settle.length ? d.ask.pairedNote : '') ||
-      d.ask.loveNoneNote,
-    why: reasons(all),
+      (lines(all) || d.ask.loveNoneNote) +
+      (meet.length ? d.ask.singleNote : '') +
+      (settle.length ? d.ask.pairedNote : '') +
+      (hard.length ? d.ask.singleHardNote : '') +
+      (mixed.length ? d.ask.singleMixedNote : ''),
+    why: reasons(years),
   };
 }
 
@@ -408,6 +414,7 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
   if (!run) return null;
   const { best, hardest, shape } = run;
   const t = d.life;
+  const young = shape === 'early' && ageIn(chart, now) < 30;
   // Nobody wants to hear only about old age: name the first good year on the way there.
   const soon = ten.find((y) => y.tone === 'smooth')?.year;
   const early =
@@ -419,17 +426,23 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
     at(best) === 'now' && !ten.some((y) => y.tone === 'smooth' && y.year < best.end.getUTCFullYear());
   return {
     id: 'life',
-    title:
-      shape === 'peak' && at(best) !== 'next'
+    title: young
+      ? t.youngTitle
+      : shape === 'peak' && at(best) !== 'next'
         ? at(best) === 'now'
           ? t.peakNow
           : t.peakPast
         : t.title[shape],
     text:
-      t.text[shape] +
+      (young ? t.youngText : t.text[shape]) +
       (shape === 'level' || shape === 'easy' || shape === 'hard'
         ? ''
-        : t.best(best.age, best.age + 9, run.bestTone === 'smooth', over ? 'fading' : at(best)) +
+        : t.best(
+            best.age,
+            best.age + 9,
+            run.bestTone === 'smooth',
+            young && at(best) === 'past' ? 'neutral' : over ? 'fading' : at(best),
+          ) +
           (run.hardestTone === 'heavy'
             ? t.hardest(hardest.age, hardest.age + 9, when)
             : t.weaker(hardest.age, hardest.age + 9))) +
@@ -560,10 +573,11 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       },
     ].map((a) => ({ ...a, why: plainFirst(a.why) })),
     past: pastYears(chart, now).map((y) => ({
-      id: `past-${y.year}-${y.ask}`,
+      // Another question needs another id: an answer is kept under it.
+      id: `past-${y.year}-${y.ask === 'join' && who.love === 1 ? 'joinPair' : y.ask}`,
       year: y.year,
       when: w.yearName(y.year),
-      q: d.past[y.ask],
+      q: y.ask === 'join' && who.love === 1 ? d.past.joinPair : d.past[y.ask],
       why: `${w.yearName(y.year)}：${whyPast(sayYear(chart, y, w, d, who), y.ask)}`,
     })),
   };

@@ -5,7 +5,7 @@ import { expect, test, vi } from 'vitest';
 import { composeSelf, monthYear } from './compose';
 import { composeFront, directDecade, directPage, pageAnswers, yearOf, yearRuns } from './direct';
 import { direct } from './direct.zh';
-import { judgeDecade, judgeYear, lifeRun } from './luck';
+import { judgeDecade, judgeYear, lifeRun, lastDirect, loveYears } from './luck';
 import { built } from './nodeEngine.fixture';
 import { focus, nobody, now, people, w } from './people.fixture';
 import { situation } from './situation.zh';
@@ -145,12 +145,23 @@ test.skipIf(!built)(
         const page = pageAnswers(c, w, now, who)!;
         const kinds = run.years.map((y) => ({ ...y, kind: judgeYear(c, y.year).love.kind }));
         const mixed = kinds.filter((y) => y.kind === 'strain').map((y) => y.year);
-        const named = `又爱又吵的是${yearRuns(mixed, w)}`;
+        const named = `${love === 1 ? '又爱又吵' : '容易心动却难定下来'}的是${yearRuns(mixed, w)}`;
         const at = `${born} ${love} ${answer.a} ${run.text}`;
         if (mixed.length) {
           seen.mixed++;
           expect(run.text, at).toContain(named);
           if (love === 1) expect(answer.a, at).toContain(named);
+        }
+        if (love !== 1) {
+          const none = loveYears(c, focus, lastDirect(c, focus)).all.length === 0;
+          expect(answer.a.includes(d.ask.loveNone), at).toBe(none);
+          expect(answer.text.includes(d.ask.loveNoneNote), at).toBe(none);
+          const hard = kinds.filter((y) => y.kind === 'clash').map((y) => y.year);
+          if (hard.length) expect(answer.a, at).toContain(`别开始新恋情的是${yearRuns(hard, w)}`);
+          if (mixed.length) expect(answer.a, at).toContain(`容易心动却难定下来的是${yearRuns(mixed, w)}`);
+          for (const year of hard) expect(answer.why, at).toContain(`${year}年：${d.why.loveClash}。`);
+          for (const year of mixed)
+            expect(answer.why, at).toMatch(new RegExp(`${year}年：[^。]+可是那时的运又冲它`));
         }
         const marked = kinds.some((y) => y.sign !== 'flat') || mixed.length > 0;
         for (const y of kinds) if (y.kind === 'strain') expect(y.tag, at).toBe(d.ui.mixedTag);

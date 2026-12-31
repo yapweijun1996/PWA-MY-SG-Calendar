@@ -8,6 +8,7 @@ import { newMoonOn, solarTermOn } from '../../domain/sky-times';
 import { mod, theme, type Chart } from './facts';
 import { trines } from '../baziRelationsRules';
 import { memberOf, type Circle, type Member } from './circle';
+import { judgeYear } from './luck';
 import { link, type Link } from './reading';
 
 export const events = ['marry', 'move', 'open', 'sign', 'travel'] as const;
@@ -46,6 +47,8 @@ export type DayFacts = {
 };
 export type Meet = { year: Link | 'trine'; day: Link | 'trine'; helps: boolean };
 export type Meets = (person: Member, day: DayFacts) => Meet;
+/** The year a day belongs to, and whether love goes badly for this person in it, as the timeline says. */
+export type LoveYear = (person: Member, day: DayFacts) => { year: number; kind: 'clash' | 'strain' | null };
 export type DayCard = {
   date: string;
   when: string;
@@ -132,6 +135,16 @@ export const meetsOf =
     };
   };
 
+export const loveYearOf =
+  (charts: Map<string, Chart>): LoveYear =>
+  ({ id }, { date, month }) => {
+    const [y, m] = date.split('-').map(Number) as [number, number];
+    // The year of the pillars starts in February: the months 子 and 丑 before it belong to the year before.
+    const year = m <= 2 && month < 2 ? y - 1 : y;
+    const { kind } = judgeYear(charts.get(id)!, year).love;
+    return { year, kind: kind === 'clash' || kind === 'strain' ? kind : null };
+  };
+
 export const firstDay = (now: Date) => regionalToday(() => now);
 export const lastDay = (now: Date) => addDays(firstDay(now), 730);
 /** The days asked about: from tomorrow, and the single day at the end when it lies outside. */
@@ -145,7 +158,7 @@ export function planDays(
 ): DayPlan {
   const dates = Array.from({ length: ask.span }, (_, i) => addDays(firstDay(now), i + 1));
   const facts = [...new Set(ask.date ? [...dates, ask.date] : dates)].map((date) => known(pack, date));
-  return circle.days.plan(ask, facts, people, meetsOf(charts));
+  return circle.days.plan(ask, facts, people, meetsOf(charts), loveYearOf(charts));
 }
 // A year of days takes a moment, and every tap asks again.
 const cache = new Map<string, DayFacts>();

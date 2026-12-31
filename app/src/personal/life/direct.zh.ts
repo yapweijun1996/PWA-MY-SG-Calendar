@@ -154,12 +154,17 @@ export const direct = {
       '外面的桃花多',
     ],
     clash: [
-      '最容易闹翻',
+      '别开始新恋情',
       '这一年认识的人，先别急着认真。',
       '一件小事也能吵成大事，别在气头上说分手。',
       '最容易闹分手',
     ],
-    strain: ['又爱又吵', '遇到的人忽冷忽热，看半年再决定。', '大事先别急着办，磨合好再说。'],
+    strain: [
+      '容易心动却难定下来',
+      '遇到的人忽冷忽热，看半年再决定。',
+      '大事先别急着办，磨合好再说。',
+      '又爱又吵',
+    ],
   } satisfies Record<string, Love>,
   /** The same kind of year read by its own sign, so two such years do not sound alike. */
   loveBy: {
@@ -384,11 +389,13 @@ export const direct = {
       easy: '每一步大运都在帮你。别人要拼命才有的，你走着走着就到手了。',
       hard: '你这辈子没有一步是白送的。每样东西都要自己打下来，所以打下来的，谁也拿不走。',
     },
+    youngTitle: '年轻时更顺',
+    youngText: '趁现在练好一门本事，给往后多留条路。',
     /** The title of a late peak that has already begun. */
     peakNow: '好戏正在上演',
     peakPast: '最好的十年来得晚',
-    best: (from: number, to: number, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next') =>
-      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的几年没有那么顺', next: '' }[when]}。`,
+    best: (from: number, to: number, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
+      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${from}岁到${to}岁${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
     weaker: (from: number, to: number) => `最弱的一段，是${from}岁到${to}岁。`,
     hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
@@ -462,7 +469,7 @@ export const direct = {
       all: { good: '顺', flat: '平', bad: '累' },
       work: { good: '好', flat: '平', bad: '难' },
       money: { good: '旺', flat: '平', bad: '漏' },
-      love: { good: '旺', flat: '平', bad: '吵' },
+      love: { good: '旺', flat: '平', bad: '忌' },
     } satisfies Record<string, Record<Sign, string>>,
     tenSub: '点一年，看那年的详细内容。',
     tenOpen: (y: number) => `${y}年的内容在下面。`,
@@ -470,7 +477,7 @@ export const direct = {
       all: ['顺的是', '累的是', '每年都平平，没有大起大落。'],
       work: ['适合往前冲的是', '别乱动的是', '每年都平平，看实际条件决定。'],
       money: ['钱顺的是', '容易漏财的是', '每年都平平，照预算过就好。'],
-      love: ['桃花旺或能定下来的是', '容易闹翻的是', '没有特别明显的年份。'],
+      love: ['桃花旺或能定下来的是', '别开始新恋情的是', '没有特别明显的年份。'],
     } satisfies Record<string, [string, string, string]>,
     /** For a reader with a partner. */
     runPair: ['两个人最合的是', '容易闹分手的是', '没有特别明显的年份。'],
@@ -478,7 +485,8 @@ export const direct = {
     someLove: (years: string) => `有小桃花的是${years}。`,
     /** The badge of such a year in the list. */
     mixedTag: '磨',
-    mixedLove: (years: string) => `又爱又吵的是${years}。`,
+    mixedLove: (years: string, couple: boolean) =>
+      `${couple ? '又爱又吵' : '容易心动却难定下来'}的是${years}。`,
     /** Without any marked year, the relatively best and hardest still have names. */
     slight: (best: string, hard: string) => `硬要挑，${best}好一点，${hard}差一点。`,
     pick: '先选你现在的情况，整页会跟着变',
@@ -499,14 +507,13 @@ export const direct = {
     clash: '你和最亲近的人，有没有整个月没好好说过话？',
     moved: '你有没有换工作？',
     join: '有没有和一个人确定关系？',
+    joinPair: '你们的感情有没有更进一步？',
     smooth: '有没有一个人，在关键时刻拉了你一把？',
     heavy: '这一年存下来的钱，是不是比前一年少？',
   },
   topicSay: {
     work: '好的年份主动开口，难的年份先把条件问清楚。',
     money: '钱进来先存一笔，大笔开销先等三天，别替人担保。',
-    love: '有桃花的年份多出门，能定下来的年份把话谈开。',
-    lovePair: '',
   },
   compare: {
     /** "Best" and "hardest" only when the years really are good and hard, not just better or worse than the rest. */
@@ -545,6 +552,10 @@ export const direct = {
     single: (years: string) => `桃花先看${years}`,
     either: (years: string) => `桃花和婚事都先看${years}`,
     paired: (years: string) => `想定下来先看${years}`,
+    singleHard: (years: string) => `别开始新恋情的是${years}`,
+    singleMixed: (years: string) => `容易心动却难定下来的是${years}`,
+    singleHardNote: '刚认识的人，先从朋友做起。',
+    singleMixedNote: '对方忽冷忽热，就看行动，别只听承诺。',
     loveNone: '往后没有特别旺的桃花年。',
     singleNote: '桃花年多出门，人是在外面遇到的。',
     pairedNote: '能定下来的年份，再拖就容易淡掉。',
