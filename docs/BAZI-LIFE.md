@@ -64,8 +64,10 @@ practitioner has reviewed them. The weights were set before any chart was read.
 | Year with a change of period | Judged in both periods, weighted by their months. The page shows both verdicts. The last known period counts until it ends |
 | Same pair | A year with the pair of the period that already runs for at least half of it (岁运并临) says that the subject of the period returns. With the pair of the period that starts, it says that the new subject begins. It is no omen |
 | Verdict | From -1 to 1: smooth from 0.25, heavy from -0.25, otherwise mixed. Equal years are shown as equal |
-| Work, money | Each has its own verdict, from every hidden stem that speaks about it. A clash with the month pillar means a move, and the verdict says whether to ask for it. An area never contradicts the title of its year |
+| Work, money | Each has its own verdict, from every hidden stem that speaks about it. A clash with the month pillar means a move, and the verdict says whether to ask for it. An area never contradicts the title of its year, and a year whose title names money or position is in that list |
 | Love | Meeting (partner star, red phoenix, joy, peach blossom) and settling (combination or whole group with the day branch) are counted apart, at most two years each. Nobody is told to settle down before 20. A year is not recommended when it, or any period that runs in it, clashes with the day branch |
+| Mixed period or year | The half that pulls the way of the score speaks first (`speakers`), in the title, the text and the sentence about the next period. A mixed period is told with both halves |
+| Next period | Better or harder than now by the difference of the scores, and never against the best and hardest period of the life (`wayTo`). Two or more years against that direction are named. A year belongs to the period that has most of it |
 | Whole life | The best and the hardest period that lie mostly between the ages 16 and 75 give the shape: early, middle, late, a late peak with a hard period after it, or level. When every period is heavy, or every one smooth, the words say that |
 | Solar year | From the calculated moment of Li Chun (`solarYear.ts`), between 3 and 5 February. A period that starts in January belongs to the year before |
 | First year shown | The running solar year, or the next one from 4 November. Pages and tools share it |
@@ -96,6 +98,17 @@ the two differ. Love shows life with a partner or single life as the reader chos
 when nothing is chosen. The texts are not in this repository. `person.test.ts` checks all
 this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well before a
 release.
+
+**The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
+under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function
+that writes text, so a new page cannot forget it. The verdict never depends on it, only the question, the wording and
+the step. `situation.zh.ts` holds the wording by work, `direct.zh.ts` the love lines as single, couple. Until the reader
+chooses, the wording fits anybody. Shared tables may not name a boss, a salary or a partner.
+
+`agree.test.ts` compares the pages with each other on 1,000 invented charts: title against verdict, next period against
+the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
+every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
+used. Known limit: the stories of the personal reading are the same for everybody, so some mention a workplace.
 
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and
@@ -178,7 +191,7 @@ await window.baziTools.call('bazi_reading', {
 | Tool | Answer |
 | --- | --- |
 | `bazi_chart` | Pillars, shares, strength, helpful elements, periods and the clock that was used |
-| `bazi_reading` | Every part of "About me" with its reason |
+| `bazi_reading` | Every part of "About me" with its reason; optional `situation` and `relationship` |
 | `bazi_advice_now` | Advice for a situation |
 | `bazi_timeline` | Each year in a range of up to 30 |
 | `bazi_compare_years` | Chosen years side by side |
