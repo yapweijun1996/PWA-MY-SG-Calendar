@@ -252,7 +252,7 @@ export const tools: Tool[] = [
   ),
   single(
     'bazi_reading',
-    'The full personal reading: character, Western star signs (Chinese only), chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. For an adult in Chinese it also has the direct answers of the first page: money, love, partner, job, own business and helpful people.',
+    'The full personal reading: character, Western star signs (Chinese only), chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. Chinese readings include the first page’s questions and answers in the order shown for this age and situation, when available.',
     present,
     [],
     ({ chart, w, args, now }) => {

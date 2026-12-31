@@ -19,10 +19,11 @@ const strengthPlain = (level: string) =>
     偏强: '你的八字里，帮你的比拖累你的多，所以扛得住，最怕没地方发挥。',
   })[level] ?? '你的八字里，帮你的和拖累你的差不多，所以好坏要看那一年来的是什么。';
 
-export const direct = {
+// The general page can preview adult years before the reader turns 18.
+const wording = (preview: boolean) => ({
   things,
   own,
-  situation,
+  situation: preview ? { ...situation, workName: { ...situation.workName, 4: '读书和工作' } } : situation,
   tones: { smooth: '顺', mixed: '平', heavy: '累' } satisfies Record<Tone, string>,
   /**
    * What each of the ten gods brings, in a few words and in one sentence: peer, rob wealth, eating god,
@@ -36,11 +37,21 @@ export const direct = {
     },
     {
       good: ['朋友带路', '有人拉你进新圈子，门路比以前多。钱怎么分，先写下来。'],
-      bad: ['熟人来借钱', '开口借钱的、拉你合伙的，都是熟人。答应了，吃亏的是你。'],
+      bad: [
+        '熟人来借钱',
+        preview
+          ? '开口借钱的、拉你合伙的，都是熟人。答应了，吃亏的是你。'
+          : '来借钱的都是熟人。答应了，吃亏的是你。',
+      ],
       flat: ['应酬多', '见的人多了，花的也多。'],
     },
     {
-      good: ['靠手艺出名', '你最拿手的事刚好有人要，做好一单，下一单自己来。'],
+      good: [
+        '靠手艺出名',
+        preview
+          ? '你最拿手的事刚好有人要，做好一单，下一单自己来。'
+          : '你最拿手的事刚好有人要，做得好，名声就传开了。',
+      ],
       bad: ['事情越拖越久', '没有人催，该交的就越拖越后，好机会也跟着滑走。'],
       flat: ['日子松', '不赶不急，也别指望突然翻身。'],
     },
@@ -50,7 +61,10 @@ export const direct = {
       flat: ['点子多，成形的少', '新点子一个接一个来，先挑一个做出样子。'],
     },
     {
-      good: ['财神上门', '额外的钱、生意门路，这段时间比平常多。'],
+      good: [
+        '财神上门',
+        preview ? '额外的钱、生意门路，这段时间比平常多。' : '这段时间，额外进来的钱比平常多。',
+      ],
       bad: ['漏财', '钱进得快，出得更快，月底一算没剩多少。'],
       flat: ['钱来钱去', '没有大赚，也没有大亏。'],
     },
@@ -65,7 +79,7 @@ export const direct = {
       flat: ['要求变高', '忙一点，但还应付得来。'],
     },
     {
-      good: ['地位往上升', '别人肯把重要的事交给你，开口就有机会。'],
+      good: [preview ? '地位往上升' : '说话更有分量', '别人肯把重要的事交给你，开口就有机会。'],
       bad: ['担子加重', '事情算在你头上，规矩和期限却是别人定的。'],
       flat: ['照规矩走', '规矩多一点，不出头也不出错。'],
     },
@@ -81,6 +95,7 @@ export const direct = {
     },
   ] satisfies Pick[],
   title: (a: string, b: string | null, but: boolean) => (b === null ? a : `${a}，${but ? '但' : ''}${b}`),
+  peak: ['这十年的关键一年', '这十年的起伏，今年最明显。'] as const,
   but: '不过，',
 
   money: [
@@ -89,11 +104,14 @@ export const direct = {
       bad: ['同一块饼，更多人分', '答应之前，先讲好你拿几成。'],
     },
     {
-      good: ['朋友带来的财', '有人介绍生意或差事，先说好怎么分。'],
+      good: [
+        '朋友带来的财',
+        preview ? '有人介绍生意或差事，先说好怎么分。' : '朋友带来赚钱的机会，先说好怎么分。',
+      ],
       bad: ['借出去，就当没了', '熟人开口，只借你输得起的数目，也别替人担保。'],
     },
     {
-      good: ['手艺换钱', '你的技能可以收费，先从熟客开始。'],
+      good: ['手艺换钱', preview ? '你的技能可以收费，先从熟客开始。' : '拿手的本事能换钱，先算清成本。'],
       bad: ['小钱花得多', '每个月先定一个上限，花完就停。'],
     },
     {
@@ -113,7 +131,10 @@ export const direct = {
       bad: ['突然要用一笔钱', '现在就留应急钱，大约三个月的开销。'],
     },
     {
-      good: ['钱跟着位置来', '谈位置、谈合约的时候，把钱一起谈。'],
+      good: [
+        '钱跟着位置来',
+        preview ? '谈位置、谈合约的时候，把钱一起谈。' : '责任加重了，该拿多少，先讲清楚。',
+      ],
       bad: ['税和账单，拖了就罚钱', '税、保险和各种费用早点交，别白白多付一笔。'],
     },
     {
@@ -300,7 +321,10 @@ export const direct = {
       },
       {
         good: ['朋友接连带路的一年', '有人邀你加入，就去看看，条件写清楚再答应。'],
-        bad: ['熟人轮流来借钱的一年', '借钱、合伙和担保，这一年都不要碰。'],
+        bad: [
+          '熟人轮流来借钱的一年',
+          preview ? '借钱、合伙和担保，这一年都不要碰。' : '借钱和担保，这一年都不要碰。',
+        ],
       },
       {
         good: ['手艺大受欢迎的一年', '把最拿手的那一样，做到有人愿意介绍你。'],
@@ -323,7 +347,7 @@ export const direct = {
         bad: ['压力特别大的一年', '最急的事一次只接一件，其他的先谈期限。'],
       },
       {
-        good: ['地位往上冲的一年', '想要的位置，这一年主动说出来。'],
+        good: [preview ? '地位往上冲的一年' : '说话特别有分量的一年', '想要的位置，这一年主动说出来。'],
         bad: ['特别容易背锅的一年', '不属于你的事，先问清楚是谁的，再决定接不接。'],
       },
       {
@@ -386,7 +410,7 @@ export const direct = {
       late: '最好的一段来得晚。前面的辛苦不会白费，都是在打底。',
       peak: '前面都在打底，最好的十年来得晚。那十年挑顺的年份放手去做，之后见好就收。',
       level: '没有大起，也没有大落。别人羡慕的安稳，你本来就有。',
-      easy: '每一步大运都在帮你。别人要拼命才有的，你走着走着就到手了。',
+      easy: '每个十年都在帮你。别人要拼命才有的，你走着走着就到手了。',
       hard: '你这辈子没有一步是白送的。每样东西都要自己打下来，所以打下来的，谁也拿不走。',
     },
     youngTitle: '年轻时更顺',
@@ -400,7 +424,7 @@ export const direct = {
     weaker: (from: number, to: number) => `最弱的一段，是${from}岁到${to}岁。`,
     hardest: (from: number, to: number, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${from}岁到${to}岁，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
-    soon: (year: string) => `不用干等到老：${year}就会先顺一次。`,
+    soon: (year: string) => `不用等那么久，${year}就会先顺一次。`,
     why: (best: string, hardest: string) =>
       `把你从少年到晚年的每个十年都比过一遍，挑出最帮你的和最拖累你的。⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`,
   },
@@ -411,7 +435,11 @@ export const direct = {
       `${strengthPlain(level)}⟦帮你的五行占${side}%，其余占${100 - side}%，整体${level}。${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。⟧`,
     /** The two things a year or a period brings, in everyday words. Expert terms follow in the marked part. */
     brings: (a: number, first: Sign, b: number, second: Sign) => {
-      const name = (god: number, sign: Sign) => `「${things[god]![sign === 'bad' ? 1 : 0]}」`;
+      const name = (god: number, sign: Sign) => {
+        if (preview && god === 6 && sign === 'bad') return '「工作压力」';
+        if (preview && god === 7 && sign !== 'bad') return '「往上升的机会」';
+        return `「${things[god]![sign === 'bad' ? 1 : 0]}」`;
+      };
       const [x, y] = [name(a, first), name(b, second)];
       const does = { good: '在帮你', bad: '在拖累你', flat: '影响不大' };
       if (x === y) return `这段时间，影响你的主要是${x}，${does[first === 'flat' ? second : first]}。`;
@@ -420,8 +448,8 @@ export const direct = {
         : `这段时间，${x}${does[first]}，${y}${does[second]}。`;
     },
     /** For a question about work alone. */
-    work: (god: number, sign: Sign) =>
-      `看工作，这一年碰到的是「${things[god]![sign === 'bad' ? 1 : 0]}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
+    work: (god: number, sign: Sign, area: string) =>
+      `看${area}，这一年碰到的是「${things[god]![sign === 'bad' ? 1 : 0]}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
     char: (name: string, element: string, god: string, sign: Sign) =>
       `⟦「${name}」属${element}，对你来说是${god}，${{ good: '是助力', bad: '是负担', flat: '影响不大' }[sign]}。⟧`,
     inside: (branch: string, name: string) => `⟦「${branch}」里主要起作用的是「${name}」。⟧`,
@@ -448,8 +476,8 @@ export const direct = {
     bond: '出现代表另一半的字，还跟你特别合',
     star: '出现代表另一半的字',
     starInside: '藏着代表另一半的字',
-    phoenix: '是传统说的喜事年（红鸾）',
-    joy: '是传统说的喜事年（天喜）',
+    phoenix: '是传统说的喜事年⟦红鸾。⟧',
+    joy: '是传统说的喜事年⟦天喜。⟧',
     blossom: '是传统说的桃花年',
     join: '跟你代表婚姻的字相合',
     trio: '跟你代表婚姻的字凑成一组',
@@ -497,6 +525,7 @@ export const direct = {
     pastGood: '多数对得上。后面的年份，你可以多参考一点。',
     pastBad: '多数对不上。先检查出生时间对不对，后面的看看就好。',
     pastHalf: '有的对，有的不对。先查清楚出生时间，再看后面的年份。',
+    hint: '例如，我明年哪件事最顺？',
     greet: (name: string, when: string, title: string) =>
       `${name}，你好。你的盘已经算好了。先说${when}：${title}。你想先聊什么？`,
     lifeShow: '看一生每个十年',
@@ -523,6 +552,15 @@ export const direct = {
     line: (when: string, tag: string, title: string) => `${when}（${tag}）：${title}。`,
   },
   ask: {
+    trade: '我适合做哪一行？',
+    young: {
+      core: '性格怎样？',
+      study: '怎样学得好？',
+      talent: '长处在哪里？',
+      raise: '怎样引导？',
+      home: '在家怎样相处？',
+      trade: '适合往哪一行走？',
+    },
     rich: '我会不会发财？',
     /** By the strength of the chart and the weight of wealth in it. */
     richTitle: {
@@ -562,6 +600,10 @@ export const direct = {
     loveNoneNote: '不是没有姻缘，是不会突然掉下来。要靠朋友介绍，靠自己主动。',
     mate: '我的另一半是怎样的人？',
     /** For a build with the personal reading. */
+    matchShort: (title: string) => {
+      const short = title.replace(/^.{1,10}，是/, '');
+      return short === title ? title.split('，')[0]! : short;
+    },
     match: '我跟怎样的人合得来？',
     /** By the main hidden stem of the day branch. */
     mates: [
@@ -586,7 +628,7 @@ export const direct = {
     mateWhy: (branch: string, main: string, god: string, link: string) =>
       `看的是你出生那天的字，它代表另一半。⟦你的日支（夫妻宫）是「${branch}」，以「${main}」为主，对你是${god}。「${branch}」和${link}。⟧`,
     bossWhy: (steady: number, free: number) =>
-      `你的八字里，适合上班的部分占${steady}%，适合自己做的占${free}%。哪边多就走哪边，差不多就两样都行。`,
+      `你按规矩做事的那部分占${steady}%，靠自己想办法的占${free}%。两边差不多，两种做法都行。`,
     partner: (years: string) => `想找人合伙，${years}比较有人肯帮。`,
     people: '谁是贵人，谁是小人？',
     helper: [
@@ -599,14 +641,16 @@ export const direct = {
     peopleTitle: (animals: string) => `贵人属${animals}`,
     /** Whom to watch, by the theme that burdens the chart most. */
     watch: [
-      '要防的是熟人：借钱的、拉你合伙的、嘴上叫你兄弟姐妹的。',
+      '要防的是熟人：借钱的、找你担保的、嘴上叫你兄弟姐妹的。',
       '要防的是听不得真话的人：当面说好，背后翻脸。',
-      '要防的是跟你谈钱的人：叫你投资、叫你加盟、说稳赚的。',
+      '要防的是跟你谈钱的人：叫你投资、叫你出钱、说稳赚的。',
       '要防的是画大饼的人：事情给你，功劳给别人。',
       '要防的是样样替你作主的人：决定是他下的，后果是你扛的。',
     ],
     peopleWhy: (me: string, branches: string, theme: string | null) =>
       `贵人的生肖，是用代表你的字，从传统的贵人表查出来的。${theme ? `要防什么，看的是八字里最拖累你的「${theme}」。` : ''}⟦日主「${me}」的天乙贵人在「${branches}」。⟧`,
   },
-};
+});
+export const direct = wording(false);
+export const preview = wording(true);
 export type Direct = typeof direct;

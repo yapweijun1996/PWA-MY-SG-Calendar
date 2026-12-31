@@ -2,8 +2,9 @@
 import { useState, type ReactNode } from 'react';
 import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { ageIn, monthYear, type YearCard } from './compose';
-import { areaName, composeFront, yearOf, type SaidYear, type View } from './direct';
+import { composeFront, yearOf, type Question, type SaidYear, type View } from './direct';
 import type { Direct } from './direct.zh';
+import { readerFor } from './stage';
 import type { Tone } from './luck';
 
 const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
@@ -68,13 +69,54 @@ function Verdict({
   );
 }
 
+export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: string) => void }) {
+  const { w } = useLife();
+  return (
+    <>
+      {asks.map((a, i) => {
+        const body = a.target ? (
+          <button className="line" onClick={() => deeper(a.target!)}>
+            {w.ui.deeper}
+          </button>
+        ) : (
+          <>
+            <p>{a.text}</p>
+            <div className="acts">
+              <Reason about={a.q}>{a.why}</Reason>
+            </div>
+          </>
+        );
+        return (
+          <Card key={a.id} id={'q-' + a.id}>
+            {i < 4 ? (
+              <>
+                <p className="when">{a.q}</p>
+                <h3>{a.a}</h3>
+                {body}
+              </>
+            ) : (
+              <details>
+                <summary>
+                  {a.q} <b>{a.a}</b>
+                </summary>
+                {body}
+              </details>
+            )}
+          </Card>
+        );
+      })}
+    </>
+  );
+}
 export function Front({
+  deeper,
   d,
   focus,
   year,
   setYear,
   months,
 }: {
+  deeper: (id: string) => void;
   d: Direct;
   focus: number;
   year: number;
@@ -87,7 +129,7 @@ export function Front({
   const f = composeFront(chart, w, d, now, focus, saved);
   const shown = f.ten.find((x) => x.view === view)!;
   const picked = year !== focus && shown.years.some((y) => y.year === year);
-  const other = picked ? yearOf(chart, year, w, d, saved) : null;
+  const other = picked ? yearOf(chart, year, w, d, readerFor(chart, now, saved), f.now?.decade) : null;
   const answers = f.past.map((p) => saved.fit[p.id]).filter((x) => x === 0 || x === 1);
   const yes = answers.filter((x) => x === 0).length;
   const left = f.now && Math.max(1, Math.round((f.now.decade.end.getTime() - now.getTime()) / 2629800000));
@@ -144,24 +186,15 @@ export function Front({
       <p className="small soft">{u.pick}</p>
       <Situation of="job" />
       <Situation of="love" />
-      <div className="grid">
-        {f.asks.map((a) => (
-          <Card key={a.id} id={`q-${a.id}`}>
-            <p className="when">{a.q}</p>
-            <h3>{a.a}</h3>
-            <p>{a.text}</p>
-            <div className="acts">
-              <Reason about={a.q}>{a.why}</Reason>
-            </div>
-          </Card>
-        ))}
+      <div className="grid answers">
+        <Questions asks={f.asks} deeper={deeper} />
       </div>
       <Card id="ten">
         <h2>{ten}</h2>
         <div className="lens" role="group" aria-label={ten}>
           {f.ten.map((x, i) => (
             <button key={x.view} aria-pressed={x.view === view} onClick={() => setView(x.view)}>
-              {u.tenViews[i] || areaName('work', d, saved)}
+              {u.tenViews[i] || f.year.areas[0]!.name}
             </button>
           ))}
         </div>
@@ -198,7 +231,6 @@ export function Front({
           </div>
         </Card>
       )}
-      {/* With the personal reading, the card at the end of this page says who the reader is. */}
       {!f.own && (
         <Card id={f.temper.id}>
           <p className="when">{u.temper}</p>

@@ -1,6 +1,10 @@
 // What depends on the reader's present situation: work of a year, the job question, own business or a post, and what suits them.
 // The verdict is the same for everybody; only the question, the reason and the step fit the situation. Until the reader
 // says which one, the wording fits anybody. Not reviewed by a practitioner.
+import { unpaid } from './stage';
+import type { Person } from './circle';
+import { selfWords } from './self.zh';
+import type { Words } from './words.zh';
 import type { Reader } from './facts';
 import type { Sign } from './luck';
 import type { WorkStyle } from './reading';
@@ -10,13 +14,27 @@ import type { WorkStyle } from './reading';
  * without paid work (raising children, studying, retired) where the first ones speak of a post or of pay.
  */
 type Work = [title: string, anybody: string, employee: string, founder: string, unpaid?: [string, string]];
-export const workText = ([title, any, employee, founder, unpaid]: Work, { job }: Reader): [string, string] =>
-  unpaid && [2, 4, 5].includes(job ?? 0) ? unpaid : [title, job === 0 ? employee : job === 1 ? founder : any];
+export const workText = ([title, any, employee, founder, alternate]: Work, who: Reader): [string, string] =>
+  alternate && unpaid(who) ? alternate : [title, who.job === 0 ? employee : who.job === 1 ? founder : any];
 /** Index in w.situations: employed, in business, raising children, job hunting, studying, retired. */
 type ByJob<T> = Record<'any' | 0 | 1 | 2 | 3 | 4 | 5, T>;
 export const byJob = <T>(table: ByJob<T>, { job }: Reader): T => table[(job ?? 'any') as keyof ByJob<T>];
 
 export const situation = {
+  homeAdvice: [
+    '每周留两小时给自己。',
+    '每周挑一件喜欢的事，和家人一起做。',
+    '家里的开销分两栏，先算必需的。',
+    '家务先做最要紧的，剩下的分着做。',
+    '碰到难题，先问有经验的人。',
+  ],
+  elderAdvice: [
+    '把分工写清楚，少替人收尾。',
+    '把拿手的做法教给新人。',
+    '报酬先谈妥，再答应。',
+    '挑最要紧的三件，其他的先放。',
+    '挑一件熟悉的事带人做。',
+  ],
   /** What the area of work is called. */
   workName: {
     any: '工作',
@@ -24,7 +42,7 @@ export const situation = {
     1: '生意',
     2: '手上的事',
     3: '工作',
-    4: '读书和工作',
+    4: '读书',
     5: '手上的事',
   } satisfies ByJob<string>,
 
@@ -408,7 +426,7 @@ export const situation = {
     2: [
       {
         good: '先问以前的同事，哪里缺人。',
-        flat: '先讲好谁帮你带孩子，再去谈。',
+        flat: '先排好家里的时间，再去谈。',
         bad: '先把每周固定的半天空出来，做自己的事。',
       },
     ],
@@ -453,10 +471,10 @@ export const situation = {
       both: ['两样都行，看赚不赚。', '生意有赚就继续，连着半年没赚，就接一份固定的收入撑着。'],
     },
     2: {
-      q: '以后打工好，还是自己做？',
-      steady: ['打工，比自己做划算。', '找时间固定、制度清楚的地方，先从半天的做起。'],
-      free: ['自己做，比打工赚得多。', '从家里能做的小生意开始，有人付钱再做大。'],
-      both: ['两样都行，看时间。', '先接一两单收费的，家里顾得来再加。'],
+      q: '家里的事怎么安排最省力？',
+      steady: ['分好工，照着做。', '把每周固定要做的事列出来，谁能接手，先说好。'],
+      free: ['自己安排最顺。', '每天留一段时间，做自己想做的事。'],
+      both: ['固定的事分开做，临时的事自己定。', '先试一周，忙不过来就换。'],
     },
     3: {
       q: '找工作好，还是自己当老板？',
@@ -465,16 +483,16 @@ export const situation = {
       both: ['两样都行，先有收入再说。', '一边找，一边接一两单收费的，哪边先稳就走哪边。'],
     },
     4: {
-      q: '以后打工好，还是自己当老板？',
-      steady: ['打工，比当老板划算。', '第一份工作挑大机构，位置坐高了，钱才跟着来。'],
-      free: ['当老板，比打工赚得多。', '先找一份学得到本事的工作，学会了再出来自己做。'],
-      both: ['两样都行，先打工。', '先做两三年，同时接一点自己的案子。'],
+      q: '跟着学好，还是自己摸索好？',
+      steady: ['跟着学，进步快。', '找讲得清楚的老师，跟着练一遍。'],
+      free: ['自己摸索，学得快。', '先动手试，卡住再问。'],
+      both: ['两样都行。', '先听一遍，再自己做一遍。'],
     },
     5: {
-      q: '想做点事，受聘好，还是自己来？',
-      steady: ['受聘好。', '当顾问、帮机构做事，固定拿一份，比自己开店稳。'],
-      free: ['自己来好。', '把会的东西拿去教人、接小单，别押大本钱。'],
-      both: ['两样都行。', '先小小试一次，有人付钱再继续。'],
+      q: '跟人一起做，还是自己来？',
+      steady: ['跟人一起做更顺。', '选分工清楚的事，做好自己那一份。'],
+      free: ['自己安排更顺。', '挑喜欢的事，快慢自己定。'],
+      both: ['两样都行。', '先试一次，做得开心才继续。'],
     },
   } satisfies ByJob<Record<WorkStyle, [string, string]> & { q: string }>,
 
@@ -503,16 +521,6 @@ export const situation = {
       free: '自己做比领固定薪水赚得多，下面这几样，挑一样能自己收费的来做。',
       both: '自己做、接固定的合约都行，两样各占一半最稳。',
     },
-    2: {
-      steady: '想回去工作，下面这几样最顺，先找时间固定的。',
-      free: '想赚一点，下面这几样最顺，从家里能接的小单做起。',
-      both: '想回去工作或接一点小单，下面这几样最顺。',
-    },
-    5: {
-      steady: '想再做点事，下面这几样最顺，当顾问比自己开店稳。',
-      free: '想再做点事，下面这几样最顺，接小单、教人都好。',
-      both: '想再做点事，下面这几样最顺，做兼职就好。',
-    },
   },
   /** Fields of large firms in a chart that leans to an own business, and the other way round. */
   firmFirst: '这种工作，机会在大机构里。想自己做，先在里面认识客人，再出来接，赚得更多。',
@@ -526,6 +534,68 @@ export const situation = {
   strongFree: '去学新的、去带人、去做别人不敢做的事',
 };
 
-/** A story of the personal reading that happens at a workplace gets a first line for a reader who has none. */
+/** Mark an employment example for readers starting a business or looking for work. */
 export const atWork = ({ text, work }: { text: string; work?: boolean }, { job }: Reader) =>
-  !work || !job ? text : `${job === 4 ? '以后上班，你会这样。' : '拿上班来讲，你会这样。'}${text}`;
+  work && (job === 1 || job === 3) ? '拿上班来讲，你会这样。' + text : text;
+
+// A story can mix a useful observation with an example about a customer, even without the workplace flag.
+// Keep whole sentences only. Never edit the cached reading or invent a replacement trait.
+export function forSituation(person: Person | null, who: Reader & { elder?: boolean }) {
+  if (!person) return null;
+  const outside =
+    /上司|上班|老板|客户|客人|熟客|客源|顾客|开店|公司|同事|主管|薪水|工资|加薪|升职|奖金|加班|办公室|开会|工作|职位|生意|合伙|创业|接单|订单|跳槽|辞职/;
+  const keep = (part: Person['core']) => {
+    const lines = [part.title, ...part.text.split(/(?<=[。！？])/)].filter(
+      (s) =>
+        s &&
+        (!who.elder || !/升职|上司|跳槽|换工作|第一笔钱|孩子|父母/.test(s)) &&
+        (!unpaid(who) || !outside.test(s)) &&
+        !/可能|多半|传统上|比较容易|较容易|倾向|不代表|不一定|看情况|仅供参考|未必|大方向/.test(s),
+    );
+    const title = lines.shift() ?? part.why.split('。')[0]!;
+    return { ...part, title: title.replace(/。$/, ''), text: lines.join('') };
+  };
+  return {
+    ...person,
+    core: keep(person.core),
+    single: keep(person.single),
+    pair: keep(person.pair),
+    money: keep(person.money),
+    match: keep(person.match),
+  };
+}
+
+// The first page names the trade. The deep card owns the list of examples.
+export function tradeOf(w: Words, god: number, who: Reader) {
+  const title = unpaid(who)
+    ? [
+        '独立带队',
+        '策划活动',
+        '动手做东西',
+        '写作和设计',
+        '联络和推广',
+        '管账和安排流程',
+        '解决难题',
+        '组织和协调',
+        '研究和分析',
+        '教人和照顾人',
+      ][god]!
+    : selfWords.work[god]![0];
+  const jobs = unpaid(who)
+    ? [
+        ['维修', '带队', '指导', '策划'],
+        ['运动', '活动统筹', '演讲', '联络'],
+        ['烘焙', '手工', '绘画', '摄影'],
+        ['设计', '写作', '辩论', '表演'],
+        ['推广', '外语', '采访', '活动策划'],
+        ['记账', '统计', '整理资料', '规划预算'],
+        ['工程', '机械', '运动训练', '应急处理'],
+        ['法律', '行政', '协调', '规划'],
+        ['研究', '编程', '数据分析', '心理学'],
+        ['教学', '护理', '编辑', '翻译'],
+      ][god]!
+    : who.job === 1
+      ? situation.trades[god]!
+      : w.jobs[god]!;
+  return { title, jobs };
+}

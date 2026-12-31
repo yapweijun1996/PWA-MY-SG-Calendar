@@ -12,8 +12,8 @@ payment and nothing for sale. Reasons and terms appear on request.
 
 | Page | Contents |
 | --- | --- |
-| Timeline, Chinese, ages 18 to 64 | Now, the coming year with work, money and love, the next period, ten years as smooth, mixed or heavy, three common questions, a check of past years |
-| Timeline, English, Malay and other ages | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
+| Timeline, Chinese, ages 18 and up | Current and next periods when known, the coming year, ten annual verdicts, questions ordered by age and a check of past years |
+| Timeline, English, Malay and Chinese under 18 | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
 | About me | Character, chart type, helpful elements, career, money, love, parents, children, helpers, health, habits and feng shui, how each period changes the person |
 | Two people | Partner, child, parent, friend, colleague or other family: seven areas, ten years, advice |
 | Several people | Everybody saved here has their own reading, cards and answers. A build with relationship rules also compares two to six people; see below |
@@ -27,7 +27,7 @@ children. The agent tools refuse the same requests.
 Owner decisions, 2026-12-28:
 
 - Health is included behind a tap and a warning. It names habits, never an
-  illness, a year or an age. It says that no method can tell a lifespan.
+  illness, a year or an age. The Chinese adult reading omits the lifespan disclaimer.
 - Changing luck and feng shui are free suggestions about habits. Changing a name
   is left out.
 - The earlier step-by-step lesson was rejected and removed.
@@ -72,7 +72,7 @@ practitioner has reviewed them. The weights were set before any chart was read.
 | Solar year | From the calculated moment of Li Chun (`solarYear.ts`), between 3 and 5 February. A period that starts in January belongs to the year before |
 | First year shown | The running solar year, or the next one from 4 November. Pages and tools share it |
 | Past years to check | Finished adult years in the last ten, each for one reason and with one question. "No" is an answer |
-| Who reads this wording | Years at age 18 to 64. An adult reads every period that touches those years in it |
+| Who reads this wording | Chinese adult years, without an upper limit. Always show ten years from the first year, even beyond the last known period. The age range for judging the whole life stays the same |
 
 Left out on purpose: whether a stem combination (such as 丁壬) really changes its
 element, punishments and harms. Schools disagree about their conditions, so the
@@ -81,8 +81,8 @@ page does not judge by them.
 Every Chinese reason starts with plain words. Expert terms are written inside ⟦…⟧ in
 the wording files, and `plainFirst` moves them to a last line for readers who know
 BaZi. A test refuses expert terms in the plain part. "About me" uses the bold wording
-of `self.zh.ts` for the same readers who get the direct first page; children and older
-readers keep the calmer words. The built-in AI reads the first page's answers with
+of `self.zh.ts` for the same readers who get the direct first page; younger readers
+keep the general page unless the build supplies their own questions. The built-in AI reads the first page's answers with
 `read_answers`, and outside agents get them in `bazi_reading`, so neither contradicts
 the page.
 
@@ -99,22 +99,44 @@ when nothing is chosen. The texts are not in this repository. `person.test.ts` c
 this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well before a
 release.
 
+**First-page order.** `stage.ts` owns the age boundaries, topic order and defaults.
+It never judges a year. The first four answers are open. Later ones show a one-line
+summary and expand on tap. Both agent tools use this order.
+
+| Age | Topics in order |
+| --- | --- |
+| 0–12 and 13–17 | Optional youth questions below |
+| 18–29 | Trade, study if explicitly selected, love, money, job unless promoted to study, work style, match, helpers |
+| 30–49 | Job, money, love, work style, match, helpers |
+| 50–64 | Money, love, job, work style, match, helpers |
+| 65 and up | Money, love, job and work style only if employed or running a business, helpers, match |
+
+The optional Chinese `Circle.young` takes `{ sex, age, level, pillars, shares, help }`
+and returns `core`, `study`, `talent`, `raise`, `home` and `trade`, each with a
+title, text and reason (`why`). Timeline links to their full cards in About me.
+They replace core, face, pull, stress, blind, work, money and the old home card.
+A missing function or null result keeps the general reading.
+
 **The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
 under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function
 that writes text, so a new page cannot forget it. The verdict never depends on it, only the question, the wording and
-the step. `situation.zh.ts` holds the wording by work, `direct.zh.ts` the love lines as single, couple. Until the reader
-chooses, the wording fits anybody. Shared tables may not name a boss, a salary or a partner.
+the step. `situation.zh.ts` holds the wording by work, `direct.zh.ts` the love lines as single, couple. An explicit choice always wins. Chinese adults
+without a choice get study wording at 18–22, retirement wording from 65 and general wording otherwise.
+These defaults are never saved. Students, readers at home and retired readers skip workplace stories
+and advice that assumes children. Older readers are never asked to confirm a job change.
 
 `agree.test.ts` compares the pages with each other on 1,000 invented charts: title against verdict, next period against
 the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
 every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
-used. The stories of the personal reading are the same for everybody. A build marks those about a workplace (`work`),
-and `atWork` puts a first line before them for a reader without one.
+used. A build can mark workplace stories (`work`). `atWork` introduces those examples for business
+owners and job hunters. `forSituation` also checks unmarked sentences without editing the source reading.
 
 **One owner for each claim.** More sentences about one year mean more ways to disagree, so each statement has one place.
 The headline of a year says whether people help, praise or gather. The line about work says how to handle work, the line
-about money what comes in and goes out, the line about love nothing about a purchase. A period has one title and one
-text on every page; one that is over has only its title. A test reads the wording tables for sentences in the wrong place.
+about money what comes in and goes out, the line about love nothing about a purchase. When a year repeats the themes of the running
+period, name the new emphasis or say briefly which theme peaks. With a personal reading, Timeline owns
+the current period, employment versus business, helpers and love years. About me owns the full match
+reading and the trades. Short answers link there. Omit empty cards and their jump buttons. A test reads the wording tables for sentences in the wrong place.
 
 **Labels and empty answers.** The heading of a period names both ends (下一个十年，2028年5月到2038年5月), because a verdict of
 ten years under one year number reads as the verdict of that year. A year that pulls a couple together and apart
@@ -124,9 +146,10 @@ is a reason at a `strain` year only, and a period that ends "gets lighter": its 
 A past-year question asks a couple about the two of them and has its own id, because an answer is kept under the id. The day
 page gets `loveYear` through the seam in `circle.ts`: a wedding day names a year that the timeline calls bad for love.
 
-The owner chose a bold voice for entertainment (2026-12-29): the page answers six
-questions first (money, love, partner, job, own business, people) and says good and
-bad plainly. It never speaks about illness or length of life, and never says that a
+The day picker respects an explicit event. Otherwise it starts on a wedding for single readers aged
+18–49 and readers with no relationship choice aged 24–39. Everybody else starts on moving.
+
+The owner chose a bold voice for entertainment (2026-12-29). The page says good and bad plainly. It never speaks about illness or length of life, and never says that a
 real partner is unfaithful. "Heavy" means workload, money or pressure. A test keeps
 such words out. `direct.zh.ts` holds the direct wording. English and Malay
 keep the earlier wording until the owner approves the Chinese.
@@ -151,6 +174,9 @@ chapter 28. Four births beside a solar term were withheld.
 
 `life.test.ts` keeps fixed cases, a check of every sentence for 400 births in
 three languages, and a check that tools and pages give the same result.
+`stage.test.ts` checks age boundaries, choices, adult prose across both tabs, tool order and
+pre-change hashes for verdicts and English and Malay readings. It prints the intersection
+divided by the union of first-page sentence sets for each same-stage pair, without a threshold.
 
 ## Privacy
 

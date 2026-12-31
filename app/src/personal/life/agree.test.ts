@@ -6,7 +6,9 @@ import { composeSelf, monthYear } from './compose';
 import { composeFront, directDecade, directPage, pageAnswers, yearOf, yearRuns } from './direct';
 import { direct } from './direct.zh';
 import { judgeDecade, judgeYear, lifeRun, lastDirect, loveYears } from './luck';
-import { built } from './nodeEngine.fixture';
+import { addDays } from '../../domain/civil-date';
+import { buildChart } from './facts';
+import { built, nodeEngine } from './nodeEngine.fixture';
 import { focus, nobody, now, people, w } from './people.fixture';
 import { situation } from './situation.zh';
 
@@ -134,7 +136,30 @@ test.skipIf(!built)(
   'a year of quarrels is never called nothing special, and ten years are never called one year',
   async () => {
     const seen = { mixed: 0, none: 0, hard: 0, good: 0, differs: 0, reason: 0, leaves: 0, keeps: 0 };
-    for (const c of await people(1000)) {
+    const charts = await people(1000);
+    // A full decade with no marked relationship year is rare. Include more births
+    // on the same day pillar as a known quiet example, one cycle apart.
+    const engine = await nodeEngine();
+    const signal = new AbortController().signal;
+    for (let i = 0; i < 1800 && charts.length < 1060; i++) {
+      const date = addDays('1986-10-22', -60 * Math.floor(i / 12));
+      const c = await buildChart(
+        { name: '', city: 'SG', date, sex: 'female', minute: 120 * (i % 12), solar: false, policy: 1 },
+        engine,
+        signal,
+      ).catch((e: Error) => {
+        expect(e.message).toBe('boundary');
+        return null;
+      });
+      if (
+        c &&
+        Array.from({ length: 10 }, (_, j) => judgeYear(c, focus + j)).every((y) =>
+          ['some', 'meet', 'quiet'].includes(y.love.kind),
+        )
+      )
+        charts.push(c);
+    }
+    for (const c of charts) {
       const born = c.pillars.map((p) => w.pair(p.stem, p.branch)).join(' ');
       const d = directPage(w, c, now)!;
       for (const love of [null, 0, 1]) {
@@ -153,7 +178,7 @@ test.skipIf(!built)(
           if (love === 1) expect(answer.a, at).toContain(named);
         }
         if (love !== 1) {
-          const none = loveYears(c, focus, lastDirect(c, focus)).all.length === 0;
+          const none = loveYears(c, focus, lastDirect(focus)).all.length === 0;
           expect(answer.a.includes(d.ask.loveNone), at).toBe(none);
           expect(answer.text.includes(d.ask.loveNoneNote), at).toBe(none);
           const hard = kinds.filter((y) => y.kind === 'clash').map((y) => y.year);

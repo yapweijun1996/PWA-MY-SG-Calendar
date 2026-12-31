@@ -3,6 +3,7 @@ import type { Chart, Reader } from './facts';
 import { cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
 import { areaName, directFor, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
+import { readerFor } from './stage';
 import { judgeYear, lastDirect, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
@@ -31,7 +32,7 @@ export const allowed = (q: Question, chart: Chart, now: Date) =>
   !(q.tool === 'topic' && q.topic === 'love' && isMinor(chart, now));
 export function answer(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answer {
   if (!allowed(q, chart, now)) throw new Error('minor');
-  const found = find(q, chart, w, now, who);
+  const found = find(q, chart, w, now, w.lang === 'zh-Hans' ? readerFor(chart, now, who) : who);
   return { ...found, why: plainFirst(found.why) };
 }
 function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answer {
@@ -53,8 +54,8 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
         top: null,
       };
     }
-    const d = directFor(w, chart, q.years[0]!);
-    if (d && q.years.every((y) => directFor(w, chart, y))) {
+    const d = directFor(w, chart, q.years[0]!, now);
+    if (d && q.years.every((y) => directFor(w, chart, y, now))) {
       const ranked = q.years
         .map((y) => judgeYear(chart, y))
         .sort((a, b) => b.score - a.score || a.year - b.year);
@@ -129,9 +130,9 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
       shares: order.map((i) => ({ name: w.themes[i]!, percent: chart.shares[i]! })),
     };
   }
-  const d = directFor(w, chart, q.from);
+  const d = directFor(w, chart, q.from, now);
   if (d && q.topic === 'love') {
-    const last = lastDirect(chart, q.from);
+    const last = lastDirect(q.from);
     const love = sayLove(chart, q.from, last, w, d, who);
     const run = sayRun(yearsOf(chart, q.from, last), 'love', w, d, who);
     return {
@@ -150,7 +151,7 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
   if (d && (q.topic === 'work' || q.topic === 'money')) {
     // Good and hard years for this area, not every year that only touches it.
     const { topic } = q;
-    const all = yearsOf(chart, q.from, lastDirect(chart, q.from));
+    const all = yearsOf(chart, q.from, lastDirect(q.from));
     return {
       title: `${areaName(topic, d, who)}：${sayRun(all, topic, w, d, who).text}`,
       say: d.topicSay[topic],

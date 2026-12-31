@@ -57,8 +57,8 @@ export function SelfPage({ full }: { full: () => void }) {
     'me-type',
     s.face && 'me-face',
     'me-help',
-    'me-work',
-    'me-money',
+    !s.young && 'me-work',
+    !s.young && 'me-money',
     s.love && 'me-love',
     'me-home',
     'me-health',
@@ -98,6 +98,9 @@ export function SelfPage({ full }: { full: () => void }) {
         ))}
         <Foot part={s.core} />
       </Card>
+      {s.young?.slice(1).map((part) => (
+        <Body key={part.id} part={part} />
+      ))}
       {s.sky && (
         <Body part={s.sky} area={u.sky}>
           <Rows rows={s.sky.rows} />
@@ -177,29 +180,33 @@ export function SelfPage({ full }: { full: () => void }) {
       <h2 className="head">{u.life}</h2>
       <div className="grid">
         <Body part={s.help} area={u.areas.help} />
-        <Body part={s.work} area={u.areas.work}>
-          <p className="small soft gap">{u.consider}</p>
-          <div className="tags">
-            {s.work.jobs.map((j) => (
-              <span key={j}>{j}</span>
-            ))}
-          </div>
-          <p className="small soft gap">
-            {u.helpFields}
-            {colon}
-            {s.work.fields}
-          </p>
-        </Body>
-        <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />
+        {!s.young && (
+          <>
+            <Body part={s.work} area={u.areas.work}>
+              <p className="small soft gap">{u.consider}</p>
+              <div className="tags">
+                {s.work.jobs.map((j) => (
+                  <span key={j}>{j}</span>
+                ))}
+              </div>
+              <p className="small soft gap">
+                {u.helpFields}
+                {colon}
+                {s.work.fields}
+              </p>
+            </Body>
+            <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />
+          </>
+        )}
         {s.love && (
           <Body part={s.love} area={s.match ? personWords.love : u.areas.love}>
             {s.match && <Situation of="love" />}
           </Body>
         )}
         {s.match && <Body part={s.match} area={personWords.match} />}
-        <Body part={s.home} area={u.areas.home} />
+        {!s.young && <Body part={s.home} area={u.areas.home} />}
         {s.kids && <Body part={s.kids} area={u.areas.kids} />}
-        <Body part={s.guide} area={u.areas.guide} />
+        {s.guide && <Body part={s.guide} area={u.areas.guide} />}
         {health ? (
           <Body part={s.health} area={u.areas.health} />
         ) : (
@@ -223,7 +230,7 @@ export function SelfPage({ full }: { full: () => void }) {
               <li key={x.label} className={x.now ? 'on' : ''}>
                 <p className="when">{x.label}</p>
                 <small>{x.when}</small>
-                <h3>{x.title}</h3>
+                {!x.summaryOnly && <h3>{x.title}</h3>}
                 {x.text && <p>{x.text}</p>}
               </li>
             ))}

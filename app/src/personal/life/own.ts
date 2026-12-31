@@ -134,15 +134,7 @@ export function sayLeft(
   return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, false, w, d);
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
-export function sayTurn(
-  chart: Chart,
-  now: Decade | null,
-  next: Decade,
-  focus: number,
-  last: number,
-  w: Words,
-  d: Direct,
-) {
+export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: number, w: Words, d: Direct) {
   const o = d.own;
   const to = judgeDecade(chart, next);
   const from = now && judgeDecade(chart, now);
@@ -164,7 +156,7 @@ export function sayTurn(
   const way = odd ? 'same' : moved;
   // A year belongs to the period that has most of it.
   const start = startYear(next) + (startShare(next) >= 0.5 ? 1 : 0);
-  const years = yearsOf(chart, Math.max(start, focus), Math.min(start + 9, last));
+  const years = yearsOf(chart, Math.max(start, focus), start + 9);
   const best = most(years, (y) => y.score);
   const worst = most(years, (y) => -y.score);
   // Several years against the direction of the change would look like a mistake in the list of years.
@@ -199,11 +191,11 @@ export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[]) {
     ({ theme, sign }) => d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign],
   ) as [string, string];
   if (!said.includes(one)) return one;
-  return second.sign === 'flat' ||
-    [first.sign, second.sign].sort().join() === 'bad,good' ||
-    said.includes(two)
-    ? d.own.again[first.sign]
-    : two;
+  const more =
+    second.sign === 'flat' || [first.sign, second.sign].sort().join() === 'bad,good' || said.includes(two)
+      ? d.own.again[first.sign]
+      : two;
+  return said.includes(more) ? null : more;
 }
 /** Whether the running period brings money that helps. */
 export const paysNow = (chart: Chart, x: Decade) => {

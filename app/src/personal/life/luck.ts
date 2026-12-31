@@ -4,6 +4,7 @@ import { hidden } from '../baziStrengthRules';
 import { mod, theme, type Chart, type Decade, type Pair } from './facts';
 import { god } from './reading';
 import { solarYear, startShare, startYear } from './solarYear';
+import { adult } from './stage';
 import { splits } from './themes';
 
 export type Tone = 'smooth' | 'mixed' | 'heavy';
@@ -380,10 +381,7 @@ const range = (from: number, to: number) =>
 export const yearsOf = (chart: Chart, from: number, to: number) =>
   range(from, to).map((y) => judgeYear(chart, y));
 
-/** From this age the direct wording stops: it speaks about work, money and meeting people. */
-export const old = 65;
-/** The last year of the ten from `from` that the direct wording may speak about. */
-export const lastDirect = (chart: Chart, from: number) => Math.min(from + 9, chart.born.year + old - 1);
+export const lastDirect = (from: number) => from + 9;
 
 /** Years for meeting someone and years for settling down, at most two each. A clash with the partner pillar is no recommendation. */
 export function loveYears(chart: Chart, from: number, to: number) {
@@ -405,7 +403,7 @@ export function loveYears(chart: Chart, from: number, to: number) {
 /** Finished adult years worth asking about, each for one checkable reason, oldest first. */
 export function pastYears(chart: Chart, now: Date, count = 3) {
   const running = solarYear(now);
-  const list = yearsOf(chart, Math.max(chart.born.year + 18, running - 10), running - 1).map((y) => {
+  const list = yearsOf(chart, Math.max(chart.born.year + adult, running - 10), running - 1).map((y) => {
     const has = (kind: Seat['kind'], seat: number) => y.seats.some((s) => s.kind === kind && s.seat === seat);
     const [ask, weight] = has('clash', 2)
       ? (['clash', 5] as const)

@@ -254,7 +254,8 @@ describe.skipIf(!built)('readings from the real engine', () => {
         const c = await buildChart(person({ date: `${y}-06-15` }), engine, signal);
         const { health } = composeSelf(c, w, now, unsaid);
         expect(health.tip).toBe(w.healthNote);
-        expect(health.text).toContain(w.lifespan);
+        if (directPage(w, c, now)) expect(health.text.join('')).not.toMatch(/寿|病|活多久/);
+        else expect(health.text).toContain(w.lifespan);
         expect(health.text.join('')).not.toMatch(/\d/);
       }
     }
@@ -384,16 +385,16 @@ describe.skipIf(!built)('a verdict that holds together', () => {
     };
     const seen = new Map<string, number>();
     for (const c of await many(600)) {
-      const { line } = composeSelf(c, w, now, unsaid).type;
+      const { why: line } = composeSelf(c, w, now, unsaid).type;
       const name = /「(.+?)」/.exec(line)![1]!;
       seen.set(name, (seen.get(name) ?? 0) + 1);
       const month = w.branch(c.pillars[1]!.branch);
       if (months[name]) expect(months[name][c.me], `${line} ${month}`).toBe(month);
-      expect(line.includes('有的师傅')).toBe(c.contested);
+      expect(line.includes('有的师傅看成')).toBe(c.contested);
     }
     // 庚 in 巳 with another 庚 on top: 七杀, not 建禄.
     const metal = await chartOf('1990-05-15', 600);
-    expect(composeSelf(metal, w, now, unsaid).type.line).toBe(
+    expect(composeSelf(metal, w, now, unsaid).type.why).toContain(
       '庚金命，传统叫「七杀格」，偏强（有的师傅看成偏弱）',
     );
     expect(seen.size).toBeGreaterThan(9);
@@ -413,7 +414,8 @@ describe.skipIf(!built)('a verdict that holds together', () => {
         ...f.asks.flatMap((a) => [a.a, a.text]),
         ...self.all.map((p) => sayPart(p, w)),
       ].join(' | ');
-      if (/财神上门/.test(f.now?.title ?? '')) expect(f.asks[0]!.a).not.toMatch(/门路不多/);
+      if (/财神上门/.test(f.now?.title ?? ''))
+        expect(f.asks.find((a) => a.id === 'rich')!.a).not.toMatch(/门路不多/);
       if (c.level === 'strong') expect(about).not.toMatch(/底子薄/);
       if (c.level === 'weak') expect(about).not.toMatch(/骨子很硬/);
       const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);

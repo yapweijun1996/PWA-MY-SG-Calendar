@@ -3,12 +3,26 @@ import { useEffect, useState } from 'react';
 import type { AdvicePack } from '../../domain/day-advice';
 import { Reason, useLife } from './bits';
 import type { Circle } from './circle';
-import { firstDay, lastDay, loadPack, planDays, spans, type DayAsk, type DayCard, type Event } from './days';
+import { ageIn } from './facts';
+import {
+  defaultEvent,
+  firstDay,
+  lastDay,
+  loadPack,
+  planDays,
+  spans,
+  type DayAsk,
+  type DayCard,
+  type Event,
+} from './days';
 import { peopleOf, type ChartOf } from './people';
 
 /** Kept by the page above, so that it survives a look at another tab. */
-export type DayPick = DayAsk & { groups: Partial<Record<Event, string[]>> };
-export const firstPick: DayPick = { event: 'marry', span: 90, weekend: false, date: '', groups: {} };
+export type DayPick = Omit<DayAsk, 'event'> & {
+  event: Event | null;
+  groups: Partial<Record<Event, string[]>>;
+};
+export const firstPick: DayPick = { event: null, span: 90, weekend: false, date: '', groups: {} };
 
 export function DaysPage({
   circle,
@@ -40,7 +54,8 @@ export function DaysPage({
   }, []);
   const { people, charts, waiting, failed } = peopleOf(life, chartOf);
   const list = days.events(people);
-  const event = list.some((e) => e.id === pick.event) ? pick.event : list[0]!.id;
+  const wanted = defaultEvent(ageIn(life.chart, now), life.saved.love, pick.event);
+  const event = list.some((e) => e.id === wanted) ? wanted : list[0]!.id;
   const max = days.max(event);
   const pool = days.pool(event, people);
   const chosen = pool.filter((m) => pick.groups[event]?.includes(m.id));
@@ -49,7 +64,7 @@ export function DaysPage({
   const group = fits.length ? fits : days.start(event, people);
   const change = (patch: Partial<DayPick>) => {
     fill('');
-    setPick({ ...pick, event, ...patch });
+    setPick({ ...pick, ...patch });
   };
   function toggle(id: string) {
     const ids = group.map((m) => m.id);

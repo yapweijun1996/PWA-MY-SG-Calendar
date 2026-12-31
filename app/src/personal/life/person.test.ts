@@ -2,6 +2,7 @@
 // The personal reading comes from a file outside this repository, so an invented one stands in for it here.
 import { describe, expect, test, vi } from 'vitest';
 import { runAiTool, type AiPage } from './aiTools';
+import { callTool } from './tools';
 import { aiBrief } from './brief';
 import { adviceNow, composeSelf, wordsFor } from './compose';
 import { composeFront, directPage, pageAnswers } from './direct';
@@ -19,6 +20,17 @@ vi.mock('./circle.none', () => {
   return {
     circle: {
       sky: { person: () => null, say: () => ({}) },
+      young: ({ age, help }: { age: number; help: number[] }) =>
+        age === 15 && help.length
+          ? {
+              core: said('少年'),
+              study: said('学习'),
+              talent: said('长处'),
+              raise: said('陪伴'),
+              home: said('家里'),
+              trade: said('方向'),
+            }
+          : null,
       person: ({ age, pillars }: { age: number; pillars: unknown[] }) =>
         age < 18 || pillars.length < 4
           ? null
@@ -68,7 +80,15 @@ describe.skipIf(!built)('the personal reading', () => {
     expect(self.money.tip).toBeUndefined();
     const front = composeFront(c, zh, directPage(zh, c, now)!, now, 2027, unsaid);
     expect(front.temper.text).toBe('性格结论。性格故事。');
-    expect(front.asks.find((a) => a.id === 'mate')).toMatchObject({ a: '合盘结论', text: '合盘故事。' });
+    expect(front.asks.find((a) => a.id === 'mate')).toMatchObject({
+      a: '合盘结论',
+      text: '',
+      target: 'me-match',
+    });
+    expect(self.all.map((p) => p.id)).not.toContain('me-guide');
+    expect(self.time).toBeNull();
+    expect(self.work.text).toEqual([]);
+    expect(adviceNow(c, zh, now, 0, 1).lead).toBeNull();
     const all = JSON.stringify([
       self.all,
       front,
@@ -111,6 +131,30 @@ describe.skipIf(!built)('the personal reading', () => {
     expect(JSON.parse(output)).toMatchObject({ title: '单身结论' });
     expect(aiBrief(c, zh, now, { job: null, love: 1 })).toContain('有伴结论');
     expect(love(1).why).toMatch(/^有伴原因。\n懂八字的人看这里：/);
+  });
+
+  test('uses the optional youth reading on both pages and in both tools', async () => {
+    const c = await chart({ date: '2011-01-01' });
+    const self = composeSelf(c, zh, now, unsaid);
+    const ids = self.all.map((p) => p.id);
+    for (const id of [...old, 'me-work', 'me-money']) expect(ids).not.toContain(id);
+    const titles = ['少年', '学习', '长处', '陪伴', '家里', '方向'].map((x) => x + '结论');
+    expect(self.all.slice(0, 6).map((p) => p.title)).toEqual(titles);
+    expect(new Set(ids).size).toBe(ids.length);
+    const answers = pageAnswers(c, zh, now, unsaid);
+    expect(answers?.questions.map((a) => a.answer)).toEqual(titles);
+    const page = { w: zh, chart: c, now, saved: unsaid } as unknown as AiPage;
+    expect(JSON.parse((await runAiTool('read_answers', '{}', page)).output)).toEqual(answers);
+    expect(
+      (
+        await callTool(
+          'bazi_reading',
+          { birth: { date: '2011-01-01', time: '14:30', sex: 'male', place: 'MY-14' }, lang: 'zh-Hans' },
+          { now, engine: await nodeEngine() },
+        )
+      ).answers,
+    ).toEqual(answers);
+    expect(pageAnswers(c, wordsFor('en'), now, unsaid)).toBeNull();
   });
 
   test('leaves the page as it was for a minor, without a birth time and in other languages', async () => {

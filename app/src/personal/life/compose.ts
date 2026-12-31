@@ -1,14 +1,24 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
 import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
-import { circleFor, personOf, type Person } from './circle';
+import { circleFor, personOf, youngOf, type Person } from './circle';
 import { hidden } from '../baziStrengthRules';
-import { bringsDecade, directDecade, directFor, directPage, sayDecade, sayMeet, yearOf } from './direct';
+import {
+  monthYear,
+  bringsDecade,
+  directDecade,
+  directFor,
+  directPage,
+  sayDecade,
+  sayMeet,
+  yearOf,
+} from './direct';
 import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
-import { atWork, situation } from './situation.zh';
+import { adult, isMinor, isChild, readerFor, stageOf, unpaid } from './stage';
+import { atWork, forSituation, situation, tradeOf } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -40,14 +50,10 @@ export const join = (w: Words, parts: string[]) => parts.join(w.lang === 'zh-Han
 const share = (w: Words, chart: Chart, t: number) => w.share(w.themes[t]!, chart.shares[t]!);
 const elementOf = (stem: number) => Math.floor(stem / 2);
 export const word = (w: Words, p: { stem: number; branch: number }) => w.pair(p.stem, p.branch);
-export const monthYear = (w: Words, d: Date) =>
-  new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(d);
+export { monthYear };
 export const span = (w: Words, d: { start: Date; end: Date }) =>
   `${monthYear(w, d.start)} – ${monthYear(w, d.end)}`;
-/** Under 13 the page speaks to the parent and leaves out present situations. */
-export const isChild = (chart: Chart, now: Date) => ageIn(chart, now) < 13;
-/** Under 18 no page, card or tool speaks of love, and nobody is read as a partner. The age is that of today, also for years ahead. */
-export const isMinor = (chart: Chart, now: Date) => ageIn(chart, now) < 18;
+export { isChild, isMinor };
 const stemWhy = (w: Words, chart: Chart, stem: number) =>
   w.stemWhy(
     w.stem(chart.me),
@@ -62,9 +68,16 @@ export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: R
   return { ...card, why: plainFirst(card.why) };
 }
 function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
-  const d = directFor(w, chart, y.year);
+  const d = directFor(w, chart, y.year, now);
   if (d) {
-    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(chart, y.year, w, d, who);
+    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(
+      chart,
+      y.year,
+      w,
+      d,
+      readerFor(chart, now, who),
+      isMinor(chart, now) ? undefined : chart.decades[decadeAt(chart, now)],
+    );
     const card = { id, year, when, key: isKey(y), title, text, tip, tag };
     return isMinor(chart, now)
       ? { ...card, why: whyYoung, areas: areas.filter((a) => a.id !== 'love') }
@@ -138,7 +151,9 @@ export function decadeCard(
 export type SelfPage = ReturnType<typeof composeSelf>;
 /** The bold wording of the deep page for the same readers who get the direct first page. */
 export const selfFor = (w: Words, chart: Chart, now: Date): Words =>
-  directPage(w, chart, now) ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas } } : w;
+  directPage(w, chart, now)
+    ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas, healthWarn: personWords.care } }
+    : w;
 /**
  * Everything a reading usually covers, in one fixed order. Where a build has the personal reading, only that says what the reader is like: older sentences about the same subject stay out.
  */
@@ -163,40 +178,54 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const rival = !chart.contested ? null : chart.level === 'strong' ? ('weak' as const) : ('strong' as const);
   const rivalHelps = (rival === 'weak' ? [4, 0] : [1, 2]).map((t) => w.elements[(elementOf(me) + t) % 5]!);
   const direct = directPage(words, chart, now) !== null;
-  const own = personOf(chart, words, now);
+  const young = youngOf(chart, words, now)?.map(({ key, title, text, why }): Part => ({
+    id: 'me-' + key,
+    title,
+    text: [text],
+    why,
+  }));
+  const reader = readerFor(chart, now, who);
+  if (direct) who = reader;
+  const own = forSituation(personOf(chart, words, now), who);
+  const personal = own || young;
   const said = (id: string, key: 'core' | 'money' | 'match'): Part => {
     const { title, text, why } = own![key];
-    return { id, title, text: [direct ? atWork(own![key], who) : text], why, mark: own!.ids[key] };
+    return { id, title, text: text ? [atWork(own![key], who)] : [], why, mark: own!.ids[key] };
   };
-  const core: Part = own
-    ? said('me-core', 'core')
-    : {
-        id: 'me-core',
-        title: natureTitle,
-        text: [nature, w.ground[ground]],
-        why: w.coreWhy(
-          w.stem(me),
-          element,
-          w.elements[(elementOf(me) + s.command) % 5]!,
-          s.ownSeason,
-          chart.roots.map((i) => w.seats[i]!),
-        ),
-      };
+  const core: Part =
+    young?.[0] ??
+    (own
+      ? said('me-core', 'core')
+      : {
+          id: 'me-core',
+          title: natureTitle,
+          text: [nature, w.ground[ground]],
+          why: w.coreWhy(
+            w.stem(me),
+            element,
+            w.elements[(elementOf(me) + s.command) % 5]!,
+            s.ownSeason,
+            chart.roots.map((i) => w.seats[i]!),
+          ),
+        });
   const [typeTitle, typeText, typeTip] = w.types[s.type.god]!;
   const typeName = w.typeName(s.type.god, s.type.peer);
+  const pattern =
+    w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : '');
   const type: Part & { line: string } = {
     id: 'me-type',
-    // The usual title also says what somebody is like, so here it is only the name of the pattern.
-    title: own ? typeName : w.typeTitle(typeName, typeTitle),
-    line: w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : ''),
-    text: [own ? personWords.type : typeText],
-    ...(!own && { tip: typeTip }),
+    // Keep the technical name in the reason and leave character to the personal reading.
+    title: personal ? w.themes[themeOf(s.type.god)]! : w.typeTitle(typeName, typeTitle),
+    line: direct || young ? level : pattern,
+    text: [personal ? personWords.type : typeText],
+    ...(!personal && { tip: typeTip }),
     why: join(w, [
+      ...(direct || young ? ['⟦' + pattern + '。⟧'] : []),
       w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
       w.levelWhy(chart.side, level, chart.firm),
     ]),
   };
-  const face: (Part & { outer: string; inner: string }) | null = own
+  const face: (Part & { outer: string; inner: string }) | null = personal
     ? null
     : {
         id: 'me-face',
@@ -207,7 +236,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         why: w.faceWhy(w.stem(pillars[1]!.stem), w.gods[s.outer]!, branch(2), main(2), w.gods[s.inner]!),
       };
   const [pullTitle, pullText, pullTip] = w.pull[[s.first, s.second].sort().join('')]!;
-  const pull: (Part & { sides: number[] }) | null = own
+  const pull: (Part & { sides: number[] }) | null = personal
     ? null
     : {
         id: 'me-pull',
@@ -219,7 +248,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       };
   const [stressTitle, stressText] = w.stress[s.first]!;
   const [ease, easeWhy] = w.ease[chart.level];
-  const stress: Part | null = own
+  const stress: Part | null = personal
     ? null
     : {
         id: 'me-stress',
@@ -229,7 +258,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         why: w.stressWhy(share(w, chart, s.first), easeWhy),
       };
   const [blindTitle, blindText, blindTip] = w.blind[s.last]!;
-  const blind: Part | null = own
+  const blind: Part | null = personal
     ? null
     : {
         id: 'me-blind',
@@ -252,13 +281,18 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
   };
   // The direct wording speaks of living parents and of having children, which must fit the reader.
-  const older = direct && ageIn(chart, now) >= 55;
+  const older = direct && ['later', 'elder'].includes(stageOf(chart, now));
+  const trade = tradeOf(w, s.workGod, who);
   const [workTitle, workText] = w.work[s.workGod]!;
   const work: Part & { jobs: string[]; fields: string } = {
     id: 'me-work',
-    title: workTitle,
-    text: [...(own ? [] : [workText]), direct ? suits(s, who) : w.workStyle[s.workStyle]],
-    jobs: direct && [1, 5].includes(who.job ?? 0) ? situation.trades[s.workGod]! : w.jobs[s.workGod]!,
+    title: direct ? trade.title : workTitle,
+    text: direct
+      ? own || unpaid(who)
+        ? []
+        : [workText, suits(s, who)]
+      : [workText, w.workStyle[s.workStyle]],
+    jobs: direct ? trade.jobs : w.jobs[s.workGod]!,
     fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
     why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
   };
@@ -277,20 +311,18 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         ),
       };
   const from = focusYear(now);
-  // The same ten years as on the first page, which stops before 65. An older reader has no first page to agree with.
-  const last = w.lang === 'zh-Hans' ? lastDirect(chart, from) : from + 9;
-  const loveYears = strongest(chart, from, last < from ? from + 9 : last).settle;
+  const loveYears = own ? [] : strongest(chart, from, lastDirect(from)).settle;
   const named = w.list(loveYears.map((y) => w.yearName(y)));
   const couple = who.love === 1 && w.lang === 'zh-Hans';
   const settle = loveYears.length ? [couple ? personWords.pairYears(named) : w.loveYears(named)] : [];
   const love: Part | null = isMinor(chart, now)
     ? null
     : own
-      ? sayStatus(own, who, settle)
+      ? sayStatus(own, who)
       : {
           id: 'me-love',
           title: w.need[themeOf(s.inner)]!,
-          text: [w.close[s.love.kind], ...settle],
+          text: [direct && !couple ? '有伴时，' + w.close[s.love.kind] : w.close[s.love.kind], ...settle],
           why: w.loveWhy(
             branch(2),
             w.gods[s.inner]!,
@@ -307,26 +339,25 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =
-    s.childGod === null || isMinor(chart, now)
+    s.childGod === null || isMinor(chart, now) || (direct && (reader.elder || unpaid(who)))
       ? null
       : {
           id: 'me-kids',
           title: w.later[themeOf(s.childGod)]!,
-          text:
-            direct && who.job === 2
-              ? []
-              : [direct && themeOf(s.childGod) === 2 ? personWords.laterSave : w.laterText],
+          text: [direct && themeOf(s.childGod) === 2 ? personWords.laterSave : w.laterText],
           why: w.laterWhy(branch(3), main(3), w.gods[s.childGod]!),
         };
-  const guide: Part = {
-    id: 'me-guide',
-    title: w.guideTitle(s.nobles.map((b) => w.animals[b]!)),
-    text: [w.guideText[chart.help[0]!]!],
-    why: w.guideWhy(
-      w.stem(me),
-      s.nobles.map((b) => w.branch(b)),
-    ),
-  };
+  const guide: Part | null = own
+    ? null
+    : {
+        id: 'me-guide',
+        title: w.guideTitle(s.nobles.map((b) => w.animals[b]!)),
+        text: [w.guideText[chart.help[0]!]!],
+        why: w.guideWhy(
+          w.stem(me),
+          s.nobles.map((b) => w.branch(b)),
+        ),
+      };
   const [vigourTitle, vigourText] = w.vigour[s.vigour];
   const health: Part = {
     id: 'me-health',
@@ -336,7 +367,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       w.healthText(w.body[s.heavyElement]!, w.body[s.lightElement]!),
       w.careHeavy[s.heavyElement]!,
       w.careLight[s.lightElement]!,
-      w.lifespan,
+      ...(!direct ? [w.lifespan] : []),
     ],
     tip: w.healthNote,
     why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length),
@@ -355,38 +386,39 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
 
   const at = decadeAt(chart, now);
   const met: string[] = [];
-  const turns = (['past', 'now', 'next'] as const).flatMap((when, i) => {
-    const d = at < 0 ? undefined : chart.decades[at - 1 + i];
-    // The years of a child had no work and no money of their own.
-    if (!d || (when === 'past' && d.age + 10 <= 18)) return [];
-    const t = d.theme;
-    const wording = directDecade(w, chart, d, now);
-    const plain =
-      wording && sayDecade(chart, d, w, wording, { beside: when === 'past' ? chart.decades[at] : undefined });
-    const meet = wording && !own ? sayMeet(chart, d, wording, met) : null;
-    if (meet) met.push(meet);
-    const place = s.order.indexOf(t);
-    const how =
-      chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
-    return [
-      {
-        now: when === 'now',
-        label: w.turnLabels[when],
-        when: span(w, d),
-        title: plain?.title ?? w.decade[t]![0],
-        // One text for a period on every page. A period that is over needs only its name.
-        text:
-          own && plain
-            ? when === 'past'
-              ? ''
-              : plain.text
-            : (meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1])),
-        why: wording
-          ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
-          : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
-      },
-    ];
-  });
+  const turns = own
+    ? []
+    : (['past', 'now', 'next'] as const).flatMap((when, i) => {
+        const d = at < 0 ? undefined : chart.decades[at - 1 + i];
+        // The years of a child had no work and no money of their own.
+        if (!d || (when === 'past' && d.age + 10 <= adult)) return [];
+        const t = d.theme;
+        const wording = directDecade(w, chart, d, now);
+        const plain =
+          wording &&
+          sayDecade(chart, d, w, wording, {
+            beside: direct && when === 'past' ? chart.decades[at] : undefined,
+          });
+        const meet = wording ? sayMeet(chart, d, wording, met) : null;
+        if (direct && wording && !meet) return [];
+        if (meet) met.push(meet);
+        const place = s.order.indexOf(t);
+        const how =
+          chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
+        return [
+          {
+            now: when === 'now',
+            label: w.turnLabels[when],
+            when: span(w, d),
+            title: plain?.title ?? w.decade[t]![0],
+            ...(direct && when !== 'past' && { summaryOnly: true }),
+            text: meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
+            why: wording
+              ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
+              : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
+          },
+        ];
+      });
   const time: (Part & { turns: typeof turns }) | null = turns.length
     ? {
         id: 'me-time',
@@ -403,7 +435,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const sky =
     (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now), own !== null)) ?? null;
   const parts = [
-    core,
+    ...(young ?? [core]),
     sky,
     type,
     face,
@@ -411,11 +443,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     stress,
     blind,
     help,
-    work,
-    money,
+    ...(!young ? [work, money] : []),
     love,
     match,
-    home,
+    young ? null : home,
     kids,
     guide,
     health,
@@ -426,6 +457,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   for (const x of turns) x.why = plainFirst(x.why);
   return {
     core,
+    young,
     sky,
     type,
     face,
@@ -448,24 +480,24 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
 }
 /** What suits this reader, so that the sentence, the fields beside it and the answer about an own business agree. */
 function suits({ workGod, workStyle }: ReturnType<typeof readSelf>, { job }: Reader) {
-  if (job === 1 || job === 2 || job === 5) return situation.suits[job][workStyle];
+  if (job === 1) return situation.suits[job][workStyle];
   // Steady income, killings and officer name large firms; peers and output name work on one's own.
   if (workStyle === 'free' && workGod >= 5 && workGod <= 7) return situation.firmFirst;
   if (workStyle === 'steady' && workGod <= 4) return situation.postFirst;
   return situation.suits.any[workStyle];
 }
 /** Love as it is for this reader. Before the reader says which, both, each with its condition. */
-function sayStatus(own: Person, who: Reader, settle: string[]): Part {
+function sayStatus(own: Person, who: Reader): Part {
   const status = who.love;
-  const part = { id: 'me-love', why: `${own.pair.why}${personWords.yearsWhy}` };
+  const part = { id: 'me-love', why: own.pair.why };
   if (status !== null) {
     const key = status ? 'pair' : 'single';
     const { title, why } = own[key];
     return {
       ...part,
       title,
-      text: [atWork(own[key], who), ...settle],
-      why: `${why}${personWords.yearsWhy}`,
+      text: own[key].text ? [atWork(own[key], who)] : [],
+      why,
       mark: own.ids[key],
     };
   }
@@ -476,7 +508,7 @@ function sayStatus(own: Person, who: Reader, settle: string[]): Part {
   return {
     ...part,
     title: personWords.both,
-    text: [...both, ...settle],
+    text: both,
     mark: `${own.ids.pair} ${own.ids.single}`,
   };
 }
@@ -503,7 +535,10 @@ export function sayPart(p: Part, w: Words) {
         `${w.ui.consider}${w.lang === 'zh-Hans' ? '：' : ': '}${jobs.join(w.lang === 'zh-Hans' ? '、' : ', ')}`,
       ...(rows ?? []).flatMap((r) => [r.name, ...r.habits]),
       ...(turns ?? []).flatMap((x) =>
-        [`${x.label}${w.lang === 'zh-Hans' ? '，' : ', '}${x.title}`, x.text].filter(Boolean),
+        [
+          x.summaryOnly ? x.label : `${x.label}${w.lang === 'zh-Hans' ? '，' : ', '}${x.title}`,
+          x.text,
+        ].filter(Boolean),
       ),
       p.tip,
     ]
@@ -519,13 +554,32 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
   // How the day branch is linked says how two people live together. A single reader of the personal reading is told there
   // how they fall in love, so the advice here is only the one that fits everybody.
   const own = personOf(chart, words, now);
+  const direct = directPage(words, chart, now);
+  const reader = readerFor(chart, now, { job, love });
+  if (direct) job = reader.job;
   const link = !own ? s.love.kind : love === 0 ? 'none' : own.link;
   const d = chart.decades[decadeAt(chart, now)];
   const wording = d ? directDecade(w, chart, d, now) : null;
   return {
     id: 'me-now',
-    lead: !d ? null : wording ? sayDecade(chart, d, w, wording).text : w.nowTheme[d.theme]!,
-    job: job === null ? null : { name: w.situations[job]!, text: w.advice[job]![s.first]! },
+    lead:
+      !d || own || (direct && (job !== null || love !== null))
+        ? null
+        : wording
+          ? sayDecade(chart, d, w, wording).text
+          : w.nowTheme[d.theme]!,
+    job:
+      job === null
+        ? null
+        : {
+            name: direct && job === 2 ? '在家' : w.situations[job]!,
+            text:
+              direct && reader.elder && job === 0
+                ? situation.elderAdvice[s.first]!
+                : direct && job === 2
+                  ? situation.homeAdvice[s.first]!
+                  : w.advice[job]![s.first]!,
+          },
     love:
       love === null || isMinor(chart, now)
         ? null

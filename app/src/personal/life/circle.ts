@@ -1,5 +1,6 @@
 // How several people get along. The rules and the wording are not part of this repository: a build that has them
 // names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
+import { stageOf, youthTopics } from './stage';
 import { circle as given } from './circle.none';
 import { ageIn, type Chart, type Pair, type Sex } from './facts';
 import type { Answer, Hour, Matter } from './ask';
@@ -70,6 +71,7 @@ export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said
   link: Link;
   ids: Record<'core' | 'pair' | 'single' | 'money' | 'match', string>;
 };
+export type Young = Record<ReturnType<typeof youthTopics>[number], Pick<Said, 'title' | 'text' | 'why'>>;
 export type Circle = {
   kinds: { id: Kind; name: string; max: number }[];
   pool: (kind: Kind, people: Member[]) => Member[];
@@ -91,6 +93,9 @@ export type Circle = {
   };
   /** Null for a reader that it has no words for: under 18, or without a birth time. */
   person: (row: { sex: Sex; age: number; level: string; pillars: Pair[]; shares: number[] }) => Person | null;
+  young?: (
+    row: Pick<Chart, 'sex' | 'level' | 'pillars' | 'shares' | 'help'> & { age: number },
+  ) => Young | null;
   /** One question about now, read from a Qi Men board. */
   ask: {
     topics: (minor: boolean) => { id: Matter; name: string }[];
@@ -148,6 +153,14 @@ export type Circle = {
 };
 
 export const circleFor = (w: Words): Circle | null => (w.lang === 'zh-Hans' ? given : null);
+
+export function youngOf(chart: Chart, w: Words, now: Date) {
+  const stage = stageOf(chart, now);
+  if (stage !== 'child' && stage !== 'teen') return null;
+  const { sex, level, pillars, shares, help } = chart;
+  const result = circleFor(w)?.young?.({ sex, age: ageIn(chart, now), level, pillars, shares, help });
+  return result ? youthTopics(stage).map((key) => ({ key, ...result[key] })) : null;
+}
 
 const read = new WeakMap<Chart, { age: number; person: Person | null }>();
 /** The personal reading of one chart, where a build has it. It replaces every other sentence about what somebody is like. */

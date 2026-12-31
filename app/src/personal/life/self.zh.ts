@@ -1,5 +1,5 @@
 // The deep page in the bold voice of direct.zh.ts, for an adult reader. It replaces only these keys of words.zh.ts:
-// a child or an older reader keeps the calmer wording there. The same two lines stay: nothing about illness or length
+// a child keeps the calmer wording there. The same two lines stay: nothing about illness or length
 // of life, and nothing about what another person has secretly done. Not reviewed by a practitioner.
 import type { Words } from './words.zh';
 
@@ -8,7 +8,7 @@ const areas: Words['ui']['areas'] = {
   work: '你适合做什么？',
   money: '你的钱从哪里来，又漏在哪里？',
   love: '你该找怎样的人？什么时候定下来？',
-  home: '你和父母',
+  home: '你长大的家',
   kids: '孩子和你的晚年',
   guide: '贵人在哪里？',
   health: '身体要顾哪里？',
@@ -230,13 +230,13 @@ export const selfWords = {
     ['教人、照顾人、整理知识的工作', '大家都信你。小心一直当副手，不敢自己作主。'],
   ],
   money: {
-    open: ['你的钱要自己去追', '去谈价、抢业绩、抓机会，钱就来。来得快，去得也快，留得住才算你的。'],
+    open: ['你的钱要自己去追', '该拿的钱要开口争取。来得快，去得也快，留得住才算你的。'],
     inside: ['你会赚钱，就是不敢开价', '事情做得漂亮，价钱却由别人说了算。你少拿的，都是没开口的那一份。'],
     none: ['你越追着钱跑，钱越不来', '先把本事和名声做起来，钱会跟着来。'],
   },
   keep: {
-    friends: '最会漏你钱的是熟人。借钱、合伙和担保，先当那笔钱回不来，再决定给不给。',
-    chase: '最会漏你钱的是贪大。先还债，再谈扩大。',
+    friends: '最会漏你钱的是熟人。借钱和担保，先当那笔钱回不来，再决定给不给。',
+    chase: '最会漏你钱的是贪大。先算清手上有多少，再决定花多少。',
     steady: '你的钱没有大破洞，漏的是小钱，随手就花掉。钱一进来先转走一笔，剩下的才花。',
   },
   need: [
@@ -253,8 +253,9 @@ export const selfWords = {
     none: '你的感情没有大风大浪，怕的是太平淡。谁都不主动，就会慢慢变成室友。',
   },
   loveYears: (years: string) => `想定下来的话，先看${years}。`,
+  healthText: (heavy: string, light: string) => `日常多照顾${heavy}，也留意${light}。`,
   vigour: {
-    deep: ['底子算厚，累了恢复得比较快', '小毛病也照样去看，别拖成大的。'],
+    deep: ['底子算厚，累了恢复得比较快', '忙完就歇一歇，别靠熬夜撑。'],
     even: ['底子中等，看平常怎么养', '作息稳定时，状态会明显好很多。'],
     light: ['底子比较薄，力气要省着用', '慢慢养，比一次拼完有用。'],
   },
@@ -316,7 +317,8 @@ export const selfAreas = areas;
 
 /** Around the personal reading of a build that has it. */
 export const personWords = {
-  /** For a reader from 55 on, beside the title about the family of the birth chart. */
+  care: '这里只讲日常习惯，身体不舒服请看医生。',
+  /** For later life, beside the title about the family of the birth chart. */
   homeOld: '讲的是你长大的那个家。',
   /** Beside the title about money for children. */
   laterSave: '没有孩子的话，这笔钱留给自己养老。',
@@ -328,5 +330,4 @@ export const personWords = {
   pairYears: (years: string) => `两个人最合、适合办大事的，先看${years}。`,
   both: '有伴和单身，各有各的读法',
   either: ['单身的话，', '有伴的话，'],
-  yearsWhy: '⟦适合的年份看配偶星、和日支的相合、红鸾、天喜和桃花。⟧',
 } as const;

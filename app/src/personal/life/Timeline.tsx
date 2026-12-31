@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
-import { directPage } from './direct';
-import { Areas, Front } from './Front';
+import { directPage, youngQuestions } from './direct';
+import { Areas, Front, Questions } from './Front';
 import { focusYear, lastDirect } from './luck';
 import { solarYear, startYear } from './solarYear';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
@@ -19,12 +19,13 @@ export function Timeline({
   year: number;
   setYear: (y: number) => void;
   story: () => void;
-  deeper: () => void;
+  deeper: (id?: string) => void;
 }) {
   const { w, chart, now, saved, show } = useLife();
   const u = w.ui;
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
+  const young = youngQuestions(chart, w, now);
   const [more, openMore] = useState(false);
   const thisYear = solarYear(now);
   const first = chart.decades[0] && startYear(chart.decades[0]);
@@ -62,7 +63,7 @@ export function Timeline({
     show('year');
   };
   // The direct first screen holds ten years. Any other year opens the whole life below it.
-  const outside = direct !== null && (year < focus || year > lastDirect(chart, focus));
+  const outside = direct !== null && (year < focus || year > lastDirect(focus));
   // It stays open until the reader closes it, so choosing a year inside it never removes the pressed button.
   if (outside && !more) openMore(true);
   const life = (
@@ -181,6 +182,7 @@ export function Timeline({
       {direct ? (
         <>
           <Front
+            deeper={deeper}
             d={direct}
             focus={focus}
             year={year}
@@ -200,17 +202,28 @@ export function Timeline({
           {more && life}
         </>
       ) : (
-        life
+        <>
+          {young && (
+            <div className="grid answers">
+              <Questions asks={young} deeper={deeper} />
+            </div>
+          )}
+          {life}
+        </>
       )}
       <Asked ask={ask} pickYear={pickYear} />
-      <h2 className="head">{u.who}</h2>
-      <article className="card">
-        <h3>{self.core.title}</h3>
-        <p>{self.pull ? self.core.text[1] + u.andPull(self.pull.title) : self.core.text[0]}</p>
-        <button className="line" onClick={deeper}>
-          {u.deeper}
-        </button>
-      </article>
+      {!direct && !young && (
+        <>
+          <h2 className="head">{u.who}</h2>
+          <article className="card">
+            <h3>{self.core.title}</h3>
+            <p>{self.pull ? self.core.text[1] + u.andPull(self.pull.title) : self.core.text[0]}</p>
+            <button className="line" onClick={() => deeper()}>
+              {u.deeper}
+            </button>
+          </article>
+        </>
+      )}
       {isChild(chart, now) && <p className="foot">{u.child}</p>}
       <p className="foot small soft">
         {chart.solarEdge && `${u.solarEdge} `}

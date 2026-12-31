@@ -8,11 +8,17 @@ import { newMoonOn, solarTermOn } from '../../domain/sky-times';
 import { mod, theme, type Chart } from './facts';
 import { trines } from '../baziRelationsRules';
 import { memberOf, type Circle, type Member } from './circle';
+import { adult, later } from './stage';
 import { judgeYear } from './luck';
 import { link, type Link } from './reading';
 
 export const events = ['marry', 'move', 'open', 'sign', 'travel'] as const;
 export type Event = (typeof events)[number];
+export const defaultEvent = (age: number, love: number | null, picked: Event | null = null): Event =>
+  picked ??
+  ((love === 0 && age >= adult && age < later) || (love === null && age >= 24 && age < 40)
+    ? 'marry'
+    : 'move');
 /** The names in the table of 1741 (day-advice.json). */
 const listed: Record<Event, string> = {
   marry: '嫁娶',

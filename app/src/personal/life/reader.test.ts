@@ -93,13 +93,13 @@ test.skipIf(!built)('only the personal reading says what the reader is like', as
         expect(near(everything(c, who), habit)).toBeUndefined();
 });
 
-test.skipIf(!built)('a story about a workplace says so to a reader who has none', async () => {
+test.skipIf(!built)('a workplace example is framed for founders and job seekers only', async () => {
   const list = (await people(12)).filter((c) => c.hourKnown);
   for (const who of readers)
     for (const c of list) {
       const said = everything(c, who);
-      expect(said.includes('拿上班来讲，')).toBe([1, 2, 3, 5].includes(who.job ?? 0));
-      expect(said.includes('以后上班，')).toBe(who.job === 4);
+      expect(said.includes('拿上班来讲，')).toBe([1, 3].includes(who.job ?? 0));
+      expect(said).not.toContain('以后上班，');
     }
 });
 

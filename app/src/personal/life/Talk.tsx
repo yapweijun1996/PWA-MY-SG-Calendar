@@ -118,7 +118,7 @@ export function Chat({
               rows={1}
               maxLength={2000}
               aria-label={t.box}
-              placeholder={t.hint}
+              placeholder={direct?.ui.hint ?? t.hint}
               value={ai.draft}
               onChange={(e) => ai.setDraft(e.target.value)}
               onKeyDown={(e) => {

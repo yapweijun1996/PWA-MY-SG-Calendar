@@ -265,7 +265,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     const added: Partner = { id: crypto.randomUUID(), kind: kin, birth };
     put(birth, next);
     setSaved((data) => data && { ...data, partners: [...data.partners, added] });
-    if (tab === 3) {
+    if (tab === 3 && dayPick.event) {
       const { event, groups } = dayPick;
       const group =
         groups[event] ?? (circle?.days.start(event, peopleOf(owner!, chartOf).people) ?? []).map((m) => m.id);
@@ -407,7 +407,10 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                       year={year}
                       setYear={setYear}
                       story={() => open('story')}
-                      deeper={() => go(1)}
+                      deeper={(id) => {
+                        go(1);
+                        if (id) show(id);
+                      }}
                     />
                   )}
                   {tab === 1 && (

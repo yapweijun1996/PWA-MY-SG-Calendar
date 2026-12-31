@@ -259,7 +259,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.past.map((p) => p.year)).toEqual([2018, 2022, 2025]);
     // The job answer gives reasons about work only.
     const asked = (id: string) => f.asks.find((a) => a.id === id)!;
-    expect(f.asks.map((a) => a.id)).toEqual(['rich', 'love', 'mate', 'job', 'boss', 'people']);
+    expect(f.asks.map((a) => a.id)).toEqual(['job', 'rich', 'love', 'boss', 'mate', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
     expect(asked('job').a).toBe('别急着动，动了更累。');
     expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
@@ -335,7 +335,14 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const d = directPage(w, c, today)!;
     const saved = { ...unsaid, person: person(), look: null, fit: {}, cards: [], partners: [] };
     const value = { w, chart: c, now: today, saved, glow: '', update: vi.fn(), show: vi.fn() };
-    const front = createElement(Front, { d, focus: 2027, year: 2027, setYear: vi.fn(), months: vi.fn() });
+    const front = createElement(Front, {
+      deeper: vi.fn(),
+      d,
+      focus: 2027,
+      year: 2027,
+      setYear: vi.fn(),
+      months: vi.fn(),
+    });
     const html = renderToStaticMarkup(createElement(LifeContext, { value }, front));
     expect(html).toContain('<p class="when">下一个十年<br/>2028年4月到2038年4月</p>');
   });
@@ -452,7 +459,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(text).toMatch(/顺的是|硬要挑/);
   });
 
-  test('pages and tools agree about one period and about the last years of this wording', async () => {
+  test('pages and tools agree about one period and all ten years across retirement', async () => {
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
     const young = await chart({ date: '2002-05-21', minute: null });
@@ -464,7 +471,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(adviceNow(young, w, now, null, null).lead).toBe(front.now!.text);
     const older = await chart({ sex: 'female', date: '1963-08-12', minute: 97 });
     const ten = composeFront(older, w, directFor(w, older, 2027)!, now, 2027, unsaid).ten[0]!.years;
-    expect(ten.at(-1)!.year).toBe(2027);
+    expect(ten.at(-1)!.year).toBe(2036);
     for (const y of ten) expect(cardOf(older, y.year, w, today, unsaid).tag).toBe(y.tag);
   });
 
