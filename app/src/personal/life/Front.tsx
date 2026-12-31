@@ -1,7 +1,7 @@
 // The first screen in direct words: now, the coming year, the next turn, ten years at a glance, common questions, and a check of the past.
 import { useState, type ReactNode } from 'react';
 import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
-import { ageIn, monthYear, type YearCard } from './compose';
+import { ageIn, selfFor, monthYear, type YearCard } from './compose';
 import { composeFront, yearOf, type Question, type SaidYear, type View } from './direct';
 import type { Direct } from './direct.zh';
 import { readerFor } from './stage';
@@ -70,17 +70,18 @@ function Verdict({
 }
 
 export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: string) => void }) {
-  const { w } = useLife();
+  const { w, chart, now } = useLife();
+  const deeperLabel = selfFor(w, chart, now).ui.deeper;
   return (
     <>
       {asks.map((a, i) => {
         const body = a.target ? (
           <button
             className="text deeper"
-            aria-label={w.ui.deeper + ' ' + a.q}
+            aria-label={deeperLabel + ' ' + a.q}
             onClick={() => deeper(a.target!)}
           >
-            {w.ui.deeper}
+            {deeperLabel}
           </button>
         ) : (
           <>

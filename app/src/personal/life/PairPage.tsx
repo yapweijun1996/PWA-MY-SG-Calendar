@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { composePair, isMinor, join, pairKind } from './compose';
+import { composePair, displayName, aboutChild, selfFor, isMinor, join, pairKind } from './compose';
 import { Bar, Card, Fit, Listen, Reason, useLife } from './bits';
 import { engine } from './engine';
 import { buildChart, usualPolicy, type Birth, type Chart } from './facts';
@@ -19,7 +19,7 @@ export const exampleOther = (name: string): Birth => ({
 
 export function PairPage({ remove }: { remove: (id: string) => void }) {
   const { w, chart, now, saved, update } = useLife();
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const [id, choose] = useState(saved.partners[0]?.id ?? '');
   const [form, open] = useState<'new' | 'edit' | null>(saved.partners.length ? null : 'new');
   const [kind, setKind] = useState(isMinor(chart, now) ? 3 : 0);
@@ -33,6 +33,7 @@ export function PairPage({ remove }: { remove: (id: string) => void }) {
         now={now}
         initial={edited?.birth ?? null}
         relation={{
+          label: u.kind,
           minor: isMinor(chart, now),
           kind: forOwner(edited?.kind ?? kind, isMinor(chart, now)),
           change: (k) => (edited ? patch(edited, { kind: k }) : setKind(k)),
@@ -96,7 +97,7 @@ export function PairResult({
   remove: () => void;
 }) {
   const { w, chart, now, saved } = useLife();
-  const u = w.ui;
+  const u = selfFor(w, chart, now).ui;
   const [other, set] = useState<Chart | 'failed' | null>(null);
   const { birth } = partner;
   useEffect(() => {
@@ -126,9 +127,9 @@ export function PairResult({
     );
   const kind = pairKind(chart, other, partner.kind, now);
   const r = composePair(chart, other, birth.name, kind, w, now);
-  const names = [saved.person.name, birth.name];
+  const names = [displayName(saved.person.name, chart, w, now), birth.name];
   const lines = [
-    { id: 'pair-top', text: r.summary },
+    { id: 'pair-top', text: join(w, [r.summary, r.note]) },
     ...r.parts.map((p) => ({
       id: p.id,
       text: join(w, [`${p.title}${w.lang === 'zh-Hans' ? '。' : '.'}`, ...p.text]),
@@ -171,7 +172,7 @@ export function PairResult({
         ))}
       </div>
       <Card id="pair-advice">
-        <h2>{w.pairAdviceTitle}</h2>
+        <h2>{aboutChild(w, chart, now) ? '两个人可以这样做' : w.pairAdviceTitle}</h2>
         <ol className="steps">
           {r.advice.map((a) => (
             <li key={a}>{a}</li>

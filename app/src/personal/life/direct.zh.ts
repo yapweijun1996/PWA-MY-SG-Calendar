@@ -541,12 +541,14 @@ const wording = (preview: boolean, free = false) => ({
     best: (span: string, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
       `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${span}${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
-    weaker: (span: string) => `最弱的一段，是${span}。`,
+    weaker: (span: string) => `比较没那么顺的十年，是${span}。`,
     hardest: (span: string, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${span}，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
     soon: (year: string) => `不用等那么久，${year}就会先顺一次。`,
-    why: (best: string, hardest: string) =>
-      `把你从少年到晚年的每个十年都比过一遍，挑出最帮你的和最拖累你的。⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`,
+    why: (best: string, hardest: string, heavy: boolean) =>
+      heavy
+        ? `把你从少年到晚年的每个十年都比过一遍，挑出最帮你的和最拖累你的。⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`
+        : `把你从少年到晚年的每个十年都比过一遍，看看哪段更顺，哪段没那么顺。⟦「${best}」大运最有帮助，「${hardest}」大运比较没那么顺。⟧`,
   },
 
   /** Marks ⟦…⟧ hold expert terms. compose.ts moves them behind the plain words. */

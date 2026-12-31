@@ -5,7 +5,7 @@ import { canCall } from './call';
 import { sameQuestion, readyFor, readyLabel, type Question } from './cards';
 import { cardOf, yearCard } from './compose';
 import { pupilPage } from './circle';
-import { adult } from './stage';
+import { adult, stageOf } from './stage';
 import { directPage } from './direct';
 import { focusYear } from './luck';
 import { solarYear } from './solarYear';
@@ -48,6 +48,7 @@ export function Chat({
   const next = upcomingKeys(chart, solarYear(now))[0];
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
+  const stage = stageOf(chart, now);
   const first = direct && cardOf(chart, focus, w, now, saved);
   const turn =
     next && (!pupilPage(chart, w, now) || next.year - chart.born.year < adult)
@@ -74,9 +75,11 @@ export function Chat({
       </header>
       <div className="log" role="log" aria-label={t.log} tabIndex={0} ref={log}>
         <p className="assistant">
-          {direct && first
-            ? direct.ui.greet(saved.person.name, first.when, first.title)
-            : t.greet(saved.person.name, turn && { when: turn.when, title: turn.title })}
+          {stage === 'child'
+            ? t.parentGreet
+            : direct && first
+              ? direct.ui.greet(saved.person.name, first.when, first.title)
+              : t.greet(saved.person.name, turn && { when: turn.when, title: turn.title })}
         </p>
         {ai.turns.map((turn) =>
           turn.role === 'card' ? (
@@ -90,7 +93,7 @@ export function Chat({
             </p>
           ),
         )}
-        {ai.busy && <p className="soft">{t.thinking}</p>}
+        {ai.busy && <p className="soft">{stage === 'child' ? t.parentThinking : t.thinking}</p>}
         {!ai.busy && !ai.live && ready.length > 0 && (
           <div className="chips">
             {ready.map((q) => (
@@ -123,7 +126,9 @@ export function Chat({
               rows={1}
               maxLength={2000}
               aria-label={t.box}
-              placeholder={direct?.ui.hint ?? t.hint}
+              placeholder={
+                stage === 'child' ? t.childHint : stage === 'teen' ? t.teenHint : (direct?.ui.hint ?? t.hint)
+              }
               value={ai.draft}
               onChange={(e) => ai.setDraft(e.target.value)}
               onKeyDown={(e) => {
@@ -173,14 +178,16 @@ export function Sorry({ why }: { why: Trouble | null }) {
 
 /** The running call: what the AI is doing, the time left, mute and hang up. */
 export function CallStrip({ ai, fixed = false }: { ai: Ai; fixed?: boolean }) {
-  const { w } = useLife();
+  const { w, chart, now } = useLife();
   const t = w.ai;
   const { phase, seconds, left, muted } = ai.live!;
   return (
     <div className={`callbar${fixed ? ' fixed' : ''}`} role="region" aria-label={t.callName}>
       <span className={`dot ${phase}`} aria-hidden="true" />
       <span>
-        <span role="status">{t.phases[phase]}</span>
+        <span role="status">
+          {phase === 'thinking' && stageOf(chart, now) === 'child' ? t.parentThinking : t.phases[phase]}
+        </span>
         <small className="soft">
           {clock(seconds)}
           {left !== null && ` · ${t.timeLeft(clock(left))}`}

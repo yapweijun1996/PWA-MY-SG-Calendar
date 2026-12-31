@@ -82,6 +82,17 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     }
   });
 
+  test('the comparison note follows the saved relationship in every language', async () => {
+    for (const lang of ['zh-Hans', 'en', 'ms']) {
+      const { page, run } = await pageOf(mei, lang);
+      for (const [kind] of page.w.pairKinds.entries()) {
+        page.saved.partners[0]!.kind = kind;
+        const { result } = await run('read_pair', { number: 1 });
+        expect(result.note).toBe(kind === 0 ? page.w.pairNote : page.w.otherPairNote);
+        if (kind) expect(result.note).not.toBe(page.w.pairNote);
+      }
+    }
+  });
   test('the AI finds the person whom the reader names, and never guesses', async () => {
     const { page, run } = await pageOf(mei, 'zh-Hans');
     const [ali] = page.saved.partners;
@@ -160,6 +171,8 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect((await run('ask_now', { topic: 'health' })).result).toHaveProperty('error');
       const child = await pageOf({ ...mei, date: '2014-06-15' }, 'zh-Hans');
       expect((await child.run('ask_now', { topic: 'exam' })).result).toHaveProperty('title');
+      for (const topic of ['exam', 'trip', 'lost'])
+        expect((await child.run('ask_now', { topic })).output).not.toContain('你');
       for (const topic of ['love', 'money', 'job', 'fight'])
         expect((await child.run('ask_now', { topic })).result, topic).toHaveProperty('error');
       expect((await (await pageOf(mei, 'en')).run('ask_now', { topic: 'exam' })).result).toHaveProperty(

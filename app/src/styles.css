@@ -1184,6 +1184,13 @@ dialog:has(.chart-launch) {
     line-height: 1.4;
     justify-content: center;
   }
+  /* Allow two lines in the existing caption and padding space. */
+  .nav-sky:has(.bazi-menu) {
+    gap: 2px;
+    padding-block: 2px calc(2px + env(safe-area-inset-bottom));
+    line-height: 1.05;
+    text-wrap: balance;
+  }
   nav [aria-current] {
     position: relative;
     font-weight: 700;

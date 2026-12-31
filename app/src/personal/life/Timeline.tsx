@@ -1,4 +1,4 @@
-import { selfFor } from './compose';
+import { ageIn, selfFor } from './compose';
 import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
@@ -9,7 +9,7 @@ import { direct as chinese } from './direct.zh';
 import { directPage, schoolTime, youngQuestions } from './direct';
 import { Areas, Front, Questions } from './Front';
 import { focusYear, lastDirect } from './luck';
-import { solarYear, startYear } from './solarYear';
+import { solarYear } from './solarYear';
 import { decadeAt, isKey, keyYears, readYear, upcomingKeys } from './reading';
 
 export function Timeline({
@@ -37,7 +37,7 @@ export function Timeline({
   const folded = pupil && !more;
   const year = folded ? Math.min(selected, grown - 1) : selected;
 
-  const first = chart.decades[0] && startYear(chart.decades[0]);
+  const first = chart.decades[0]?.start.getUTCFullYear();
   // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
   const spans = [
     ...(first === undefined
@@ -46,17 +46,14 @@ export function Timeline({
         ? [{ from: chart.born.year, to: first - 1, decade: null }]
         : []),
     ...chart.decades.map((d) => {
-      const from = startYear(d);
-      return { from, to: from + 9, decade: d };
+      const from = d.start.getUTCFullYear();
+      return { from, to: d.end.getUTCFullYear() - 1, decade: d };
     }),
   ];
   // The periods end about age 100. Later years get a span of their own, without a period.
   const end = spans.at(-1)!.to;
   if (year > end) spans.push({ from: end + 1, to: Math.max(year, end + 10), decade: null });
   const visible = folded ? spans.filter((s) => s.from < grown && (!s.decade || s.decade.age < adult)) : spans;
-  // A January start belongs to the preceding solar year. Keep that last school year reachable.
-  const last = visible.at(-1);
-  if (folded && last && last.to < grown - 1 && chart.decades.length) last.to = grown - 1;
   const current = decadeAt(chart, now);
   const at = Math.max(
     0,
@@ -202,6 +199,8 @@ export function Timeline({
   );
   return (
     <>
+      {chart.solarEdge && <p className="tip">{u.solarEdge}</p>}
+      {ageIn(chart, now) < 3 && <p className="tip">{u.baby}</p>}
       {direct ? (
         <>
           <Front
@@ -260,10 +259,7 @@ export function Timeline({
         </>
       )}
       {isChild(chart, now) && <p className="foot">{u.child}</p>}
-      <p className="foot small soft">
-        {chart.solarEdge && `${u.solarEdge} `}
-        {u.foot}
-      </p>
+      <p className="foot small soft">{u.foot}</p>
     </>
   );
 }

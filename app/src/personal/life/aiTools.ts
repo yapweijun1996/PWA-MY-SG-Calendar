@@ -4,7 +4,7 @@ import { answer, sameQuestion, topics, type Question } from './cards';
 import { askNow, type Moment, type Matter } from './ask';
 import { circleFor } from './circle';
 import { comparePair } from './comparePair';
-import { adviceNow, cardOf, composeSelf, isChild, isMinor, type Words } from './compose';
+import { adviceNow, cardOf, composeSelf, isChild, isMinor, selfFor, type Words } from './compose';
 import { answerDays, type DayAsk } from './days';
 import { pageAnswers } from './direct';
 import { forOwner, ruleKind } from './relations';
@@ -75,7 +75,11 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   const { w, chart, now, saved } = page;
   if (name === 'read_chart') {
     // The clock holds the birth date and time, so it stays here.
-    const facts: Partial<ReturnType<typeof describeChart>> = describeChart(saved.person, chart, w);
+    const facts: Partial<ReturnType<typeof describeChart>> = describeChart(
+      saved.person,
+      chart,
+      selfFor(w, chart, now),
+    );
     delete facts.clock;
     return { result: { ...facts, readerIsChild: isChild(chart, now), readerIsUnder18: isMinor(chart, now) } };
   }
@@ -173,7 +177,15 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     });
     const taken = saved.partners.some((p) => relation(p) === 0);
     return {
-      result: await answerDays(circle, ask, { chart, taken }, list, w.ui.you, now, refuse),
+      result: await answerDays(
+        circle,
+        ask,
+        { chart, taken },
+        list,
+        selfFor(w, chart, now).ui.you,
+        now,
+        refuse,
+      ),
       // The page opens with the same people, so that it shows what the AI says.
       shown: { days: { ...ask, people: ['', ...others.map((x) => x.p.id)] } },
     };
@@ -181,7 +193,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   if (name === 'ask_now') {
     const circle = circleFor(w) ?? refuse('This page answers such a question in Chinese only, for now.');
     const topic = askTopic(circle, args, chart, now);
-    const { plate, ...result } = askNow(circle, topic, await page.moment());
+    const { plate, ...result } = askNow(circle, topic, await page.moment(), isChild(chart, now));
     void plate;
     return { result, shown: { topic } };
   }

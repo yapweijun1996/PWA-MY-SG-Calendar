@@ -14,18 +14,19 @@ import { privateLabels } from '../privateLabels';
 import type { PrivateBazi } from '../privateAdapter';
 import { engine } from './engine';
 import { birthData, solarChart, type Birth } from './facts';
-import { wordsFor } from './compose';
 
 type Loaded = { result: PrivateBazi; solarEdge: boolean; offset: number };
 
 export function FullChart({
   locale,
   birth,
+  solarEdge,
   back,
   title,
 }: {
   locale: Locale;
   birth: Birth;
+  solarEdge: string;
   back: () => void;
   title: string;
 }) {
@@ -93,7 +94,7 @@ export function FullChart({
         ) : (
           <>
             <Correction locale={locale} date={birth.date} result={loaded.result} baziOnly />
-            {loaded.solarEdge && <p className="pc-note">{wordsFor(locale).ui.solarEdge}</p>}
+            {loaded.solarEdge && <p className="pc-note">{solarEdge}</p>}
             <BaziReading result={loaded.result} locale={locale} interactive />
             <Bazi
               locale={locale}

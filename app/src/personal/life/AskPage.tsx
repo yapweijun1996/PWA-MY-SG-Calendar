@@ -5,7 +5,7 @@ import { placeName, places } from './birth';
 import { Reason, useLife } from './bits';
 import type { Circle } from './circle';
 import { engine } from './engine';
-import { isMinor } from './compose';
+import { isChild, isMinor } from './compose';
 
 /** Kept by the page above. `at` is the moment of the tap, so the answer never changes under the reader. */
 export type AskPick = { topic: Matter | null; place: string; at: number };
@@ -34,7 +34,10 @@ export function AskPage({
   }, [at, place]);
   const topics = ask.topics(isMinor(chart, now));
   const ready = moment && moment !== 'failed' && moment.at === at && moment.place === place ? moment : null;
-  const r = topic && ready && topics.some((x) => x.id === topic) ? askNow(circle, topic, ready) : null;
+  const r =
+    topic && ready && topics.some((x) => x.id === topic)
+      ? askNow(circle, topic, ready, isChild(chart, now))
+      : null;
   return (
     <>
       <section className="card">
@@ -51,7 +54,7 @@ export function AskPage({
           ))}
         </div>
         <label className="gap">
-          {t.where}
+          {isChild(chart, now) ? '孩子现在在哪里？' : t.where}
           <select name="where" value={place} onChange={(e) => setPick({ ...pick, place: e.target.value })}>
             {places.map(({ region, cities }) => (
               <optgroup key={region} label={w.ui.birthPlaces[region]}>

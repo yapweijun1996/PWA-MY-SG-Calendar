@@ -16,7 +16,6 @@ import {
 import type { Self } from './reading';
 import { byJob } from './situation.zh';
 import { unpaid } from './stage';
-import { startShare, startYear } from './solarYear';
 import type { Words } from './words.zh';
 
 /** 2027 and 2028 become one name when they follow each other. */
@@ -176,10 +175,9 @@ function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct) {
   return d.own.against(list.join('、') + '年', tone);
 }
 /** The same for the years that are left of the period that runs now. */
-export function sayLeft(chart: Chart, now: Decade, next: Decade | undefined, ten: YearLuck[], d: Direct) {
+export function sayLeft(chart: Chart, now: Decade, ten: YearLuck[], d: Direct) {
   const { tone } = judgeDecade(chart, now);
-  const end = next ? startYear(next) + (startShare(next) >= 0.5 ? 1 : 0) : Infinity;
-  const left = ten.filter((y) => y.year < end);
+  const left = ten.filter((y) => y.year >= now.start.getUTCFullYear() && y.year < now.end.getUTCFullYear());
   return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, d);
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
@@ -203,9 +201,7 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
     to.tone === 'mixed' &&
     ((moved === 'down' && !signs.includes('bad')) || (moved === 'up' && !signs.includes('good')));
   const way = odd ? 'same' : moved;
-  // A year belongs to the period that has most of it.
-  const start = startYear(next) + (startShare(next) >= 0.5 ? 1 : 0);
-  const years = yearsOf(chart, Math.max(start, focus), start + 9);
+  const years = yearsOf(chart, Math.max(next.start.getUTCFullYear(), focus), next.end.getUTCFullYear() - 1);
   const best = most(years, (y) => y.score);
   const worst = most(years, (y) => -y.score);
   // Several years against the direction of the change would look like a mistake in the list of years.

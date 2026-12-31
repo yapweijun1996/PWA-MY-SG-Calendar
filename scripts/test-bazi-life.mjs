@@ -364,7 +364,13 @@ async function journey({ width, language, dark }) {
     await readable(page, `${name} form`);
     // An empty form explains itself, then a real entry works.
     await app.locator('button.go').click();
-    assert.ok((await app.locator('.err').textContent()).trim());
+    assert.equal(
+      await app.locator('.err').textContent(),
+      { 'zh-Hans': '请填出生日期。', en: 'Enter a date of birth.', ms: 'Sila isi tarikh lahir.' }[
+        language.id
+      ],
+    );
+    assert.ok(await app.locator('[name=date]').evaluate((el) => el === document.activeElement));
     await app.locator('[name=name]').fill('Mei');
     await app.locator('[name=date]').fill('1992-04-17');
     await app.locator('[name=time]').fill('14:30');
@@ -579,6 +585,8 @@ async function extras() {
     await app.locator('[name=sex]').nth(1).click();
     await app.locator('button.go').click();
     await app.locator('.err:not(:empty)').waitFor();
+    assert.equal(await app.locator('.err').textContent(), '日历上没有这一天，请核对。');
+    assert.ok(await app.locator('[name=lunar-year]').evaluate((el) => el === document.activeElement));
     await fits(page, 'lunar error');
     // 2020 had a leap fourth month: its first day was 23 May.
     await app.locator('.three select').first().selectOption('4');
@@ -616,7 +624,7 @@ async function extras() {
     await page.locator('.bz-reading').waitFor();
     const fullText = await page.locator('dialog.pc').innerText();
     for (let i = 0; i < 8; i += 2) assert.ok(fullText.includes(named.slice(i, i + 2)), `full chart ${named}`);
-    assert.match(fullText, /两分钟以内/);
+    assert.match(fullText, /差几分钟，结果就可能不同。最好核对出生纸。/);
     await page.keyboard.press('Escape');
 
     await context.setOffline(true);
@@ -921,7 +929,57 @@ async function conversation({ width, language }) {
 }
 
 const widths = process.argv[3]?.split(',').map(Number) ?? [320, 390, 768, 1360];
+async function menu() {
+  const page = await browser.newPage({ viewport: { width: 320, height: 720 } });
+  try {
+    await page.goto(start);
+    const entry = page.locator('nav .nav-sky .mobile');
+    for (const [locale, label] of Object.entries({
+      'zh-Hans': '历书·八字',
+      en: 'Almanac · BaZi',
+      ms: 'Almanak · BaZi',
+      ta: 'பஞ்சாங்கம் · பா ஸி',
+    })) {
+      await page.locator('.language-label select').selectOption(locale);
+      await page.locator('html[lang="' + locale + '"]').waitFor();
+      assert.equal(await entry.textContent(), label);
+      const fits = await entry.evaluate((el) => {
+        const nav = el.closest('nav'),
+          button = el.closest('button');
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const bounds = button.getBoundingClientRect();
+        const lines = [...range.getClientRects()];
+        const count = Math.round(el.offsetHeight / parseFloat(getComputedStyle(el).lineHeight));
+        const height = nav.offsetHeight;
+        const label = el.textContent;
+        el.textContent = label.split('·')[0].trim();
+        el.classList.remove('bazi-menu');
+        const oldHeight = nav.offsetHeight;
+        el.classList.add('bazi-menu');
+        el.textContent = label;
+        return (
+          oldHeight === height &&
+          count >= 1 &&
+          count <= 2 &&
+          lines.length > 0 &&
+          lines.every(
+            (line) =>
+              line.left >= bounds.left - 1 &&
+              line.right <= bounds.right + 1 &&
+              line.bottom <= bounds.bottom + 1,
+          )
+        );
+      });
+      assert.ok(fits, locale + ' menu at 320px');
+    }
+    return 'ok menu';
+  } finally {
+    await page.close();
+  }
+}
 const jobs = [
+  { name: 'menu', run: menu },
   { name: 'extras', run: extras },
   ...languages.map((language, i) => ({
     name: `ai-${language.id}`,

@@ -15,11 +15,11 @@ export const later = stages.later.from;
 // Only the general page for minors retains its original range for adult previews.
 export const previewEnd = stages.elder.from;
 const oldestFirst = (Object.keys(stages) as Stage[]).reverse();
-export const stageOf = (chart: Chart, now: Date): Stage => {
+export const stageOf = (chart: Pick<Chart, 'born'>, now: Date): Stage => {
   const age = ageIn(chart, now);
   return oldestFirst.find((s) => age >= stages[s].from) ?? 'child';
 };
-export const isChild = (chart: Chart, now: Date) => stageOf(chart, now) === 'child';
+export const isChild = (chart: Pick<Chart, 'born'>, now: Date) => stageOf(chart, now) === 'child';
 export const isMinor = (chart: Chart, now: Date) => ageIn(chart, now) < adult;
 export const youthTopics = (stage: 'child' | 'teen') => stages[stage].topics;
 export const showTrade = (stage: Stage, job: Reader['job']) =>

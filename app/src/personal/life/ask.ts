@@ -1,5 +1,6 @@
 // One question about this moment: the board of the double hour now, and the boards of the hours after it.
 // What the boards mean, and every word, comes from circle.ts.
+import { childVoice } from './compose';
 import { capitals } from '../../domain/capitals';
 import { addDays, regionalToday } from '../../domain/civil-date';
 import { boardOf, type Board } from './board';
@@ -68,5 +69,19 @@ export async function momentAt(
     later: hours.slice(1),
   };
 }
-export const askNow = (circle: Circle, topic: Matter, { now, later, today }: Moment): Answer =>
-  circle.ask.answer(topic, now, later, today);
+export const askNow = (
+  circle: Circle,
+  topic: Matter,
+  { now, later, today }: Moment,
+  child: boolean,
+): Answer => {
+  const result = circle.ask.answer(topic, now, later, today);
+  if (!child) return result;
+  return {
+    ...result,
+    title: childVoice(result.title),
+    lines: result.lines.map(childVoice),
+    todo: childVoice(result.todo),
+    why: childVoice(result.why),
+  };
+};

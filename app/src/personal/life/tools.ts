@@ -13,6 +13,7 @@ import {
   adviceNow,
   cardOf,
   isChild,
+  selfFor,
   isMinor,
   composeSelf,
   decadeCard,
@@ -248,7 +249,7 @@ export const tools: Tool[] = [
     'Calculate a BaZi (Four Pillars) chart: pillars, day master, strength, helpful elements, true solar time and ten-year periods. In Chinese also the Western Sun, Moon and rising sign.',
     {},
     [],
-    ({ birth, chart, w }) => describeChart(birth, chart, w),
+    ({ birth, chart, w, now }) => describeChart(birth, chart, selfFor(w, chart, now)),
   ),
   single(
     'bazi_reading',
@@ -392,7 +393,17 @@ export const tools: Tool[] = [
         list.push({ chart: found.chart, kin, name: `${w.pairKinds[kin]!}${others.length > 1 ? i + 1 : ''}` });
       }
       const taken = list.some((p) => p.kin === 0);
-      return { ...(await answerDays(circle, ask, { chart, taken }, list, w.ui.you, use.now, refuse)) };
+      return {
+        ...(await answerDays(
+          circle,
+          ask,
+          { chart, taken },
+          list,
+          selfFor(w, chart, use.now).ui.you,
+          use.now,
+          refuse,
+        )),
+      };
     },
   },
   {
@@ -414,7 +425,11 @@ export const tools: Tool[] = [
       const topic = askTopic(circle, args, chart, use.now);
       const place = choice(args, 'place', Object.keys(capitals), birth.city);
       const moment = await momentAt(place, use.now, use.engine, use.signal);
-      return { ...askNow(circle, topic, moment), civilTime: moment.civil, solarTime: moment.solar };
+      return {
+        ...askNow(circle, topic, moment, isChild(chart, use.now)),
+        civilTime: moment.civil,
+        solarTime: moment.solar,
+      };
     },
   },
 ];

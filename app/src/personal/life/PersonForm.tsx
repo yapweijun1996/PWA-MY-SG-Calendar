@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { resolveBirth } from '../birthCalendar';
 import { birthRegion, firstBirthYear, isPrivateBirth } from '../privateInput';
 import { clockText, nearMidnight, placeName, places } from './birth';
-import type { Words } from './compose';
+import { defaultName, parentUi, type Words } from './compose';
+import { civilParts } from '../../domain/civil-date';
+import { isChild } from './stage';
 import { engine } from './engine';
 import { birthData, buildChart, usualPolicy, type Birth, type Chart, type Sex } from './facts';
 
@@ -12,21 +14,33 @@ type Props = {
   now: Date;
   initial: Birth | null;
   /** Present when the form is for the other person. */
-  relation?: { minor: boolean; kind: number; change: (kind: number) => void; alone?: boolean };
+  relation?: { label: string; minor: boolean; kind: number; change: (kind: number) => void; alone?: boolean };
   example: Birth;
   done: (birth: Birth, chart: Chart) => void;
   cancel?: (() => void) | undefined;
 };
-type Problem = 'errDate' | 'errSex' | 'errTime' | 'errLunar' | 'errClock' | 'errBoundary' | 'errOther';
+type Problem =
+  'errRequired' | 'errInvalid' | 'errDate' | 'errSex' | 'errTime' | 'errClock' | 'errBoundary' | 'errOther';
 const two = (n: number) => String(n).padStart(2, '0');
 
 export function PersonForm({ w, now, initial, relation, example, done, cancel }: Props) {
-  const u = w.ui;
   const today = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-  const [name, setName] = useState(initial?.name ?? '');
+  const implicit =
+    !relation && initial && defaultName(initial.name) && isChild({ born: civilParts(initial.date)! }, now)
+      ? initial.name
+      : '';
+  const [name, setName] = useState(implicit ? '' : (initial?.name ?? ''));
   const [date, setDate] = useState(initial?.date ?? '');
   const [lunar, setLunar] = useState(false);
   const [parts, setParts] = useState({ year: '', month: 1, day: 1, leap: false });
+  const born = civilParts(date);
+  const year = Number(parts.year);
+  const parent =
+    !relation &&
+    (lunar && year >= firstBirthYear
+      ? isChild({ born: { year, month: 1, day: 1 } }, now)
+      : born && isChild({ born }, now));
+  const u = parent ? parentUi(w) : w.ui;
   const [time, setTime] = useState(clockText(initial?.minute ?? null) ?? '');
   const [sex, setSex] = useState<Sex | ''>(initial?.sex ?? '');
   const [city, setCity] = useState(initial?.city ?? 'MY-14');
@@ -34,7 +48,15 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
   const [policy, setPolicy] = useState(initial?.policy ?? usualPolicy);
   const [problem, fail] = useState<Problem | ''>('');
   const [busy, working] = useState(false);
+  const dateProblem = problem === 'errDate' || problem === 'errRequired' || problem === 'errInvalid';
   const form = useRef<HTMLFormElement>(null);
+  // A lunar lookup finishes while the form is inert. Focus after React enables it.
+  const pendingFocus = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (busy || !pendingFocus.current) return;
+    form.current?.querySelector<HTMLElement>(`[name=${pendingFocus.current}]`)?.focus();
+    pendingFocus.current = undefined;
+  }, [busy, problem]);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const minute = /^\d\d:\d\d/.test(time) ? Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5)) : null;
@@ -63,17 +85,11 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
     } catch (e) {
       if (abort.signal.aborted) return;
       const code = e instanceof Error ? e.message : '';
-      stop(
-        code === 'boundary'
-          ? 'errBoundary'
-          : code.startsWith('clock-')
-            ? 'errClock'
-            : code === 'invalid-birth' && kind !== 'civil'
-              ? 'errLunar'
-              : code === 'future'
-                ? 'errDate'
-                : 'errOther',
-      );
+      if (kind !== 'civil' && (code === 'invalid-birth' || code === 'future')) {
+        pendingFocus.current = 'lunar-year';
+        return stop(code === 'future' ? 'errDate' : 'errInvalid');
+      }
+      stop(code === 'boundary' ? 'errBoundary' : code.startsWith('clock-') ? 'errClock' : 'errOther');
     } finally {
       if (request.current === abort) working(false);
     }
@@ -82,15 +98,19 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
     const chosen = lunar ? `${parts.year.padStart(4, '0')}-${two(parts.month)}-${two(parts.day)}` : date;
     // A lunar date such as 30 February does not exist in the civil calendar, so the engine checks it instead.
     const probe = { date: chosen, minute: null, region: birthRegion(city), longitude: null };
-    const good = lunar
-      ? Number(parts.year) >= firstBirthYear && Number(parts.year) <= now.getFullYear()
-      : isPrivateBirth(probe) && chosen <= today;
-    if (!good) return stop('errDate', lunar ? 'lunar-year' : 'date');
+    const field = lunar ? 'lunar-year' : 'date';
+    if (!lunar && form.current?.querySelector<HTMLInputElement>('[name=date]')?.validity.badInput)
+      return stop('errInvalid', field);
+    if (!(lunar ? parts.year : date)) return stop('errRequired', field);
+    const year = Number(chosen.split('-')[0]);
+    if (year < firstBirthYear || year > now.getFullYear() || (!lunar && chosen > today))
+      return stop('errDate', field);
+    if (!lunar && !isPrivateBirth(probe)) return stop('errInvalid', field);
     if (time && minute === null) return stop('errTime', 'time');
     if (!sex) return stop('errSex', 'sex');
     void run(
       {
-        name: name.trim().slice(0, 20) || (relation ? u.other : u.me),
+        name: name.trim().slice(0, 20) || (relation ? u.other : implicit || u.me),
         sex,
         city,
         date: chosen,
@@ -121,8 +141,8 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
       </div>
       {relation && (
         <div className="lab">
-          {u.kind}
-          <div className="chips" role="group" aria-label={u.kind}>
+          {relation.label}
+          <div className="chips" role="group" aria-label={relation.label}>
             {relations(relation.minor, relation.kind).map((i) => (
               <button
                 type="button"
@@ -142,7 +162,7 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
           name="name"
           value={name}
           maxLength={20}
-          placeholder={relation ? undefined : u.nameHint}
+          placeholder={relation ? undefined : parent ? u.childName : u.nameHint}
           onChange={(e) => setName(e.target.value)}
         />
       </label>
@@ -156,7 +176,7 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
               maxLength={4}
               placeholder={u.lunarParts[0]}
               aria-label={u.lunarParts[0]}
-              aria-invalid={problem === 'errDate' || problem === 'errLunar'}
+              aria-invalid={dateProblem}
               value={parts.year}
               onChange={(e) => setParts({ ...parts, year: e.target.value.replace(/\D/g, '') })}
             />
@@ -193,7 +213,7 @@ export function PersonForm({ w, now, initial, relation, example, done, cancel }:
             min={`${firstBirthYear}-01-01`}
             max={today}
             value={date}
-            aria-invalid={problem === 'errDate'}
+            aria-invalid={dateProblem}
             onChange={(e) => setDate(e.target.value)}
           />
         </label>

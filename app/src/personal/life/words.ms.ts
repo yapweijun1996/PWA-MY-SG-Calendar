@@ -828,6 +828,11 @@ export const ms: Words = {
     },
     log: 'Perbualan dengan AI',
     box: 'Tanya AI',
+    childHint: 'Contoh: Bagaimana saya boleh bantu anak saya belajar?',
+    teenHint: 'Contoh: Bagaimana saya boleh belajar dengan lebih berkesan?',
+    parentGreet: 'Helo. Carta anak sudah siap. Apa yang ingin anda tanya dahulu?',
+    parentThinking: 'Sedang membaca carta anak',
+    parentHello: 'Helo. Saya boleh terangkan BaZi anak. Apa yang ingin anda tahu?',
     hint: 'Contoh: tukar kerja tahun depan?',
     send: 'Tanya',
     thinking: 'AI sedang membaca carta anda',
@@ -1047,6 +1052,8 @@ export const ms: Words = {
   },
   pairYearsWhy:
     'Setiap tahun dibandingkan dengan kedua-dua carta. Tahun dengan perubahan besar ditanda sibuk. Tahun yang berpasangan dengan salah satu cabang hari ditanda sesuai berbincang.',
+  otherPairNote:
+    'Ini tentang cara anda berdua biasanya bergaul. Baik buruk hubungan bergantung pada cara anda melayan satu sama lain.',
   pairNote:
     'Ini hanya menunjukkan kecenderungan hubungan. Ia tidak boleh menentukan sama ada dua orang patut bersama.',
 
@@ -1093,12 +1100,13 @@ export const ms: Words = {
     privacy:
       'Bacaan ini percuma, tanpa log masuk. Maklumat lahir disimpan dalam pelayar ini sahaja dan boleh dipadam bila-bila masa.',
     birthPlaces: { SG: 'Singapura', MY: 'Semenanjung Malaysia', EAST: 'Malaysia Timur' },
-    errDate: 'Isi tarikh lahir yang betul (dari 1900, bukan masa depan)',
+    errRequired: 'Sila isi tarikh lahir.',
+    errInvalid: 'Tarikh ini tidak wujud. Sila semak.',
+    errDate: 'Tarikh lahir mesti antara tahun 1900 dengan hari ini.',
     errSex: 'Pilih lelaki atau perempuan. Tempoh sepuluh tahun bergantung padanya',
     errTime: 'Isi waktu lahir yang betul',
     errBoundary:
       'Anda lahir tepat sekitar pertukaran bulan suria, jadi beberapa minit boleh mengubah hasil. Semak waktu dalam sijil lahir dan cuba lagi.',
-    errLunar: 'Tarikh lunar ini tidak ditemui. Sila semak.',
     errClock: 'Jam di tempat itu diubah pada waktu tersebut. Sila semak waktu lahir.',
     errOther: 'Pengiraan tidak selesai. Sila cuba lagi.',
     working: 'Sedang mengira',
@@ -1119,15 +1127,16 @@ export const ms: Words = {
     full: 'Lihat carta penuh',
     unknownTime: 'waktu tidak diketahui',
     solarClock: (clock, sun) => `Jam ${clock}, suria ${sun}`,
+    baby: 'Anak masih kecil. Sifat ini biasanya mula kelihatan apabila anak berumur dua atau tiga tahun.',
     solarEdge:
-      'Waktu suria anda kurang dua minit dari pertukaran jam atau hari. Carta mengikut waktu yang dikira, tetapi rekod yang tersasar beberapa minit boleh mengubah tiang jam.',
+      'Waktu lahir anda tepat di sempadan dua waktu BaZi. Beza beberapa minit boleh mengubah hasilnya. Sebaiknya semak sijil kelahiran.',
     afterDecades: 'Tahun ini selepas tempoh sepuluh tahun yang terakhir, jadi hanya tahun itu dibaca.',
     noonTurn:
-      'Bulan atau tahun suria bertukar pada hari lahir anda. Tanpa waktu, tempoh sepuluh tahun dikira dari tengah hari, jadi aksara, urutan dan tarikhnya mungkin berbeza.',
+      'Bulan atau tahun suria bertukar pada tarikh lahir. Tanpa waktu, tempoh sepuluh tahun dikira dari tengah hari, jadi aksara, urutan dan tarikhnya mungkin berbeza.',
     noonDecades: 'Tanpa waktu lahir, tarikh tempoh sepuluh tahun mungkin tersasar beberapa bulan.',
-    noonMonth: 'Bulan suria bertukar pada hari lahir anda. Tanpa waktu, tiang bulan dikira dari tengah hari.',
+    noonMonth: 'Bulan suria bertukar pada tarikh lahir. Tanpa waktu, tiang bulan dikira dari tengah hari.',
     noDecades:
-      'Anda lahir terlalu hampir dengan pertukaran bulan suria untuk mengira tempoh sepuluh tahun, jadi hanya tahun ditunjukkan.',
+      'Waktu lahir terlalu hampir dengan pertukaran bulan suria untuk mengira tempoh sepuluh tahun, jadi hanya tahun ditunjukkan.',
     child: 'Ini carta kanak-kanak. Hal kerja dan wang ialah kecenderungan apabila dewasa.',
     nextKey: (when) => `Tumpuan seterusnya, ${when}`,
     play: 'Main tumpuan',
@@ -1223,6 +1232,15 @@ export const ms: Words = {
     other: 'Dia',
     addPair: 'Tambah orang',
     removePair: 'Buang orang ini',
+    childType: 'Jenis carta anak',
+    childLunar: 'Saya hanya tahu tarikh lahir lunar anak',
+    childEdge:
+      'Waktu lahir anak tepat di sempadan dua waktu BaZi. Beza beberapa minit boleh mengubah hasilnya. Sebaiknya semak sijil kelahiran.',
+    childBoundary: 'Anak lahir hampir waktu pertukaran bulan suria. Sila semak waktu dalam sijil lahir.',
+    childName: 'Anak',
+    childKind: 'Apakah hubungan orang ini dengan anak?',
+    childTab: 'Tentang anak',
+    childGo: 'Baca BaZi anak',
     kind: 'Siapakah dia kepada anda?',
     timeUnknownPair: 'Waktu lahirnya tidak diketahui, jadi tiang jam tidak dikira.',
   },

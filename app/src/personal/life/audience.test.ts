@@ -6,7 +6,7 @@ import { expect, test, vi } from 'vitest';
 import { LifeContext, type Life } from './bits';
 import { circleFor, personOf } from './circle';
 import { answer, readyFor } from './cards';
-import { cardOf, composeSelf, decadeCard } from './compose';
+import { cardOf, composeSelf, decadeCard, wordsFor } from './compose';
 import { ageIn, buildChart } from './facts';
 import { judgeYear, judgeDecade, speakers } from './luck';
 import { readSelf, isKey, readYear, upcomingKeys } from './reading';
@@ -16,10 +16,12 @@ import { scenes } from './scenes.zh';
 import { stageOf } from './stage';
 import { direct } from './direct.zh';
 import { built, nodeEngine } from './nodeEngine.fixture';
-import { focus, now, w } from './people.fixture';
+import { focus, now, w, people } from './people.fixture';
 import { personWords } from './self.zh';
 import { SelfPage } from './SelfPage';
 import { Timeline } from './Timeline';
+import { Chat } from './Talk';
+import type { Ai } from './useAi';
 
 const noop = () => {};
 const pupils =
@@ -493,6 +495,14 @@ test.skipIf(!built || !privateYouth)(
         schoolTime(chart, w, now, chart.born.year + age);
         expect(reader).toHaveBeenLastCalledWith(expect.objectContaining({ age, teen: true, scope: 'year' }));
       }
+      const birthday = new Date(chart.born.year + 3, chart.born.month - 1, chart.born.day);
+      const before = new Date(birthday.getTime() - 86400000);
+      for (const day of [before, birthday]) {
+        schoolTime(chart, w, day, birthday.getFullYear());
+        expect(reader).toHaveBeenLastCalledWith(
+          expect.objectContaining({ age: day === before ? 2 : 3, teen: false, scope: 'year' }),
+        );
+      }
       const first = chart.decades[0]!;
       schoolTime(chart, w, now, first);
       expect(reader).toHaveBeenLastCalledWith(
@@ -542,3 +552,92 @@ test.skipIf(!built)('one year and verdict have four bodies per situation and sta
     }
   }
 });
+
+test.skipIf(!built)('the chat example and greeting match the audience at both age boundaries', async () => {
+  const engine = await nodeEngine();
+  const ai = { turns: [], live: null, draft: '', access: null, trouble: null } as unknown as Ai;
+  for (const age of [6, 11, 12, 13, 17, 18]) {
+    const value = await sample(engine, age, null, 10);
+    value.saved.person.name = '我';
+    for (const lang of ['zh-Hans', 'en', 'ms']) {
+      const w = wordsFor(lang);
+      const chat = renderToStaticMarkup(
+        h(LifeContext, { value: { ...value, w } }, h(Chat, { ai, ask: noop, pickYear: noop })),
+      );
+      const hint =
+        age < 13
+          ? w.ai.childHint
+          : age < 18
+            ? w.ai.teenHint
+            : lang === 'zh-Hans'
+              ? direct.ui.hint
+              : w.ai.hint;
+      expect(chat).toContain('placeholder="' + hint + '"');
+      if (age < 13) expect(chat).toContain(w.ai.parentGreet);
+      if (age < 18) expect(chat).not.toContain(w.ai.hint);
+    }
+  }
+});
+
+test.skipIf(!built)(
+  'the border warning and early childhood note precede the first card only when needed',
+  async () => {
+    const engine = await nodeEngine();
+    for (const age of [0, 1, 2, 3, 18]) {
+      const value = await sample(engine, age, null, 10);
+      for (const lang of ['zh-Hans', 'en', 'ms']) {
+        const w = wordsFor(lang);
+        const edge = age < 13 ? w.ui.childEdge : w.ui.solarEdge;
+        const { front, deep } = render({ ...value, w, chart: { ...value.chart, solarEdge: true } });
+        expect(front.startsWith('<p class="tip">' + edge + '</p>')).toBe(true);
+        expect(front.split(edge)).toHaveLength(2);
+        expect(render({ ...value, w, chart: { ...value.chart, solarEdge: false } }).front).not.toContain(
+          edge,
+        );
+        for (const page of [front, deep]) {
+          expect(page.split(w.ui.baby)).toHaveLength(age < 3 ? 2 : 1);
+          if (age < 3) expect(page.indexOf(w.ui.baby)).toBeLessThan(page.indexOf('<article'));
+        }
+      }
+    }
+  },
+);
+
+test.skipIf(!built)(
+  'calendar decades cover each year once, including January and the years on either side',
+  async () => {
+    const value = await sample(await nodeEngine(), 11, null, 10);
+    let january = 0;
+    for (const chart of await people(45)) {
+      const d = chart.decades[0]!;
+      if (d.start.getUTCMonth() !== 0) continue;
+      january++;
+      const from = chart.decades[2]!.start.getUTCFullYear();
+      const end = chart.decades.at(-1)!.end.getUTCFullYear();
+      for (const year of [chart.born.year, from - 1, from, from + 9, end]) {
+        const { front } = render({ ...value, chart, w: wordsFor('en') }, year);
+        const begin =
+          chart.decades
+            .find((x) => x.start.getUTCFullYear() <= year && year < x.end.getUTCFullYear())
+            ?.start.getUTCFullYear() ?? (year >= end ? end : chart.born.year);
+        const strip = front.split('class="life"')[1]!.split('</div>')[0]!;
+        expect(strip).toMatch(
+          new RegExp('aria-pressed="true"><span>[^<]+</span><b>[^<]+</b><span>' + begin + '</span>'),
+        );
+        const buttons = front.split('class="years"')[1]!.split('</div>')[0]!;
+        const years = [...buttons.matchAll(/<\/span>(\d{4})<\/button>/g)].map((m) => Number(m[1]));
+        const length = begin < d.start.getUTCFullYear() ? d.start.getUTCFullYear() - begin : 10;
+        expect(years).toEqual(Array.from({ length }, (_, i) => begin + i));
+        for (const y of years)
+          expect(buttons).toContain(
+            '<span>' + (isKey(readYear(chart, y)) ? '●' : '') + '</span>' + y + '</button>',
+          );
+      }
+    }
+    expect(january).toBeGreaterThan(0);
+    if (privateYouth) {
+      const last = value.chart.born.year + 17;
+      expect(render(value, last).front).toMatch(new RegExp('</span>' + last + '</button>'));
+    }
+  },
+);

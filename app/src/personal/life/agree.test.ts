@@ -49,7 +49,7 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
       if (f.now?.decade === run.hardest) expect(text, born).not.toMatch(/比现在吃力|比现在更累/);
       // Two or more hard years after "better than now" are named, or the list of years would deny it.
       if (/好走|顺很多/.test(text)) {
-        const from = decade.start.getUTCFullYear() + 1;
+        const from = decade.start.getUTCFullYear();
         const hard = f.ten[0]!.years.filter((y) => y.year >= from && y.sign === 'bad').length;
         if (hard > 1 && !/比较好走/.test(text)) {
           seen.against++;
@@ -58,8 +58,8 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
       }
       for (const [, year, word] of text.matchAll(/(\d{4})年(最顺|比较好走|要慢一点|最累)/g)) {
         expect(Number(year), born).toBeGreaterThanOrEqual(focus);
-        // The change comes before the middle of the year, or the year belongs to the period before.
-        expect(Date.UTC(Number(year), 8), `${born} ${text}`).toBeGreaterThan(decade.start.getTime());
+        expect(Number(year), born).toBeGreaterThanOrEqual(decade.start.getUTCFullYear());
+        expect(Number(year), born).toBeLessThan(decade.end.getUTCFullYear());
         const { tone } = judgeYear(c, Number(year));
         if (word === '最顺') expect(tone, born).toBe('smooth');
         else if (word === '最累') expect(tone, born).toBe('heavy');

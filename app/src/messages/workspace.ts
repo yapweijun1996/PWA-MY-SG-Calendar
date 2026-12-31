@@ -23,6 +23,7 @@ const labels = {
   calendar: ['Calendar', '日历', 'Kalendar', 'நாட்காட்டி'],
   holidays: ['Holidays', '假期', 'Cuti', 'விடுமுறை'],
   planner: ['Long weekends', '长周末规划', 'Hujung minggu panjang', 'நீண்ட வார இறுதி'],
+  almanacMenu: ['Almanac · BaZi', '历书·八字', 'Almanak · BaZi', 'பஞ்சாங்கம் · பா ஸி'],
   almanac: ['Almanac', '历书', 'Almanak', 'பஞ்சாங்கம்'],
   sky: ['Astronomy', '天文日历', 'Astronomi', 'வானியல்'],
   layers: ['Calendar layers', '日历图层', 'Lapisan kalendar', 'நாட்காட்டி அடுக்குகள்'],

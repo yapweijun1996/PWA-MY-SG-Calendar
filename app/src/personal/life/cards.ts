@@ -214,6 +214,7 @@ export function suitable(q: Question, chart: Chart, w: Words, now: Date) {
   );
 }
 export function readyLabel(q: Question, chart: Chart, w: Words, now: Date) {
+  if (aboutChild(w, chart, now) && q.tool === 'shares') return '孩子平常最用心的是哪一方面？';
   if (pupilPage(chart, w, now) && q.tool === 'shares') return '平常最用心的是哪一方面？';
   return q.tool === 'years' ? w.questions.next3 : ask(q, w);
 }

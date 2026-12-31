@@ -1,4 +1,5 @@
 // The conversation with the AI, typed or spoken. It lives above the panel, which is drawn in two places, and is kept in memory only.
+import { isChild } from './stage';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AiError,
@@ -12,7 +13,7 @@ import {
 } from './aiService';
 import { runAiTool, type AiPage, type Shown } from './aiTools';
 import { startCall, type Call, type End, type Phase } from './call';
-import { allowed, answer, ask as wording, type Question } from './cards';
+import { allowed, answer, readyLabel, type Question } from './cards';
 
 type Said = { role: 'user' | 'assistant'; text: string };
 export type Turn = { key: number } & (Said | { role: 'card'; card: Question; here?: boolean });
@@ -157,7 +158,7 @@ export function useAi(options: Options) {
     globalThis.speechSynthesis?.cancel();
     call.current = startCall({
       language: page.w.lang.slice(0, 2),
-      hello: page.w.ai.hello,
+      hello: isChild(page.chart, page.now) ? page.w.ai.parentHello : page.w.ai.hello,
       free,
       send,
       run,
@@ -187,9 +188,9 @@ export function useAi(options: Options) {
   };
   /** A ready question, answered on this device without the AI. */
   function local(card: Question) {
-    const { w } = latest.current.page()!;
+    const { w, chart, now } = latest.current.page()!;
     setTrouble(null);
-    add({ role: 'user', text: card.tool === 'years' ? w.questions.next3 : wording(card, w) });
+    add({ role: 'user', text: readyLabel(card, chart, w, now) });
     add({ role: 'card', card, here: true });
   }
   /** Another chart, or cleared data: nothing said before belongs to it. */

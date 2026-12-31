@@ -63,8 +63,10 @@ export function schoolTime(chart: Chart, w: Words, now: Date, period: number | D
   const sign = signTone[verdict.tone];
   const seed = chart.pillars.reduce((n, p) => n * 31 + p.stem * 12 + p.branch, 0);
   const draw = seed + (annual ? period : chart.decades.indexOf(period));
+  // Before the third birthday, this year's scene still needs the infant wording.
+  const today = ageIn(chart, now);
   const result = read({
-    age,
+    age: period === now.getFullYear() && today < 3 ? today : age,
     teen: stageOf(chart, now) === 'teen',
     scope: annual ? 'year' : 'decade',
     theme,
@@ -539,8 +541,11 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
           ) + (run.hardestTone === 'heavy' ? t.hardest(span(hardest), when) : t.weaker(span(hardest)))) +
       early,
     why: plainFirst(
-      t.why(w.pair(best.stem, best.branch), w.pair(hardest.stem, hardest.branch)) +
-        whyLevel(chart, w, d, true),
+      t.why(
+        w.pair(best.stem, best.branch),
+        w.pair(hardest.stem, hardest.branch),
+        run.hardestTone === 'heavy',
+      ) + whyLevel(chart, w, d, true),
     ),
   };
 }
@@ -682,7 +687,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const running = current && sayDecade(chart, current, w, d, { who });
   return {
     now: running
-      ? { ...running, text: running.text + sayLeft(chart, current, next, ten, d), decade: current }
+      ? { ...running, text: running.text + sayLeft(chart, current, ten, d), decade: current }
       : null,
     year: said,
     /** The sentences that only the ready questions use. The reasons stay on the deep page. */

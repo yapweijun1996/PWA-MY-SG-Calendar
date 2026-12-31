@@ -230,7 +230,7 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
 function natalRoots(pillars: Pair[], me: number) {
   return pillars.flatMap((p, i) => (hidden[p.branch]!.some((s) => theme(me, s) === 0) ? [i] : []));
 }
-export const ageIn = (chart: Chart, now: Date) => {
+export const ageIn = (chart: Pick<Chart, 'born'>, now: Date) => {
   const { year, month, day } = chart.born;
   const before = now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day) ? 1 : 0;
   return now.getFullYear() - year - before;

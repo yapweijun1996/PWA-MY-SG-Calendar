@@ -1,5 +1,15 @@
 import { useState, type ReactNode } from 'react';
-import { adviceNow, composeSelf, isChild, isMinor, sayPart, selfFor, word, type Part } from './compose';
+import {
+  ageIn,
+  adviceNow,
+  composeSelf,
+  isChild,
+  isMinor,
+  sayPart,
+  selfFor,
+  word,
+  type Part,
+} from './compose';
 import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { personWords } from './self.zh';
 
@@ -92,6 +102,7 @@ export function SelfPage({ full }: { full: () => void }) {
         )}
       </div>
       {child && !s.pupil && <p className="tip">{u.child}</p>}
+      {ageIn(chart, now) < 3 && <p className="tip">{u.baby}</p>}
       <Card id={s.core.id}>
         <div className="core">
           <span className="glyph" aria-hidden="true">

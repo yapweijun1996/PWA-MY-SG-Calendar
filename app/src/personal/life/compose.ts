@@ -216,30 +216,51 @@ export type SelfPage = ReturnType<typeof composeSelf>;
 export const childVoice = (text: string) =>
   text.replaceAll('你们', '孩子和身边的人').replaceAll('你', '孩子');
 export const aboutChild = (w: Words, chart: Chart, now: Date) => w.lang === 'zh-Hans' && isChild(chart, now);
+// A default name is stored in the language used when the record was created.
+export const defaultName = (name: string) => [zh.ui.me, en.ui.me, ms.ui.me].includes(name);
+export const displayName = (name: string, chart: Chart, w: Words, now: Date) =>
+  isChild(chart, now) && defaultName(name) ? w.ui.childName : name;
 export function selfFor(w: Words, chart: Chart, now: Date): Words {
   if (directPage(w, chart, now))
     return { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas, healthWarn: personWords.care } };
-  if (!aboutChild(w, chart, now)) return w;
+  if (!isChild(chart, now)) return w;
+  return { ...w, ui: parentUi(w) };
+}
+export function parentUi(w: Words): Words['ui'] {
   const u = w.ui;
+  const parent = {
+    ...u,
+    you: u.childName,
+    self: u.childName,
+    kind: u.childKind,
+    deeper: u.childTab,
+    tabs: [u.tabs[0]!, u.childTab, u.tabs[2]!],
+    go: u.childGo,
+    formTitle: u.childGo,
+    solarEdge: u.childEdge,
+    errBoundary: u.childBoundary,
+    lunar: u.childLunar,
+    yourType: u.childType,
+    who: u.childTab,
+  };
+  if (w.lang !== 'zh-Hans') return parent;
   return {
-    ...w,
-    ui: {
-      ...u,
-      yourType: '孩子的命格',
-      pullHead: '孩子心里的拉扯',
-      blindHead: '孩子容易忽略的地方',
-      helpFields: '对孩子有帮助的行业',
-      life: '孩子的日常',
-      areas: { ...u.areas, help: '什么对孩子有帮助' },
-      cards: '关于孩子的问题',
-      who: '孩子的性格',
-      andPull: (t) => childVoice(u.andPull(t)),
-      fitCount: (n, of) => `${of}处里有${n}处像孩子。`,
-      pillarsWhy: (me) => `「日」那一栏上面的「${me}」代表孩子，其他七个字合起来看。`,
-      solarEdge: childVoice(u.solarEdge),
-      noonTurn: childVoice(u.noonTurn),
-      noDecades: childVoice(u.noDecades),
-    },
+    ...parent,
+    formTitle: '看看孩子的过去、现在和未来',
+    noonMonth: childVoice(u.noonMonth),
+    copyText: u.copyText.replace('你的八字', '孩子的八字'),
+    pullHead: '孩子心里的拉扯',
+    blindHead: '孩子容易忽略的地方',
+    helpFields: '对孩子有帮助的行业',
+    life: '孩子的日常',
+    areas: { ...u.areas, help: '什么对孩子有帮助' },
+    cards: '关于孩子的问题',
+    who: '孩子的性格',
+    andPull: (t) => childVoice(u.andPull(t)),
+    fitCount: (n, of) => `${of}处里有${n}处像孩子。`,
+    pillarsWhy: (me) => `「日」那一栏上面的「${me}」代表孩子，其他七个字合起来看。`,
+    noonTurn: childVoice(u.noonTurn),
+    noDecades: childVoice(u.noDecades),
   };
 }
 /**
@@ -750,6 +771,16 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
   const kind = pairKind(a, b, asked, now);
   const f = readPair(a, b, now.getFullYear());
   const names = w.pairAreas;
+  const child = aboutChild(w, a, now);
+  // Insert the saved name after changing the voice of the authored text.
+  const other = child ? '\0' : name;
+  const voice = (line: string) =>
+    child
+      ? line
+          .replaceAll(/你们(?:两个人|两个)?/g, '两个人')
+          .replaceAll('你', '孩子')
+          .replaceAll(other, () => name)
+      : line;
   const helps = (c: Chart) => c.help.map((t) => w.elements[mod(elementOf(c.me) + t, 5)]!);
   const part = (
     id: keyof typeof f.tones,
@@ -758,10 +789,10 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     more: string[] = [],
   ): PairPart => ({
     id: `pair-${id}`,
-    area: names[id],
-    title,
-    text: [text, ...more],
-    why: plainFirst(why),
+    area: voice(names[id]),
+    title: voice(title),
+    text: [text, ...more].map(voice),
+    why: voice(plainFirst(why)),
     tone: f.tones[id],
   });
   const shareWhy = (t: number) => w.pairShareWhy(w.themes[t]!, a.shares[t]!, b.shares[t]!);
@@ -773,8 +804,8 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     part(
       'core',
       w.pairStem[f.toA]!,
-      w.pairCoreWhy(w.stem(a.me), w.stem(b.me), name, w.themes[f.toA]!, w.themes[f.toB]!),
-      [w.pairFrom(name, f.toB), ...(f.stem ? [w.pairCombine] : [])],
+      w.pairCoreWhy(w.stem(a.me), w.stem(b.me), other, w.themes[f.toA]!, w.themes[f.toB]!),
+      [w.pairFrom(other, f.toB), ...(f.stem ? [w.pairCombine] : [])],
     ),
     part('day', w.pairDay[f.day], w.pairDayWhy(w.branch(dayA), w.branch(dayB), f.day)),
     part('zodiac', w.pairZodiac[f.year], w.pairZodiacWhy(animal(a), animal(b))),
@@ -789,10 +820,10 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     relation: w.pairKinds[kind]!,
     summary: w.pairCount(parts.length, count('easy'), count('work')),
     parts,
-    advice: w.pairAdvice[ruleKind(kind)]!,
-    years: f.years.map((y) => ({ ...y, text: w.pairYear[y.state] })),
+    advice: w.pairAdvice[ruleKind(kind)]!.map(voice),
+    years: f.years.map((y) => ({ ...y, text: voice(w.pairYear[y.state]) })),
     yearsWhy: w.pairYearsWhy,
-    note: w.pairNote,
+    note: kind === 0 ? w.pairNote : w.otherPairNote,
     hourKnown: b.hourKnown,
   };
 }

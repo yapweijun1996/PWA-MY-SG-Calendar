@@ -8,7 +8,7 @@ import { Glyph, Layer, LifeContext, type Life as LifeState } from './bits';
 import { aiBrief } from './brief';
 import { canCall } from './call';
 import type { Question } from './cards';
-import { isMinor, wordsFor, type Words } from './compose';
+import { displayName, isMinor, selfFor, wordsFor, type Words } from './compose';
 import { circleFor } from './circle';
 import { CirclePage, type Pick } from './CirclePage';
 import { AskPage, type AskPick } from './AskPage';
@@ -61,7 +61,6 @@ const exampleOf = (name: string): Birth => ({
 
 export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; close: () => void }) {
   const w = wordsFor(locale);
-  const u = w.ui;
   const [now, setNow] = useState(() => new Date());
   const [saved, setSaved] = useState<Saved | null>(null);
   /** What the database already holds. */
@@ -156,6 +155,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   const mine = saved && viewOf(saved, who);
   const result = mine && chartOf(mine.person);
   const chart = result && result !== 'failed' ? result : null;
+  const u = chart ? selfFor(w, chart, now).ui : w.ui;
+  const name = mine && chart ? displayName(mine.person.name, chart, w, now) : '';
   const waiting = !loaded || (!!mine && !result);
   const life: LifeState | null = mine && chart ? { w, chart, now, saved: mine, glow, show, update } : null;
   // People are compared from the owner's side, whoever is on screen.
@@ -317,7 +318,13 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       w={w}
       now={now}
       initial={null}
-      relation={{ minor, kind: kin, change: setKin, alone: true }}
+      relation={{
+        label: selfFor(w, owner.chart, now).ui.kind,
+        minor,
+        kind: kin,
+        change: setKin,
+        alone: true,
+      }}
       example={exampleOther(u.pairExampleName)}
       done={join}
       cancel={form === 'add' ? () => fill('') : undefined}
@@ -343,7 +350,13 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
       }}
     >
       {full && saved ? (
-        <FullChart locale={locale} birth={mine!.person} title={u.title} back={() => showFull(false)} />
+        <FullChart
+          locale={locale}
+          birth={mine!.person}
+          title={u.title}
+          solarEdge={u.solarEdge}
+          back={() => showFull(false)}
+        />
       ) : (
         <div className="life-app" data-look={look}>
           {waiting ? (
@@ -378,7 +391,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                   <Top w={w} close={close}>
                     <button
                       className="who"
-                      aria-label={u.data(life.saved.person.name)}
+                      aria-label={u.data(name)}
                       onClick={() => {
                         setCopied('');
                         open('menu');
@@ -386,7 +399,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                     >
                       <span className="seal">{w.stem(life.chart.me).slice(-1)}</span>
                       <span>
-                        <b>{life.saved.person.name}</b>
+                        <b>{name}</b>
                         <small>{birthLine(life, w)}</small>
                       </span>
                     </button>
@@ -511,20 +524,21 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                 </Layer>
               )}
               {sheet === 'menu' && (
-                <Layer
-                  label={u.data(life.saved.person.name)}
-                  title={u.whose}
-                  className="sheet"
-                  close={() => open('')}
-                >
+                <Layer label={u.data(name)} title={u.whose} className="sheet" close={() => open('')}>
                   <div className="persons">
                     {[
-                      { id: '', birth: saved!.person, tag: u.self },
+                      {
+                        id: '',
+                        birth: saved!.person,
+                        tag: owner ? selfFor(w, owner.chart, now).ui.self : w.ui.self,
+                      },
                       ...saved!.partners.map((p) => ({ ...p, tag: w.pairKinds[forOwner(p.kind, minor)]! })),
                     ].map((p) => (
                       <button key={p.id} aria-current={p.id === who} onClick={() => lookAt(p.id)}>
                         <span>
-                          <b>{p.birth.name}</b>
+                          <b>
+                            {p.id || !owner ? p.birth.name : displayName(p.birth.name, owner.chart, w, now)}
+                          </b>
                           <small>
                             {p.tag} · {p.birth.date.replaceAll('-', '.')}
                           </small>
@@ -536,7 +550,7 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
                       <button onClick={() => startAdding(3)}>＋ {u.addPair}</button>
                     )}
                   </div>
-                  <h2 className="gap">{u.data(life.saved.person.name)}</h2>
+                  <h2 className="gap">{u.data(name)}</h2>
                   <p className="soft small">{kept ? u.saved : u.unsaved}</p>
                   <button
                     className="line"

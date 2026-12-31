@@ -261,7 +261,7 @@ export function App() {
     calendar: w.calendar,
     holidays: w.holidays,
     planner: w.planner,
-    sky: w.almanac,
+    sky: BaziEntry ? w.almanacMenu : w.almanac,
     settings: t.settings,
   };
   const titles = { ...navLabels, sky: w.sky, details: w.more, layers: w.layers, layout: w.layout };
@@ -455,7 +455,7 @@ export function App() {
                   {key === 'sky' ? (
                     <>
                       <span className="desktop">{w.sky}</span>
-                      <span className="mobile">{w.almanac}</span>
+                      <span className={BaziEntry ? 'mobile bazi-menu' : 'mobile'}>{navLabels.sky}</span>
                     </>
                   ) : (
                     navLabels[key]

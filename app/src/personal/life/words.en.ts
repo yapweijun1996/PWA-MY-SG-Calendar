@@ -800,6 +800,11 @@ export const en: Words = {
     },
     log: 'Conversation with the AI',
     box: 'Ask the AI',
+    childHint: 'Example: How can I help my child learn?',
+    teenHint: 'Example: How can I study more effectively?',
+    parentGreet: 'Hello. Your child’s chart is ready. What would you like to ask first?',
+    parentThinking: 'Reading the child’s chart',
+    parentHello: 'Hello. I can explain your child’s BaZi. What would you like to know?',
     hint: 'Example: change jobs next year?',
     send: 'Ask',
     thinking: 'The AI is reading your chart',
@@ -1026,6 +1031,8 @@ export const en: Words = {
   },
   pairYearsWhy:
     'Each year is compared with both charts. Years with a major change are marked busy. Years that pair with either day branch are marked good for talks.',
+  otherPairNote:
+    'This describes how you usually get along. How well things go depends on how you treat each other.',
   pairNote: 'This shows how you tend to get along. It cannot decide whether two people should be together.',
 
   ui: {
@@ -1057,7 +1064,8 @@ export const en: Words = {
     female: 'Female',
     place: 'Place of birth',
     solar: 'Use true solar time',
-    solarHint: 'Corrects the clock to the sun’s position at your birthplace, as traditional charts expect.',
+    solarHint:
+      'Corrects the clock to the sun’s position at the place of birth, as traditional charts expect.',
     lateRule: 'Born after 11 pm',
     lateRules: [
       'Count as the same day',
@@ -1071,12 +1079,13 @@ export const en: Words = {
     privacy:
       'The reading is free, with no sign-in. Birth details stay in this browser and can be cleared any time.',
     birthPlaces: { SG: 'Singapore', MY: 'Peninsular Malaysia', EAST: 'East Malaysia' },
-    errDate: 'Enter a valid date of birth (from 1900, not in the future)',
+    errRequired: 'Enter a date of birth.',
+    errInvalid: 'This date does not exist. Please check it.',
+    errDate: 'The date of birth must be between 1900 and today.',
     errSex: 'Choose male or female. The ten-year periods depend on it',
     errTime: 'Enter a valid time of birth',
     errBoundary:
       'You were born right around a change of solar month, where minutes change the result. Check the time on your birth certificate and try again.',
-    errLunar: 'This lunar date was not found. Please check it.',
     errClock: 'Clocks were changed there at that time. Please check the time of birth.',
     errOther: 'The calculation did not finish. Please try again.',
     working: 'Calculating',
@@ -1097,15 +1106,17 @@ export const en: Words = {
     full: 'See the full chart',
     unknownTime: 'time unknown',
     solarClock: (clock, sun) => `Clock ${clock}, solar ${sun}`,
+    baby: 'Your child is still little. These habits may start to show around age two or three.',
     solarEdge:
-      'Your true solar time is within two minutes of a change of hour or day. The calculated side is used, but a record that is a few minutes off could change the hour pillar.',
+      'Your birth time is right at the change of a two-hour period. A few minutes could change the result. Check your birth certificate.',
     afterDecades: 'This year is after the last ten-year period, so only the single year is read.',
     noonTurn:
-      'The solar month or year changed on your birthday. Without a time, the ten-year periods assume noon, so their characters, order and dates may all differ.',
+      'The solar month or year changed on the date of birth. Without a time, the ten-year periods assume noon, so their characters, order and dates may all differ.',
     noonDecades: 'Without a birth time, the dates of the ten-year periods may be off by a few months.',
-    noonMonth: 'The solar month changed on your birthday. Without a time, the month pillar is set from noon.',
+    noonMonth:
+      'The solar month changed on the date of birth. Without a time, the month pillar is set from noon.',
     noDecades:
-      'You were born too close to a change of solar month to tell when the ten-year periods start, so only single years are shown.',
+      'The birth time is too close to a change of solar month to tell when the ten-year periods start. Only single years are shown.',
     child: 'This is a child’s chart. Work and money describe tendencies for later.',
     nextKey: (when) => `Next highlight, ${when}`,
     play: 'Play highlights',
@@ -1179,10 +1190,10 @@ export const en: Words = {
     pillarsWhy: (me) =>
       `The year, month, day and hour of birth are each written as two characters. The top of the day pillar, ${me}, stands for you. The readings compare it with the others.`,
     ask: 'Any question? Ask the AI',
-    askTitle: 'Ask your BaZi',
+    askTitle: 'Ask about BaZi',
     copy: 'Copy to ask another AI',
     copyText:
-      'Copies the key points of your chart so you can paste them into the AI you use. It has no name or birthday, but the four pillars can reveal the approximate time of birth.',
+      'Copies the key points of the chart so you can paste them into the AI you use. It has no name or birthday, but the four pillars can reveal the approximate time of birth.',
     copied: 'Copied',
     copyFail: 'Could not copy. Please try again.',
     story: 'Highlights',
@@ -1201,6 +1212,16 @@ export const en: Words = {
     other: 'Them',
     addPair: 'Add a person',
     removePair: 'Remove this person',
+    childType: 'Your child’s chart type',
+    childLunar: 'I only know my child’s lunar birthday',
+    childEdge:
+      'Your child was born right at the change of a two-hour period. A few minutes could change the result. Check the birth certificate.',
+    childBoundary:
+      'Your child was born near a change of solar month. Please check the time on the birth certificate.',
+    childName: 'Child',
+    childKind: 'Who are they to the child?',
+    childTab: 'About the child',
+    childGo: 'Read the child’s BaZi',
     kind: 'Who are they to you?',
     timeUnknownPair: 'Their time of birth is unknown, so the hour pillar is left out.',
   },

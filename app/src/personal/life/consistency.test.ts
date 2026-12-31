@@ -63,14 +63,21 @@ test.skipIf(!built)('no anonymous counteryears or redundant home explanation', a
   }
 });
 test.skipIf(!built)('life dates use the boundaries of the named periods', async () => {
-  for (const c of await people(15)) {
+  const tones = new Set();
+  for (const c of await people(160)) {
     const f = composeFront(c, w, direct, now, focus, nobody);
     const r = lifeRun(c)!;
     if (['level', 'easy', 'hard'].includes(r.shape)) continue;
+    const heavy = r.hardestTone === 'heavy';
+    tones.add(heavy);
+    expect(f.life!.text).toContain(heavy ? '最难熬的，是' : '比较没那么顺的十年，是');
+    expect(f.life!.why.includes('最拖累你的')).toBe(heavy);
+    expect(f.life!.why.includes('最吃力')).toBe(heavy);
     for (const d of [r.best, r.hardest])
       for (const date of [d.start, d.end])
         expect(f.life!.text).toContain(date.getUTCFullYear() + '年' + (date.getUTCMonth() + 1) + '月');
   }
+  expect(tones.size).toBe(2);
 });
 test.skipIf(!built)('money and love distinguish readers without changing the verdict', async () => {
   const c = (await people(1))[0]!;
@@ -98,9 +105,30 @@ test.skipIf(!built)('all four exceptions are named, even when consecutive', asyn
   const c = (await people(1))[0]!;
   const d = c.decades.find((x) => judgeDecade(c, x).tone !== 'mixed')!;
   const tone = judgeDecade(c, d).tone === 'heavy' ? 'smooth' : 'heavy';
-  const years = [2028, 2029, 2030, 2032].map(
-    (year) => ({ ...judgeYear(c, year), tone }) as ReturnType<typeof judgeYear>,
-  );
-  const said = sayLeft(c, d, undefined, years, direct);
+  const years = [1, 2, 3, 5]
+    .map((i) => d.start.getUTCFullYear() + i)
+    .map((year) => ({ ...judgeYear(c, year), tone }) as ReturnType<typeof judgeYear>);
+  const said = sayLeft(c, d, years, direct);
   for (const { year } of years) expect(said).toContain(String(year));
 });
+
+test.skipIf(!built)(
+  'named years never escape the current or following period, even at the last turn',
+  async () => {
+    let named = 0;
+    for (const c of await people(30)) {
+      for (const date of [now, new Date(c.decades.at(-1)!.end.getUTCFullYear() - 2, 11, 31)]) {
+        const f = composeFront(c, w, direct, date, date.getFullYear() + 1, nobody);
+        for (const part of [f.now, f.turn]) {
+          if (!part) continue;
+          for (const y of part.text.match(/\d{4}/g) ?? []) {
+            expect(Number(y)).toBeGreaterThanOrEqual(part.decade.start.getUTCFullYear());
+            expect(Number(y)).toBeLessThan(part.decade.end.getUTCFullYear());
+            named++;
+          }
+        }
+      }
+    }
+    expect(named).toBeGreaterThan(0);
+  },
+);
