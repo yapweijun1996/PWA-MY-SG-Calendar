@@ -313,6 +313,8 @@ try {
     'activated',
   );
 
+  // A page that was used within the last minute is never updated without a click.
+  for (const tab of [other, keeper, hard]) await tab.keyboard.press('Shift');
   directory = join(temporary, 'N1');
   await page.getByRole('button', { name: 'Check app update', exact: true }).click();
   try {
@@ -409,6 +411,32 @@ try {
     page.getByText('Lunar information is unavailable for this date.', { exact: true }),
   ).toBeVisible();
   passed.push('Offline shell with evicted pack shows unavailable instead of fabricated data');
+  directory = join(temporary, 'N');
+  const automatic = await browser.newContext();
+  const free = await automatic.newPage();
+  await free.goto(origin + '/calendar/');
+  await free.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  await free.evaluate(() => caches.open('another-app-v1'));
+  const reader = await automatic.newPage();
+  await reader.goto(origin + '/calendar/');
+  await reader.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await expect(reader.locator('dialog[open]')).toBeVisible();
+  directory = join(temporary, 'N1');
+  await free.evaluate(async () => {
+    await (await navigator.serviceWorker.getRegistration()).update();
+  });
+  await expect(free.locator('.update-banner')).toBeVisible();
+  await free.waitForTimeout(11000);
+  await expect(free.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
+  await expect(reader.locator('[data-build]')).toHaveAttribute('data-build', builds[0]);
+  await expect(reader.locator('dialog[open]')).toBeVisible();
+  passed.push('An open panel in one tab holds the automatic update back in every tab');
+  await reader.close();
+  await expect(free.locator('[data-build]')).toHaveAttribute('data-build', builds[1], { timeout: 20000 });
+  await expect(free.locator('.update-banner')).toHaveCount(0);
+  assert.equal(await free.evaluate(() => caches.has('another-app-v1')), true);
+  await automatic.close();
+  passed.push('A free calendar installs N+1 without a click and keeps the caches of other apps');
   const cold = await browser.newContext({ offline: true });
   const coldPage = await cold.newPage();
   await assert.rejects(coldPage.goto(origin + '/calendar/'));

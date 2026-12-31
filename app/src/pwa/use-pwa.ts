@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { mayUpdate, noteUpdate, retryUpdate, watchUse, type UseWatch } from './autoUpdate';
 import { watchMobileRelease, type ReaderSurface } from './mobileRelease';
 
 export type PwaStatus =
@@ -68,7 +69,10 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     guard.current.paused = paused;
     setDeferred(paused);
   };
+  const use = useRef<UseWatch | null>(null);
   function safe() {
+    // Set in ordinary builds only.
+    if (use.current) return !guard.current.paused && use.current.free();
     return (
       !guard.current.paused && guard.current.surface !== 'active' && document.visibilityState === 'visible'
     );
@@ -91,7 +95,7 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     function available() {
       if (live && !busy.current) {
         setStatus('available');
-        if (!mobile) setDeferred(false);
+        if (!mobile) pause(false);
       }
     }
     function watch() {
@@ -174,6 +178,11 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
             },
             () => readerSurface('active'),
           );
+        } else {
+          use.current = watchUse(reg.scope, () => {
+            if (!busy.current && !reg.installing && navigator.onLine !== false)
+              void reg.update().catch(() => {});
+          });
         }
         reg.addEventListener('updatefound', watch);
         watch();
@@ -184,6 +193,8 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     return () => {
       live = false;
       unwatch?.();
+      use.current?.stop();
+      use.current = null;
       reply.current?.close();
       attempt.current += 1;
       reload.current = false;
@@ -202,7 +213,7 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     }
     busy.current = true;
     setStatus('checking');
-    if (!mobile) setDeferred(false);
+    if (!mobile) pause(false);
     try {
       await reg.update();
       setStatus(
@@ -227,7 +238,7 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
     clearTimer(timer);
     reload.current = false;
     setStatus('updating');
-    if (!mobile) setDeferred(false);
+    if (!mobile) pause(false);
     try {
       // Let the immediate progress surface paint, but stay bounded when rAF is paused or throttled.
       await waitForPaint();
@@ -258,7 +269,8 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
         busy.current = false;
         clearTimer(timer);
         reply.current?.close();
-        setStatus(reason);
+        // Nobody asked for an automatic update, so its failure is not an alert.
+        setStatus(automatic && !mobile ? 'available' : reason);
       };
       timer.current = window.setTimeout(() => stop('failed'), 15000);
       if (mobile) {
@@ -280,6 +292,22 @@ export function usePwa(flush: () => Promise<void>, options: PwaOptions = {}): Pw
   const adopt = useEffectEvent(() => {
     if (safe() && (registration.current?.waiting || guard.current.changed)) void update(true);
   });
+  // The ordinary calendar: other pages keep their files until all of them are free.
+  const adoptWhenFree = useEffectEvent(() => {
+    if (busy.current || !safe() || !mayUpdate()) return;
+    const run = async () => {
+      noteUpdate();
+      await update(true);
+    };
+    if (guard.current.changed) void run();
+    else if (registration.current?.waiting) void use.current?.whenAllFree(run).catch(() => {});
+  });
+  useEffect(() => {
+    if (mobile || status !== 'available' || deferred) return;
+    adoptWhenFree();
+    const retry = window.setInterval(() => adoptWhenFree(), retryUpdate);
+    return () => window.clearInterval(retry);
+  }, [mobile, status, deferred]);
   useEffect(() => {
     if (!mobile || surface === 'active' || deferred) return;
     // A calendar interaction after End takes precedence over a queued reload.

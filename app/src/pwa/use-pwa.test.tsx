@@ -467,3 +467,125 @@ test('a failed preference write prevents automatic activation, even when a worke
     await tab.unmount();
   }
 });
+
+async function ordinaryPwa({ taken = false, locks = true, dialog = false } = {}) {
+  sessionStorage.clear();
+  document.body.innerHTML = dialog ? '<dialog open></dialog>' : '';
+  const reload = vi.fn();
+  const shared = vi.fn();
+  const request = vi.fn((_: string, options: { mode?: string }, run: (lock: object | null) => unknown) => {
+    if (options.mode === 'shared') shared();
+    return Promise.resolve(run(options.mode === 'shared' || !taken ? {} : null));
+  });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] });
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
+    cb(0);
+    return 1;
+  });
+  const sw = installServiceWorker();
+  if (locks) Object.assign(navigator, { locks: { request } });
+  const container = document.createElement('div');
+  document.body.append(container);
+  const root = createRoot(container);
+  let state!: PwaState;
+  const wait = (ms = 6000) =>
+    act(async () => {
+      await vi.advanceTimersByTimeAsync(ms);
+    });
+  await act(async () =>
+    root.render(<Harness flush={async () => {}} options={{ reload }} assign={(next) => (state = next)} />),
+  );
+  return {
+    sw,
+    reload,
+    shared,
+    wait,
+    state: () => state,
+    async unmount() {
+      await act(async () => root.unmount());
+    },
+  };
+}
+
+test('a free calendar installs a new version once, without a click', async () => {
+  const tab = await ordinaryPwa();
+  await tab.wait();
+  expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+  expect(tab.reload).not.toHaveBeenCalled();
+  await act(async () => tab.sw.fireControllerChange());
+  await tab.wait(60000);
+  expect(tab.reload).toHaveBeenCalledOnce();
+  expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+  await tab.unmount();
+});
+
+test('an open panel or reading, a used page and a field hold the update back', async () => {
+  const tab = await ordinaryPwa({ dialog: true });
+  await tab.wait(120000);
+  expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+  expect(tab.state().status).toBe('available');
+  document.dispatchEvent(new Event('pointerdown'));
+  expect(tab.shared).toHaveBeenCalled();
+  document.querySelector('dialog')!.remove();
+  await tab.wait(50000);
+  expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+  const field = document.body.appendChild(document.createElement('input'));
+  field.focus();
+  await tab.wait(60000);
+  expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+  field.remove();
+  await tab.wait();
+  expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+  await tab.unmount();
+});
+
+test('Later, another page in use and a browser without locks leave the update to the reader', async () => {
+  for (const options of [{}, { taken: true }, { locks: false }]) {
+    const tab = await ordinaryPwa({ dialog: true, ...options });
+    if (!Object.keys(options).length) await act(async () => tab.state().defer());
+    document.querySelector('dialog')!.remove();
+    await tab.wait(120000);
+    expect(tab.sw.worker.postMessage).not.toHaveBeenCalled();
+    await act(async () => {
+      void tab.state().update();
+      await vi.advanceTimersByTimeAsync(200);
+    });
+    expect(tab.sw.worker.postMessage).toHaveBeenCalledOnce();
+    await tab.unmount();
+    vi.useRealTimers();
+  }
+});
+
+test('a page that opens a reading during the switch keeps it, and a failed switch is not an alert', async () => {
+  const tab = await ordinaryPwa();
+  await tab.wait();
+  const reading = document.body.appendChild(document.createElement('dialog'));
+  reading.setAttribute('open', '');
+  tab.sw.registration.waiting = null;
+  await act(async () => tab.sw.fireControllerChange());
+  await tab.wait(1200000);
+  expect(tab.reload).not.toHaveBeenCalled();
+  expect(tab.state().status).toBe('available');
+  reading.remove();
+  await tab.wait();
+  expect(tab.reload).toHaveBeenCalledOnce();
+  await tab.unmount();
+  vi.useRealTimers();
+  const stuck = await ordinaryPwa();
+  await stuck.wait(30000);
+  expect(stuck.state().status).toBe('available');
+  await stuck.wait(300000);
+  expect(stuck.sw.worker.postMessage).toHaveBeenCalledOnce();
+  await stuck.unmount();
+});
+
+test('returning to the calendar checks for a new version at most every ten minutes', async () => {
+  const tab = await ordinaryPwa({ dialog: true });
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(tab.sw.registration.update).not.toHaveBeenCalled();
+  await tab.wait(601000);
+  document.dispatchEvent(new Event('visibilitychange'));
+  document.dispatchEvent(new Event('visibilitychange'));
+  expect(tab.sw.registration.update).toHaveBeenCalledOnce();
+  await tab.unmount();
+});
