@@ -46,7 +46,7 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
       }
       if (f.now?.decade === run.hardest) expect(text, born).not.toMatch(/比现在吃力|比现在更累/);
       // Two or more hard years after "better than now" are named, or the list of years would deny it.
-      if (/好走|顺很多|熬到头/.test(text)) {
+      if (/好走|顺很多/.test(text)) {
         const from = decade.start.getUTCFullYear() + 1;
         const hard = f.ten[0]!.years.filter((y) => y.year >= from && y.sign === 'bad').length;
         if (hard > 1 && !/比较好走/.test(text)) {
@@ -163,7 +163,7 @@ test.skipIf(!built)(
             expect(answer.why, at).toContain(`${y}年：${d.why.loveClash}`);
           }
         // What leaves with the old period is not in the title of the new one.
-        const leaves = /压着你的「(.*?)」(?:走了|会轻)/.exec(f.turn?.text ?? '');
+        const leaves = /压着你的「(.*?)」会轻/.exec(f.turn?.text ?? '');
         if (leaves) {
           seen.leaves++;
           const to = judgeDecade(c, f.turn!.decade);
@@ -177,10 +177,11 @@ test.skipIf(!built)(
           expect(answer.a === d.ask.pairNone, at).toBe(!marked);
           seen[marked ? (kinds.some((y) => y.sign === 'bad') ? 'hard' : 'good') : 'none']++;
         }
-        // The usual quarrels of a period are a reason for a year of quarrels only.
+        // The clash of a period is a reason for a year of quarrels only.
         for (const y of kinds)
-          if (!['strain', 'clash'].includes(y.kind))
-            expect(yearOf(c, y.year, w, d, who).why, at).not.toContain('本来就容易吵');
+          expect(yearOf(c, y.year, w, d, who).why.includes('可是那时的运又冲它'), at).toBe(
+            y.kind === 'strain',
+          );
         if (f.turn) {
           const { start, end } = f.turn.decade;
           expect(page.nextTurn!.when, at).toBe(`下一个十年，${monthYear(w, start)}到${monthYear(w, end)}`);

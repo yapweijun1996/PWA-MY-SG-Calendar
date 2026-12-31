@@ -151,7 +151,7 @@ export const own = {
   turn: (from: Tone, to: Tone, a: string, b: string, way: Way) =>
     ({
       heavy: {
-        smooth: `压着你的「${a}」走了，轮到「${b}」来帮你，这一段苦日子熬到头了。`,
+        smooth: `压着你的「${a}」会轻很多，轮到「${b}」来帮你，整体比现在好走。`,
         mixed:
           way === 'up'
             ? `压着你的「${a}」会轻一点，重点换成「${b}」，比现在好走。`

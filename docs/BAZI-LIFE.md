@@ -119,8 +119,8 @@ text on every page; one that is over has only its title. A test reads the wordin
 **Labels and empty answers.** The heading of a period names both ends (下一个十年，2028年5月到2038年5月), because a verdict of
 ten years under one year number reads as the verdict of that year. A year that pulls a couple together and apart
 (`strain`) has the badge of a mixed year, and both the list and the answer for a couple name it. "Nothing stands out" is
-said only when no year is good, bad or `strain`, and it never says that nobody will quarrel. The reason "this period
-brings quarrels" stands only at a year of quarrels. `agree.test.ts` checks all of this for each choice of love.
+said only when no year is good, bad or `strain`, and it never says that nobody will quarrel. The clash of a period
+is a reason at a `strain` year only, and a period that ends "gets lighter": its burden can still return in a single year. `agree.test.ts` checks all of this for each choice of love.
 
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and

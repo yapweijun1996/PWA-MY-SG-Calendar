@@ -433,7 +433,7 @@ export const direct = {
     love: (signs: string) => `感情方面，这一年${signs}。`,
     /** Why a year is one of quarrels. Good signs of the same year would deny the verdict. */
     loveClash: '跟你代表婚姻的字相冲',
-    strained: '那十年的运，感情本来就容易吵。⟦大运冲你的夫妻宫。⟧',
+    strained: (signs: string) => `${signs}，可是那时的运又冲它`,
     clash: (a: string, b: string, place: string) => `「${place}」会有变动。⟦「${a}」冲你的「${b}」。⟧`,
     combine: (a: string, b: string, place: string) => `「${place}」这时候谈得拢。⟦「${a}」合你的「${b}」。⟧`,
   },

@@ -94,8 +94,10 @@ function loveWords(y: YearLuck, d: Direct) {
   return kind === 'quiet' || kind === 'some' ? d.quietLove[y.stem.god]! : d.love[kind];
 }
 /** What decides the verdict of a year about love. */
-const whyLove = (y: YearLuck, d: Direct) =>
-  y.love.kind === 'clash' ? d.why.loveClash : y.love.signs.map((s) => d.signs[s]).join('，');
+const whyLove = ({ love }: YearLuck, d: Direct) => {
+  const signs = love.signs.map((s) => d.signs[s]).join('，');
+  return love.kind === 'clash' ? d.why.loveClash : love.kind === 'strain' ? d.why.strained(signs) : signs;
+};
 /** Only the half that is for this reader; both before the reader says which. */
 function sayLoveYear(y: YearLuck, d: Direct, { love }: Reader): [string, string] {
   const [title, single, pair, pairTitle = title] = loveWords(y, d);
@@ -182,10 +184,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
   const clashes = y.seats.filter((s) => s.kind === 'clash').map(link);
   const base = w.yearWhy(y.year, w.pair(y.pair.stem, y.pair.branch)) + whyChars(w, d, y.pair, y);
   const brings = d.why.brings(y.stem.god, y.stem.sign, y.branch.god, y.branch.sign);
-  const love =
-    (whyLove(y, d) ? d.why.love(whyLove(y, d)) : '') +
-    // A reason only where it decides the verdict; in a quiet year it would deny the title.
-    (y.love.kind === 'strain' || (y.love.strained && y.love.kind === 'clash') ? d.why.strained : '');
+  const love = whyLove(y, d) ? d.why.love(whyLove(y, d)) : '';
   // A hidden stem that decides work or money, but that the lines above have not named.
   const also = (['work', 'money'] as const)
     .filter(
@@ -350,8 +349,7 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
       years
         .map((y) => judgeYear(chart, y))
         .map((y) => (whyLove(y, d) ? `${w.yearName(y.year)}：${whyLove(y, d)}。` : ''))
-        .join('') + (years.some((x) => judgeYear(chart, x).love.kind === 'strain') ? d.why.strained : '') ||
-        whyLevel(chart, w, d),
+        .join('') || whyLevel(chart, w, d),
     );
   if (who.love === 1) {
     // A couple has met already: the years that bring them together, and the years that pull them apart.
