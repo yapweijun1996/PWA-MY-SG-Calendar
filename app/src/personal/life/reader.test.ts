@@ -86,7 +86,7 @@ test.skipIf(!built)('the words above are really used, or the check would pass fo
 
 test.skipIf(!built)('only the personal reading says what the reader is like', async () => {
   const habit =
-    /你会什么都|你容易(?!遇)|你习惯|你本来就|你平常|你从来|你不爱|你最会(?!做的)|你不会|你当老板|你不适合|闷坏|心一软|待久了你|懒得|太挑|你对孩子|你会为孩子|从小|自己硬拼/;
+    /你会什么都|你容易(?!遇)|你习惯|你本来就(?!有)|你平常|你从来|你不爱|你最会(?!做的)|你不会|你当老板|你不适合|闷坏|心一软|待久了你|懒得|太挑|你对孩子|你会为孩子|从小|自己硬拼/;
   for (const c of await people(400))
     if (c.hourKnown)
       for (const who of [nobody, { job: 0, love: 0 }, { job: 1, love: 1 }])

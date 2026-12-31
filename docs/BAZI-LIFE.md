@@ -116,6 +116,12 @@ The headline of a year says whether people help, praise or gather. The line abou
 about money what comes in and goes out, the line about love nothing about a purchase. A period has one title and one
 text on every page; one that is over has only its title. A test reads the wording tables for sentences in the wrong place.
 
+**Labels and empty answers.** The heading of a period names both ends (下一个十年，2028年5月到2038年5月), because a verdict of
+ten years under one year number reads as the verdict of that year. A year that pulls a couple together and apart
+(`strain`) has the badge of a mixed year, and both the list and the answer for a couple name it. "Nothing stands out" is
+said only when no year is good, bad or `strain`, and it never says that nobody will quarrel. The reason "this period
+brings quarrels" stands only at a year of quarrels. `agree.test.ts` checks all of this for each choice of love.
+
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and
 bad plainly. It never speaks about illness or length of life, and never says that a

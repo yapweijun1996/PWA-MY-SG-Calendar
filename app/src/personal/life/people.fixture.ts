@@ -24,7 +24,7 @@ export async function people(count: number) {
       name: '',
       sex: roll(2) ? 'male' : 'female',
       city: roll(2) ? 'SG' : 'MY-14',
-      date: `${1963 + roll(45)}-${two(1 + roll(12))}-${two(1 + roll(28))}`,
+      date: `${1963 + roll(46)}-${two(1 + roll(12))}-${two(1 + roll(28))}`,
       minute: roll(6) ? roll(1440) : null,
       solar: true,
       policy: 1,

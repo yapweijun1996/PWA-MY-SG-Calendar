@@ -92,14 +92,14 @@ export function Front({
   );
   const point = (y: SaidYear) => ({ ...y, tip: undefined });
   const lines = [
-    f.now && { id: 'now', text: `${u.now(ageIn(chart, now))}，${f.now.title}。${f.now.text}${until}` },
+    f.now && { id: 'now', text: `${u.now(ageIn(chart, now))}：${f.now.title}。${f.now.text}${until}` },
     {
       id: year === focus ? 'year' : 'focus',
       text: `${f.year.when}，${f.year.title}。${f.year.text}${f.year.areas.map((a) => `${a.name}：${a.verdict}。${a.text}`).join('')}`,
     },
     f.turn && {
       id: 'turn',
-      text: `${u.then(monthYear(w, f.turn.decade.start))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
+      text: `${u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
     },
     ...f.asks.map((a) => ({ id: `q-${a.id}`, text: `${a.q}${a.a}。${a.text}`.replaceAll('。。', '。') })),
     { id: 'ten', text: `${ten}。${f.ten[0]!.text}` },
@@ -122,7 +122,7 @@ export function Front({
         >
           <Areas areas={f.year.areas} />
         </Verdict>
-        {f.turn && <Verdict id="turn" when={u.then(monthYear(w, f.turn.decade.start))} p={f.turn} />}
+        {f.turn && <Verdict id="turn" when={u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))} p={f.turn} />}
       </div>
       <Listen key={focus} lines={lines} />
       <h2 className="head">{u.asks}</h2>

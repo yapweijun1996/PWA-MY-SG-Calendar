@@ -448,9 +448,10 @@ export const direct = {
   } satisfies Record<LoveSign, string>,
 
   ui: {
-    now: (age: number) => `你现在${age}岁`,
+    now: (age: number) => `你现在${age}岁，这个十年`,
     until: (when: string, months: number) => `这个十年走到${when}，还剩约${months}个月。`,
-    then: (when: string) => `下一个转折，${when}`,
+    /** Both ends, so that nobody reads the verdict of ten years as the verdict of the year they start in. */
+    then: (from: string, to: string) => `下一个十年，${from}到${to}`,
     year: (y: number) => `${y}年（从2月4日前后算起）`,
     ten: (n: number) => (n === 10 ? '往后十年' : `往后${n}年`),
     /** The second view is work, under the name that fits the reader. */
@@ -473,6 +474,7 @@ export const direct = {
     runPair: ['两个人最合的是', '容易闹分手的是', '没有特别明显的年份。'],
     tenPair: { good: '合', flat: '平', bad: '吵' } satisfies Record<Sign, string>,
     someLove: (years: string) => `有小桃花的是${years}。`,
+    mixedLove: (years: string) => `又爱又吵的是${years}。`,
     /** Without any marked year, the relatively best and hardest still have names. */
     slight: (best: string, hard: string) => `硬要挑，${best}好一点，${hard}差一点。`,
     pick: '先选你现在的情况，整页会跟着变',
@@ -530,9 +532,11 @@ export const direct = {
     lovePair: '我们的感情，哪几年好，哪几年难？',
     pairGood: (years: string) => `最合、适合办大事的先看${years}`,
     pairHard: (years: string) => `最容易吵的先看${years}`,
-    pairNone: '往后没有特别合、也没有特别吵的年份。',
+    pairMixed: (years: string) => `又爱又吵的是${years}`,
+    pairNone: '往后没有哪一年特别突出，合不合看平时。',
     pairNote: '合的年份，把住哪里、钱怎么管这些大事一次定下来。',
     hardNote: '难的年份，气头上不谈分手，也不做大决定。',
+    mixedNote: '又爱又吵的年份，感情还在，大事等磨合好再办。',
     pairNoneNote: '没有人在背后推一把。大事要自己定日子，不然会一年拖一年。',
     single: (years: string) => `桃花先看${years}`,
     either: (years: string) => `桃花和婚事都先看${years}`,

@@ -181,7 +181,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
   const brings = d.why.brings(y.stem.god, y.stem.sign, y.branch.god, y.branch.sign);
   const love =
     (y.love.signs.length ? d.why.love(y.love.signs.map((s) => d.signs[s]).join('，')) : '') +
-    (y.love.strained ? d.why.strained : '');
+    // A reason only where it decides the verdict; in a quiet year it would deny the title.
+    (y.love.kind === 'strain' || (y.love.strained && y.love.kind === 'clash') ? d.why.strained : '');
   // A hidden stem that decides work or money, but that the lines above have not named.
   const also = (['work', 'money'] as const)
     .filter(
@@ -299,6 +300,8 @@ export const viewSign = (y: YearLuck, view: View, who: Reader): Sign =>
           ? 'flat'
           : 'good'
       : y[view].sign;
+/** Years that pull a couple together and apart at once. They are neither good nor bad, but never "nothing special". */
+const mixedLove = (years: YearLuck[]) => years.filter((y) => y.love.kind === 'strain').map((y) => y.year);
 /** Ten years for one view: a sign for each, and one sentence that names the best and the hardest. */
 export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: Reader) {
   const couple = view === 'love' && who.love === 1;
@@ -315,6 +318,8 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: 
   const some =
     view === 'love' && !couple ? years.filter((y) => y.love.kind === 'some').map((y) => y.year) : [];
   if (some.length) parts.push(d.ui.someLove(yearRuns(some, w)));
+  const mixed = view === 'love' ? mixedLove(years) : [];
+  if (mixed.length) parts.push(d.ui.mixedLove(yearRuns(mixed, w)));
   // Without any marked year, name the relatively best and hardest, unless they are nearly equal.
   const value = (y: YearLuck) => (view === 'work' || view === 'money' ? y[view].value : y.score);
   const order = [...years].sort((a, b) => value(b) - value(a) || a.year - b.year);
@@ -351,19 +356,24 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
       .filter((y) => y.love.kind === 'clash')
       .map((y) => y.year)
       .slice(0, 2);
+    const mixed = mixedLove(yearsOf(chart, from, to));
     const both = [
       settle.length && d.ask.pairGood(yearRuns(settle, w)),
       hard.length && d.ask.pairHard(yearRuns(hard, w)),
+      mixed.length && d.ask.pairMixed(yearRuns(mixed, w)),
     ].filter(Boolean);
-    const years = [...settle, ...hard].sort((a, b) => a - b);
+    const marked = [...settle, ...hard].sort((a, b) => a - b);
+    const years = [...marked, ...mixed].sort((a, b) => a - b);
     return {
       q: d.ask.lovePair,
       years,
       settle,
       title: both.length ? `${both.join('；')}。` : d.ask.pairNone,
       text:
-        lines(years) + (settle.length ? d.ask.pairNote : '') + (hard.length ? d.ask.hardNote : '') ||
-        d.ask.pairNoneNote,
+        lines(marked) +
+          (settle.length ? d.ask.pairNote : '') +
+          (hard.length ? d.ask.hardNote : '') +
+          (mixed.length ? d.ask.mixedNote : '') || d.ask.pairNoneNote,
       why: reasons(years),
     };
   }
@@ -571,7 +581,7 @@ export function pageAnswers(chart: Chart, w: Words, now: Date, who: Reader) {
       ...said(f.year.when, f.year),
       areas: f.year.areas.map(({ name, verdict, text }) => ({ name, verdict, text })),
     },
-    nextTurn: f.turn && said(d.ui.then(monthName(w, f.turn.decade.start)), f.turn),
+    nextTurn: f.turn && said(d.ui.then(monthName(w, f.turn.decade.start), monthName(w, f.turn.decade.end)), f.turn),
     questions: f.asks.map(({ q, a, text, why }) => ({ question: q, answer: a, text, why })),
     tenYears: f.ten.map(({ text }, i) => ({ about: d.ui.tenViews[i] || areaName('work', d, who), text })),
     wholeLife: f.life && { verdict: f.life.title, text: f.life.text },
