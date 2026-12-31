@@ -99,16 +99,24 @@ offline operation. A cold first visit without network cannot promise a downloade
 application. A warm visit may only promise packs actually available locally.
 
 Use immutable assets and a separate freshness policy for HTML/worker discovery.
-Show a waiting update, accept an explicit user action, show an updating state,
-activate, and reload after the controller transition. See
+Show a waiting update, install it when every page is free or after a click, show an
+updating state, activate, and reload after the controller transition. See
 [Workbox update guidance](https://developer.chrome.com/docs/workbox/handling-service-worker-updates).
 `vite-plugin-pwa` uses injectManifest and a custom Workbox worker. Cache names
 include `my-sg-calendar` and the registration scope. There is no origin-wide cache
 or storage deletion. `base: './'` supports the tested `/calendar/` subpath.
 
-The waiting worker activates only after an explicit action. The initiating tab
+The waiting worker activates by itself once every open calendar page is free
+(`pwa/autoUpdate.ts`), or at once after "Update now". A page is in use while a dialog
+is open (every panel, form, reading, chat and call is one), while a field has focus,
+and for a minute after the last input unless it is hidden. A page in use holds a shared
+Web Lock, so a suspended page counts too; without Web Locks only the button updates.
+"Later" stops the automatic update on that page until it is opened again or the reader
+checks for updates. There is at most one automatic update every ten minutes for each
+tab. Returning to a page checks for a new version, at most every ten minutes. The
+mobile charts keep their own rules. The initiating tab
 flushes preferences, shows progress, prevents duplicate activation and reloads on
-controller change. Other open tabs keep their page and offer an explicit reload.
+controller change. Other open tabs reload when they are free and offer the button until then.
 A 15-second activation timeout exposes recovery; update attempts use generation
 tokens, clear timers on every terminal path and bound the paint wait when animation
 frames are throttled. Startup pack checks and manual refresh share a serialized

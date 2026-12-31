@@ -51,7 +51,7 @@ if (__PAIR_REHEARSAL__ || __MOBILE_CHARTS__) {
   registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html')));
 }
 if (!__MOBILE_CHARTS__) clientsClaim();
-// Installation never skips waiting without an explicit action in a client.
+// Installation never skips waiting. A page asks for it: when every page is free, or after a click.
 self.addEventListener('message', (event) => {
   if (!__MOBILE_CHARTS__ && event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
   if (event.data?.type === 'BUILD_ID') event.ports[0]?.postMessage(__APP_BUILD__);

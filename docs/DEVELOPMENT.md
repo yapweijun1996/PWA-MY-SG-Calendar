@@ -76,7 +76,7 @@ The app entry is `app/index.html` -> `app/src/main.tsx` -> `App.tsx`.
 Pure domain modules own dates, Chinese lookup, Saka and Hijri arithmetic, jurisdiction
 validation and holiday applicability. `data/repository.ts` validates downloaded
 packs and owns IndexedDB. `use-calendar.ts` coordinates loading/preferences;
-`pwa/use-pwa.ts` owns explicit updates. Four catalogs keep labels outside date logic.
+`pwa/use-pwa.ts` owns updates and `pwa/autoUpdate.ts` decides when one needs no click. Four catalogs keep labels outside date logic.
 
 `vite.app.config.ts` owns the app root/output and test configuration;
 Vitest uses at most two workers to avoid resource contention in local browser/DOM tests.
@@ -168,8 +168,8 @@ download time; the UI flags Chinese data after 90 days without verification.
 
 Schema 1 recovery retains the last valid pack. For a correction, publish a new
 validated pack/version; do not delete user storage. For a shell rollback, rebuild
-the known compatible source with a fresh build ID so the worker offers it as an
-explicit update. Do not roll the IndexedDB schema backwards. The local two-build
+the known compatible source with a fresh build ID so the worker installs it as an
+update. Do not roll the IndexedDB schema backwards. The local two-build
 test is a recovery exercise; no live rollback or previous qualified release exists.
 
 ## Implementation conventions
