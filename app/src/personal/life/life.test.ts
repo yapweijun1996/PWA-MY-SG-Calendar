@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { capitals } from '../../domain/capitals';
 import { natalEvidence } from '../baziStrengthRules';
@@ -395,10 +396,12 @@ describe.skipIf(!built)('a verdict that holds together', () => {
     const clashing: [RegExp, RegExp][] = [
       [steady, /跑生意|自己开路|跑客户|自己出去接活/],
       [/你不适合一直听人指挥/, /打工比当老板划算/],
-      [/熟人坑钱/, /存得住钱/],
-      [/你不爱争/, /你一定跟对方吵/],
-      [/说断就断/, /迁就久了/],
     ];
+    // A phrase that no text contains any more would make its pair pass for ever.
+    const tables = ['direct', 'own', 'self', 'words']
+      .map((name) => readFileSync(new URL(`./${name}.zh.ts`, import.meta.url), 'utf8'))
+      .join('');
+    for (const phrase of clashing.flat()) expect(tables).toMatch(phrase);
     const seen = new Map<string, number>();
     let people = 0;
     for (const c of await many(500)) {
