@@ -2,7 +2,16 @@
 // this person, the best and the hardest year, and one thing to do, in about four short sentences. The verdicts come from luck.ts; only the wording is chosen here.
 import type { Direct } from './direct.zh';
 import type { Chart, Decade, Reader } from './facts';
-import { judgeDecade, speakers, wayTo, yearsOf, type Side, type Sign, type YearLuck } from './luck';
+import {
+  judgeDecade,
+  speakers,
+  wayTo,
+  yearsOf,
+  type Side,
+  type Sign,
+  type Tone,
+  type YearLuck,
+} from './luck';
 import type { Self } from './reading';
 import { byJob } from './situation.zh';
 import { startShare, startYear } from './solarYear';
@@ -105,8 +114,30 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
 type Judged = ReturnType<typeof judgeDecade>;
 /** A mixed period is named by both of its halves. */
 function subject(d: Direct, j: Judged) {
-  const [one, two] = speakers(j).map((s) => thing(d, s)) as [string, string];
+  // A half that neither helps nor burdens has a name of its own: "helpful peers" would promise too much.
+  const name = (s: Side) => (s.sign === 'flat' ? d.things[s.god]![2] : thing(d, s));
+  const [one, two] = speakers(j).map(name) as [string, string];
   return j.tone === 'mixed' && one !== two ? [one, two] : [one];
+}
+/** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
+function sayAgainst(years: YearLuck[], tone: Tone | null, w: Words, d: Direct) {
+  const list = years.filter((y) => y.tone === tone).map((y) => y.year);
+  if (!tone || list.length < 2) return '';
+  return d.own.against(list.length > 3 ? d.own.someYears(list.length) : yearRuns(list, w), tone);
+}
+/** The same for the years that are left of the period that runs now. */
+export function sayLeft(
+  chart: Chart,
+  now: Decade,
+  next: Decade | undefined,
+  ten: YearLuck[],
+  w: Words,
+  d: Direct,
+) {
+  const { tone } = judgeDecade(chart, now);
+  const end = next ? startYear(next) + (startShare(next) >= 0.5 ? 1 : 0) : Infinity;
+  const left = ten.filter((y) => y.year < end);
+  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, w, d);
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
 export function sayTurn(
@@ -138,7 +169,7 @@ export function sayTurn(
       : to.tone === 'heavy' || way === 'down'
         ? 'smooth'
         : null;
-  const against = years.filter((y) => y.tone === other);
+  const against = sayAgainst(years, other, w, d);
   return [
     !from || (!gone.length && !come.length)
       ? o.turnSame(to.tone, say(has))
@@ -147,19 +178,10 @@ export function sayTurn(
         : !gone.length
           ? o.turnMore(say(had), say(come), way)
           : o.turn(from.tone, to.tone, say(gone), say(come), way),
-    against.length > 1
-      ? o.against(
-          against.length > 3
-            ? o.someYears(against.length)
-            : yearRuns(
-                against.map((y) => y.year),
-                w,
-              ),
-          against[0]!.tone,
-        )
-      : best && worst && best.score - worst.score >= 0.1
+    against ||
+      (best && worst && best.score - worst.score >= 0.1
         ? o.within(w.yearName(best.year), best.tone, w.yearName(worst.year), worst.tone)
-        : '',
+        : ''),
   ].join('');
 }
 

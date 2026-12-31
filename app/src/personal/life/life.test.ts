@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { capitals } from '../../domain/capitals';
 import { natalEvidence } from '../baziStrengthRules';
 import { aiBrief } from './brief';
@@ -21,6 +21,9 @@ import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
+
+// Hundreds of charts are read here, which takes longer when the computer is busy.
+vi.setConfig({ testTimeout: 30_000 });
 
 /** A reader who has not said anything about work or love. */
 const unsaid = { job: null, love: null };

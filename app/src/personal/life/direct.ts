@@ -22,7 +22,7 @@ import {
 } from './luck';
 import { personOf } from './circle';
 import { decadeAt, god, readSelf } from './reading';
-import { paysNow, sayJob, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
+import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
 import { byJob, workText } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
 
@@ -460,8 +460,11 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     .map((y) => y.year);
   const month = chart.pillars[1]!.stem;
   const manner = god(chart.me, month);
+  const running = current && sayDecade(chart, current, w, d);
   return {
-    now: current ? { ...sayDecade(chart, current, w, d), decade: current } : null,
+    now: running
+      ? { ...running, text: running.text + sayLeft(chart, current, next, ten, w, d), decade: current }
+      : null,
     year: said,
     /** The sentences that only the ready questions use. The reasons stay on the deep page. */
     own: own && { pair: say(own.pair), single: say(own.single), money: say(own.money) },
