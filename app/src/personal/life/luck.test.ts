@@ -171,7 +171,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, who);
     const years = card.years!.map((y) => y.year);
     expect(years).toEqual([...loveYears(c, 2027, 2036).all, 2027, 2029].sort((a, b) => a - b));
-    expect(card).toMatchObject({ title: ask.a, say: ask.text, why: ask.why });
+    expect(card.title + card.say).toBe(ask.a + '。' + ask.text);
+    expect(card.why).toBe(ask.why);
     for (const y of card.years!) expect(y.tag).toBe(f.ten[3]!.years.find((x) => x.year === y.year)!.tag);
     expect(card.years!.find((y) => y.year === 2027)!.title).toContain('难定下来');
     expect(card.years!.find((y) => y.year === 2029)!.title).toContain('别开始');
@@ -247,7 +248,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(strongLove / all).toBeLessThan(0.2);
   });
 
-  test('the first screen of the example leads with now, not with a far year', async () => {
+  test('the first screen of the example starts with the focus year’s job question', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
@@ -262,7 +263,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.asks.map((a) => a.id)).toEqual(['job', 'rich', 'love', 'boss', 'mate', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
     expect(asked('job').a).toBe('别急着动，动了更累。');
-    expect(asked('rich').a).toBe('这十年有1年能多赚一笔。平时难有外快，靠本事吃饭');
+    expect(asked('rich').a).toBe('这十年有1年能多赚一笔');
+    expect(asked('rich').text).toMatch(/^平时难有外快，靠本事吃饭。/);
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
     expect(f.past[1]!.why).toMatch(/「寅」合你的「亥」/);
@@ -281,7 +283,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(new Set(years.map((y) => y.title)).size).toBe(10);
     // The cards say the same years as the first screen.
     const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, unsaid);
-    expect([card.title, card.years!.map((y) => y.year)]).toEqual([asked('love').a, [2027, 2034, 2035]]);
+    expect(card.title + card.say).toBe(asked('love').a + '。' + asked('love').text);
+    expect(card.years!.map((y) => y.year)).toEqual([2027, 2034, 2035]);
     const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w, today, unsaid);
     expect(work.title).toContain(f.ten[1]!.text);
   });
@@ -332,7 +335,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(composeFront(c, w, d, later, 2047, unsaid).life!.title).toBe(d.life.title.early);
   });
 
-  test('the next period starts its full date range on a new line', async () => {
+  test('the folded next period shows its full date range above the title', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
     const d = directPage(w, c, today)!;
@@ -347,7 +350,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       months: vi.fn(),
     });
     const html = renderToStaticMarkup(createElement(LifeContext, { value }, front));
-    expect(html).toContain('<p class="when">下一个十年<br/>2028年4月到2038年4月</p>');
+    expect(html).toContain('<small>下一个十年，2028年4月到2038年4月</small><b>担子加重，但贵人到</b>');
   });
 
   test('a life of heavy periods is not called calm, and a rootless chart says that schools differ', async () => {
@@ -374,7 +377,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(directDecade(w, near, next.decade, now)).not.toBeNull();
     const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
     // The years use the usual rule, so the answer does too, and only the reason names the other school.
-    expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔。论本事，赚得到大钱，守不住');
+    expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔');
+    expect(follow.asks[0]!.text).toMatch(/^论本事，赚得到大钱，守不住。/);
     expect(follow.asks[0]!.why).toMatch(/从格/);
     // Nobody to watch when nothing burdens the chart.
     const light = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
@@ -500,7 +504,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       // The years for love are named in three places, and each speaks about the same ten years.
       const last = f.ten[3]!.years.at(-1)!.year;
       const love = composeSelf(c, w, now, unsaid).all.find((x) => x.id === 'me-love');
-      const named = f.asks.find((x) => x.id === 'love')!.a + (love ? love.text.join('') : '');
+      const relationship = f.asks.find((x) => x.id === 'love')!;
+      const named = relationship.a + relationship.text + (love ? love.text.join('') : '');
       for (const [y] of named.matchAll(/20\d\d/g)) expect(Number(y)).toBeLessThanOrEqual(last);
       // Every reason starts with plain words; expert terms stay on the last line.
       const reasons = [f, composeSelf(c, w, now, unsaid), adviceNow(c, w, now, 0, 0)].map((x) =>

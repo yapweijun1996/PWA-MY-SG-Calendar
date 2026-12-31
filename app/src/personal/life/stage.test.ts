@@ -17,7 +17,7 @@ import { LifeContext, type Life } from './bits';
 import { Timeline } from './Timeline';
 import { SelfPage } from './SelfPage';
 import { runAiTool, type AiPage } from './aiTools';
-import { stageOf } from './stage';
+import { firstTopics, stageOf } from './stage';
 import { defaultEvent } from './days';
 
 const ages = {
@@ -164,9 +164,21 @@ test.skipIf(!built)(
               : age < 65
                 ? ['rich', 'love', 'job', 'boss', 'mate', 'people']
                 : ['rich', 'love', ...(job === 0 || job === 1 ? ['job', 'boss'] : []), 'people', 'mate'];
-        expect(ids).toEqual(expected);
-        expect([...front.matchAll(/id="q-([^"]+)"/g)].map((m) => m[1])).toEqual(ids);
-        expect(front.match(/<details/g)?.length ?? 0).toBe(ids.length - 4);
+        const promoted = firstTopics(age, who, expected);
+        expect(promoted).toHaveLength(3);
+        expect(ids).toEqual([...promoted, ...expected.filter((id) => !promoted.includes(id))]);
+        expect([...front.matchAll(/id="q-([^"]+)"/g)].map((m) => m[1])).toEqual([
+          ids[1],
+          ids[2],
+          ids[0],
+          ...ids.slice(3),
+        ]);
+        expect(front.match(/<details/g)).toHaveLength(
+          ids.length - 3 + Number(!!f.now) + Number(!!f.turn) + 2,
+        );
+        expect(front.match(/class="ten"/g)).toHaveLength(2);
+        expect(front).toContain('<h2 class="big">' + f.asks[0]!.a + '</h2>');
+        expect(front).not.toContain('class="chips" role="group" aria-label="' + w.ui.nowSub + '"');
         for (const run of f.ten) {
           expect(run.years).toHaveLength(10);
           expect(run.years.map((y) => y.tag)).toEqual(
@@ -246,4 +258,32 @@ test('a wedding starts only for a single adult under 50 or an unknown status at 
       'move',
     ]);
   }
+});
+
+test('saved choices set the three priorities before wording defaults', () => {
+  const work = ['job', 'rich', 'love'];
+  const loveFirst = ['love', 'job', 'rich'];
+  const family = ['rich', 'love', 'job'];
+  const retired = ['rich', 'love', 'people'];
+  const order = (age: number, job: number | null, love: number | null, available = [...work, 'people']) =>
+    firstTopics(age, { job, love }, available);
+  expect(order(32, 1, 0)).toEqual(['rich', 'job', 'love']);
+  expect(order(32, 3, 0)).toEqual(work);
+  expect(order(22, 4, null, ['love', 'study', 'rich', 'people'])).toEqual(['study', 'love', 'rich']);
+  expect(order(32, 5, 1)).toEqual(retired);
+  expect(order(32, 2, 1)).toEqual(['love', 'rich', 'job']);
+  for (const status of [null, 0]) expect(order(32, 2, status)).toEqual(family);
+  expect(order(49, 0, 0)).toEqual(loveFirst);
+  expect(order(50, 0, 0)).toEqual(work);
+  expect(order(25, 0, null)).toEqual(work);
+  expect(order(25, 0, 1)).toEqual(work);
+  expect(order(22, null, null)).toEqual(loveFirst);
+  expect(order(29, null, null)).toEqual(loveFirst);
+  expect(order(29, null, 1)).toEqual(work);
+  expect(order(30, null, null)).toEqual(work);
+  expect(order(49, null, 0)).toEqual(loveFirst);
+  expect(order(50, null, 0)).toEqual(family);
+  expect(order(64, null, 1)).toEqual(family);
+  expect(order(65, null, 0)).toEqual(retired);
+  expect(order(65, 3, 1, retired)).toEqual(retired);
 });

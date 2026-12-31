@@ -383,35 +383,79 @@ async function journey({ width, language, dark }) {
     // Working ages read the direct first screen in Chinese. Its verdicts, a chosen year and the check of the past.
     const direct = language.id === 'zh-Hans';
     if (direct) {
-      assert.match(await app.locator('#now').innerText(), /累/);
+      const situation = app.locator('.situation');
+      const topics = app.locator('.topics button');
+      const selected = app.locator('.topics [aria-pressed=true]');
+      const press = async (button) => {
+        await button.focus();
+        await page.keyboard.press('Enter');
+        assert.ok(await button.evaluate((node) => node === document.activeElement));
+      };
+      assert.equal(await situation.textContent(), '我现在：还没选选一下');
+      assert.equal(await situation.getAttribute('aria-expanded'), 'false');
+      assert.deepEqual(await topics.allTextContents(), ['工作', '钱', '感情']);
+      assert.equal(await selected.innerText(), '工作');
+      assert.match(await app.locator('#now summary').innerText(), /累/);
+      assert.equal(await app.locator('main .fold details[open]').count(), 0);
+      assert.equal(await app.locator('main [id^="q-"]').count(), 6);
+      assert.equal(await app.locator('article.fold[id^="q-"]').count(), 3);
+      await page.screenshot({ path: `${output}/${name}-2-front.png` });
+      await press(topics.nth(1));
+      await press(situation);
+      assert.equal(await situation.getAttribute('aria-expanded'), 'true');
+      const business = app.locator('main .chips button', { hasText: '创业' });
+      const single = app.locator('main .chips button', { hasText: '单身' });
+      await press(business);
+      assert.equal(await situation.textContent(), '我现在：创业收起');
+      assert.deepEqual(await topics.allTextContents(), ['钱', '生意', '感情']);
+      await press(topics.last());
+      await press(single);
+      assert.equal(await selected.innerText(), '钱');
+      await press(business);
+      assert.equal(await selected.innerText(), '感情');
+      await press(single);
+      await press(situation);
+      assert.equal(await selected.innerText(), '工作');
+      await step('2-front-reset', false);
+
+      // The four distinct readings now live on three topics and the overall row.
+      for (const summary of await app.locator('main .fold summary').all()) await summary.click();
+      await app.locator('#year .areas > div').nth(2).waitFor();
       assert.equal(await app.locator('#year .areas > div').count(), 3);
       const shut = app.locator('main .acts > .text[aria-expanded=false]');
-      await page.screenshot({ path: `${output}/${name}-2-front.png` });
       while (await shut.count()) await shut.first().click();
       await step('2-front-open');
       await page.screenshot({ path: `${output}/${name}-2-front-full.png` });
-      // Each part of life has its own ten years.
-      const run = app.locator('#ten > [role=status]').first();
-      const seen = new Set();
-      for (const view of await app.locator('.lens button').all()) {
-        await view.click();
-        seen.add(await run.innerText());
+      const seen = new Set([await app.locator('#ten p').innerText()]);
+      assert.equal(await app.locator('#ten .ten button').count(), 10);
+      const squares = app.locator('.first .ten button');
+      const tags = [];
+      for (const topic of await topics.all()) {
+        await press(topic);
+        assert.equal(await squares.count(), 10);
+        seen.add(await app.locator('.first > p').innerText());
+        tags.push(await app.locator('.first .ten button', { hasText: '2028' }).locator('b').innerText());
       }
       assert.equal(seen.size, 4);
-      // The example: work says hold in 2028, money says even.
-      const tagIn = async (view) => {
-        await app.locator('.lens button').nth(view).click();
-        return app.locator('.ten button', { hasText: '2028' }).locator('b').innerText();
-      };
-      assert.deepEqual([await tagIn(1), await tagIn(2)], ['难', '平']);
-      assert.equal(await app.locator('article[id^="q-"]').count(), 6);
-      await app.locator('.ten button').nth(4).click();
+      assert.deepEqual(tags.slice(0, 2), ['难', '平']);
+      await press(topics.nth(1));
+      await press(squares.nth(4));
       await app.locator('#focus').waitFor();
-      assert.match(await app.locator('#year .when').innerText(), /2031/);
+      assert.match(await app.locator('.chosen-year').innerText(), /2031/);
+      const preview = await app.locator('.chosen-year p').last().innerText();
+      await app.getByRole('button', { name: '看这一年全部' }).click();
+      await app.locator('#year .areas > div').nth(2).waitFor();
+      assert.match(await app.locator('#year summary').innerText(), /2031/);
+      assert.ok((await app.locator('#year .areas').innerText()).includes(preview));
+      assert.equal(await app.locator('#year .areas > div').count(), 3);
+      await app.locator('#year').getByRole('button', { name: '逐月细看' }).click();
+      await app.locator('.asked .months').first().waitFor();
+      assert.equal(await app.locator('.asked .months > div').count(), 12);
+      await app.locator('.asked .card').first().locator('.acts button').last().click();
       for (const row of await app.locator('.recall').all()) await row.locator('button').first().click();
       assert.match(await app.locator('#past [role=status]').innerText(), /对得上/);
       await step('2-front-past');
-      await app.locator('.ten button').first().click();
+      await press(squares.first());
       assert.equal(await app.locator('#focus').count(), 0);
       await app.getByRole('button', { name: '看一生每个十年' }).click();
       // Choosing a year of the ten inside the life view keeps the view and the pressed button.
@@ -505,7 +549,8 @@ async function journey({ width, language, dark }) {
       'me-work',
       'me-health',
       'me-luck',
-      'me-time',
+      // The complete Chinese wording says this inside its other cards.
+      ...(direct ? [] : ['me-time']),
     ]) {
       await page.evaluate((x) => document.getElementById(x).scrollIntoView(), id);
       if (width === 390 || width === 1360) await page.screenshot({ path: `${output}/${name}-8-${id}.png` });
@@ -533,12 +578,19 @@ async function journey({ width, language, dark }) {
     }
 
     // Looks, reload, full chart, clear.
+    const previousTab = await app.locator('.tabs [aria-pressed=true]').innerText();
     for (const look of [2, 1, 0]) {
       await app.locator('header > .text').click();
       await app.locator('.layer .line:not(.bad)').last().click();
       await app.locator('.layer .seg button').nth(look).click();
       await app.locator('.layer .go').click();
       await readable(page, `${name} look ${look}`);
+      if (direct) {
+        await app.locator('.tabs button').first().click();
+        await step('front-look-' + look);
+        await readable(page, `${name} front look ${look}`);
+        await app.locator('.tabs').getByRole('button', { name: previousTab, exact: true }).click();
+      }
     }
     assert.equal(await records(page), 1, `${name} saved`);
     await page.reload();

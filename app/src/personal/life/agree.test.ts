@@ -10,7 +10,8 @@ import { addDays } from '../../domain/civil-date';
 import { buildChart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { focus, nobody, now, people, w } from './people.fixture';
-import { situation } from './situation.zh';
+import { readerFor, unpaid, workReader } from './stage';
+import { byJob, situation } from './situation.zh';
 
 vi.mock('./circle.none', () => import('./circle.fixture'));
 vi.setConfig({ testTimeout: 180_000 });
@@ -119,7 +120,7 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
     const loss = /(\d{4})年(?:漏财|会漏财)/.exec(ask('rich').text);
     if (loss) expect(signs[2]!.get(Number(loss[1])), born).toBe('bad');
     // A chart with few ways to money: a year that brings it is called the exception.
-    if (/平时难有外快|门路不多/.test(ask('rich').a)) {
+    if (/平时难有外快|门路不多/.test(ask('rich').text)) {
       expect(ask('rich').text, born).not.toMatch(/顺，靠(外快|稳定的收入)/);
       if (ask('rich').text.includes('平时少有')) seen.rare++;
     }
@@ -171,25 +172,26 @@ test.skipIf(!built)(
         const kinds = run.years.map((y) => ({ ...y, kind: judgeYear(c, y.year).love.kind }));
         const mixed = kinds.filter((y) => y.kind === 'strain').map((y) => y.year);
         const named = `${love === 1 ? '又爱又吵' : '容易心动却难定下来'}的是${yearRuns(mixed, w)}`;
-        const at = `${born} ${love} ${answer.a} ${run.text}`;
+        const full = answer.a + '。' + answer.text;
+        expect(answer.a).not.toMatch(/[。；]/);
+        const at = `${born} ${love} ${full} ${run.text}`;
         if (mixed.length) {
           seen.mixed++;
           expect(run.text, at).toContain(named);
-          if (love === 1) expect(answer.a, at).toContain(named);
+          if (love === 1) expect(full, at).toContain(named);
         }
         if (love !== 1) {
           const { all } = loveYears(c, focus, lastDirect(focus));
           const none = all.length === 0;
           for (const year of all) {
-            expect(answer.a.split(w.yearName(year)), at).toHaveLength(2);
-            expect(answer.text, at).not.toContain(w.yearName(year));
+            expect(full.split(w.yearName(year)), at).toHaveLength(2);
           }
-          expect(answer.a + answer.text, at).not.toMatch(/[，。！？：、；]{2}/);
-          expect(answer.a.includes(d.ask.loveNone), at).toBe(none);
+          expect(full, at).not.toMatch(/[，。！？：、；]{2}/);
+          expect(full.startsWith(d.ask.loveNone), at).toBe(none);
           expect(answer.text.includes(d.ask.loveNoneNote), at).toBe(none);
           const hard = kinds.filter((y) => y.kind === 'clash').map((y) => y.year);
-          if (hard.length) expect(answer.a, at).toContain(`别开始新恋情的是${yearRuns(hard, w)}`);
-          if (mixed.length) expect(answer.a, at).toContain(`容易心动却难定下来的是${yearRuns(mixed, w)}`);
+          if (hard.length) expect(full, at).toContain(`别开始新恋情的是${yearRuns(hard, w)}`);
+          if (mixed.length) expect(full, at).toContain(`容易心动却难定下来的是${yearRuns(mixed, w)}`);
           for (const year of hard) expect(answer.why, at).toContain(`${year}年：${d.why.loveClash}。`);
           for (const year of mixed)
             expect(answer.why, at).toMatch(new RegExp(`${year}年：[^。]+可是那时的运又冲它`));
@@ -198,7 +200,7 @@ test.skipIf(!built)(
         for (const y of kinds) if (y.kind === 'strain') expect(y.tag, at).toBe(d.ui.mixedTag);
         // The reason names each year of quarrels, and never a happy sign for one that breaks up.
         if (love === 1)
-          for (const y of [...answer.a.matchAll(/最容易吵的先看([^；。]*)/g)].flatMap((m) =>
+          for (const y of [...full.matchAll(/最容易吵的先看([^；。]*)/g)].flatMap((m) =>
             m[1]!.match(/\d{4}/g)!,
           )) {
             seen.reason++;
@@ -216,7 +218,7 @@ test.skipIf(!built)(
         if (marked) expect(run.text, at).not.toContain(d.ui.runPair[2]);
         if (love === 1) {
           // The answer and the list agree whether there is anything to name.
-          expect(answer.a === d.ask.pairNone, at).toBe(!marked);
+          expect(full.startsWith(d.ask.pairNone), at).toBe(!marked);
           seen[marked ? (kinds.some((y) => y.sign === 'bad') ? 'hard' : 'good') : 'none']++;
         }
         // The clash of a period is a reason for a year of quarrels only.
@@ -250,4 +252,90 @@ test('the lines about work, money and love leave the year itself to its headline
   expect(said([work, mixed, moves, direct.money, direct.mixedMoney], people)).toEqual([]);
   // A purchase belongs to the line about money.
   expect(said([direct.love, direct.loveBy, direct.quietLove], /买房|贷款|大件|投资/)).toEqual([]);
+});
+
+// Check what the reader actually sees, including both ends and the interior of a named run.
+test.skipIf(!built)('named years and money counts agree with the squares for all 21 situations', async () => {
+  const seen = new Set<string>();
+  for (const c of await people(1000)) {
+    const luck = Array.from({ length: 10 }, (_, i) => judgeYear(c, focus + i));
+    for (const job of [null, ...w.situations.keys()]) {
+      for (const love of [null, ...w.loves.keys()]) {
+        const picked = { job, love };
+        const who = readerFor(c, now, picked);
+        const f = composeFront(c, w, direct, now, focus, picked);
+        const ask = (id: string) => f.asks.find((a) => a.id === id)!;
+        const check = (view: 'love' | 'money' | 'work', year: number, tag: string, line: string) => {
+          const square = f.ten.find((x) => x.view === view)!.years.find((x) => x.year === year);
+          if (square?.tag !== tag)
+            throw new Error(`${view} ${year} expected ${tag}, saw ${square?.tag}: ${line}`);
+          seen.add(view + tag);
+        };
+        const rich = ask('rich');
+        const good = f.ten[2]!.years.filter((y) => y.tag === '旺');
+        const income = good.filter((y) => {
+          const god = luck[y.year - focus]!.money.side.god;
+          return unpaid(who) ? god === 4 : god !== 9;
+        });
+        const count = Number(rich.a.match(/(\d+)年(?:钱顺|能多赚一笔)/)?.[1] ?? 0);
+        expect(count, rich.a).toBe(good.length);
+        expect(Number(rich.a.match(/(\d+)年能多赚一笔/)?.[1] ?? 0), rich.a).toBe(income.length);
+        if (good.length) expect(rich.a).not.toMatch(/没看出|花光/);
+        if (good.length > income.length) seen.add(income.length ? 'both' : 'saving');
+        for (const [, year, word] of rich.text.matchAll(/(\d{4})年([^，。]*)/g)) {
+          expect(word).toMatch(/^(钱|最多|能收回|有机会多赚|漏财|会漏财)/);
+          check('money', Number(year), word!.includes('漏财') ? '漏' : '旺', rich.text);
+        }
+        const relationship = ask('love');
+        for (const sentence of (relationship.a + '。' + relationship.text).split(/[。；]/)) {
+          const tag = /又爱又吵|容易心动却难定下来/.test(sentence)
+            ? '磨'
+            : /最容易吵/.test(sentence)
+              ? '吵'
+              : /别开始新恋情/.test(sentence)
+                ? '忌'
+                : /最合、/.test(sentence)
+                  ? '合'
+                  : '旺';
+          for (const [, from, to] of sentence.matchAll(/(\d{4})(?:到(\d{4}))?/g))
+            for (let year = Number(from); year <= Number(to ?? from); year++)
+              check('love', year, tag, sentence);
+        }
+        const work = ask('job') ?? ask('study');
+        seen.add(work.id);
+        const wording = byJob(situation.job, workReader(who));
+        const sign = f.ten[1]!.years[0]!.sign;
+        expect(work.q).toBe(wording.q(focus));
+        expect(work.a).toBe(sign === 'bad' && luck[0]!.work.moves ? wording.moves : wording[sign]);
+        for (const [year] of work.text.matchAll(/\d{4}/g)) {
+          const tag =
+            Number(year) !== focus
+              ? '好'
+              : work.a === wording.flat
+                ? '平'
+                : work.a === wording.good
+                  ? '好'
+                  : '难';
+          check('work', Number(year), tag, work.text);
+        }
+      }
+    }
+  }
+  for (const key of [
+    'both',
+    'saving',
+    'job',
+    'study',
+    'money旺',
+    'money漏',
+    'love合',
+    'love吵',
+    'love磨',
+    'love旺',
+    'love忌',
+    'work好',
+    'work难',
+    'work平',
+  ])
+    expect(seen).toContain(key);
 });

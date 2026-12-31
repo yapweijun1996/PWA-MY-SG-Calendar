@@ -608,10 +608,11 @@ const wording = (preview: boolean, free = false) => ({
 
   ui: {
     now: (age: number) => `你现在${age}岁，这个十年`,
-    until: (when: string, months: number) => `这个十年走到${when}，还剩约${months}个月。`,
+    until: (when: string, months: number) => `现在这十年，走到${when}，还剩约${months}个月。`,
     /** Both ends, so that nobody reads the verdict of ten years as the verdict of the year they start in. */
     then: (from: string, to: string) => `下一个十年，${from}到${to}`,
     year: (y: number) => `${y}年（从2月4日前后算起）`,
+    range: (from: number, to: number) => `${from}到${to}年`,
     ten: (n: number) => (n === 10 ? '往后十年' : `往后${n}年`),
     /** The second view is work, under the name that fits the reader. */
     tenViews: ['整体', '', '钱', '感情'],
@@ -621,8 +622,8 @@ const wording = (preview: boolean, free = false) => ({
       money: { good: '旺', flat: '平', bad: '漏' },
       love: { good: '旺', flat: '平', bad: '忌' },
     } satisfies Record<string, Record<Sign, string>>,
-    tenSub: '点一年，看那年的详细内容。',
-    tenOpen: (y: number) => `${y}年的内容在下面。`,
+    fullYear: '看这一年全部',
+    yearOpen: '已在下面打开，去看',
     run: {
       all: ['顺的是', '累的是', '每年都平平，没有大起大落。'],
       work: ['适合往前冲的是', '别乱动的是', '每年都平平，看实际条件决定。'],
@@ -639,8 +640,15 @@ const wording = (preview: boolean, free = false) => ({
       `${couple ? '又爱又吵' : '容易心动却难定下来'}的是${years}。`,
     /** Without any marked year, the relatively best and hardest still have names. */
     slight: (best: string, hard: string) => `硬要挑，${best}好一点，${hard}差一点。`,
-    pick: '先选你现在的情况，整页会跟着变',
-    asks: '你最想问的',
+    situation: '我现在：',
+    empty: '还没选',
+    choose: '选一下',
+    edit: '改',
+    collapse: '收起',
+    topics: '想先知道什么',
+    helpers: '贵人',
+    periods: '运势走到哪里',
+    asks: '还想知道的',
     past: '对一对过去，看准不准',
     pastSub: '每年只问一件事。没有就选没有。',
     pastFits: ['有', '没有', '不记得'],

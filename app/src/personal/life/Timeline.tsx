@@ -162,7 +162,7 @@ export function Timeline({
                   className={y === thisYear ? 'now' : ''}
                   aria-pressed={y === year}
                   aria-label={`${w.yearName(y)}${key ? `, ${u.key}` : ''}`}
-                  onClick={() => setYear(y)}
+                  onClick={() => (direct ? pickYear(y) : setYear(y))}
                 >
                   <span>{key ? '●' : ''}</span>
                   {y}
@@ -208,7 +208,7 @@ export function Timeline({
             d={direct}
             focus={focus}
             year={year}
-            setYear={(y) => (y === year || y === focus ? pickYear(y) : setYear(y))}
+            setYear={setYear}
             months={(y) => ask({ tool: 'months', year: y })}
           />
           <button

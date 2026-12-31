@@ -146,8 +146,11 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
     const until = performance.now() + 5000;
     const look = () => {
       const found = document.getElementById(id);
-      if (found) found.scrollIntoView({ block: 'start' });
-      else if (performance.now() < until) requestAnimationFrame(look);
+      if (found) {
+        const row = found.querySelector(':scope.fold > details');
+        if (row instanceof HTMLDetailsElement) row.open = true;
+        found.scrollIntoView({ block: 'start' });
+      } else if (performance.now() < until) requestAnimationFrame(look);
     };
     requestAnimationFrame(() => requestAnimationFrame(look));
   }, []);

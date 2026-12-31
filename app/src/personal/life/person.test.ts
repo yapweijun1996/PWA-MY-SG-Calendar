@@ -70,7 +70,9 @@ describe.skipIf(!built)('the personal reading', () => {
   test('the trade answer includes the examples and reason on the card', async () => {
     const c = await chart({ date: '2003-02-14' });
     const work = composeSelf(c, zh, now, unsaid).work;
-    const q = pageAnswers(c, zh, now, unsaid)!.questions[0]!;
+    const q = pageAnswers(c, zh, now, unsaid)!.questions.find(
+      (x) => x.question === directPage(zh, c, now)!.ask.trade,
+    )!;
     for (const job of work.jobs) expect(q.text).toContain(job);
     expect(q.text).toContain(work.fields);
     expect(q.why).toBe(work.why);

@@ -415,13 +415,16 @@ describe.skipIf(!built)('a verdict that holds together', () => {
         ...f.asks.flatMap((a) => [a.a, a.text]),
         ...self.all.map((p) => sayPart(p, w)),
       ].join(' | ');
-      if (/财神上门/.test(f.now?.title ?? ''))
-        expect(f.asks.find((a) => a.id === 'rich')!.a).not.toMatch(/门路不多/);
+      const money = f.asks.find((a) => a.id === 'rich')!;
+      // The old second sentence of the title now precedes the same short advice.
+      const capacity = Object.values(d.ask.richTitle).find((line) => money.text.startsWith(line + '。'));
+      const title = money.a + (capacity ?? '');
+      if (/财神上门/.test(f.now?.title ?? '')) expect(title).not.toMatch(/门路不多/);
       if (c.level === 'strong') expect(about).not.toMatch(/底子薄/);
       if (c.level === 'weak') expect(about).not.toMatch(/骨子很硬/);
       const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);
+      if (capacity) cards[0] = money.text.slice(capacity.length + 1);
       // The opening of the money card agrees with its title.
-      const title = f.asks.find((a) => a.id === 'rich')!.a;
       if (/大钱也接得住/.test(title))
         expect(cards[0]).not.toMatch(/手一松|请了客|松掉|钱来得慢|没说出口|没开价|忘了问|钱却少|赚得却不多/);
       if (/门路/.test(title)) expect(cards[0]).not.toMatch(/钱你赚得到|满眼都是赚钱的机会/);

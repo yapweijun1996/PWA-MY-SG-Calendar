@@ -265,8 +265,6 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
         w.ui.healthWarn,
         personWords.care,
         personWords.type,
-        direct.ui.tenSub,
-        direct.ui.pick,
         w.ui.dot,
         w.ui.nowSub,
         w.ui.consider,

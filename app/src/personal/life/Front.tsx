@@ -1,8 +1,7 @@
-// The first screen in direct words: now, the coming year, the next turn, ten years at a glance, common questions, and a check of the past.
 import { useState, type ReactNode } from 'react';
 import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
-import { ageIn, selfFor, monthYear, type YearCard } from './compose';
-import { composeFront, yearOf, type Question, type SaidYear, type View } from './direct';
+import { selfFor, monthYear, type YearCard } from './compose';
+import { composeFront, yearOf, type Question, type SaidYear, topicView, type sayRun } from './direct';
 import type { Direct } from './direct.zh';
 import { readerFor } from './stage';
 import type { Tone } from './luck';
@@ -19,7 +18,7 @@ export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
         <div key={a.id}>
           <dt>{a.name}</dt>
           <dd>
-            <b>{a.verdict}</b>
+            {a.verdict && <b>{a.verdict}</b>}
             {a.text}
           </dd>
         </div>
@@ -28,48 +27,100 @@ export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
   );
 }
 
-type Point = { tone: Tone; tag: string; title: string; text: string; tip?: string | undefined; why: string };
-function Verdict({
+function SituationLine({ d }: { d: Direct }) {
+  const {
+    w,
+    saved: { job, love },
+  } = useLife();
+  const [open, edit] = useState(false);
+  const u = d.ui;
+  const chosen = [job !== null && w.situations[job], love !== null && w.loves[love]]
+    .filter(Boolean)
+    .join('，');
+  return (
+    <>
+      <button className="situation" aria-expanded={open} onClick={() => edit(!open)}>
+        <span>
+          {u.situation}
+          <b>{chosen || u.empty}</b>
+        </span>
+        <b>{open ? u.collapse : chosen ? u.edit : u.choose}</b>
+      </button>
+      {open && (
+        <>
+          <Situation of="job" />
+          <Situation of="love" />
+        </>
+      )}
+    </>
+  );
+}
+
+function Fold({
   id,
   when,
-  p,
+  title,
+  badge,
   children,
-  more,
-  first = false,
+  open,
+  onOpen,
 }: {
   id: string;
   when: string;
-  p: Point;
-  children?: ReactNode;
-  more?: ReactNode;
-  first?: boolean;
+  title: string;
+  badge?: ReactNode;
+  children: ReactNode;
+  open?: boolean | undefined;
+  onOpen?: ((open: boolean) => void) | undefined;
 }) {
-  const [label, dates] = id === 'turn' ? when.split('，') : [when];
   return (
-    <Card id={id} className={first ? 'first' : ''}>
-      <Badge tone={p.tone}>{p.tag}</Badge>
-      <p className="when">
-        {label}
-        {dates && (
-          <>
-            <br />
-            {dates}
-          </>
-        )}
-      </p>
-      <h2 className={first ? 'big' : ''}>{p.title}</h2>
-      <p>{p.text}</p>
-      {children}
-      {p.tip && <p className="tip">{p.tip}</p>}
-      <div className="acts">
-        <Reason about={when}>{p.why}</Reason>
-        {more}
-      </div>
+    <Card id={id} className="fold">
+      <details open={open} onToggle={onOpen && ((e) => onOpen(e.currentTarget.open))}>
+        <summary>
+          {badge}
+          <span>
+            <small>{when}</small>
+            <b>{title}</b>
+          </span>
+        </summary>
+        <div>{children}</div>
+      </details>
     </Card>
   );
 }
 
-export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: string) => void }) {
+function Squares({
+  run,
+  label,
+  year,
+  pick,
+}: {
+  run: ReturnType<typeof sayRun>;
+  label: string;
+  year: number;
+  pick: (year: number) => void;
+}) {
+  return (
+    <div className="ten" role="group" aria-label={label}>
+      {run.years.map((y) => (
+        <button key={y.year} className={y.sign} aria-pressed={y.year === year} onClick={() => pick(y.year)}>
+          <span>{y.year}</span>
+          <b>{y.tag}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Questions({
+  asks,
+  deeper,
+  folded = false,
+}: {
+  folded?: boolean;
+  asks: Question[];
+  deeper: (id: string) => void;
+}) {
   const { w, chart, now } = useLife();
   const deeperLabel = selfFor(w, chart, now).ui.deeper;
   return (
@@ -91,6 +142,12 @@ export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: str
             </div>
           </>
         );
+        if (folded)
+          return (
+            <Fold key={a.id} id={'q-' + a.id} when={a.q} title={a.a}>
+              {body}
+            </Fold>
+          );
         return (
           <Card key={a.id} id={'q-' + a.id}>
             {i < 4 ? (
@@ -114,122 +171,200 @@ export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: str
     </>
   );
 }
-export function Front({
-  deeper,
-  d,
-  focus,
-  year,
-  setYear,
-  months,
-}: {
+type FrontProps = {
   deeper: (id: string) => void;
   d: Direct;
   focus: number;
   year: number;
   setYear: (y: number) => void;
   months: (y: number) => void;
-}) {
-  const { w, chart, now, saved } = useLife();
-  const [view, setView] = useState<View>('all');
+};
+
+export function Front(props: FrontProps) {
+  const { saved } = useLife();
+  // Reset the choice without remounting the situation buttons under the reader’s fingers.
+  return (
+    <>
+      <SituationLine d={props.d} />
+      <Reading key={`${saved.job}/${saved.love}`} {...props} />
+    </>
+  );
+}
+
+function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
+  const { w, chart, now, saved, show } = useLife();
+  const [index, choose] = useState(0);
+  const [openYear, expand] = useState<number | null>(null);
   const u = d.ui;
   const f = composeFront(chart, w, d, now, focus, saved);
-  const shown = f.ten.find((x) => x.view === view)!;
-  const picked = year !== focus && shown.years.some((y) => y.year === year);
-  const other = picked ? yearOf(chart, year, w, d, readerFor(chart, now, saved), f.now?.decade) : null;
+  const topics = f.asks.slice(0, 3);
+  const remaining = f.asks.slice(3);
+  const answer = topics[index]!;
+  const view = topicView(answer.id);
+  const run = f.ten.find((x) => x.view === view);
+  const overall = f.ten[0]!;
+  const name = (a: Question) => f.year.areas.find((x) => x.id === topicView(a.id))?.name ?? u.helpers;
+  const other =
+    year !== focus && overall.years.some((y) => y.year === year)
+      ? yearOf(chart, year, w, d, readerFor(chart, now, saved), f.now?.decade)
+      : null;
+  const selected = other ?? f.year;
+  const area = selected.areas.find((a) => a.id === view);
+  // The selected area moves into the full year when opened. Show and speak it only once.
+  const preview = openYear !== selected.year && area;
+  const verdictOf = (y: SaidYear, a: SaidYear['areas'][number]) =>
+    a.id === view && (answer.a.includes(a.verdict) || answer.text.includes(y.when + '：' + a.verdict))
+      ? ''
+      : a.verdict;
+  const verdict = area ? verdictOf(selected, area) : '';
+  const areasOf = (y: SaidYear) =>
+    y.areas.filter((a) => a !== preview).map((a) => ({ ...a, verdict: verdictOf(y, a) }));
+  const yearId = (y: SaidYear) => (y.year === year ? 'year' : 'focus');
+  const years = other ? [f.year, other] : [f.year];
   const answers = f.past.map((p) => saved.fit[p.id]).filter((x) => x === 0 || x === 1);
   const yes = answers.filter((x) => x === 0).length;
   const left = f.now && Math.max(1, Math.round((f.now.decade.end.getTime() - now.getTime()) / 2629800000));
-  const until = f.now && u.until(monthYear(w, f.now.decade.end), left!);
+  const until = f.now ? u.until(monthYear(w, f.now.decade.end), left!) : '';
   const noon = chart.noon.decades && (chart.noon.month ? w.ui.noonTurn : w.ui.noonDecades);
-  const ten = u.ten(shown.years.length);
-  const monthly = (y: number) => (
-    <button className="text" onClick={() => months(y)}>
-      {w.ui.monthly}
-    </button>
-  );
-  const point = (y: SaidYear) => ({ ...y, tip: undefined });
+  const then = f.turn ? u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end)) : '';
+  const ten = u.ten(overall.years.length);
+  const full = (y: number) => {
+    expand(y);
+    setYear(y);
+    show('year');
+  };
+  const spoken = (a: Question) => `${a.q}${a.a}。${a.target ? '' : a.text}`.replaceAll('。。', '。');
   const lines = [
-    f.now && { id: 'now', text: `${u.now(ageIn(chart, now))}：${f.now.title}。${f.now.text}${until}` },
     {
-      id: year === focus ? 'year' : 'focus',
-      text: `${f.year.when}，${f.year.title}。${f.year.text}${f.year.areas.map((a) => `${a.name}：${a.verdict}。${a.text}`).join('')}`,
+      id: 'q-' + answer.id,
+      text:
+        spoken(answer) + (preview ? selected.when + '，' + (verdict && verdict + '。') + preview.text : ''),
     },
-    f.turn && {
-      id: 'turn',
-      text: `${u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))}：${f.turn.title}。${f.turn.text}${f.turn.tip}`,
-    },
-    ...f.asks.map((a) => ({
-      id: `q-${a.id}`,
-      text: `${a.q}${a.a}。${a.target ? '' : a.text}`.replaceAll('。。', '。'),
+    f.now && { id: 'now', text: `${until}${f.now.title}。${f.now.text}` },
+    ...years.map((y) => ({
+      id: yearId(y),
+      text:
+        `${y.when}，${y.title}。${y.text}` +
+        areasOf(y)
+          .map((a) => `${a.name}：${a.verdict && a.verdict + '。'}${a.text}`)
+          .join(''),
     })),
-    { id: 'ten', text: `${ten}。${f.ten[0]!.text}` },
+    f.turn && { id: 'turn', text: `${then}：${f.turn.title}。${f.turn.text}${f.turn.tip}` },
+    { id: 'ten', text: `${ten}。${overall.text}` },
+    ...remaining.map((a) => ({ id: 'q-' + a.id, text: spoken(a) })),
   ].filter((x) => !!x);
   return (
     <>
-      {f.now && (
-        <Verdict id="now" first when={u.now(ageIn(chart, now))} p={{ ...f.now, tip: undefined }}>
-          <p className="small soft gap">
-            {until} {noon}
-          </p>
-        </Verdict>
-      )}
-      <div className="grid">
-        <Verdict
-          id={year === focus ? 'year' : 'focus'}
-          when={u.year(focus)}
-          p={point(f.year)}
-          more={monthly(focus)}
-        >
-          <Areas areas={f.year.areas} />
-        </Verdict>
-        {f.turn && (
-          <Verdict
-            id="turn"
-            when={u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))}
-            p={f.turn}
+      <div className="lens topics" role="group" aria-label={u.topics}>
+        {topics.map((a, i) => (
+          <button
+            key={a.id}
+            id={i === index ? undefined : 'q-' + a.id}
+            aria-pressed={i === index}
+            onClick={() => {
+              choose(i);
+              expand(null);
+            }}
+          >
+            {name(a)}
+          </button>
+        ))}
+      </div>
+      <Card id={'q-' + answer.id} className="first">
+        <div role="status">
+          <p className="when">{answer.q}</p>
+          <h2 className="big">{answer.a}</h2>
+        </div>
+        {run && (
+          <Squares
+            run={run}
+            label={name(answer) + ten}
+            year={selected.year}
+            pick={(y) => {
+              expand(null);
+              setYear(y);
+            }}
           />
         )}
-      </div>
-      <Listen key={focus} lines={lines} />
-      <h2 className="head">{u.asks}</h2>
-      <p className="small soft">{u.pick}</p>
-      <Situation of="job" />
-      <Situation of="love" />
-      <div className="grid answers">
-        <Questions asks={f.asks} deeper={deeper} />
-      </div>
-      <Card id="ten">
-        <h2>{ten}</h2>
-        <div className="lens" role="group" aria-label={ten}>
-          {f.ten.map((x, i) => (
-            <button key={x.view} aria-pressed={x.view === view} onClick={() => setView(x.view)}>
-              {u.tenViews[i] || f.year.areas[0]!.name}
+        <p>{answer.text}</p>
+        {area && (
+          <div className="chosen-year">
+            <div role="status">
+              <p className="when">{selected.when}</p>
+              {preview && (
+                <>
+                  {verdict && <b>{verdict}</b>}
+                  <p>{preview.text}</p>
+                </>
+              )}
+            </div>
+            <button className="text" onClick={() => full(selected.year)}>
+              {preview ? u.fullYear : u.yearOpen}
             </button>
-          ))}
+          </div>
+        )}
+        <div className="acts">
+          <Reason key={answer.id} about={answer.q}>
+            {answer.why}
+          </Reason>
         </div>
-        <p role="status">{shown.text}</p>
-        <div className="ten" role="group" aria-label={ten}>
-          {shown.years.map((y) => (
-            <button
-              key={y.year}
-              className={y.sign}
-              aria-pressed={y.year === year}
-              onClick={() => setYear(y.year)}
-            >
-              <span>{y.year}</span>
-              <b>{y.tag}</b>
-            </button>
-          ))}
-        </div>
-        <p className="small soft" role="status">
-          {other ? u.tenOpen(year) : u.tenSub}
-        </p>
       </Card>
-      {other && (
-        <Verdict key={year} id="year" when={u.year(year)} p={point(other)} more={monthly(year)}>
-          <Areas areas={other.areas} />
-        </Verdict>
+      <Listen key={`${answer.id}/${focus}/${year}`} lines={lines} />
+      <h2 className="head">{u.periods}</h2>
+      {f.now && (
+        <Fold id="now" when={until} title={f.now.title} badge={<Badge tone={f.now.tone}>{f.now.tag}</Badge>}>
+          <p>{f.now.text}</p>
+          {noon && <p className="small soft gap">{noon}</p>}
+          <div className="acts">
+            <Reason about={until}>{f.now.why}</Reason>
+          </div>
+        </Fold>
       )}
+      {years.map((y) => (
+        <Fold
+          key={y.year}
+          id={yearId(y)}
+          when={u.year(y.year)}
+          title={y.title}
+          badge={<Badge tone={y.tone}>{y.tag}</Badge>}
+          open={y === selected ? openYear === y.year : undefined}
+          onOpen={y === selected ? (open) => expand(open ? y.year : null) : undefined}
+        >
+          <p>{y.text}</p>
+          <Areas areas={areasOf(y)} />
+          <div className="acts">
+            <Reason about={y.when}>{y.why}</Reason>
+            <button className="text" onClick={() => months(y.year)}>
+              {w.ui.monthly}
+            </button>
+          </div>
+        </Fold>
+      ))}
+      {f.turn && (
+        <Fold
+          id="turn"
+          when={then}
+          title={f.turn.title}
+          badge={<Badge tone={f.turn.tone}>{f.turn.tag}</Badge>}
+        >
+          <p>{f.turn.text}</p>
+          <p className="tip">{f.turn.tip}</p>
+          <div className="acts">
+            <Reason about={then}>{f.turn.why}</Reason>
+          </div>
+        </Fold>
+      )}
+      <Fold
+        id="ten"
+        badge={<Badge tone="mixed">{u.tenViews[0]}</Badge>}
+        when={u.range(focus, overall.years.at(-1)!.year)}
+        title={ten}
+      >
+        <p>{overall.text}</p>
+        <Squares run={overall} label={ten} year={year} pick={full} />
+      </Fold>
+      <h2 className="head">{u.asks}</h2>
+      <Questions folded asks={remaining} deeper={deeper} />
       {f.life && (
         <Card id={f.life.id}>
           <p className="when">{d.life.head}</p>

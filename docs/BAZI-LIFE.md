@@ -12,7 +12,7 @@ payment and nothing for sale. Reasons and terms appear on request.
 
 | Page | Contents |
 | --- | --- |
-| Timeline, Chinese, ages 18 and up | Current and next periods when known, the coming year, ten annual verdicts, questions ordered by age and a check of past years |
+| Timeline, Chinese, ages 18 and up | Saved situation, three topic choices and one answer with yearly detail, folded periods and questions, whole life and past checks |
 | Timeline, English, Malay and Chinese under 18 | Next key year, a story of the past, now and the future, ten-year periods, each year, months on request |
 | About me | Character, chart type, helpful elements, career, money, love, parents, children, helpers, health, habits and feng shui, how each period changes the person |
 | Two people | Partner, child, parent, friend, colleague or other family: seven areas, ten years, advice |
@@ -99,19 +99,46 @@ when nothing is chosen. The texts are not in this repository. `person.test.ts` c
 this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well before a
 release.
 
-**First-page order.** `stage.ts` owns the age boundaries, topic order and defaults.
-It never judges a year. The first four answers are open. Later questions and verdicts wrap at the same size and padding as the open cards.
-Tap the summary to expand. Links to full cards have a 44 px minimum hit height. Both agent tools use this order. For a link to a full card they also
-receive its body and reason. Trade includes the examples and fields shown on the card.
-The first page still displays and reads the short answer only.
+**First-page order.** For Chinese adults, `stage.ts` owns age boundaries, eligibility
+and the three choices. `firstTopics` uses saved work and relationship choices.
+Only chosen values appear in the situation line. Opening it exposes the same
+two groups as About me. Changing either choice returns to the first topic.
 
-| Age | Topics in order |
+| Saved situation | Priority |
 | --- | --- |
-| 0–12 and 13–17 | Optional youth questions below |
-| 18–29 | Trade, study if explicitly selected, love, money, job unless promoted to study, work style, match, helpers |
-| 30–49 | Job, money, love, work style, match, helpers |
-| 50–64 | Money, love, job, work style, match, helpers |
-| 65 and up | Money, love, job and work style only if employed or running a business, helpers, match |
+| Business | Money, work, love |
+| Looking for work | Work, money, love |
+| Student | Study, love, money |
+| Retired | Money, love, helpers |
+| Caring for children | Love, money, work with a partner. Otherwise money, love, work |
+| Employed | Love, work, money if single under 50. Otherwise work, money, love |
+| Work unknown | Love, work, money if single under 50 or both choices unset under 30. Otherwise work, money, love before 50, money, love, work from 50 and money, love, helpers from 65 |
+
+The work slot takes the annual area's name, including study for a default
+student. The explicit study question replaces job at 18–29. From 65 only
+employed and business readers have job and work-style questions. Skip missing
+questions and fill with helpers. `composeFront` puts these three first for
+the page and both tools, preserving age order for everything left over.
+At 18–29 trade comes before work style, match and helpers when available.
+Retirement omits trade. At 30–64 the base order is work style, match and
+helpers after the three main areas. From 65 helpers precede match.
+
+`Front.tsx` shows one selected question. The other two remain buttons.
+`direct.ts` separates the first love verdict from the remaining years and advice.
+Topic squares use the corresponding `sayRun` verdicts, starting at the focus
+year. Helpers have no squares. The selected area's text moves from the answer
+to the full year when expanded, and the card then says that it is open below.
+A verdict already in the headline is omitted. The full year owns the other
+areas, reasons and monthly action.
+
+Listen starts with the chosen answer and follows the folded rows in page order.
+Each jump targets a visible card and opens its details. The current period,
+focus year, any other selected year in range, next period and overall ten-year
+reading come before the remaining questions. Overall owns the combined squares.
+A year outside the range belongs to the whole-life timeline. Linked questions
+show and read the short answer and point to About me. Tools include their body
+and reason, including trade examples and fields. The lifetime card, optional
+temper, past checks, whole-life control, ready questions and footer follow.
 
 The optional Chinese `Circle.young` takes `{ sex, age, level, pillars, shares, help }`
 and returns `core`, `study`, `talent`, `home`, `raise` and `trade`, each with a
@@ -186,7 +213,9 @@ and advice that assumes children. Older readers are never asked to confirm a job
 
 `agree.test.ts` compares the pages with each other on 1,000 invented charts: title against verdict, next period against
 the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
-every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
+every choice, and for older sentences about character. The square checks cover
+all 21 combinations including partially specified situations, money totals,
+additional earnings and years named for money, work, study and relationships. Both also fail when a phrase that they look for is no longer
 used. The `work` input to `Circle.person` controls eligibility before choosing a story.
 The cache distinguishes age, work and the `single` flag. For single readers
 the compatibility example uses a first meeting. Annual advice follows the same
@@ -204,8 +233,10 @@ period, name the new emphasis or describe the recurrence without ranking the yea
 The three signs have distinct words in yearly, work and period reasons. Work-style
 reasons follow the same style as their verdict. Money and love tips vary by the
 reader's situation. Money comparisons name the rolling ten-year range and explain the deciding side of each selected
-year. The answer opens with the number of years with additional earnings or
-says when none stand out. It treats discounts and reimbursements as savings.
+year. `sayMoney` counts every favorable money square in the headline,
+distinguishing the subset with additional earnings when smaller. It treats
+discounts and reimbursements as savings. Without a favorable year it distinguishes
+a flat run from one with losses.
 For readers outside paid work only an extra receipt counts as additional
 income. Capacity and the current period come second. The annual card owns the loan warning. The lifetime summary uses the card's calendar months and ages at the two
 boundaries, ten years apart. With a personal reading, Timeline owns
@@ -335,6 +366,7 @@ The last one walks every page in Chrome in three languages at 320, 390, 768 and
 1360 pixels, with accessibility checks, clearing, reopening and offline use. Add
 an address, widths and `webkit` to run it in the engine that iPhones use:
 `node scripts/test-bazi-life.mjs http://127.0.0.1:4192/ 320,390 webkit`.
+The Chinese steps need a build with the wording that `CALENDAR_CIRCLE` adds.
 
 ## Several people
 

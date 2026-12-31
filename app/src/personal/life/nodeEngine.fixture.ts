@@ -1,13 +1,15 @@
 // Runs the real engine inside Node for tests. The page uses the same file through a worker.
 import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL as NodeURL } from 'node:url';
 import { capitals } from '../../domain/capitals';
 import type { PrivateBirth } from '../privateInput';
 import { decodePrivate } from '../privateProtocol';
 import type { Engine } from './facts';
 import { decodeSigns } from './signs';
 
-const file = fileURLToPath(new URL('../../../../target/private-assets/wasm/private.wasm', import.meta.url));
+const file = fileURLToPath(
+  new NodeURL('../../../../target/private-assets/wasm/private.wasm', import.meta.url),
+);
 /** The engine needs Rust to build, so a checkout without it skips these tests, like the other engine tests. */
 export const built = existsSync(file);
 

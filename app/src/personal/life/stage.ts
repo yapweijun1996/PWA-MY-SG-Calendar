@@ -35,6 +35,36 @@ export function adultTopics(stage: Stage, job: Reader['job']) {
   });
 }
 
+/** Promote three available questions. Wording defaults never decide their priority. */
+export function firstTopics(age: number, { job, love }: Reader, available: readonly string[]) {
+  const work = available.includes('study') ? 'study' : 'job';
+  const career = [work, 'rich', 'love'];
+  const single = love === 0 && age < later;
+  const relationship = ['love', work, 'rich'];
+  const family = ['rich', 'love', work];
+  const retired = ['rich', 'love', 'people'];
+  function order() {
+    switch (job) {
+      case 0:
+        return single ? relationship : career;
+      case 1:
+        return ['rich', work, 'love'];
+      case 2:
+        return love === 1 ? ['love', 'rich', work] : family;
+      case 3:
+        return career;
+      case 4:
+        return [work, 'love', 'rich'];
+      case 5:
+        return retired;
+      default:
+        if (single || (love === null && age < stages.middle.from)) return relationship;
+        return age >= stages.elder.from ? retired : age >= later ? family : career;
+    }
+  }
+  return [...new Set([...order(), 'people'])].filter((id) => available.includes(id)).slice(0, 3);
+}
+
 /** Defaults are wording choices only. Never write them to the saved record. */
 export function readerFor(chart: Chart, now: Date, who: Reader) {
   const stage = stageOf(chart, now);

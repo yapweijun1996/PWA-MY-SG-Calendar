@@ -19,7 +19,17 @@ import {
   type Sign,
   type YearLuck,
 } from './luck';
-import { adult, adultTopics, previewEnd, isMinor, readerFor, stageOf, workReader, unpaid } from './stage';
+import {
+  adult,
+  adultTopics,
+  firstTopics,
+  previewEnd,
+  isMinor,
+  readerFor,
+  stageOf,
+  workReader,
+  unpaid,
+} from './stage';
 import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
@@ -563,7 +573,20 @@ export function youngQuestions(chart: Chart, w: Words, now: Date): Question[] | 
   }));
 }
 
-/** The first page: now, the coming year, the next turn, the questions people come with, ten years, and a check of the past. */
+/** Keep the full verdict for ready cards. Only the first part leads the page and its tools. */
+function loveAnswer({ q, title, text, why }: ReturnType<typeof sayLove>): Question {
+  const cut = title.search(/[。；]/);
+  const a = cut < 0 ? title : title.slice(0, cut);
+  return { id: 'love', q, a, text: (cut < 0 ? '' : title.slice(cut + 1)) + text, why };
+}
+
+export function topicView(id: string) {
+  if (id === 'job' || id === 'study') return 'work';
+  if (id === 'rich') return 'money';
+  if (id === 'love') return 'love';
+  return null;
+}
+
 export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus: number, picked: Reader) {
   const topics = adultTopics(stageOf(chart, now), picked.job);
   const who = readerFor(chart, now, picked);
@@ -613,13 +636,13 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
 
     {
       id: 'rich',
-      q: `往后十年（${focus}到${last}年），${d.ask.rich}`,
-      a: money.saving
-        ? money.title
-        : money.title +
+      q: `往后十年（${d.ui.range(focus, last)}），${d.ask.rich}`,
+      a: money.title,
+      text: money.capacity
+        ? d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich] +
           '。' +
-          d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
-      text: money.text,
+          money.text
+        : money.text,
       why:
         d.ask.richWhy(
           w.elements[(elementOf(chart.me) + wealth) % 5]!,
@@ -630,7 +653,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         (rich === 'flow' ? d.ask.richFlow : '') +
         (mayFollow(chart) ? d.why.follow : ''),
     },
-    { id: 'love', q: love.q, a: love.title, text: love.text, why: love.why },
+    loveAnswer(love),
     own
       ? {
           id: 'mate',
@@ -684,6 +707,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       ),
     },
   ].map((a) => ({ ...a, why: plainFirst(a.why) }));
+  const first = firstTopics(ageIn(chart, now), picked, topics);
+  const order = [...first, ...topics.filter((id) => !first.includes(id))];
   const running = current && sayDecade(chart, current, w, d, { who });
   return {
     now: running
@@ -706,7 +731,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),
     life: sayLife(chart, now, w, d, ten),
-    asks: topics.map((id) => questions.find((a) => a.id === id)!),
+    asks: order.map((id) => questions.find((a) => a.id === id)!),
     past: pastYears(chart, now)
       .filter((y) => y.ask !== 'moved' || (!who.elder && !unpaid(who)))
       .map((y) => ({

@@ -60,16 +60,15 @@ export function sayMoney(
   // A refund or a saving is helpful but is not an increase in earnings.
   const earnings = gain.filter(({ money: { side } }) => (unpaid(who) ? side.god === 4 : side.god !== 9));
   const best = most(earnings.length ? earnings : gain, (y) => y.money.value);
-  const saving = !earnings.length && gain.length > 0 && rich === 'flow';
-  const title = saving
-    ? '平常大笔进账也容易花光。这十年难有大幅增长，倒有机会逐月攒下余钱'
-    : earnings.length
-      ? '这十年有' + earnings.length + '年能多赚一笔'
-      : gain.length
-        ? '这十年有钱能留下，没看出哪年能明显多赚'
-        : loss.length
-          ? '这十年没看出哪年能明显多赚，先守住手里的钱'
-          : '这十年收支平稳，没看出哪年能明显多赚';
+  // Every good square counts, even when the benefit is money kept rather than earned.
+  const title = !gain.length
+    ? loss.length
+      ? '这十年没看出哪年能明显多赚，先守住手里的钱'
+      : '这十年收支平稳，没看出哪年能明显多赚'
+    : earnings.length === gain.length
+      ? `这十年有${gain.length}年能多赚一笔`
+      : `十年里${gain.length}年钱顺，` +
+        (earnings.length ? `其中${earnings.length}年能多赚一笔` : '顺在能把钱留下来');
   const worst = most(loss, (y) => -y.money.value);
   // A year is called the best or the worst only when it stands out from the others.
   const clear = (list: YearLuck[], top: YearLuck) =>
@@ -118,7 +117,7 @@ export function sayMoney(
           : o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
-  return { title, text, why, saving };
+  return { title, text, why, capacity: !(rich === 'flow' && gain.length && !earnings.length) };
 }
 
 /** The question about work, its verdict, and the next step, for the reader's situation. `habits` as in sayMoney. */
