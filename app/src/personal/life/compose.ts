@@ -4,7 +4,7 @@ import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type Year
 import { circleFor, personOf, type Person } from './circle';
 import { hidden } from '../baziStrengthRules';
 import { bringsDecade, directDecade, directFor, directPage, sayDecade, sayMeet, yearOf } from './direct';
-import { focusYear, loveYears as strongest } from './luck';
+import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
@@ -185,7 +185,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
   const typeName = w.typeName(s.type.god, s.type.peer);
   const type: Part & { line: string } = {
     id: 'me-type',
-    title: w.typeTitle(typeName, typeTitle),
+    // The usual title also says what somebody is like, so here it is only the name of the pattern.
+    title: own ? typeName : w.typeTitle(typeName, typeTitle),
     line: w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : ''),
     text: [own ? personWords.type : typeText],
     ...(!own && { tip: typeTip }),
@@ -271,7 +272,9 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
         ),
       };
   const from = focusYear(now);
-  const loveYears = strongest(chart, from, from + 9).settle;
+  // The same ten years as on the first page, which stops before 65. An older reader has no first page to agree with.
+  const last = w.lang === 'zh-Hans' ? lastDirect(chart, from) : from + 9;
+  const loveYears = strongest(chart, from, last < from ? from + 9 : last).settle;
   const settle = loveYears.length ? [w.loveYears(w.list(loveYears.map((y) => w.yearName(y))))] : [];
   const love: Part | null = isMinor(chart, now)
     ? null

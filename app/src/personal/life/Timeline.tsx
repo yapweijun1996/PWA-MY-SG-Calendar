@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
-import { directPage, lastDirect } from './direct';
+import { directPage } from './direct';
 import { Areas, Front } from './Front';
-import { focusYear } from './luck';
+import { focusYear, lastDirect } from './luck';
 import { solarYear, startYear } from './solarYear';
 import { decadeAt, isKey, keyYears, readYear } from './reading';
 

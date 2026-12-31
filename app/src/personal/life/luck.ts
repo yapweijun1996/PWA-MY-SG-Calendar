@@ -348,6 +348,11 @@ const range = (from: number, to: number) =>
 export const yearsOf = (chart: Chart, from: number, to: number) =>
   range(from, to).map((y) => judgeYear(chart, y));
 
+/** From this age the direct wording stops: it speaks about work, money and meeting people. */
+export const old = 65;
+/** The last year of the ten from `from` that the direct wording may speak about. */
+export const lastDirect = (chart: Chart, from: number) => Math.min(from + 9, chart.born.year + old - 1);
+
 /** Years for meeting someone and years for settling down, at most two each. A clash with the partner pillar is no recommendation. */
 export function loveYears(chart: Chart, from: number, to: number) {
   const all = yearsOf(chart, from, to).filter((y) => y.love.kind !== 'clash');

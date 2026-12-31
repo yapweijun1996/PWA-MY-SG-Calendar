@@ -1,6 +1,6 @@
 # BaZi reading: past, present and future
 
-**R10 · BZ-LIFE-3 · built and checked by machine, 2026-12-31. Live in Pomelo; the owner tests it with real people.** The pillars and
+**R11 · BZ-LIFE-3 · built and checked by machine, 2026-12-31. Live in Pomelo; the owner tests it with real people.** The pillars and
 dates are checked calculations. The interpretations are simplified tradition: no
 practitioner and no native Malay or English reader has reviewed them. Every page
 says that the reading is for reference and entertainment.

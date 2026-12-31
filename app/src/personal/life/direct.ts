@@ -6,9 +6,11 @@ import {
   focusYear,
   judgeDecade,
   judgeYear,
+  lastDirect,
   lifeRun,
   loveYears,
   mayFollow,
+  old,
   pastYears,
   themeValues,
   yearsOf,
@@ -27,7 +29,6 @@ export { sayMeet, yearRuns };
 
 /** The wording speaks of jobs, money and partners, so it is for adult years only. Every page and tool asks here. */
 const adult = 18;
-const old = 65;
 export const directFor = (w: Words, chart: Chart, year: number): Direct | null => {
   const age = year - chart.born.year;
   return w.lang === 'zh-Hans' && age >= adult && age < old ? zh : null;
@@ -35,8 +36,6 @@ export const directFor = (w: Words, chart: Chart, year: number): Direct | null =
 /** The direct first page, for a reader who is an adult today. Years ahead may already use this wording. */
 export const directPage = (w: Words, chart: Chart, now: Date): Direct | null =>
   ageIn(chart, now) >= adult ? directFor(w, chart, focusYear(now)) : null;
-/** The last year of the ten from `from` that this wording may speak about. */
-export const lastDirect = (chart: Chart, from: number) => Math.min(from + 9, chart.born.year + old - 1);
 /**
  * One period reads the same on every page. An adult reader gets this wording for each period that touches the adult
  * years; a child gets it only for the periods that start in them.
@@ -383,9 +382,10 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const next = chart.decades[at + 1];
   const year = ten[0]!;
   const said = sayYear(chart, year, w, d);
-  const love = sayLove(chart, focus, focus + 9, w, d);
+  const love = sayLove(chart, focus, last, w, d);
   // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
   const own = personOf(chart, w, now);
+  const say = ({ title, text }: { title: string; text: string }) => ({ title, text });
   const self = readSelf(chart);
   const style = self.workStyle;
   const rich = richKind(chart);
@@ -407,7 +407,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   return {
     now: current ? { ...sayDecade(chart, current, w, d), decade: current } : null,
     year: said,
-    own,
+    /** The sentences that only the ready questions use. The reasons stay on the deep page. */
+    own: own && { pair: say(own.pair), single: say(own.single), money: say(own.money) },
     turn: next
       ? {
           ...sayDecade(chart, next, w, d, { brief: true }),

@@ -6,14 +6,14 @@ import type { Sign, Tone } from './luck';
 export const things = [
   ['肯帮忙的同辈', '跟你抢机会的人'],
   ['朋友的门路', '还不完的人情'],
-  ['拿手的手艺', '懒散'],
-  ['好点子', '管不住的嘴'],
+  ['拿手的手艺', '拖着没完的事'],
+  ['好点子', '难伺候的人'],
   ['外快', '留不住的钱'],
   ['稳定的收入', '固定开销'],
   ['表现的机会', '工作压力'],
   ['升职机会', '管你的人和规矩'],
-  ['专长', '胡思乱想'],
-  ['贵人', '太依赖别人'],
+  ['专长', '太乱的消息'],
+  ['贵人', '漫长的等待'],
 ] as const;
 
 export const own = {
@@ -67,14 +67,14 @@ export const own = {
   moneyLeak: [
     '同一块饼太多人分',
     '熟人借钱、找你担保',
-    '吃喝玩乐',
-    '一时冲动买的东西',
-    '急着想多赚一笔',
+    '喜事和人情开销',
+    '突然要换的大件东西',
+    '投资和生意的本钱',
     '房贷、车贷和家用',
     '突然冒出来的开销',
     '税、保险和罚款',
-    '听起来很特别的投资',
-    '一直等别人的钱',
+    '学费和专业费用',
+    '别人拖着没还的钱',
   ],
   /** One year for each side. The ten-year list on the same page names the other years. */
   gain: (year: string, clear: boolean, from: string) => `${year}钱${clear ? '最' : '很'}顺，靠${from}。`,
@@ -86,12 +86,12 @@ export const own = {
     '分成先写成白纸黑字',
     '钱只借一次，担保别签',
     '先定一个上限',
-    '大件隔三天再决定',
-    '外快先存好，别拿去搏',
+    '先比三家再买',
+    '只放输得起的数目',
     '先砍掉一样固定开销',
     '先存够三个月的开销',
     '先一次理清楚',
-    '看不懂的一律不买',
+    '先问清楚一共要多少',
     '没到手的钱别算进预算',
   ],
   /** What to do in the best year when nothing leaks, by theme. */
@@ -206,7 +206,7 @@ export const own = {
   /** When two periods in a row would get the same sentence. */
   again: {
     good: '上一个十年的好处还在，这十年接着用。',
-    bad: '上一个十年的麻烦还没走，这十年还要再应付。',
+    bad: '这十年还是不轻松，要扛的事不会少。',
     flat: '跟上一个十年差不多，没有大起大落。',
   } satisfies Record<Sign, string>,
   /** What a period does, for a build with the personal reading: without a word about what the reader is like. */
@@ -222,7 +222,7 @@ export const own = {
       flat: '这十年会多出一些想法，做成的还不多。',
     },
     {
-      good: '这十年赚钱的机会比平常多，是下手的好时候。',
+      good: '这十年赚钱的机会比平常多，钱也来得快一点。',
       bad: '这十年钱的事一件接一件，进来的多，留下的少。',
       flat: '这十年钱照样进进出出，谈不上发财，也不至于缺。',
     },

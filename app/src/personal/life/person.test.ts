@@ -77,7 +77,7 @@ describe.skipIf(!built)('the personal reading', () => {
       ...Object.values(selfWords.keep),
       ...selfWords.need,
       ...Object.values(selfWords.close),
-      ...selfWords.types.flatMap(([, text, tip]) => [text, tip]),
+      ...selfWords.types.flat(),
       ...selfWords.work.map(([, text]) => text),
       ...own.money.flat(),
       ...own.moneyBig,

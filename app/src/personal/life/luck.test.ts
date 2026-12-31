@@ -230,7 +230,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被工作追着跑']);
     expect(f.year.tag).toBe('累');
     expect(f.year.areas.map((a) => a.verdict)).toEqual(['最累，还最难讨好', '看得到，拿不到', '桃花很旺']);
-    expect(f.turn!.title).toBe('有责无权，但贵人到');
+    expect(f.turn!.title).toBe('担子加重，但贵人到');
     expect(f.past.map((p) => p.year)).toEqual([2018, 2022, 2025]);
     // The job answer gives reasons about work only.
     const asked = (id: string) => f.asks.find((a) => a.id === id)!;
@@ -432,6 +432,11 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       people++;
       const f = composeFront(c, w, d, now, 2027);
       const text = JSON.stringify(f);
+      // The years for love are named in three places, and each speaks about the same ten years.
+      const last = f.ten[3]!.years.at(-1)!.year;
+      const love = composeSelf(c, w, now).all.find((x) => x.id === 'me-love');
+      const named = f.asks.find((x) => x.id === 'love')!.a + (love ? love.text.join('') : '');
+      for (const [y] of named.matchAll(/20\d\d/g)) expect(Number(y)).toBeLessThanOrEqual(last);
       // Every reason starts with plain words; expert terms stay on the last line.
       const reasons = [f, composeSelf(c, w, now), adviceNow(c, w, now, 0, 0)].map((x) => JSON.stringify(x));
       expect(reasons.join('')).not.toMatch(/[⟦⟧]|"why":"懂八字/);
@@ -440,7 +445,10 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
           /[正偏]财|[正偏]印|七杀|正官|伤官|食神|劫财|比肩|日主|日支|月支|天干|地支|大运/,
         );
       expect(text).not.toMatch(/undefined|NaN|\[object|。。|，。|，，|：。/);
-      expect(text).not.toMatch(/病|寿|死|血光|手术|一定会|必须|必定/);
+      // Everyday words for a fault or a stubborn person are neither illness nor death.
+      expect(text.replace(/毛病|死板|丑死了|讲得太死/g, '')).not.toMatch(
+        /病|寿|死|血光|手术|一定会|必须|必定/,
+      );
       readings.add([f.now?.title, f.year.title, f.turn?.title, f.ten[0]!.text].join('|'));
     }
     process.stderr.write(JSON.stringify({ people, readings: readings.size }) + '\n');

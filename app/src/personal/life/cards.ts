@@ -2,8 +2,8 @@
 import type { Chart } from './facts';
 import { cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
-import { directFor, lastDirect, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
-import { judgeYear, loveYears, yearsOf } from './luck';
+import { directFor, sayLove, sayRun, viewSign, whyLevel, yearOf, yearRuns } from './direct';
+import { judgeYear, lastDirect, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
 export const topics = ['love', 'money', 'work', 'study'] as const;
@@ -131,7 +131,7 @@ function find(q: Question, chart: Chart, w: Words, now: Date): Answer {
   }
   const d = directFor(w, chart, q.from);
   if (d && q.topic === 'love') {
-    const love = sayLove(chart, q.from, q.from + 9, w, d);
+    const love = sayLove(chart, q.from, lastDirect(chart, q.from), w, d);
     return {
       title: love.title,
       say: `${d.topicSay.love}${love.text}`,
