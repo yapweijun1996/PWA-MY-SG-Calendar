@@ -100,8 +100,8 @@ this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well
 release.
 
 **First-page order.** `stage.ts` owns the age boundaries, topic order and defaults.
-It never judges a year. The first four answers are open. Later ones show a one-line
-summary and expand on tap. Both agent tools use this order. For a link to a full card they also
+It never judges a year. The first four answers are open. Later questions and verdicts wrap at the same size and padding as the open cards.
+Tap the summary to expand. Links to full cards have a 44 px minimum hit height. Both agent tools use this order. For a link to a full card they also
 receive its body and reason. Trade includes the examples and fields shown on the card.
 The first page still displays and reads the short answer only.
 
@@ -116,6 +116,8 @@ The first page still displays and reads the short answer only.
 The optional Chinese `Circle.young` takes `{ sex, age, level, pillars, shares, help }`
 and returns `core`, `study`, `talent`, `home`, `raise` and `trade`, each with a
 title, text and reason (`why`). Timeline links to their full cards in About me.
+The topic labels the verdict. Only the linked short answer and its matching
+card heading are exempt from the duplicate check.
 They replace core, face, pull, stress, blind, work, money and the old home card.
 The fifth question covers guidance before 13 and friends thereafter. Without the
 six answers, the general character card remains. Under 13, the Chinese reading
@@ -126,7 +128,10 @@ without assuming who lives with or takes care of the child.
 
 Optional Chinese `Circle.youngTime({ age, teen, scope, theme, sign, draw })` supplies
 `title`, `text` and `tip` for years before 18 and periods starting before 18.
-The reader's current age determines the voice. The leading side and overall verdict
+Use year minus birth year for annual scenes and the starting age for a decade.
+The reader's current age determines the voice. The next highlight on the timeline,
+in chat and in playback is the first dotted year after the current solar year,
+within the reader's visible age range. Its text comes from that year's card. The leading side and overall verdict
 come from `luck.ts`. The draw advances by one per year or period. Adult previews
 require expanding the lifetime view. Timeline owns the periods. The situation
 picker and adult prompts stay off the pupil page. English and Malay keep their
@@ -159,7 +164,10 @@ and advice that assumes children. Older readers are never asked to confirm a job
 the whole life and the ten years, answers against the list. `reader.test.ts` looks for words of another situation for
 every choice, and for older sentences about character. Both also fail when a phrase that they look for is no longer
 used. The `work` input to `Circle.person` controls eligibility before choosing a story.
-The cache distinguishes this flag as well as age. The provider selects a whole
+The cache distinguishes age, work and the `single` flag. For single readers
+the compatibility example uses a first meeting. Annual advice follows the same
+relationship choice as the verdict. A known partner rules out dating prompts
+in friendship comparisons. The provider selects a whole
 alternative from the same profile for readers outside paid work. Its optional
 `single.tip` uses the key of the single-life paragraph. An output paragraph can
 mark a workplace story (`work`). `atWork` introduces those examples for business
@@ -171,8 +179,8 @@ about money what comes in and goes out, the line about love nothing about a purc
 period, name the new emphasis or describe the recurrence without ranking the year.
 The three signs have distinct words in yearly, work and period reasons. Work-style
 reasons follow the same style as their verdict. Money and love tips vary by the
-reader's situation. Money comparisons explain the deciding side of each selected
-year. The lifetime summary uses the card's calendar months and ages at the two
+reader's situation. Money comparisons name the rolling ten-year range and explain the deciding side of each selected
+year. The annual card owns the loan warning. The lifetime summary uses the card's calendar months and ages at the two
 boundaries, ten years apart. With a personal reading, Timeline owns
 the current period, employment versus business, helpers and love years. About me owns the full match
 reading and the trades. Short answers link there. Omit empty cards and their jump buttons. A test reads the wording tables for sentences in the wrong place.

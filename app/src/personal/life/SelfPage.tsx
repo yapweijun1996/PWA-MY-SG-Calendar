@@ -97,7 +97,10 @@ export function SelfPage({ full }: { full: () => void }) {
           <span className="glyph" aria-hidden="true">
             {w.stem(chart.me).slice(-1)}
           </span>
-          <h2>{s.young ? '性格' : s.core.title}</h2>
+          <div>
+            {s.young && <p className="when">性格</p>}
+            <h2>{s.core.title}</h2>
+          </div>
         </div>
         {s.core.text.map((t) => (
           <p key={t} className="lines">
@@ -107,7 +110,7 @@ export function SelfPage({ full }: { full: () => void }) {
         <Foot part={s.core} />
       </Card>
       {s.young?.slice(1).map((part) => (
-        <Body key={part.id} part={{ ...part, title: sections[part.id] ?? part.title }} />
+        <Body key={part.id} part={part} area={sections[part.id]!} />
       ))}
       {s.sky && (
         <Body part={s.sky} area={u.sky}>

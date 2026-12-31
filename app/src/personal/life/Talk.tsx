@@ -9,7 +9,7 @@ import { adult } from './stage';
 import { directPage } from './direct';
 import { focusYear } from './luck';
 import { solarYear } from './solarYear';
-import { keyYears } from './reading';
+import { upcomingKeys } from './reading';
 import type { Ai, Trouble } from './useAi';
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -45,7 +45,7 @@ export function Chat({
   const state = ai.access;
   const open = state?.access === 'open' ? state : null;
   const calls = open?.voice && canCall();
-  const next = keyYears(chart, solarYear(now) + 1, solarYear(now) + 10, 1)[0];
+  const next = upcomingKeys(chart, solarYear(now))[0];
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
   const first = direct && cardOf(chart, focus, w, now, saved);

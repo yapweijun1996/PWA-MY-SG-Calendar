@@ -81,8 +81,8 @@ export const own = {
   gain: (year: string, clear: boolean, from: string) => `${year}钱${clear ? '最' : '很'}顺，靠${from}。`,
   /** A chart with few ways to money, in a year that brings one all the same. */
   gainRare: (year: string, from: string) => `平时少有这种钱，${year}最多，${from}会进来。`,
-  loss: (year: string, clear: boolean, leak: string, act: string) =>
-    `${year}${clear ? '漏财最凶' : '会漏财'}，漏在${leak}，${act}。`,
+  loss: (year: string, clear: boolean, leak?: string, act?: string) =>
+    `${year}${clear ? '漏财最凶' : '会漏财'}${leak ? `，漏在${leak}，${act}` : ''}。`,
   calm: '往后十年，钱没有大起大落，靠的是每个月固定存一笔。',
   /** What to do against the leak of the same place in the list above. */
   guard: [

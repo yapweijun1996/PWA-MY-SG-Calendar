@@ -38,7 +38,13 @@ const wording = (preview: boolean, free = false) => ({
           '熟人提醒',
         ],
         moneyLeak: own.moneyLeak.map((line, i) => (i === 5 ? '每月固定的花费' : line)),
-        go: ['找人一起分摊', '先试着自己动手做', '额外的钱先留一半', '把垫付的钱收齐', '用新学的办法省一笔'],
+        go: [
+          '找人一起分摊',
+          '先试着自己动手做',
+          '额外的钱先留一半',
+          '代付前先说好还款日期',
+          '用新学的办法省一笔',
+        ],
       }
     : own,
   situation: preview ? { ...situation, workName: { ...situation.workName, 4: '读书和工作' } } : situation,
@@ -228,7 +234,7 @@ const wording = (preview: boolean, free = false) => ({
   ] satisfies Advice[],
   /** Money that pulls both ways, by god. */
   mixedMoney: [
-    ['你请我，我请你', '和别人一起的账，每个月对一次。'],
+    ['轮流请客容易超支', '和别人一起的账，每个月对一次。'],
     ['钱花在人情上', '请客、礼金先留一笔，花完就停。'],
     ['做多少，拿多少', '这种钱时多时少，固定的开销别靠它。'],
     ['进得快，出得也快', '每赚一笔，先转一部分去存。'],
@@ -251,8 +257,8 @@ const wording = (preview: boolean, free = false) => ({
     meet: [
       '桃花很旺',
       '别躲在家里，这一年容易遇到人。',
-      '主动靠近你的人多，分寸你自己要守住。',
-      '外面的桃花多',
+      '有人示好时，开头就说清楚自己有伴，免得对方会错意。',
+      '人缘旺，界线要清楚',
     ],
     clash: [
       '别开始新恋情',
@@ -304,7 +310,7 @@ const wording = (preview: boolean, free = false) => ({
     blossom: [
       '人缘好，暧昧也多',
       '会有人对你示好，热度不长。先聊得开心，别急着认真。',
-      '会有人对你示好，热度不长，别为他吵架。',
+      '遇到暧昧的玩笑，当场表明界线，别让伴侣猜。',
     ],
     starInside: [
       '有人偷偷喜欢你',
@@ -675,7 +681,7 @@ const wording = (preview: boolean, free = false) => ({
       big: '有大钱命，也扛得起',
       seek: '接得住大钱，可惜门路不多',
       /** The same chart in a period that brings money. */
-      seekNow: '这十年，赚钱的门路多起来了',
+      seekNow: '眼下这步运里，赚钱的门路多起来了',
       flow: '赚得到大钱，守不住',
       small: '稳稳赚可以，别赌大的',
       skill: '没有横财命，靠本事吃饭',
@@ -693,7 +699,6 @@ const wording = (preview: boolean, free = false) => ({
     pairNone: '往后没有哪一年特别突出，合不合看平时。',
     pairNote: '合的年份，把住哪里、钱怎么管这些大事一次定下来。',
     hardNote: '难的年份，气头上不谈分手，也不做大决定。',
-    mixedNote: '又爱又吵的年份，感情还在，大事等磨合好再办。',
     pairNoneNote: '没有人在背后推一把。大事要自己定日子，不然会一年拖一年。',
     single: (years: string) => `桃花先看${years}`,
     either: (years: string) => `桃花和婚事都先看${years}`,
@@ -703,7 +708,15 @@ const wording = (preview: boolean, free = false) => ({
     singleHardNote: '刚认识的人，先从朋友做起。',
     singleMixedNote: '对方忽冷忽热，就看行动，别只听承诺。',
     loveNone: '往后没有特别旺的桃花年。',
-    singleNote: '桃花年多出门，人是在外面遇到的。',
+    singleNote: {
+      any: '桃花年多出门，人是在外面遇到的。',
+      0: '下班后留个晚上参加朋友的聚会，别把休息日全排给工作。',
+      1: '生意忙也留点空，托熟朋友介绍一个能聊得来的人。',
+      2: '托朋友约个离家近的聚会，时间短也能认识新朋友。',
+      3: '找机会参加同好聚会，聊点求职以外的事。',
+      4: '课外活动里常碰面的人，找个共同兴趣聊下去。',
+      5: '让熟人牵线，一起去兴趣班。散步买菜也聊得来，才知道能不能长久作伴。',
+    },
     pairedNote: '能定下来的年份，再拖就容易淡掉。',
     loveNoneNote: '不是没有姻缘，是不会突然掉下来。要靠朋友介绍，靠自己主动。',
     mate: '我的另一半是怎样的人？',
@@ -732,7 +745,7 @@ const wording = (preview: boolean, free = false) => ({
       combine: '一旦认定，就很难分开。但别为了对方，把自己弄丢。',
       none: '没有天生犯冲，也没有天生一对。会不会散，看平常有没有把对方放在心上。',
     },
-    mateNote: '还单身的，你一再爱上的，就是这一种人。',
+    mateNote: '刚认识时，留意对方怎样对待意见不同的人。',
     mateWhy: (branch: string, main: string, god: string, link: string) =>
       `看的是你出生那天的字，它代表另一半。⟦你的日支（夫妻宫）是「${branch}」，以「${main}」为主，对你是${god}。「${branch}」和${link}。⟧`,
     bossWhy: (style: import('./reading').WorkStyle, steady: number, free: number) =>

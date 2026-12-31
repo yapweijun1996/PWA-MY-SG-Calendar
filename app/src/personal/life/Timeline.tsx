@@ -10,7 +10,7 @@ import { directPage, schoolTime, youngQuestions } from './direct';
 import { Areas, Front, Questions } from './Front';
 import { focusYear, lastDirect } from './luck';
 import { solarYear, startYear } from './solarYear';
-import { decadeAt, isKey, keyYears, readYear } from './reading';
+import { decadeAt, isKey, keyYears, readYear, upcomingKeys } from './reading';
 
 export function Timeline({
   ask,
@@ -66,12 +66,7 @@ export function Timeline({
   const d = shown.decade;
   const isNow = d !== null && d === chart.decades[current];
   const card = cardOf(chart, year, w, now, saved);
-  const next = keyYears(
-    chart,
-    thisYear + 1,
-    pupil ? Math.min(grown - 1, thisYear + 10) : thisYear + 10,
-    1,
-  )[0];
+  const next = upcomingKeys(chart, thisYear, pupil ? grown - 1 : undefined)[0];
   const nextCard = next && yearCard(chart, next, w, now, saved);
   const self = composeSelf(chart, w, now, saved);
   const head = d ? decadeCard(chart, d, w, now, saved) : null;
@@ -90,7 +85,7 @@ export function Timeline({
     <>
       {!direct && (
         <div className="lead">
-          {nextCard && (!pupil || nextCard.year !== year) && (
+          {nextCard && (
             <button className="next" onClick={() => pickYear(nextCard.year)}>
               <small>{u.nextKey(nextCard.when)}</small>
               <b>{nextCard.title}</b>
@@ -258,7 +253,7 @@ export function Timeline({
           <article className="card">
             <h3>{self.core.title}</h3>
             <p>{self.pull ? self.core.text[1] + u.andPull(self.pull.title) : self.core.text[0]}</p>
-            <button className="line" onClick={() => deeper()}>
+            <button className="text deeper" onClick={() => deeper()}>
               {u.deeper}
             </button>
           </article>
@@ -313,7 +308,7 @@ export function useStory() {
   const { w, chart, now, saved } = useLife();
   const u = selfFor(w, chart, now).ui;
   const pupil = pupilPage(chart, w, now);
-  const thisYear = pupil ? Math.min(now.getFullYear(), chart.born.year + adult - 1) : now.getFullYear();
+  const thisYear = solarYear(now);
   const self = composeSelf(chart, w, now, saved);
   const d = chart.decades[decadeAt(chart, now)];
   const today = d ? decadeCard(chart, d, w, now, saved) : cardOf(chart, thisYear, w, now, saved);
@@ -333,15 +328,12 @@ export function useStory() {
       return { ...c, label: `${u.past}${comma}${c.when}`, tip: '', past: true };
     }),
     { ...today, tip: today.tip ?? '', label: `${u.now}${comma}${d ? span(w, d) : today.when}`, past: false },
-    ...keyYears(
-      chart,
-      thisYear + 1,
-      pupil ? Math.min(thisYear + 10, chart.born.year + adult - 1) : thisYear + 10,
-      2,
-    ).map((y) => {
-      const c = yearCard(chart, y, w, now, saved);
-      return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
-    }),
+    ...upcomingKeys(chart, thisYear, pupil ? chart.born.year + adult - 1 : undefined)
+      .slice(0, 2)
+      .map((y) => {
+        const c = yearCard(chart, y, w, now, saved);
+        return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
+      }),
   ];
 }
 export function Story({ close }: { close: () => void }) {

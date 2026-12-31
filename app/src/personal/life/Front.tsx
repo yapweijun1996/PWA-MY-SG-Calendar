@@ -75,7 +75,11 @@ export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: str
     <>
       {asks.map((a, i) => {
         const body = a.target ? (
-          <button className="line" onClick={() => deeper(a.target!)}>
+          <button
+            className="text deeper"
+            aria-label={w.ui.deeper + ' ' + a.q}
+            onClick={() => deeper(a.target!)}
+          >
             {w.ui.deeper}
           </button>
         ) : (
@@ -97,7 +101,8 @@ export function Questions({ asks, deeper }: { asks: Question[]; deeper: (id: str
             ) : (
               <details>
                 <summary>
-                  {a.q} <b>{a.a}</b>
+                  <span className="when">{a.q}</span>
+                  <b>{a.a}</b>
                 </summary>
                 {body}
               </details>

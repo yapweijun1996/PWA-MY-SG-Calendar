@@ -3,7 +3,8 @@
 import { expect, test, vi } from 'vitest';
 import { answer, suggestions } from './cards';
 import { adviceNow, cardOf, composeSelf, sayPart } from './compose';
-import { composeFront, directPage, pageAnswers } from './direct';
+import { composeFront, directPage, pageAnswers, sayYear } from './direct';
+import { judgeYear } from './luck';
 import type { Chart, Reader } from './facts';
 import { built } from './nodeEngine.fixture';
 import { focus, nobody, now, people, readers, w } from './people.fixture';
@@ -117,4 +118,27 @@ test.skipIf(!built)('a past year of growing closer asks a couple about their rel
     return;
   }
   throw new Error('No past year of growing closer');
+});
+
+test.skipIf(!built)('every love year and its extra advice respect the relationship choice', async () => {
+  const kinds = new Set<string>();
+  for (const c of await people(12)) {
+    for (let year = focus; year < focus + 60; year++) {
+      const y = judgeYear(c, year);
+      kinds.add(y.love.kind);
+      for (const job of [null, 0, 1, 2, 3, 4, 5]) {
+        const area = (love: number) => {
+          const a = sayYear(c, y, w, directPage(w, c, now)!, { job, love }).areas.find(
+            (a) => a.id === 'love',
+          )!;
+          return a.verdict + a.text;
+        };
+        expect(area(1)).not.toMatch(
+          /喜欢就答应|有好感再答应|朋友介绍|结识|慢慢认识|聊得投机|当场约|社团|新恋情|约你第二次|喜欢就开口/,
+        );
+        expect(area(0)).not.toMatch(/家里的事|另一半|有伴|分手|两家人|家里吃饭|柴米油盐|带回家撒/);
+      }
+    }
+  }
+  expect([...kinds].sort()).toEqual(['both', 'clash', 'meet', 'quiet', 'settle', 'some', 'strain']);
 });

@@ -142,6 +142,16 @@ export function readYear(chart: Chart, year: number): YearFacts {
 }
 export const isKey = (y: YearFacts) => y.weight >= 2.5;
 
+// A day-branch clash guarantees a dot within one twelve-year cycle.
+export function upcomingKeys(chart: Chart, present: number, until = present + 12) {
+  const years: YearFacts[] = [];
+  for (let y = present + 1; y <= Math.min(until, present + 12); y++) {
+    const facts = readYear(chart, y);
+    if (isKey(facts)) years.push(facts);
+  }
+  return years;
+}
+
 export function keyYears(chart: Chart, from: number, to: number, count: number) {
   const all: YearFacts[] = [];
   for (let y = Math.max(from, chart.born.year + 1); y <= to; y++) all.push(readYear(chart, y));

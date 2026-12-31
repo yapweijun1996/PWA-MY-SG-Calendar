@@ -9,7 +9,7 @@ export type ChartOf = (birth: Birth) => Chart | 'failed' | undefined;
 export function peopleOf({ chart, now, saved }: Life, chartOf: ChartOf) {
   const minor = isMinor(chart, now);
   const found = saved.partners.map((p) => ({ p, chart: chartOf(p.birth) }));
-  const taken = !minor && saved.partners.some((p) => p.kind === 0);
+  const taken = !minor && (saved.love === 1 || saved.partners.some((p) => p.kind === 0));
   const charts = new Map<string, Chart>([['', chart]]);
   const people: Member[] = [memberOf(chart, now, { id: '', name: saved.person.name, kin: null, taken })];
   for (const { p, chart: c } of found) {

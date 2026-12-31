@@ -96,6 +96,7 @@ export type Circle = {
     sex: Sex;
     age: number;
     work: boolean;
+    single: boolean;
     level: string;
     pillars: Pair[];
     shares: number[];
@@ -180,7 +181,7 @@ export function youngOf(chart: Chart, w: Words, now: Date) {
   return result ? youthTopics(stage).map((key) => ({ key, ...result[key] })) : null;
 }
 
-const read = new WeakMap<Chart, { age: number; work: boolean; person: Person | null }>();
+const read = new WeakMap<Chart, { age: number; work: boolean; single: boolean; person: Person | null }>();
 /** The personal reading of one chart, where a build has it. It replaces every other sentence about what somebody is like. */
 export function personOf(
   chart: Chart,
@@ -192,10 +193,11 @@ export function personOf(
   if (!circle) return null;
   const age = ageIn(chart, now);
   const work = !unpaid(readerFor(chart, now, who));
+  const single = who.love === 0;
   let known = read.get(chart);
-  if (known?.age !== age || known.work !== work) {
+  if (known?.age !== age || known.work !== work || known.single !== single) {
     const { sex, level, pillars, shares } = chart;
-    known = { age, work, person: circle.person({ sex, age, work, level, pillars, shares }) };
+    known = { age, work, single, person: circle.person({ sex, age, work, single, level, pillars, shares }) };
     read.set(chart, known);
   }
   return known.person;
@@ -243,10 +245,17 @@ export function factsOf(charts: Map<string, Chart>, now: Date): Facts {
   };
 }
 /** For the tools: the same answer as the page, without anybody's name. */
-export function answerPair(a: Chart, b: Chart, kin: number, w: Words, now: Date): PairAnswer | null {
+export function answerPair(
+  a: Chart,
+  b: Chart,
+  kin: number,
+  w: Words,
+  now: Date,
+  taken = false,
+): PairAnswer | null {
   const circle = circleFor(w);
   if (!circle) return null;
-  const one = memberOf(a, now, { id: 'a', name: w.ui.you, kin: null, taken: kin === 0 });
+  const one = memberOf(a, now, { id: 'a', name: w.ui.you, kin: null, taken: taken || kin === 0 });
   const two = memberOf(b, now, { id: 'b', name: w.ui.other, kin, taken: kin === 0 });
   const charts = new Map([
     ['a', a],

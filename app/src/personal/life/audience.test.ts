@@ -2,13 +2,16 @@
 import { appendFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { LifeContext, type Life } from './bits';
 import { circleFor } from './circle';
 import { answer, readyFor } from './cards';
 import { cardOf, composeSelf, decadeCard } from './compose';
 import { buildChart } from './facts';
 import { judgeYear, judgeDecade, speakers } from './luck';
+import { isKey, readYear, upcomingKeys } from './reading';
+import { solarYear } from './solarYear';
+import { schoolTime } from './direct';
 import { direct } from './direct.zh';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { focus, now, w } from './people.fixture';
@@ -101,7 +104,27 @@ test.skipIf(!built)(
         };
         const seen = new Set<string>();
         // A sentence belongs to the two tabs as seen together, including closed details.
-        const prose = print(html.replace(/<button\b[^>]*>.*?<\/button>|<p class="foot[^"]*">.*?<\/p>/gs, ''));
+        const self = composeSelf(c, w, now, saved);
+        let unique = html;
+        // Only the linked answer and its own heading may share a verdict. Keep all body text.
+        for (const part of self.young ?? []) {
+          const heading = part.id === 'me-core' ? 'h2' : 'h3';
+          const title = '<' + heading + '>' + part.title + '</' + heading + '>';
+          const card = deep.split('id="' + part.id + '"')[1]?.split('</article>')[0];
+          const q = front.split('id="q-' + part.id.slice(3) + '"')[1]?.split('</article>')[0];
+          if (
+            !card?.includes(title) ||
+            !(q?.includes('<h3>' + part.title + '</h3>') || q?.includes('<b>' + part.title + '</b>'))
+          )
+            throw new Error('Missing linked verdict ' + part.id);
+          unique = unique.replace(
+            'id="' + part.id + '"' + card,
+            'id="' + part.id + '"' + card.replace(title, ''),
+          );
+        }
+        const prose = print(
+          unique.replace(/<button\b[^>]*>.*?<\/button>|<p class="foot[^"]*">.*?<\/p>/gs, ''),
+        );
         for (const sentence of prose.split(/[。？！\n]/).map((s) => s.trim())) {
           if (sentence.length < 12) continue;
           if (seen.has(sentence)) {
@@ -121,7 +144,6 @@ test.skipIf(!built)(
             ...(a.shares ?? []).map((x) => x.name),
           );
         }
-        const self = composeSelf(c, w, now, saved);
         if (!minor && self.match) {
           for (const part of [self.core, self.match, self.money, self.love!]) {
             if (!part.title.trim() || !part.text.join('').trim())
@@ -319,3 +341,48 @@ test.skipIf(!built)('children are spoken about throughout the reading', async ()
     expect(print(front + deep) + JSON.stringify(parts)).not.toContain('你');
   }
 });
+
+test.skipIf(!built)(
+  'upcoming highlights start at the first dot and use that year’s own verdict',
+  async () => {
+    const engine = await nodeEngine();
+    const present = solarYear(now);
+    let earlier = 0;
+    for (let i = 0; i < 40; i++) {
+      const value = await sample(engine, 6, null, i);
+      const { chart, saved } = value;
+      const years = Array.from({ length: 11 }, (_, j) => readYear(chart, present + j + 1));
+      const dotted = years.filter(isKey);
+      expect(upcomingKeys(chart, present, present + 11)).toEqual(dotted);
+      const first = dotted[0]!;
+      if (years.some((y) => y.weight > first.weight)) earlier++;
+      const card = cardOf(chart, first.year, w, now, saved);
+      expect(render(value, present).front).toContain(
+        '<small>' + w.ui.nextKey(card.when) + '</small><b>' + card.title + '</b>',
+      );
+      expect(render(value, first.year).front).toContain(card.text);
+    }
+    expect(earlier).toBeGreaterThan(0);
+  },
+);
+
+test.skipIf(!built || !privateYouth)(
+  'year and decade scenes receive their own age while the voice stays current',
+  async () => {
+    const { chart } = await sample(await nodeEngine(), 15, null, 12);
+    const reader = vi.spyOn(circleFor(w)!, 'youngTime');
+    try {
+      for (const age of [0, 5, 6, 15, 17]) {
+        schoolTime(chart, w, now, chart.born.year + age);
+        expect(reader).toHaveBeenLastCalledWith(expect.objectContaining({ age, teen: true, scope: 'year' }));
+      }
+      const first = chart.decades[0]!;
+      schoolTime(chart, w, now, first);
+      expect(reader).toHaveBeenLastCalledWith(
+        expect.objectContaining({ age: first.age, teen: true, scope: 'decade' }),
+      );
+    } finally {
+      reader.mockRestore();
+    }
+  },
+);

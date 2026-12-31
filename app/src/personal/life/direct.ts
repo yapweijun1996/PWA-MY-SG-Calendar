@@ -54,9 +54,9 @@ export const schoolThemes = ['同伴', '表达', '分配', '规矩', '学习'];
 export function schoolTime(chart: Chart, w: Words, now: Date, period: number | Decade) {
   const read = circleFor(w)?.youngTime;
   if (!read || !isMinor(chart, now)) return null;
-  const age = ageIn(chart, now);
   const annual = typeof period === 'number';
-  if ((annual ? period - chart.born.year : period.age) >= adult) return null;
+  const age = annual ? period - chart.born.year : period.age;
+  if (age >= adult) return null;
   const verdict = annual ? judgeYear(chart, period) : judgeDecade(chart, period);
   const theme = speakers(verdict)[0].theme;
   const sign = signTone[verdict.tone];
@@ -443,10 +443,8 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
       settle,
       title: both.length ? `${both.join('；')}。` : d.ask.pairNone,
       text:
-        lines(marked) +
-          (settle.length ? d.ask.pairNote : '') +
-          (hard.length ? d.ask.hardNote : '') +
-          (mixed.length ? d.ask.mixedNote : '') || d.ask.pairNoneNote,
+        lines(marked) + (settle.length ? d.ask.pairNote : '') + (hard.length ? d.ask.hardNote : '') ||
+        (mixed.length ? lines(mixed) : d.ask.pairNoneNote),
       why: reasons(years),
     };
   }
@@ -463,7 +461,7 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
     title: (all.length ? '' : d.ask.loveNone) + (parts.length ? `${parts.join('；')}。` : ''),
     text:
       (lines(all) || d.ask.loveNoneNote) +
-      (meet.length ? d.ask.singleNote : '') +
+      (meet.length ? byJob(d.ask.singleNote, who) : '') +
       (settle.length ? d.ask.pairedNote : '') +
       (hard.length ? d.ask.singleHardNote : '') +
       (mixed.length ? d.ask.singleMixedNote : ''),
@@ -587,7 +585,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
 
     {
       id: 'rich',
-      q: d.ask.rich,
+      q: `往后十年（${focus}到${last}年），${d.ask.rich}`,
       a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
       text: money.text,
       why:
@@ -615,9 +613,9 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           q: who.love === 1 ? d.ask.mate : d.ask.match,
           a: d.ask.mates[self.inner]!,
           text:
-            (who.love === 1 ? '' : '有伴时，') +
-            d.ask.mateHow[self.love.kind] +
-            (who.love === 1 ? '' : d.ask.mateNote),
+            who.love === 0
+              ? d.ask.mateNote
+              : (who.love === null ? '有伴时，' : '') + d.ask.mateHow[self.love.kind],
           why: d.ask.mateWhy(
             w.branch(home),
             w.stem(mate),

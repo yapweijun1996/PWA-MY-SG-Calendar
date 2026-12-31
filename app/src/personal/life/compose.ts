@@ -407,8 +407,15 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       ? sayStatus(own, who)
       : {
           id: 'me-love',
-          title: w.need[themeOf(s.inner)]!,
-          text: [direct && !couple ? '有伴时，' + w.close[s.love.kind] : w.close[s.love.kind], ...settle],
+          title: couple ? '两个人怎样相处更合拍' : w.need[themeOf(s.inner)]!,
+          text: [
+            direct && who.love === 0
+              ? personWords.singleClose[s.love.kind]
+              : direct && !couple
+                ? '有伴时，' + w.close[s.love.kind]
+                : w.close[s.love.kind],
+            ...settle,
+          ],
           why: w.loveWhy(
             branch(2),
             w.gods[s.inner]!,
@@ -421,7 +428,13 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const home: Part = {
     id: 'me-home',
     title: w.home[themeOf(s.homeGod)]!,
-    text: older ? [] : [w.parents[s.parents]],
+    text: older
+      ? []
+      : [
+          direct && s.parents === 'none' && (who.job === 0 || who.job === 1 || who.job === 4)
+            ? situation.parentVisits[who.job]
+            : w.parents[s.parents],
+        ],
     why: w.homeWhy(branch(0), main(0), w.gods[s.homeGod]!, branch(1), s.parents),
   };
   const kids: Part | null =

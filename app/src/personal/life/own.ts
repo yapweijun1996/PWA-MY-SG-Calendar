@@ -14,7 +14,8 @@ import {
   type YearLuck,
 } from './luck';
 import type { Self } from './reading';
-import { byJob, loanRisk } from './situation.zh';
+import { byJob } from './situation.zh';
+import { unpaid } from './stage';
 import { startShare, startYear } from './solarYear';
 import type { Words } from './words.zh';
 
@@ -72,24 +73,30 @@ export function sayMoney(
   const why =
     (best || worst ? '把这十年逐年比较，看每年的字怎样影响钱，再算上当时走的十年运。' : '') +
     [best, worst].flatMap((y) => (y ? [reason(y)] : [])).join('');
-  const loan = loanRisk(who);
+  const refund = best && unpaid(who) && best.money.side.god === 7;
   const text = [
     !habits ? '' : rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
     !best
       ? ''
-      : // The title says that this chart has little of such money, so a year that brings it is the exception.
-        ['skill', 'seek'].includes(rich) && best.money.side.theme === wealth
-        ? o.gainRare(w.yearName(best.year), o.moneyFrom[best.money.side.god]!)
-        : o.gain(w.yearName(best.year), clear(gain, best), o.moneyFrom[best.money.side.god]!),
+      : refund
+        ? w.yearName(best.year) + '能收回垫款，补回支出，没多赚一笔。'
+        : // The title says that this chart has little of such money, so a year that brings it is the exception.
+          ['skill', 'seek'].includes(rich) && best.money.side.theme === wealth
+          ? o.gainRare(w.yearName(best.year), o.moneyFrom[best.money.side.god]!)
+          : o.gain(w.yearName(best.year), clear(gain, best), o.moneyFrom[best.money.side.god]!),
     worst
-      ? o.loss(
-          w.yearName(worst.year),
-          clear(loss, worst),
-          worst.money.side.god === 1 ? loan[0] : o.moneyLeak[worst.money.side.god]!,
-          worst.money.side.god === 1 ? loan[1] : o.guard[worst.money.side.god]!,
-        )
+      ? worst.money.side.god === 1
+        ? o.loss(w.yearName(worst.year), clear(loss, worst))
+        : o.loss(
+            w.yearName(worst.year),
+            clear(loss, worst),
+            o.moneyLeak[worst.money.side.god]!,
+            o.guard[worst.money.side.god]!,
+          )
       : best
-        ? o.goIn(o.go[best.money.side.theme]!)
+        ? refund
+          ? '留好转账记录，方便对账。'
+          : o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
   return { text, why };
@@ -112,7 +119,11 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
       habits && !who.job ? o.work[Math.floor(self.workGod / 2)]![self.workStyle] : '',
       who.job === 4
         ? better && o.studyYear(better)
-        : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
+        : who.job === 1 && sign === 'flat' && side.god === 2
+          ? (year.branch.god === 2 && year.branch.sign === 'bad' ? '下半年' : '') +
+            '交货容易拖到期限前，先看小单能不能准时交。' +
+            (better ? better + '再考虑扩张。' : '')
+          : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
       steps[self.last % steps.length]![sign],
     ].join(''),
   };
@@ -122,8 +133,9 @@ type Judged = ReturnType<typeof judgeDecade>;
 /** A half that neither helps nor burdens has a name of its own: "helpful peers" would promise too much. */
 const name = (s: Side): string => signWord(s.god, s.sign);
 function subject(j: Judged) {
-  const [one, two] = speakers(j).map(name) as [string, string];
-  return j.tone === 'mixed' && one !== two ? [one, two] : [one];
+  const [a, b] = speakers(j);
+  const one = name(a);
+  return j.tone === 'mixed' && a.god !== b.god && b.sign !== 'flat' ? [one, name(b)] : [one];
 }
 /** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
 function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct) {

@@ -136,7 +136,16 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
       args.name === undefined
         ? (people[Number(args.number) - 1] ?? refuse(`number must be 1 to ${people.length}`))
         : named(people, String(args.name));
-    return { result: comparePair(chart, await page.chartOf(partner), partner.kind, w, now) };
+    return {
+      result: comparePair(
+        chart,
+        await page.chartOf(partner),
+        partner.kind,
+        w,
+        now,
+        saved.love === 1 || saved.partners.some((p) => p.kind === 0),
+      ),
+    };
   }
   if (name === 'pick_days') {
     const circle = circleFor(w) ?? refuse('This page chooses days in Chinese only, for now.');

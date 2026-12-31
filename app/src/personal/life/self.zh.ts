@@ -325,6 +325,12 @@ export const personWords = {
   match: '你跟怎样的人合得来？',
   type: '命格讲的是你靠什么出头，不是讲你的脾气。',
   /** The years for a couple, beside the paragraph about the two of them. */
+  singleClose: {
+    clash: '刚认识就想把日子排满，遇到慢热的人，反而容易错过。',
+    harm: '碰到喜欢的人，心里想得多，开口时却只说了几句客气话。',
+    combine: '有了好感，很快就把对方的喜好放在自己前面。',
+    none: '你看重相处起来自然，感情往往从熟悉的朋友圈开始。',
+  },
   pairYears: (years: string) => `两个人最合、适合办大事的，先看${years}。`,
   both: '有伴和单身，各有各的读法',
   either: ['单身的话，', '有伴的话，'],
