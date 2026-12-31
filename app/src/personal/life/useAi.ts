@@ -121,7 +121,7 @@ export function useAi(options: Options) {
       if (t.role !== 'card') return [t];
       if (!t.here) return [];
       if (!allowed(t.card, page.chart, page.now)) return [];
-      const { title, say } = answer(t.card, page.chart, page.w, page.now);
+      const { title, say } = answer(t.card, page.chart, page.w, page.now, page.saved);
       return [{ role: 'assistant', text: `${title} ${say}` }];
     });
     made.current = false;

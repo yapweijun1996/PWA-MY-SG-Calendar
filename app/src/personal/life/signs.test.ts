@@ -84,6 +84,9 @@ describe.skipIf(!built)('Western signs beside the pillars', () => {
     expect(placed!.sun.sign).toBe(0);
     const now = new Date('2026-12-28T04:00:00Z');
     for (const lang of ['en', 'ms'])
-      expect(composeSelf(await buildChart(input, real, signal), wordsFor(lang), now).sky).toBeNull();
+      expect(
+        composeSelf(await buildChart(input, real, signal), wordsFor(lang), now, { job: null, love: null })
+          .sky,
+      ).toBeNull();
   });
 });

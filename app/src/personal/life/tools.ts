@@ -21,7 +21,7 @@ import {
   type Words,
 } from './compose';
 import { engine } from './engine';
-import { birthData, buildChart, type Birth, type Chart, type Engine } from './facts';
+import { birthData, buildChart, type Birth, type Chart, type Engine, type Reader } from './facts';
 import { READING_VERSION } from './reading';
 import { isPrivateBirth } from '../privateInput';
 
@@ -224,7 +224,23 @@ const single = (
     return run({ ...(await chartOf(args.birth, 'birth', use)), w, args, now: use.now });
   },
 });
-const question = (q: Question, chart: Chart, w: Words, now: Date) => ({ ...answer(q, chart, w, now) });
+const present = {
+  situation: text('Present situation', { enum: situations }),
+  relationship: text('Relationship status', { enum: loves }),
+};
+/** For the tools that do not ask about the present. */
+const unsaid: Reader = { job: null, love: null };
+function presentOf(args: Json, chart: Chart, now: Date): Reader {
+  if (args.relationship !== undefined && isMinor(chart, now))
+    refuse('relationship: for people aged 18 and over');
+  return {
+    job: args.situation === undefined ? null : situations.indexOf(choice(args, 'situation', situations)),
+    love: args.relationship === undefined ? null : loves.indexOf(choice(args, 'relationship', loves)),
+  };
+}
+const question = (q: Question, chart: Chart, w: Words, now: Date) => ({
+  ...answer(q, chart, w, now, unsaid),
+});
 
 export const tools: Tool[] = [
   single(
@@ -237,26 +253,21 @@ export const tools: Tool[] = [
   single(
     'bazi_reading',
     'The full personal reading: character, Western star signs (Chinese only), chart type, helpful elements, career, money, love, parents, children, helpful people, health and lucky habits, each with its reason. For an adult in Chinese it also has the direct answers of the first page: money, love, partner, job, own business and helpful people.',
-    {},
+    present,
     [],
-    ({ chart, w, now }) => ({ answers: pageAnswers(chart, w, now), parts: composeSelf(chart, w, now).all }),
+    ({ chart, w, args, now }) => {
+      const who = presentOf(args, chart, now);
+      return { answers: pageAnswers(chart, w, now, who), parts: composeSelf(chart, w, now, who).all };
+    },
   ),
   single(
     'bazi_advice_now',
     'Advice for the present, by situation and relationship status.',
-    {
-      situation: text('Present situation', { enum: situations }),
-      relationship: text('Relationship status', { enum: loves }),
-    },
+    present,
     [],
     ({ chart, w, args, now }) => {
       if (isChild(chart, now)) refuse('birth: situations are for people aged 13 and over');
-      const job =
-        args.situation === undefined ? null : situations.indexOf(choice(args, 'situation', situations));
-      if (args.relationship !== undefined && isMinor(chart, now))
-        refuse('relationship: for people aged 18 and over');
-      const love =
-        args.relationship === undefined ? null : loves.indexOf(choice(args, 'relationship', loves));
+      const { job, love } = presentOf(args, chart, now);
       return { ...adviceNow(chart, w, now, job, love) };
     },
   ),
@@ -271,7 +282,7 @@ export const tools: Tool[] = [
       if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
       return {
         decades: chart.decades.map((d) => decadeCard(chart, d, w, now)),
-        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now)),
+        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now, unsaid)),
       };
     },
   ),

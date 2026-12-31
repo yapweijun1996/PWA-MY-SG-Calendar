@@ -37,6 +37,24 @@ export function Reason({ about, children }: { about?: string; children: ReactNod
   );
 }
 
+/** The reader's situation. Every page reads it, so choosing here changes them all; the same choice again takes it back. */
+export function Situation({ of }: { of: 'job' | 'love' }) {
+  const { w, saved, update } = useLife();
+  return (
+    <div className="chips" role="group" aria-label={w.ui.nowSub}>
+      {(of === 'job' ? w.situations : w.loves).map((name, i) => (
+        <button
+          key={name}
+          aria-pressed={saved[of] === i}
+          onClick={() => update({ [of]: saved[of] === i ? null : i })}
+        >
+          {name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** "Does it fit?" Two answers inside a reading, three for a past year. */
 export function Fit({ id, full = false, names }: { id: string; full?: boolean; names?: string[] }) {
   const { w, saved, update } = useLife();

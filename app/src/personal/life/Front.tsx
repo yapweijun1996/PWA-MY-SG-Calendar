@@ -1,8 +1,8 @@
 // The first screen in direct words: now, the coming year, the next turn, ten years at a glance, common questions, and a check of the past.
 import { useState, type ReactNode } from 'react';
-import { Card, Fit, Listen, Reason, useLife } from './bits';
+import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { ageIn, monthYear, type YearCard } from './compose';
-import { composeFront, yearOf, type SaidYear, type View } from './direct';
+import { areaName, composeFront, yearOf, type SaidYear, type View } from './direct';
 import type { Direct } from './direct.zh';
 import type { Tone } from './luck';
 
@@ -75,10 +75,10 @@ export function Front({
   const { w, chart, now, saved } = useLife();
   const [view, setView] = useState<View>('all');
   const u = d.ui;
-  const f = composeFront(chart, w, d, now, focus);
+  const f = composeFront(chart, w, d, now, focus, saved);
   const shown = f.ten.find((x) => x.view === view)!;
   const picked = year !== focus && shown.years.some((y) => y.year === year);
-  const other = picked ? yearOf(chart, year, w, d) : null;
+  const other = picked ? yearOf(chart, year, w, d, saved) : null;
   const answers = f.past.map((p) => saved.fit[p.id]).filter((x) => x === 0 || x === 1);
   const yes = answers.filter((x) => x === 0).length;
   const left = f.now && Math.max(1, Math.round((f.now.decade.end.getTime() - now.getTime()) / 2629800000));
@@ -126,6 +126,9 @@ export function Front({
       </div>
       <Listen key={focus} lines={lines} />
       <h2 className="head">{u.asks}</h2>
+      <p className="small soft">{u.pick}</p>
+      <Situation of="job" />
+      <Situation of="love" />
       <div className="grid">
         {f.asks.map((a) => (
           <Card key={a.id} id={`q-${a.id}`}>
@@ -143,7 +146,7 @@ export function Front({
         <div className="lens" role="group" aria-label={ten}>
           {f.ten.map((x, i) => (
             <button key={x.view} aria-pressed={x.view === view} onClick={() => setView(x.view)}>
-              {u.tenViews[i]}
+              {u.tenViews[i] || areaName('work', d, saved)}
             </button>
           ))}
         </div>

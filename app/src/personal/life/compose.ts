@@ -1,5 +1,5 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
-import { ageIn, mod, theme, type Chart, type Decade } from './facts';
+import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { circleFor, personOf, type Person } from './circle';
 import { hidden } from '../baziStrengthRules';
@@ -8,6 +8,7 @@ import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
+import { situation } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -56,14 +57,14 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
     theme(chart.me, stem),
   );
 
-export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date): YearCard {
-  const card = composeYear(chart, y, w, now);
+export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
+  const card = composeYear(chart, y, w, now, who);
   return { ...card, why: plainFirst(card.why) };
 }
-function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date): YearCard {
+function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
   const d = directFor(w, chart, y.year);
   if (d) {
-    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(chart, y.year, w, d);
+    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(chart, y.year, w, d, who);
     const card = { id, year, when, key: isKey(y), title, text, tip, tag };
     return isMinor(chart, now)
       ? { ...card, why: whyYoung, areas: areas.filter((a) => a.id !== 'love') }
@@ -109,8 +110,8 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date): YearCard 
     why: join(w, [own[0]!, seatWhy, own[1]!, w.liChun]),
   };
 }
-export const cardOf = (chart: Chart, year: number, w: Words, now: Date) =>
-  yearCard(chart, readYear(chart, year), w, now);
+export const cardOf = (chart: Chart, year: number, w: Words, now: Date, who: Reader) =>
+  yearCard(chart, readYear(chart, year), w, now, who);
 
 export function decadeCard(
   chart: Chart,
@@ -139,10 +140,9 @@ export type SelfPage = ReturnType<typeof composeSelf>;
 export const selfFor = (w: Words, chart: Chart, now: Date): Words =>
   directPage(w, chart, now) ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas } } : w;
 /**
- * Everything a reading usually covers, in one fixed order. `status` indexes w.loves. Where a build has the personal
- * reading, only that says what the reader is like: older sentences about the same subject stay out.
+ * Everything a reading usually covers, in one fixed order. Where a build has the personal reading, only that says what the reader is like: older sentences about the same subject stay out.
  */
-export function composeSelf(chart: Chart, words: Words, now: Date, status: number | null = null) {
+export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) {
   const w = selfFor(words, chart, now);
   const s = readSelf(chart);
   const { pillars, me, shares } = chart;
@@ -241,7 +241,11 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
     id: 'me-help',
     title: w.helpTitle(helps, chart.level),
     text: [
-      w.helpText(chart.level, helps, s.workStyle),
+      w.helpText(
+        chart.level,
+        helps,
+        (who.job ?? 0) > 1 ? situation.strongFree : situation.strong[s.workStyle],
+      ),
       ...(rival ? [w.helpRival(level, w.levels[rival], rivalHelps)] : []),
     ],
     why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
@@ -250,9 +254,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
   const work: Part & { jobs: string[]; fields: string } = {
     id: 'me-work',
     title: workTitle,
-    text: !own
-      ? [workText, w.workStyle[s.workStyle]]
-      : [s.workGod === 7 && s.workStyle === 'free' ? personWords.firmFirst : w.workStyle[s.workStyle]],
+    text: [
+      ...(own ? [] : [workText]),
+      directPage(words, chart, now) ? suits(s, who) : w.workStyle[s.workStyle],
+    ],
     jobs: w.jobs[s.workGod]!,
     fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
     why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
@@ -275,11 +280,13 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
   // The same ten years as on the first page, which stops before 65. An older reader has no first page to agree with.
   const last = w.lang === 'zh-Hans' ? lastDirect(chart, from) : from + 9;
   const loveYears = strongest(chart, from, last < from ? from + 9 : last).settle;
-  const settle = loveYears.length ? [w.loveYears(w.list(loveYears.map((y) => w.yearName(y))))] : [];
+  const named = w.list(loveYears.map((y) => w.yearName(y)));
+  const couple = who.love === 1 && w.lang === 'zh-Hans';
+  const settle = loveYears.length ? [couple ? personWords.pairYears(named) : w.loveYears(named)] : [];
   const love: Part | null = isMinor(chart, now)
     ? null
     : own
-      ? sayStatus(own, status, settle)
+      ? sayStatus(own, who.love, settle)
       : {
           id: 'me-love',
           title: w.need[themeOf(s.inner)]!,
@@ -429,6 +436,14 @@ export function composeSelf(chart: Chart, words: Words, now: Date, status: numbe
     time,
     all: parts.filter((p) => p !== null) as Part[],
   };
+}
+/** What suits this reader, so that the sentence, the fields beside it and the answer about an own business agree. */
+function suits({ workGod, workStyle }: ReturnType<typeof readSelf>, { job }: Reader) {
+  if (job === 1 || job === 2 || job === 5) return situation.suits[job][workStyle];
+  // Steady income, killings and officer name large firms; peers and output name work on one's own.
+  if (workStyle === 'free' && workGod >= 5 && workGod <= 7) return situation.firmFirst;
+  if (workStyle === 'steady' && workGod <= 4) return situation.postFirst;
+  return situation.suits.any[workStyle];
 }
 /** Love as it is for this reader. Before the reader says which, both, each with its condition. */
 function sayStatus(own: Person, status: number | null, settle: string[]): Part {

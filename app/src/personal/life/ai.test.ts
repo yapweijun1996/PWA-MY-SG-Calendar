@@ -12,6 +12,8 @@ import { buildChart, usualPolicy, type Birth } from './facts';
 import { callTool } from './tools';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
+/** A reader who has not said anything about work or love. */
+const unsaid = { job: null, love: null };
 const now = new Date('2026-12-28T04:00:00Z');
 const signal = new AbortController().signal;
 const mei: Birth = {
@@ -123,7 +125,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
 
   test('every part in the list can be read and says what the page says', async () => {
     const { page, run } = await pageOf(mei);
-    const shown = composeSelf(page.chart, page.w, now).all;
+    const shown = composeSelf(page.chart, page.w, now, unsaid).all;
     // Star signs have no English wording.
     expect((await run('read_person', { part: 'sky' })).result.error).toMatch(/no such part/);
     const parts = definitions
@@ -225,7 +227,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
     'star signs: page and tools say the same, without degrees',
     async () => {
       const { page, run } = await pageOf(mei, 'zh-Hans');
-      const shown = composeSelf(page.chart, page.w, now);
+      const shown = composeSelf(page.chart, page.w, now, unsaid);
       const { result } = await run('read_person', { part: 'sky' });
       expect(result).toEqual(JSON.parse(JSON.stringify(shown.sky)));
       expect(shown.all).toContain(shown.sky);
@@ -240,7 +242,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
 
   test('the AI reads the same answers as the first page', async () => {
     const { page, run } = await pageOf(mei, 'zh-Hans');
-    const f = composeFront(page.chart, page.w, directPage(page.w, page.chart, now)!, now, 2027);
+    const f = composeFront(page.chart, page.w, directPage(page.w, page.chart, now)!, now, 2027, page.saved);
     const { result } = await run('read_answers');
     expect((result.questions as { answer: string }[]).map((x) => x.answer)).toEqual(f.asks.map((a) => a.a));
     expect(result.comingYear).toMatchObject({ text: f.year.text });
@@ -273,7 +275,7 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
   test('a card about one year is about that year, not about "these years"', async () => {
     const { run, page } = await pageOf(mei);
     const { result } = await run('make_card', { card: 'compare_years', years: [2027] });
-    const year = cardOf(page.chart, 2027, page.w, page.now);
+    const year = cardOf(page.chart, 2027, page.w, page.now, unsaid);
     expect(result).toMatchObject({ title: year.title, why: year.why });
     expect(ask({ tool: 'years', years: [2027] }, wordsFor('zh-Hans'))).toBe('2027年怎么样？');
     expect(ask({ tool: 'years', years: [2027, 2028, 2029] }, wordsFor('zh-Hans'))).toBe(

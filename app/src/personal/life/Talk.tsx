@@ -46,8 +46,8 @@ export function Chat({
   const next = keyYears(chart, solarYear(now) + 1, solarYear(now) + 10, 1)[0];
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
-  const first = direct && cardOf(chart, focus, w, now);
-  const turn = next ? yearCard(chart, next, w, now) : null;
+  const first = direct && cardOf(chart, focus, w, now, saved);
+  const turn = next ? yearCard(chart, next, w, now, saved) : null;
   const ready = suggestions(now.getFullYear(), isMinor(chart, now), focusYear(now))
     .filter((q) => !saved.cards.some((c) => sameQuestion(c, q)))
     .slice(0, 3);

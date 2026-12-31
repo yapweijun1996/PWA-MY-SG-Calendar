@@ -1,7 +1,7 @@
 // Puts the verdicts of luck.ts into sentences. The page, the cards and the agent tools share these results.
 import { hidden } from '../baziStrengthRules';
 import { direct as zh, type Direct } from './direct.zh';
-import { ageIn, type Chart, type Decade } from './facts';
+import { ageIn, type Chart, type Decade, type Reader } from './facts';
 import {
   focusYear,
   judgeDecade,
@@ -12,9 +12,9 @@ import {
   mayFollow,
   old,
   pastYears,
+  speakers,
   themeValues,
   yearsOf,
-  type AreaId,
   type LoveSign,
   type Side,
   type Sign,
@@ -23,6 +23,7 @@ import {
 import { personOf } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
+import { byJob, workText } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
 
 export { sayMeet, yearRuns };
@@ -55,14 +56,11 @@ export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Dire
 const elementOf = (stem: number) => Math.floor(stem / 2);
 const signTone = { smooth: 'good', mixed: 'flat', heavy: 'bad' } as const;
 
-const leading = (j: { stem: Side; branch: Side }) =>
-  Math.abs(j.branch.value) > Math.abs(j.stem.value)
-    ? ([j.branch, j.stem] as const)
-    : ([j.stem, j.branch] as const);
-/** The stronger side leads. The other follows when it adds something. */
-function both(j: { stem: Side; branch: Side }, d: Direct, beside?: { stem: Side; branch: Side }) {
-  const [a, b] = leading(j);
-  const known = beside && leading(beside)[0];
+type Halves = Parameters<typeof speakers>[0];
+/** The side that agrees with the verdict leads. The other follows when it adds something. */
+function both(j: Halves, d: Direct, beside?: Halves) {
+  const [a, b] = speakers(j);
+  const known = beside && speakers(beside)[0];
   // Next to a period that opens with the same words, only the other half is news.
   if (known && known.god === a.god && known.sign === a.sign && b.god !== a.god && b.sign !== 'flat') {
     const [title, text] = d.gods[b.god]![b.sign];
@@ -83,7 +81,7 @@ function byHalves(y: YearLuck, d: Direct) {
   return d.halfYear(first, sign === 'flat' ? d.gods[god]!.flat[1] : d.later[god]![sign]);
 }
 /** Relationship words by the sign that makes the year, so that two years of one kind differ. */
-function sayLoveYear(y: YearLuck, d: Direct): [string, string] {
+function loveWords(y: YearLuck, d: Direct) {
   const { kind, signs } = y.love;
   const has = (s: LoveSign) => signs.includes(s);
   if (kind === 'settle') {
@@ -92,7 +90,16 @@ function sayLoveYear(y: YearLuck, d: Direct): [string, string] {
   }
   if (kind === 'some')
     for (const s of ['star', 'joy', 'blossom', 'starInside'] as const) if (has(s)) return d.loveBy[s];
-  return kind === 'quiet' ? d.quietLove[y.stem.god]! : d.love[kind];
+  return kind === 'quiet' || kind === 'some' ? d.quietLove[y.stem.god]! : d.love[kind];
+}
+/** Only the half that is for this reader; both before the reader says which. */
+function sayLoveYear(y: YearLuck, d: Direct, { love }: Reader): [string, string] {
+  const [title, single, pair, pairTitle = title] = loveWords(y, d);
+  return love === null
+    ? [title, `单身的，${single}有对象的，${pair}`]
+    : love
+      ? [pairTitle, pair]
+      : [title, single];
 }
 type Judged = { stem: Side; branch: Side; against: { stem: number; god: number } | null };
 function whyChars(w: Words, d: Direct, p: { stem: number; branch: number }, j: Judged) {
@@ -116,12 +123,18 @@ export function whyLevel(chart: Chart, w: Words, d: Direct, brief = false) {
   return level + (mayFollow(chart) ? d.why.follow : chart.sure ? '' : d.why.unsure);
 }
 
-function sayArea(y: YearLuck, id: AreaId, d: Direct): [string, string] {
-  if (id === 'work' && y.work.moves) return d.moves[y.work.sign];
-  const { side, sign } = y[id];
-  if (sign === 'flat') return d.mixed[id][side.god]!;
-  return d[id][side.god]![sign];
+function sayWork({ work: { side, sign, moves } }: YearLuck, d: Direct, who: Reader) {
+  const s = d.situation;
+  return workText(
+    moves ? s.moves[sign] : sign === 'flat' ? s.mixed[side.god]! : s.work[side.god]![sign],
+    who,
+  );
 }
+const sayMoneyYear = ({ money: { side, sign } }: YearLuck, d: Direct) =>
+  sign === 'flat' ? d.mixedMoney[side.god]! : d.money[side.god]![sign];
+/** What a part of life is called for this reader. */
+export const areaName = (id: 'work' | 'money' | 'love', d: Direct, who: Reader) =>
+  id === 'work' ? byJob(d.situation.workName, who) : d.areas[id];
 
 /** The reason for a question about the past names only the link that the question is about. */
 const whyPast = (said: SaidYear, ask: ReturnType<typeof pastYears>[number]['ask']) =>
@@ -135,7 +148,7 @@ const whyPast = (said: SaidYear, ask: ReturnType<typeof pastYears>[number]['ask'
 
 const monthName = (w: Words, date: Date) =>
   new Intl.DateTimeFormat(w.lang, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(date);
-export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
+export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Reader) {
   const said = both(y, d);
   const seats = y.seats.map((s) => d.seats[s.kind][s.seat]!).filter(Boolean);
   const month = y.starts ? monthName(w, y.starts.start) : '';
@@ -147,18 +160,18 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
         y.begins ? null : sayDecade(chart, y.starts, w, d).title,
       );
   // The year inside a period of the same pair would only repeat the words of the period.
-  const lead = leading(y)[0];
+  const lead = speakers(y)[0];
   const again = y.twice && lead.sign !== 'flat' ? d.twice.gods[lead.god]![lead.sign] : null;
   const area = (id: 'work' | 'money' | 'love', [verdict, text]: readonly [string, string]) => ({
     id,
-    name: d.areas[id],
+    name: areaName(id, d, who),
     verdict,
     text,
   });
   const areas = [
-    area('work', sayArea(y, 'work', d)),
-    area('money', sayArea(y, 'money', d)),
-    area('love', sayLoveYear(y, d)),
+    area('work', sayWork(y, d, who)),
+    area('money', sayMoneyYear(y, d)),
+    area('love', sayLoveYear(y, d, who)),
   ];
   const link = (s: YearLuck['seats'][number]) =>
     d.why[s.kind](w.branch(y.pair.branch), w.branch(chart.pillars[s.seat]!.branch), w.places[s.seat]!);
@@ -177,7 +190,12 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
         !(id === 'work' && y.work.moves),
     )
     .map((id) =>
-      d.why.also(w.branch(y.pair.branch), w.stem(y[id].side.stem), w.gods[y[id].side.god]!, d.areas[id]),
+      d.why.also(
+        w.branch(y.pair.branch),
+        w.stem(y[id].side.stem),
+        w.gods[y[id].side.god]!,
+        areaName(id, d, who),
+      ),
     );
   const period = [
     y.before && y.starts
@@ -229,8 +247,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct) {
   };
 }
 export type SaidYear = ReturnType<typeof sayYear>;
-export const yearOf = (chart: Chart, year: number, w: Words, d: Direct) =>
-  sayYear(chart, judgeYear(chart, year), w, d);
+export const yearOf = (chart: Chart, year: number, w: Words, d: Direct, who: Reader) =>
+  sayYear(chart, judgeYear(chart, year), w, d, who);
 
 export function sayDecade(
   chart: Chart,
@@ -266,22 +284,26 @@ export function bringsDecade(chart: Chart, x: Decade, d: Direct) {
 
 export const views = ['all', 'work', 'money', 'love'] as const;
 export type View = (typeof views)[number];
-/** The verdict of one year for the whole or for one part of life. */
-export const viewSign = (y: YearLuck, view: View): Sign =>
+/** The verdict of one year for the whole or for one part of life. New admirers are no good news for a couple. */
+export const viewSign = (y: YearLuck, view: View, who: Reader): Sign =>
   view === 'all'
     ? signTone[y.tone]
     : view === 'love'
       ? y.love.kind === 'clash'
         ? 'bad'
-        : y.love.kind === 'quiet' || y.love.kind === 'some' || y.love.kind === 'strain'
+        : y.love.kind === 'quiet' ||
+            y.love.kind === 'some' ||
+            y.love.kind === 'strain' ||
+            (who.love === 1 && y.love.kind === 'meet')
           ? 'flat'
           : 'good'
       : y[view].sign;
 /** Ten years for one view: a sign for each, and one sentence that names the best and the hardest. */
-export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct) {
-  const signs = years.map((y) => ({ year: y.year, sign: viewSign(y, view) }));
+export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: Reader) {
+  const couple = view === 'love' && who.love === 1;
+  const signs = years.map((y) => ({ year: y.year, sign: viewSign(y, view, who) }));
   const named = (sign: Sign) => signs.filter((y) => y.sign === sign).map((y) => y.year);
-  const [good, bad, none] = d.ui.run[view];
+  const [good, bad, none] = couple ? d.ui.runPair : d.ui.run[view];
   const parts = (
     [
       [good, named('good')],
@@ -289,7 +311,8 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct) {
     ] as const
   ).flatMap(([lead, list]) => (list.length ? [`${lead}${yearRuns(list, w)}。`] : []));
   // Some charm is no recommendation, but a single reader still wants to know the year.
-  const some = view === 'love' ? years.filter((y) => y.love.kind === 'some').map((y) => y.year) : [];
+  const some =
+    view === 'love' && !couple ? years.filter((y) => y.love.kind === 'some').map((y) => y.year) : [];
   if (some.length) parts.push(d.ui.someLove(yearRuns(some, w)));
   // Without any marked year, name the relatively best and hardest, unless they are nearly equal.
   const value = (y: YearLuck) => (view === 'work' || view === 'money' ? y[view].value : y.score);
@@ -301,31 +324,61 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct) {
       : '';
   return {
     text: parts.join('') || none + slight,
-    years: signs.map((y) => ({ ...y, tag: d.ui.tenTags[view][y.sign] })),
+    years: signs.map((y) => ({ ...y, tag: (couple ? d.ui.tenPair : d.ui.tenTags[view])[y.sign] })),
   };
 }
 
 /** The answer about relationship years. Meeting someone and settling down are two questions. */
-export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Direct) {
+export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Direct, who: Reader) {
   const { meet, settle, all } = loveYears(chart, from, to);
+  const lines = (years: number[]) =>
+    years.map((y) => `${w.yearName(y)}：${sayLoveYear(judgeYear(chart, y), d, who)[0]}。`).join('');
+  const reasons = (years: number[]) =>
+    plainFirst(
+      years
+        .map((y) => judgeYear(chart, y))
+        .map((y) =>
+          y.love.signs.length
+            ? `${w.yearName(y.year)}：${y.love.signs.map((s) => d.signs[s]).join('，')}。`
+            : '',
+        )
+        .join('') || whyLevel(chart, w, d),
+    );
+  if (who.love === 1) {
+    // A couple has met already: the years that bring them together, and the years that pull them apart.
+    const hard = yearsOf(chart, from, to)
+      .filter((y) => y.love.kind === 'clash')
+      .map((y) => y.year)
+      .slice(0, 2);
+    const both = [
+      settle.length && d.ask.pairGood(yearRuns(settle, w)),
+      hard.length && d.ask.pairHard(yearRuns(hard, w)),
+    ].filter(Boolean);
+    const years = [...settle, ...hard].sort((a, b) => a - b);
+    return {
+      q: d.ask.lovePair,
+      years,
+      settle,
+      title: both.length ? `${both.join('；')}。` : d.ask.pairNone,
+      text:
+        lines(years) + (settle.length ? d.ask.pairNote : '') + (hard.length ? d.ask.hardNote : '') ||
+        d.ask.pairNoneNote,
+      why: reasons(years),
+    };
+  }
   const [one, two] = [yearRuns(meet, w), yearRuns(settle, w)];
   const parts = (
     one === two ? [one && d.ask.either(one)] : [one && d.ask.single(one), two && d.ask.paired(two)]
   ).filter(Boolean);
   return {
+    q: d.ask.love,
     years: all,
     settle,
     title: parts.length ? `${parts.join('；')}。` : d.ask.loveNone,
     text:
-      all.map((y) => `${w.yearName(y)}：${sayLoveYear(judgeYear(chart, y), d)[0]}。`).join('') +
-        (meet.length ? d.ask.singleNote : '') +
-        (settle.length ? d.ask.pairedNote : '') || d.ask.loveNoneNote,
-    why: plainFirst(
-      all
-        .map((y) => judgeYear(chart, y))
-        .map((y) => `${w.yearName(y.year)}：${y.love.signs.map((s) => d.signs[s]).join('，')}。`)
-        .join('') || whyLevel(chart, w, d),
-    ),
+      lines(all) + (meet.length ? d.ask.singleNote : '') + (settle.length ? d.ask.pairedNote : '') ||
+      d.ask.loveNoneNote,
+    why: reasons(all),
   };
 }
 
@@ -374,20 +427,22 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
 }
 
 /** The first page: now, the coming year, the next turn, the questions people come with, ten years, and a check of the past. */
-export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus: number) {
+export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus: number, who: Reader) {
   const last = lastDirect(chart, focus);
   const ten = yearsOf(chart, focus, last);
   const at = decadeAt(chart, now);
   const current = chart.decades[at];
   const next = chart.decades[at + 1];
   const year = ten[0]!;
-  const said = sayYear(chart, year, w, d);
-  const love = sayLove(chart, focus, last, w, d);
+  const said = sayYear(chart, year, w, d, who);
+  const love = sayLove(chart, focus, last, w, d, who);
   // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
   const own = personOf(chart, w, now);
   const say = ({ title, text }: { title: string; text: string }) => ({ title, text });
   const self = readSelf(chart);
-  const style = self.workStyle;
+  const job = sayJob(self, ten, w, d, who, !own);
+  const boss = byJob(d.situation.boss, who);
+  const [bossTitle, bossText] = boss[self.workStyle];
   const rich = richKind(chart);
   const values = themeValues(chart);
   // The heaviest burden, and among equals the one that weighs most in the chart.
@@ -412,7 +467,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     turn: next
       ? {
           ...sayDecade(chart, next, w, d, { brief: true }),
-          text: sayTurn(chart, current ?? null, next, chart.born.year + old - 1, w, d),
+          text: sayTurn(chart, current ?? null, next, focus, chart.born.year + old - 1, w, d),
           decade: next,
         }
       : null,
@@ -421,7 +476,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
       why: plainFirst(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
-    ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d) })),
+    ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),
     life: sayLife(chart, now, w, d, ten),
     asks: [
       {
@@ -438,7 +493,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           (rich === 'flow' ? d.ask.richFlow : '') +
           (mayFollow(chart) ? d.why.follow : ''),
       },
-      { id: 'love', q: d.ask.love, a: love.title, text: love.text, why: love.why },
+      { id: 'love', q: love.q, a: love.title, text: love.text, why: love.why },
       own
         ? {
             id: 'mate',
@@ -461,19 +516,17 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           },
       {
         id: 'job',
-        q: d.ask.job(focus),
-        a:
-          year.work.sign === 'bad' && year.work.moves
-            ? d.ask.jobMove
-            : { good: d.ask.jobYes, flat: d.ask.jobMaybe, bad: d.ask.jobNo }[year.work.sign],
-        text: sayJob(self, ten, w, d, !own),
+        ...job,
         why: said.whyWork,
       },
       {
         id: 'boss',
-        q: d.ask.boss,
-        a: d.ask[style],
-        text: d.ask.bossText[style] + (partners.length ? d.ask.partner(yearRuns(partners, w)) : ''),
+        q: boss.q,
+        a: bossTitle,
+        // Going into business together is no question for a parent at home, a student or a retired reader.
+        text:
+          bossText +
+          (partners.length && ![2, 4, 5].includes(who.job ?? 0) ? d.ask.partner(yearRuns(partners, w)) : ''),
         why: d.ask.bossWhy(chart.shares[3]! + chart.shares[4]!, chart.shares[1]! + chart.shares[2]!),
       },
       {
@@ -493,16 +546,16 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       year: y.year,
       when: w.yearName(y.year),
       q: d.past[y.ask],
-      why: `${w.yearName(y.year)}：${whyPast(sayYear(chart, y, w, d), y.ask)}`,
+      why: `${w.yearName(y.year)}：${whyPast(sayYear(chart, y, w, d, who), y.ask)}`,
     })),
   };
 }
 
 /** The answers of the first page for the built-in AI and outside agents, so that they never contradict the page. */
-export function pageAnswers(chart: Chart, w: Words, now: Date) {
+export function pageAnswers(chart: Chart, w: Words, now: Date, who: Reader) {
   const d = directPage(w, chart, now);
   if (!d) return null;
-  const f = composeFront(chart, w, d, now, focusYear(now));
+  const f = composeFront(chart, w, d, now, focusYear(now), who);
   const said = (when: string, p: { tag: string; title: string; text: string } | null) =>
     p && { when, verdict: `${p.tag}，${p.title}`, text: p.text };
   return {
@@ -513,12 +566,12 @@ export function pageAnswers(chart: Chart, w: Words, now: Date) {
     },
     nextTurn: f.turn && said(d.ui.then(monthName(w, f.turn.decade.start)), f.turn),
     questions: f.asks.map(({ q, a, text, why }) => ({ question: q, answer: a, text, why })),
-    tenYears: f.ten.map(({ text }, i) => ({ about: d.ui.tenViews[i]!, text })),
+    tenYears: f.ten.map(({ text }, i) => ({ about: d.ui.tenViews[i] || areaName('work', d, who), text })),
     wholeLife: f.life && { verdict: f.life.title, text: f.life.text },
     temper: f.temper.text,
     ...(f.own && {
-      withPartner: `${f.own.pair.title}。${f.own.pair.text}`,
-      single: `${f.own.single.title}。${f.own.single.text}`,
+      ...(who.love !== 0 && { withPartner: `${f.own.pair.title}。${f.own.pair.text}` }),
+      ...(who.love !== 1 && { single: `${f.own.single.title}。${f.own.single.text}` }),
       moneyHabits: `${f.own.money.title}。${f.own.money.text}`,
     }),
   };

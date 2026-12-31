@@ -1,8 +1,8 @@
 // The text behind "copy to ask your own AI": the calculated chart and reading, without name or birth date.
 import { composeSelf, monthYear, sayPart, word, type Words } from './compose';
-import type { Chart } from './facts';
+import type { Chart, Reader } from './facts';
 
-export function aiBrief(chart: Chart, w: Words, now: Date, status: number | null = null) {
+export function aiBrief(chart: Chart, w: Words, now: Date, who: Reader) {
   const lines = [
     w.ui.brief,
     '',
@@ -10,7 +10,7 @@ export function aiBrief(chart: Chart, w: Words, now: Date, status: number | null
     w.themes.map((t, i) => `${t} ${chart.shares[i]}%`).join(', '),
     ...chart.decades.map((d) => `${monthYear(w, d.start)}: ${word(w, d)}, ${w.themes[d.theme]}`),
     '',
-    ...composeSelf(chart, w, now, status).all.map((p) => `- ${sayPart(p, w)}`),
+    ...composeSelf(chart, w, now, who).all.map((p) => `- ${sayPart(p, w)}`),
     '',
     w.ui.foot,
   ];

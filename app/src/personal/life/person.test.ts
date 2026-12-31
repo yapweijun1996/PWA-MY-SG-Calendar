@@ -35,6 +35,8 @@ vi.mock('./circle.none', () => {
   };
 });
 
+/** A reader who has not said anything about work or love. */
+const unsaid = { job: null, love: null };
 const now = new Date(2026, 11, 31);
 const zh = wordsFor('zh-Hans');
 const birth = (patch: Partial<Birth> = {}): Birth => ({
@@ -55,7 +57,7 @@ describe.skipIf(!built)('the personal reading', () => {
 
   test('replaces every older sentence about what the reader is like', async () => {
     const c = await chart();
-    const self = composeSelf(c, zh, now);
+    const self = composeSelf(c, zh, now, unsaid);
     const ids = self.all.map((p) => p.id);
     for (const id of old) expect(ids).not.toContain(id);
     expect([self.core.title, self.money.title, self.match!.title]).toEqual([
@@ -64,10 +66,15 @@ describe.skipIf(!built)('the personal reading', () => {
       '合盘结论',
     ]);
     expect(self.money.tip).toBeUndefined();
-    const front = composeFront(c, zh, directPage(zh, c, now)!, now, 2027);
+    const front = composeFront(c, zh, directPage(zh, c, now)!, now, 2027, unsaid);
     expect(front.temper.text).toBe('性格结论。性格故事。');
     expect(front.asks.find((a) => a.id === 'mate')).toMatchObject({ a: '合盘结论', text: '合盘故事。' });
-    const all = JSON.stringify([self.all, front, pageAnswers(c, zh, now), adviceNow(c, zh, now, 0, 1)]);
+    const all = JSON.stringify([
+      self.all,
+      front,
+      pageAnswers(c, zh, now, unsaid),
+      adviceNow(c, zh, now, 0, 1),
+    ]);
     const gone = [
       ...selfWords.nature.flat(),
       ...Object.values(selfWords.ground),
@@ -82,7 +89,6 @@ describe.skipIf(!built)('the personal reading', () => {
       ...own.money.flat(),
       ...own.moneyBig,
       ...own.work.flatMap(Object.values),
-      ...own.jobAct.flatMap((x) => Object.values(x).map(([habit]) => habit!)),
       ...own.meet.flatMap((x) => [x.few, x.many].flatMap(Object.values)),
     ];
     for (const sentence of gone) expect(all).not.toContain(sentence);
@@ -92,7 +98,7 @@ describe.skipIf(!built)('the personal reading', () => {
 
   test('speaks of a partner or of single life, as the reader says, also to the AI', async () => {
     const c = await chart();
-    const love = (status: number | null) => composeSelf(c, zh, now, status).love!;
+    const love = (status: number | null) => composeSelf(c, zh, now, { job: null, love: status }).love!;
     expect(love(0)).toMatchObject({ title: '单身结论', mark: 's-1' });
     expect(love(1)).toMatchObject({ title: '有伴结论', mark: 'p-1' });
     expect(love(null).text.slice(0, 2)).toEqual([
@@ -103,7 +109,7 @@ describe.skipIf(!built)('the personal reading', () => {
     const page = { w: zh, chart: c, now, saved: { person: birth(), love: 0 } } as unknown as AiPage;
     const { output } = await runAiTool('read_person', '{"part":"love"}', page);
     expect(JSON.parse(output)).toMatchObject({ title: '单身结论' });
-    expect(aiBrief(c, zh, now, 1)).toContain('有伴结论');
+    expect(aiBrief(c, zh, now, { job: null, love: 1 })).toContain('有伴结论');
     expect(love(1).why).toMatch(/^有伴原因。\n懂八字的人看这里：/);
   });
 
@@ -115,10 +121,10 @@ describe.skipIf(!built)('the personal reading', () => {
       [await chart(), wordsFor('ms')],
     ] as const;
     for (const [c, w] of cases) {
-      const self = composeSelf(c, w, now);
+      const self = composeSelf(c, w, now, unsaid);
       expect(self.match).toBeNull();
       for (const id of old) expect(self.all.map((p) => p.id)).toContain(id);
-      expect(JSON.stringify([self.all, pageAnswers(c, w, now)])).not.toMatch(/结论|故事/);
+      expect(JSON.stringify([self.all, pageAnswers(c, w, now, unsaid)])).not.toMatch(/结论|故事/);
     }
   });
 });

@@ -127,6 +127,23 @@ export function judgeDecade(chart: Chart, d: Pair) {
   return { ...j, score, trine, tone: toneOf(score) };
 }
 
+/** The half that pulls the way the verdict goes speaks first, so that a title never leads with the other one. */
+export function speakers({
+  stem,
+  branch,
+  tone,
+  score,
+}: {
+  stem: Side;
+  branch: Side;
+  tone: Tone;
+  score: number;
+}) {
+  const want = tone === 'smooth' || (tone === 'mixed' && score > 0) ? 'good' : 'bad';
+  const rank = (s: Side) => (s.sign === want ? 2 : 0) + Math.abs(s.value);
+  return [stem, branch].sort((a, b) => rank(b) - rank(a)) as [Side, Side];
+}
+
 /** The best and the hardest period that lies mostly between the ages 16 and 75, or null when no periods are known. */
 export function lifeRun(chart: Chart) {
   const list = chart.decades
@@ -156,6 +173,16 @@ export function lifeRun(chart: Chart) {
     bestTone: toneOf(best.score),
     hardestTone: toneOf(hardest.score),
   };
+}
+
+export type Way = 'up' | 'same' | 'down';
+/** How the next period compares with the running one. It never disagrees with the best and the hardest of the life. */
+export function wayTo(chart: Chart, from: Decade, to: Decade): Way {
+  const run = lifeRun(chart);
+  const change = judgeDecade(chart, to).score - judgeDecade(chart, from).score;
+  if (to === run?.best || from === run?.hardest || change >= 0.1) return change > near ? 'up' : 'same';
+  if (to === run?.hardest || from === run?.best || change <= -0.1) return change < -near ? 'down' : 'same';
+  return 'same';
 }
 
 /** The period that starts inside a solar year. Months are the finest step that the periods have. */

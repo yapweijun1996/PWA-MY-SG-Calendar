@@ -1,6 +1,6 @@
 // Sentences for the three cards that a reader opens first: money, work and the next ten years. Every sentence answers
 // to two or more facts of the chart, so that two people rarely read the same card. Not reviewed by a practitioner.
-import type { Sign, Tone } from './luck';
+import type { Sign, Tone, Way } from './luck';
 
 /** Used for a year or a period: the thing that helps, and the thing that burdens, for each of the ten gods. */
 export const things = [
@@ -11,7 +11,7 @@ export const things = [
   ['外快', '留不住的钱'],
   ['稳定的收入', '固定开销'],
   ['表现的机会', '工作压力'],
-  ['升职机会', '管你的人和规矩'],
+  ['往上升的机会', '管你的人和规矩'],
   ['专长', '太乱的消息'],
   ['贵人', '漫长的等待'],
 ] as const;
@@ -34,7 +34,7 @@ export const own = {
       '你对钱算得很准，就是看到数字放不下，睡前还在算。',
     ],
     [
-      '你扛的责任多，拿的钱少，加薪那一句一直没说出口。',
+      '你扛的责任多，拿的钱少，加钱那一句一直没说出口。',
       '你的钱跟着职位走，升一级才跳一次，中间那几年最闷。',
       '你赚的是辛苦钱，钱到手，人也没力气花了。',
     ],
@@ -60,7 +60,7 @@ export const own = {
     '外快和奖金',
     '稳定的收入',
     '别人不敢接的活',
-    '职位往上走',
+    '位置往上走',
     '你那一门专长',
     '上面有人帮你',
   ],
@@ -78,6 +78,8 @@ export const own = {
   ],
   /** One year for each side. The ten-year list on the same page names the other years. */
   gain: (year: string, clear: boolean, from: string) => `${year}钱${clear ? '最' : '很'}顺，靠${from}。`,
+  /** A chart with few ways to money, in a year that brings one all the same. */
+  gainRare: (year: string, from: string) => `平时没有这种钱，${year}例外，${from}会进来。`,
   loss: (year: string, clear: boolean, leak: string, act: string) =>
     `${year}${clear ? '漏财最凶' : '会漏财'}，漏在${leak}，${act}。`,
   calm: '往后十年，钱没有大起大落，靠的是每个月固定存一笔。',
@@ -99,7 +101,7 @@ export const own = {
     '找人一起做，账先分好',
     '把你会的标上价钱',
     '看准一个就下手，别样样都抓',
-    '谈职位的时候，把薪水一起谈',
+    '谈位置、谈合约的时候，把钱一起谈',
     '把你的专长开成收费的',
   ],
   goIn: (act: string) => `那年别客气，${act}。`,
@@ -112,7 +114,7 @@ export const own = {
       both: '你跟人并肩做最有劲，有人压在你头上，你就开始敷衍。',
     },
     {
-      steady: '你有才华也守规矩，可惜好点子写进报告，挂的是上司的名字。',
+      steady: '你有才华也守规矩，可惜好点子写进报告，挂的是别人的名字。',
       free: '你靠本事吃饭，同一件事做到第三遍，你就想走。',
       both: '你要做得出作品的工作，天天开会、填表，你的心早就飞了。',
     },
@@ -128,64 +130,45 @@ export const own = {
     },
     {
       steady: '你靠脑袋吃饭，吃亏在坐后面，功劳被前面的人领走。',
-      free: '你懂的比上司多，又不爱解释，不如自己拿去教人、写出来卖。',
+      free: '你懂的比上面的人多，又不爱解释，不如自己拿去教人、写出来卖。',
       both: '你学得快，就是一直觉得还没准备好，位置便让给了胆大的。',
     },
   ],
   /** The title has already said whether to go, so a better year takes the place of the reason. */
-  jobYear: (when: string, thing: string, sign: Sign, better: { year: string; thing: string } | null) =>
+  jobYear: (
+    when: string,
+    thing: string,
+    sign: Sign,
+    better: { year: string; thing: string | null } | null,
+  ) =>
     better
       ? sign === 'bad'
-        ? `${when}碰上「${thing}」，别冲动，${better.year}才有「${better.thing}」帮你。`
-        : `${when}有「${thing}」，想要更好的，看${better.year}，有「${better.thing}」帮你。`
+        ? `${when}碰上「${thing}」，${better.year}才${better.thing ? `有「${better.thing}」帮你` : '好走'}。`
+        : `${when}有「${thing}」，想要更好的，看${better.year}${better.thing ? `，有「${better.thing}」帮你` : ''}。`
       : {
-          good: `${when}有「${thing}」帮你，这时候动，人家肯听。`,
-          flat: `${when}有「${thing}」，但条件要你开口谈。`,
-          bad: `${when}碰上「${thing}」，跳了只是换个地方受气。`,
+          good: `${when}有「${thing}」帮你，这时候开口，人家肯听。`,
+          flat: `${when}有「${thing}」，好处要你开口才有。`,
+          bad: `${when}碰上「${thing}」，动了只是换个地方累。`,
         }[sign],
-  /**
-   * The next step at work: the reader's thinnest side (rows), and whether to go, to talk or to stay. A habit and a step:
-   * a build with the personal reading leaves the habit out.
-   */
-  jobAct: [
-    {
-      good: ['你不爱求人，', '这次先问两个旧同事，再投履历。'],
-      flat: ['你习惯自己想破头，', '先找个在那家公司做过的人吃顿饭。'],
-      bad: ['你什么都自己撑，', '先把一件事分给信得过的同事。'],
-    },
-    {
-      good: ['你不会讲自己，', '先把做成的三件事背熟。'],
-      flat: ['你做了什么没人知道，', '先写下成绩，给能决定的人看。'],
-      bad: ['你不满都放在心里，', '挑最要紧的一件不满，私下跟上司说。'],
-    },
-    {
-      good: ['你不会谈钱，', '谈薪水先想好一个数目，由你先讲。'],
-      flat: ['你不好意思问薪水，', '先问清楚底薪，再听他讲前景。'],
-      bad: ['你手上没留后路，', '先存几个月的开销，才敢说不。'],
-    },
-    {
-      good: ['你最会拖，', '今天就定一个日期，到了就开口。'],
-      flat: ['你没人催就不动，', '给自己三个月，谈不成就安心留下。'],
-      bad: ['你手上有拖着的事，', '先做完拖得最久的那件事。'],
-    },
-    {
-      good: ['你一向边做边学，', '先问做过这行的人，最难的是什么。'],
-      flat: ['你靠临场反应，', '先补一样那个职位要的本事。'],
-      bad: ['你太久没学新东西，', '先补一样新本事，要走的时候才有人抢。'],
-    },
-  ],
-
   /** From this period to the next one, by the verdict of each. */
-  turn: (from: Tone, to: Tone, a: string, b: string) =>
+  turn: (from: Tone, to: Tone, a: string, b: string, way: Way) =>
     ({
       heavy: {
-        smooth: `压着你的「${a}」走了，轮到「${b}」来帮你，苦日子熬到头了。`,
+        smooth: `压着你的「${a}」走了，轮到「${b}」来帮你，这一段苦日子熬到头了。`,
         mixed: `压着你的「${a}」会松开，换成「${b}」，你终于能喘口气。`,
-        heavy: `别以为换运就轻松，「${a}」还没走远，「${b}」又跟着来。`,
+        heavy: {
+          up: `「${a}」会退一步，换「${b}」来，还是累，但比现在轻一点。`,
+          same: `别以为换运就轻松，「${a}」还没走远，「${b}」又跟着来。`,
+          down: `「${a}」还没走远，「${b}」又跟着来，比现在更累。`,
+        }[way],
       },
       mixed: {
-        smooth: `现在绕着「${a}」打转，一换运，「${b}」就来帮你，好戏才开始。`,
-        mixed: `不会更难，也不会更轻松，只是题目换成「${b}」。`,
+        smooth: `现在绕着「${a}」打转，一换运，「${b}」就来帮你，路会顺很多。`,
+        mixed: {
+          up: `一换运，「${a}」会换成「${b}」，比现在好走。`,
+          same: `日子跟现在差不多，只是「${a}」会换成「${b}」。`,
+          down: `一换运，「${a}」会换成「${b}」，比现在吃力。`,
+        }[way],
         heavy: `现在还有得缓，一换运，「${b}」就压上来，本钱要趁现在存。`,
       },
       smooth: {
@@ -200,9 +183,17 @@ export const own = {
       mixed: `题目还是「${b}」，上一次没解决的，会再考你一遍。`,
       heavy: `「${b}」还要再缠你十年，上一次怎么熬过来的，这次早一点用。`,
     })[to],
-  within: (best: string, smooth: boolean, worst: string, heavy: boolean) =>
-    `新的十年里，${best}${smooth ? '最顺' : '比较好走'}，${worst}${heavy ? '最难熬' : '要慢一点'}。`,
+  /** The best and the hardest year of the next period. All heavy years have no good one, and all smooth ones no hard one. */
+  within: (best: string, good: Tone, worst: string, bad: Tone) =>
+    `新的十年里，${[
+      good !== 'heavy' && `${best}${good === 'smooth' ? '最顺' : '比较好走'}`,
+      bad !== 'smooth' && `${worst}${bad === 'heavy' ? '最累' : '要慢一点'}`,
+    ]
+      .filter(Boolean)
+      .join('，')}。`,
 
+  /** Both halves of a period that pulls two ways. */
+  twoSides: (one: string, two: string) => `${one}不过，${two.replace(/^这十年/, '')}`,
   /** When two periods in a row would get the same sentence. */
   again: {
     good: '上一个十年的好处还在，这十年接着用。',
@@ -218,7 +209,7 @@ export const own = {
     },
     {
       good: '这十年你的本事有了舞台，一拿出来就有人要。',
-      bad: '这十年心容易散，力气用在太多地方，先做完一件再说。',
+      bad: '这十年事情铺得太开，收得了尾的不多，先做完一件再说。',
       flat: '这十年会多出一些想法，做成的还不多。',
     },
     {
@@ -233,7 +224,7 @@ export const own = {
     },
     {
       good: '这十年有人肯教你，学的东西真的派得上用场。',
-      bad: '这十年容易等来等去，机会就在旁边走过。',
+      bad: '这十年很多事卡在等别人点头，等久了，机会就给了别人。',
       flat: '这十年适合慢慢学、慢慢准备，差的是动手那一步。',
     },
   ] satisfies Record<Sign, string>[],

@@ -21,6 +21,8 @@ import { composeFront, directDecade, directFor, directPage, yearOf } from './dir
 import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
 
+/** A reader who has not said anything about work or love. */
+const unsaid = { job: null, love: null };
 const signal = new AbortController().signal;
 const today = new Date(2026, 11, 28);
 const person = (patch: Partial<Birth> = {}): Birth => ({
@@ -226,8 +228,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
-    const f = composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
-    expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被工作追着跑']);
+    const f = composeFront(c, w, directFor(w, c, 2027)!, now, 2027, unsaid);
+    expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被事情追着跑']);
     expect(f.year.tag).toBe('累');
     expect(f.year.areas.map((a) => a.verdict)).toEqual(['最累，还最难讨好', '看得到，拿不到', '桃花很旺']);
     expect(f.turn!.title).toBe('担子加重，但贵人到');
@@ -236,7 +238,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const asked = (id: string) => f.asks.find((a) => a.id === id)!;
     expect(f.asks.map((a) => a.id)).toEqual(['rich', 'love', 'mate', 'job', 'boss', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
-    expect(asked('job').a).toBe('别急着跳，跳了更累。');
+    expect(asked('job').a).toBe('别急着动，动了更累。');
     expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
@@ -252,29 +254,29 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.year.title).toBe('漏财特别凶的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
-    const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w, today));
+    const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w, today, unsaid));
     expect(new Set(years.map((y) => y.title)).size).toBe(10);
     // The cards say the same years as the first screen.
-    const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today);
+    const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, unsaid);
     expect([card.title, card.years!.map((y) => y.year)]).toEqual([asked('love').a, [2027, 2034, 2035]]);
-    const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w, today);
+    const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w, today, unsaid);
     expect(work.title).toContain(f.ten[1]!.text);
   });
 
   test('equal years share the first place', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
-    const even = answer({ tool: 'years', years: [2032, 2035] }, c, w, today);
+    const even = answer({ tool: 'years', years: [2032, 2035] }, c, w, today, unsaid);
     expect([even.top, even.title]).toEqual([null, '2032年和2035年差不多，没有哪一年特别突出']);
-    expect(answer({ tool: 'years', years: [2027, 2031] }, c, w, today).top).toBe(2031);
+    expect(answer({ tool: 'years', years: [2027, 2031] }, c, w, today, unsaid).top).toBe(2031);
   });
 
   test('a year good for work gets the opposite job answer', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
     expect(judgeYear(c, 2031).work.sign).toBe('good');
-    const f = composeFront(c, w, directFor(w, c, 2031)!, new Date(2031, 5, 1), 2031);
-    expect(f.asks.find((a) => a.id === 'job')!.a).toBe('能，而且要主动。');
+    const f = composeFront(c, w, directFor(w, c, 2031)!, new Date(2031, 5, 1), 2031, unsaid);
+    expect(f.asks.find((a) => a.id === 'job')!.a).toBe('该动，而且要主动。');
   });
 
   test('a period that clashes with the partner pillar for part of a year also spoils that year', async () => {
@@ -289,7 +291,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
   test('a life of heavy periods is not called calm, and a rootless chart says that schools differ', async () => {
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
-    const front = (c: Chart) => composeFront(c, w, directFor(w, c, 2027)!, now, 2027);
+    const front = (c: Chart) => composeFront(c, w, directFor(w, c, 2027)!, now, 2027, unsaid);
     const hard = front(await chart({ date: '1963-10-16', minute: 765 }));
     expect(hard.life!.title).not.toBe('一路平稳');
     // A period marked as mixed is not called the hardest of a life on the same screen.
@@ -328,13 +330,13 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const teen = await chart({ date: '2008-07-17', minute: null });
     const { settle } = loveYears(teen, 2027, 2036);
     expect(settle.every((y) => y >= 2028)).toBe(true);
-    const love = composeSelf(teen, w, new Date(2026, 11, 29)).all.find((x) => x.id === 'me-love')!;
+    const love = composeSelf(teen, w, new Date(2026, 11, 29), unsaid).all.find((x) => x.id === 'me-love')!;
     expect(love.text.join('')).toContain(w.list(settle.map((y) => w.yearName(y))));
     // A late peak with a hard period after it does not promise "better and better".
     expect(lifeRun(await chart({ date: '1963-01-17', minute: null }))!.shape).toBe('peak');
     // The compare card names the better year although both have the same verdict.
     const c = await chart({ sex: 'female', date: '1975-07-10', minute: 1254 });
-    const card = answer({ tool: 'years', years: [2032, 2035] }, c, w, today);
+    const card = answer({ tool: 'years', years: [2032, 2035] }, c, w, today, unsaid);
     expect(card.title).toMatch(/2032年好一点，2035年差一点/);
     expect(card).toMatchObject({ top: 2032 });
   });
@@ -345,7 +347,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const d = directFor(w, c, 2027)!;
     const quiet = Array.from({ length: 10 }, (_, i) => 2027 + i)
       .filter((y) => judgeYear(c, y).love.kind === 'quiet')
-      .map((y) => yearOf(c, y, w, d).areas[2]!.text);
+      .map((y) => yearOf(c, y, w, d, unsaid).areas[2]!.text);
     expect(quiet.length).toBeGreaterThan(2);
     expect(new Set(quiet).size).toBe(quiet.length);
   });
@@ -356,6 +358,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       await chart(),
       wordsFor('zh-Hans'),
       today,
+      unsaid,
     );
     expect(card.title).toBe('2035年好走一点，2027年最累');
   });
@@ -363,7 +366,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
   test('two years are never both the best and the hardest', async () => {
     const c = await chart({ sex: 'female', date: '1982-01-25', minute: 144 });
     for (let a = 2027; a < 2040; a++) {
-      const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'), today);
+      const { title } = answer({ tool: 'years', years: [a, a + 7] }, c, wordsFor('zh-Hans'), today, unsaid);
       const [best, hard] = title.split(/(?:最顺|好走一点)，/);
       if (hard) expect(hard).not.toContain(best);
     }
@@ -393,7 +396,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const c = await chart({ date: '1993-06-18', minute: 1081 });
     const w = wordsFor('zh-Hans');
     expect(themeValues(c)[c.help[0]!]).toBeGreaterThan(0);
-    const { text } = composeFront(c, w, directFor(w, c, 2027)!, new Date(2026, 11, 29), 2027).ten[0]!;
+    const { text } = composeFront(c, w, directFor(w, c, 2027)!, new Date(2026, 11, 29), 2027, unsaid).ten[0]!;
     expect(text).toMatch(/顺的是|硬要挑/);
   });
 
@@ -401,16 +404,16 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const w = wordsFor('zh-Hans');
     const now = new Date(2026, 11, 29);
     const young = await chart({ date: '2002-05-21', minute: null });
-    const front = composeFront(young, w, directFor(w, young, 2027)!, now, 2027);
-    const deep = composeSelf(young, w, now).time!.turns.find((t) => t.now)!;
+    const front = composeFront(young, w, directFor(w, young, 2027)!, now, 2027, unsaid);
+    const deep = composeSelf(young, w, now, unsaid).time!.turns.find((t) => t.now)!;
     // One verdict on both pages. The deep page then says what it means for this person, and does not repeat.
     expect(deep.title).toBe(front.now!.title);
     expect(deep.text).not.toBe(front.now!.text);
     expect(adviceNow(young, w, now, null, null).lead).toBe(front.now!.text);
     const older = await chart({ sex: 'female', date: '1963-08-12', minute: 97 });
-    const ten = composeFront(older, w, directFor(w, older, 2027)!, now, 2027).ten[0]!.years;
+    const ten = composeFront(older, w, directFor(w, older, 2027)!, now, 2027, unsaid).ten[0]!.years;
     expect(ten.at(-1)!.year).toBe(2027);
-    for (const y of ten) expect(cardOf(older, y.year, w, today).tag).toBe(y.tag);
+    for (const y of ten) expect(cardOf(older, y.year, w, today, unsaid).tag).toBe(y.tag);
   });
 
   test('many people: whole sentences, different readings, and nothing about illness, death or orders', async () => {
@@ -430,15 +433,17 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       const d = c && directFor(w, c, 2027);
       if (!c || !d) continue;
       people++;
-      const f = composeFront(c, w, d, now, 2027);
+      const f = composeFront(c, w, d, now, 2027, unsaid);
       const text = JSON.stringify(f);
       // The years for love are named in three places, and each speaks about the same ten years.
       const last = f.ten[3]!.years.at(-1)!.year;
-      const love = composeSelf(c, w, now).all.find((x) => x.id === 'me-love');
+      const love = composeSelf(c, w, now, unsaid).all.find((x) => x.id === 'me-love');
       const named = f.asks.find((x) => x.id === 'love')!.a + (love ? love.text.join('') : '');
       for (const [y] of named.matchAll(/20\d\d/g)) expect(Number(y)).toBeLessThanOrEqual(last);
       // Every reason starts with plain words; expert terms stay on the last line.
-      const reasons = [f, composeSelf(c, w, now), adviceNow(c, w, now, 0, 0)].map((x) => JSON.stringify(x));
+      const reasons = [f, composeSelf(c, w, now, unsaid), adviceNow(c, w, now, 0, 0)].map((x) =>
+        JSON.stringify(x),
+      );
       expect(reasons.join('')).not.toMatch(/[⟦⟧]|"why":"懂八字/);
       for (const [, plain] of reasons.join('').matchAll(/"why":"(.*?)(?:\\n|")/g))
         expect(plain).not.toMatch(

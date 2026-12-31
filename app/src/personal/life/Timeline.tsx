@@ -21,7 +21,7 @@ export function Timeline({
   story: () => void;
   deeper: () => void;
 }) {
-  const { w, chart, now, show } = useLife();
+  const { w, chart, now, saved, show } = useLife();
   const u = w.ui;
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
@@ -51,10 +51,10 @@ export function Timeline({
   const shown = spans[at]!;
   const d = shown.decade;
   const isNow = d !== null && d === chart.decades[current];
-  const card = cardOf(chart, year, w, now);
+  const card = cardOf(chart, year, w, now, saved);
   const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
-  const nextCard = next && yearCard(chart, next, w, now);
-  const self = composeSelf(chart, w, now);
+  const nextCard = next && yearCard(chart, next, w, now, saved);
+  const self = composeSelf(chart, w, now, saved);
   const head = d ? decadeCard(chart, d, w, now) : null;
   const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i);
   const pickYear = (y: number) => {
@@ -257,12 +257,12 @@ function Decades({
 
 /** The highlights, one screen at a time: who you are, the past, now and the future. */
 export function useStory() {
-  const { w, chart, now } = useLife();
+  const { w, chart, now, saved } = useLife();
   const u = w.ui;
   const thisYear = now.getFullYear();
-  const self = composeSelf(chart, w, now);
+  const self = composeSelf(chart, w, now, saved);
   const d = chart.decades[decadeAt(chart, now)];
-  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w, now);
+  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w, now, saved);
   const comma = w.lang === 'zh-Hans' ? '，' : ', ';
   return [
     {
@@ -275,12 +275,12 @@ export function useStory() {
       past: false,
     },
     ...keyYears(chart, thisYear - 12, thisYear - 1, 1).map((y) => {
-      const c = yearCard(chart, y, w, now);
+      const c = yearCard(chart, y, w, now, saved);
       return { ...c, label: `${u.past}${comma}${c.when}`, tip: '', past: true };
     }),
     { ...today, tip: today.tip ?? '', label: `${u.now}${comma}${d ? span(w, d) : today.when}`, past: false },
     ...keyYears(chart, thisYear + 1, thisYear + 10, 2).map((y) => {
-      const c = yearCard(chart, y, w, now);
+      const c = yearCard(chart, y, w, now, saved);
       return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
     }),
   ];

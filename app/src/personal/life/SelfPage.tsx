@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { adviceNow, composeSelf, isChild, isMinor, sayPart, selfFor, word, type Part } from './compose';
-import { Card, Fit, Listen, Reason, useLife } from './bits';
+import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { personWords } from './self.zh';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
@@ -43,11 +43,11 @@ const Rows = ({ rows }: { rows: { name: string; habits: string[] }[] }) =>
 
 export function SelfPage({ full }: { full: () => void }) {
   const life = useLife();
-  const { w, chart, now, saved, update, show } = life;
+  const { w, chart, now, saved, show } = life;
   const u = selfFor(w, chart, now).ui;
   const [health, openHealth] = useState(false);
   const [pillars, openPillars] = useState(false);
-  const s = composeSelf(chart, w, now, saved.love);
+  const s = composeSelf(chart, w, now, saved);
   const child = isChild(chart, now);
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
@@ -70,19 +70,6 @@ export function SelfPage({ full }: { full: () => void }) {
   const lines = s.all
     .filter((p) => p.id !== 'me-health' || health)
     .map((p) => ({ id: p.id, text: sayPart(p, w) }));
-  const choose = (key: 'job' | 'love', list: string[]) => (
-    <div className="chips" role="group" aria-label={u.nowSub}>
-      {list.map((name, i) => (
-        <button
-          key={name}
-          aria-pressed={saved[key] === i}
-          onClick={() => update({ [key]: saved[key] === i ? null : i })}
-        >
-          {name}
-        </button>
-      ))}
-    </div>
-  );
   return (
     <>
       <Listen key={String(health) + w.lang} lines={lines} />
@@ -121,8 +108,8 @@ export function SelfPage({ full }: { full: () => void }) {
           <Card id="me-now">
             <h2>{u.nowTitle}</h2>
             <p className="small soft">{u.nowSub}</p>
-            {choose('job', w.situations)}
-            {!isMinor(chart, now) && choose('love', w.loves)}
+            <Situation of="job" />
+            {!isMinor(chart, now) && <Situation of="love" />}
             {(today.job || today.love) && (
               <>
                 {today.lead && <p className="gap">{today.lead}</p>}
@@ -206,7 +193,7 @@ export function SelfPage({ full }: { full: () => void }) {
         <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />
         {s.love && (
           <Body part={s.love} area={s.match ? personWords.love : u.areas.love}>
-            {s.match && choose('love', w.loves)}
+            {s.match && <Situation of="love" />}
           </Body>
         )}
         {s.match && <Body part={s.match} area={personWords.match} />}

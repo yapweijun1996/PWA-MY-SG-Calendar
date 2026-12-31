@@ -79,7 +79,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     return { result: { ...facts, readerIsChild: isChild(chart, now), readerIsUnder18: isMinor(chart, now) } };
   }
   if (name === 'read_person') {
-    const parts = composeSelf(chart, w, now, saved.love).all;
+    const parts = composeSelf(chart, w, now, saved).all;
     if (args.part === undefined) return { result: { parts } };
     const id = `me-${String(args.part)}`;
     const part = parts.find((p) => p.id === id);
@@ -90,7 +90,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   if (name === 'read_answers')
     return {
       result:
-        pageAnswers(chart, w, now) ??
+        pageAnswers(chart, w, now, saved) ??
         refuse(
           'This reader has no such answers, because of age or language. Use read_person and read_years.',
         ),
@@ -110,11 +110,13 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     const from = year(args.from, 'from'),
       to = year(args.to, 'to');
     if (to < from || to - from > 11) refuse('to must be 0 to 11 years after from');
-    return { result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now)) };
+    return {
+      result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now, saved)),
+    };
   }
   if (name === 'make_card') {
     const card = questionOf(args, page);
-    const result = answer(card, chart, w, now);
+    const result = answer(card, chart, w, now, saved);
     if (page.full)
       return { result: { saved: false, note: 'This answer already has its one card.', ...result } };
     page.keep(card);

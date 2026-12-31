@@ -25,6 +25,8 @@ export type Birth = {
   policy: number;
 };
 export type Decade = Pair & { theme: number; start: Date; end: Date; age: number };
+/** What the reader said about themselves: indexes in w.situations and w.loves, null before they say. */
+export type Reader = { job: number | null; love: number | null };
 export type Level = 'strong' | 'even' | 'weak';
 export type Chart = {
   /** Year, month, day and, when known, hour. */

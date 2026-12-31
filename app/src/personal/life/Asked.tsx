@@ -8,9 +8,9 @@ export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, 
 
 /** The answer to a ready question. The page and the chat show the same one. */
 export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) => void }) {
-  const { w, chart, now } = useLife();
+  const { w, chart, now, saved } = useLife();
   if (!allowed(q, chart, now)) return null;
-  const r = answer(q, chart, w, now);
+  const r = answer(q, chart, w, now, saved);
   return (
     <>
       <h3>{r.title}</h3>
@@ -70,7 +70,7 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
       <h2 className="head">{u.cards}</h2>
       <div className="asked">
         {cards.map((q) => {
-          const r = answer(q, chart, w, now);
+          const r = answer(q, chart, w, now, saved);
           const label = wording(q, w);
           return (
             <Card key={cardId(q)} id={cardId(q)}>
