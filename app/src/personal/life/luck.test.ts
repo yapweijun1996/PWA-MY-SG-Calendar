@@ -262,7 +262,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.asks.map((a) => a.id)).toEqual(['job', 'rich', 'love', 'boss', 'mate', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
     expect(asked('job').a).toBe('别急着动，动了更累。');
-    expect(asked('rich').a).toBe('没有横财命，靠本事吃饭');
+    expect(asked('rich').a).toBe('这十年有1年能多赚一笔。平时难有外快，靠本事吃饭');
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
     expect(f.past[1]!.why).toMatch(/「寅」合你的「亥」/);
@@ -374,7 +374,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(directDecade(w, near, next.decade, now)).not.toBeNull();
     const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
     // The years use the usual rule, so the answer does too, and only the reason names the other school.
-    expect(follow.asks[0]!.a).toBe('赚得到大钱，守不住');
+    expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔。论本事，赚得到大钱，守不住');
     expect(follow.asks[0]!.why).toMatch(/从格/);
     // Nobody to watch when nothing burdens the chart.
     const light = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));

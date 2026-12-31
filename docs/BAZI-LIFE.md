@@ -125,6 +125,11 @@ speaks about the child in both tabs and their reasons. A scene selection must
 preserve the profile's claim. Talent and trade use the same hour-pillar fact,
 identified in both reasons. Family comparisons describe the influence of advice
 without assuming who lives with or takes care of the child.
+Each of the six answers has at least four bodies per profile in each school
+age band (6–8, 9–12, 13–17). Stable natal facts including the day stem, hour
+and runner-up share select examples. The first three answers distinguish a
+habit, a learning obstacle and a skill. The type and strength lines explain
+the subject and the child's own response separately.
 
 Optional Chinese `Circle.youngTime({ age, teen, scope, theme, sign, draw })` supplies
 `title`, `text` and `tip` for years before 18 and periods starting before 18.
@@ -152,10 +157,24 @@ of each intersection divided by its union. Count each sentence once per page
 for the top ten. Explanations behind buttons and other selectable years are
 outside this rendered-page measure.
 
+The scanner also reports the same measure at 12 characters. The second pass
+pairs distinct birth dates with the same provider core profile before its
+scene suffix, viewing 2027. It uses 200 pairs per band starting at 6–8 and
+9–12, then the remaining five bands. Adult pairs cycle through all six work
+situations with each relationship choice, 16 or 17 pairs per combination.
+The optional build compares both random-pair series with their recorded
+baselines and checks a mean below 15% for each same-profile group and adult
+combination. The rates measure shared sentences, not uniqueness guarantees.
+
 **The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
 under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function
 that writes text, so a new page cannot forget it. The verdict never depends on it, only the question, the wording and
-the step. `situation.zh.ts` holds the wording by work, `direct.zh.ts` the love lines as single, couple. An explicit choice always wins. Chinese adults
+the step. `situation.zh.ts` holds job-specific answers. `direct.zh.ts` supplies
+the verdicts. For Chinese adults, `scenes.zh.ts` offers four examples per
+subject and sign for each half-year, period and area. The day stem, second
+largest share and current life stage select the example. Other pillar facts
+vary the steps independently. Status controls the relationship scene.
+These are editorial choices and never change a year or period score. An explicit choice always wins. Chinese adults
 without a choice get study wording at 18–22, retirement wording from 65 and general wording otherwise.
 These defaults are never saved. Students, readers at home and retired readers skip workplace stories
 and advice that assumes children. Older readers are never asked to confirm a job change.
@@ -180,7 +199,10 @@ period, name the new emphasis or describe the recurrence without ranking the yea
 The three signs have distinct words in yearly, work and period reasons. Work-style
 reasons follow the same style as their verdict. Money and love tips vary by the
 reader's situation. Money comparisons name the rolling ten-year range and explain the deciding side of each selected
-year. The annual card owns the loan warning. The lifetime summary uses the card's calendar months and ages at the two
+year. The answer opens with the number of years with additional earnings or
+says when none stand out. It treats discounts and reimbursements as savings.
+For readers outside paid work only an extra receipt counts as additional
+income. Capacity and the current period come second. The annual card owns the loan warning. The lifetime summary uses the card's calendar months and ages at the two
 boundaries, ten years apart. With a personal reading, Timeline owns
 the current period, employment versus business, helpers and love years. About me owns the full match
 reading and the trades. Short answers link there. Omit empty cards and their jump buttons. A test reads the wording tables for sentences in the wrong place.

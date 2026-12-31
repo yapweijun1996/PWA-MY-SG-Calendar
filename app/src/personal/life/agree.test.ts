@@ -119,7 +119,7 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
     const loss = /(\d{4})年(?:漏财|会漏财)/.exec(ask('rich').text);
     if (loss) expect(signs[2]!.get(Number(loss[1])), born).toBe('bad');
     // A chart with few ways to money: a year that brings it is called the exception.
-    if (/没有横财命|门路不多/.test(ask('rich').a)) {
+    if (/平时难有外快|门路不多/.test(ask('rich').a)) {
       expect(ask('rich').text, born).not.toMatch(/顺，靠(外快|稳定的收入)/);
       if (ask('rich').text.includes('平时少有')) seen.rare++;
     }

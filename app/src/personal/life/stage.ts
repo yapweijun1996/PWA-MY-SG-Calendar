@@ -40,7 +40,7 @@ export function readerFor(chart: Chart, now: Date, who: Reader) {
   const stage = stageOf(chart, now);
   const elder = stage === 'elder';
   const job = who.job ?? (elder ? 5 : stage === 'young' && ageIn(chart, now) <= 22 ? 4 : null);
-  return { job, love: who.love, elder };
+  return { job, love: who.love, elder, stage };
 }
 // The general work advice fits an older employee without assuming a career move.
 export const workReader = (who: Reader & { elder?: boolean }): Reader =>

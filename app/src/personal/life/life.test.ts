@@ -422,7 +422,7 @@ describe.skipIf(!built)('a verdict that holds together', () => {
       const cards = ['rich', 'job'].map((id) => f.asks.find((a) => a.id === id)!.text);
       // The opening of the money card agrees with its title.
       const title = f.asks.find((a) => a.id === 'rich')!.a;
-      if (/有大钱命/.test(title))
+      if (/大钱也接得住/.test(title))
         expect(cards[0]).not.toMatch(/手一松|请了客|松掉|钱来得慢|没说出口|没开价|忘了问|钱却少|赚得却不多/);
       if (/门路/.test(title)) expect(cards[0]).not.toMatch(/钱你赚得到|满眼都是赚钱的机会/);
       // A reason is given for one year, never for a list of years.

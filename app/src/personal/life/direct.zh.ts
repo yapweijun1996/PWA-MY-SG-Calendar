@@ -257,7 +257,7 @@ const wording = (preview: boolean, free = false) => ({
     meet: [
       '桃花很旺',
       '别躲在家里，这一年容易遇到人。',
-      '有人示好时，开头就说清楚自己有伴，免得对方会错意。',
+      '约好一起出门，就别让别的饭局挤掉。',
       '人缘旺，界线要清楚',
     ],
     clash: [
@@ -297,8 +297,8 @@ const wording = (preview: boolean, free = false) => ({
     star: [
       '有人让你心动',
       '喜欢就开口，猜来猜去只会错过。',
-      '收到好意别瞒着另一半，说出来就没事。',
-      '外面有人对你好',
+      '有心事就跟另一半讲清楚，别让对方猜。',
+      '有些心事要说开',
     ],
     phoenix: ['喜事临门的一年', '亲友的喜酒多去几次，会有人介绍。', '家里容易有喜事，两个人一起出面。'],
     joy: [
@@ -310,7 +310,8 @@ const wording = (preview: boolean, free = false) => ({
     blossom: [
       '人缘好，暧昧也多',
       '会有人对你示好，热度不长。先聊得开心，别急着认真。',
-      '遇到暧昧的玩笑，当场表明界线，别让伴侣猜。',
+      '两个人说笑也要有分寸。',
+      '两人相处要有分寸',
     ],
     starInside: [
       '有人偷偷喜欢你',
@@ -678,14 +679,14 @@ const wording = (preview: boolean, free = false) => ({
     rich: '我会不会发财？',
     /** By the strength of the chart and the weight of wealth in it. */
     richTitle: {
-      big: '有大钱命，也扛得起',
+      big: '论本事，大钱也接得住',
       seek: '接得住大钱，可惜门路不多',
       /** The same chart in a period that brings money. */
-      seekNow: '眼下这步运里，赚钱的门路多起来了',
-      flow: '赚得到大钱，守不住',
+      seekNow: '眼下能试的赚钱门路比平常多',
+      flow: '论本事，赚得到大钱，守不住',
       small: '稳稳赚可以，别赌大的',
-      skill: '没有横财命，靠本事吃饭',
-      enough: '不会穷，也不会暴富',
+      skill: '平时难有外快，靠本事吃饭',
+      enough: '平常够用，别指望一夜暴富',
     },
     richWhy: (element: string, share: number, level: string) =>
       `代表钱的字，在你的八字里${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthPlain(level)}⟦属${element}的字代表钱，占${share}%。整体${level}。⟧`,
@@ -705,7 +706,12 @@ const wording = (preview: boolean, free = false) => ({
     paired: (years: string) => `想定下来先看${years}`,
     singleHard: (years: string) => `别开始新恋情的是${years}`,
     singleMixed: (years: string) => `容易心动却难定下来的是${years}`,
-    singleHardNote: '刚认识的人，先从朋友做起。',
+    strainAdvice: [
+      '亲近时好说话，拌嘴时先别替两个人做决定。',
+      '两个人都想做主，订票前先问对方哪天有空。',
+      '一心急就容易翻旧账，这次只谈这一件事。',
+      '彼此都在意，意见不合时先听完对方的打算。',
+    ],
     singleMixedNote: '对方忽冷忽热，就看行动，别只听承诺。',
     loveNone: '往后没有特别旺的桃花年。',
     singleNote: {
@@ -717,7 +723,6 @@ const wording = (preview: boolean, free = false) => ({
       4: '课外活动里常碰面的人，找个共同兴趣聊下去。',
       5: '让熟人牵线，一起去兴趣班。散步买菜也聊得来，才知道能不能长久作伴。',
     },
-    pairedNote: '能定下来的年份，再拖就容易淡掉。',
     loveNoneNote: '不是没有姻缘，是不会突然掉下来。要靠朋友介绍，靠自己主动。',
     mate: '我的另一半是怎样的人？',
     /** For a build with the personal reading. */

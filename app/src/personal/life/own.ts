@@ -58,7 +58,16 @@ export function sayMoney(
     YearLuck[],
     YearLuck[],
   ];
-  const best = most(gain, (y) => y.money.value);
+  // A refund or a saving is helpful but is not an increase in earnings.
+  const earnings = gain.filter(({ money: { side } }) => (unpaid(who) ? side.god === 4 : side.god !== 9));
+  const best = most(earnings.length ? earnings : gain, (y) => y.money.value);
+  const title = earnings.length
+    ? '这十年有' + earnings.length + '年能多赚一笔'
+    : gain.length
+      ? '这十年有钱能留下，没看出哪年能明显多赚'
+      : loss.length
+        ? '这十年没看出哪年能明显多赚，先守住手里的钱'
+        : '这十年收支平稳，没看出哪年能明显多赚';
   const worst = most(loss, (y) => -y.money.value);
   // A year is called the best or the worst only when it stands out from the others.
   const clear = (list: YearLuck[], top: YearLuck) =>
@@ -83,7 +92,11 @@ export function sayMoney(
         : // The title says that this chart has little of such money, so a year that brings it is the exception.
           ['skill', 'seek'].includes(rich) && best.money.side.theme === wealth
           ? o.gainRare(w.yearName(best.year), o.moneyFrom[best.money.side.god]!)
-          : o.gain(w.yearName(best.year), clear(gain, best), o.moneyFrom[best.money.side.god]!),
+          : o.gain(
+              w.yearName(best.year),
+              clear(gain, best) && !gain.some((y) => y.money.value > best.money.value),
+              o.moneyFrom[best.money.side.god]!,
+            ),
     worst
       ? worst.money.side.god === 1
         ? o.loss(w.yearName(worst.year), clear(loss, worst))
@@ -99,11 +112,19 @@ export function sayMoney(
           : o.goIn(o.go[best.money.side.theme]!)
         : o.calm,
   ].join('');
-  return { text, why };
+  return { title, text, why };
 }
 
 /** The question about work, its verdict, and the next step, for the reader's situation. `habits` as in sayMoney. */
-export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Reader, habits: boolean) {
+export function sayJob(
+  self: Self,
+  ten: YearLuck[],
+  w: Words,
+  d: Direct,
+  who: Reader,
+  habits: boolean,
+  scene: number,
+) {
   const o = d.own;
   const year = ten[0]!;
   const { side, sign, moves } = year.work;
@@ -121,10 +142,10 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
         ? better && o.studyYear(better)
         : who.job === 1 && sign === 'flat' && side.god === 2
           ? (year.branch.god === 2 && year.branch.sign === 'bad' ? '下半年' : '') +
-            '交货容易拖到期限前，先看小单能不能准时交。' +
+            '容易拖到最后一天才赶着交货，先拿小单试试。' +
             (better ? better + '再考虑扩张。' : '')
           : o.jobYear(w.yearName(year.year), signWord(side.god, sign), sign, better),
-      steps[self.last % steps.length]![sign],
+      steps[(self.last + scene) % steps.length]![sign],
     ].join(''),
   };
 }

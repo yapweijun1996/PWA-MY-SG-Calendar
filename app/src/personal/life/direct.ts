@@ -23,8 +23,9 @@ import { adult, adultTopics, previewEnd, isMinor, readerFor, stageOf, workReader
 import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
-import { atWork, byJob, forSituation, workText, workCard, moneyStep, loveStep } from './situation.zh';
+import { atWork, byJob, forSituation, workText, workCard } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
+import { scenes } from './scenes.zh';
 
 export { sayMeet, yearRuns };
 
@@ -81,27 +82,31 @@ export function schoolTime(chart: Chart, w: Words, now: Date, period: number | D
 
 type Halves = Parameters<typeof speakers>[0];
 /** The side that agrees with the verdict leads. The other follows when it adds something. */
-function both(j: Halves, d: Direct, beside?: Halves) {
+function both(j: Halves, d: Direct, beside?: Halves, scene?: (side: Side) => string) {
   const [a, b] = speakers(j);
   const known = beside && speakers(beside)[0];
   // Next to a period that opens with the same words, only the other half is news.
   if (known && known.god === a.god && known.sign === a.sign && b.god !== a.god && b.sign !== 'flat') {
     const [title, text] = d.gods[b.god]![b.sign];
-    return { title, text };
+    return { title, text: scene?.(b) ?? text };
   }
-  const [title, text] = d.gods[a.god]![a.sign];
+  const [title, body] = d.gods[a.god]![a.sign];
+  const text = scene?.(a) ?? body;
   if (a.god === b.god || b.sign === 'flat') return { title, text };
   const [also, more] = d.gods[b.god]![b.sign];
   const but = a.sign !== b.sign && a.sign !== 'flat';
-  return { title: d.title(title, also, but), text: `${text}${but ? d.but : ''}${more}` };
+  return { title: d.title(title, also, but), text: `${text}${but ? d.but : ''}${scene?.(b) ?? more}` };
 }
 /** The words of a whole year: the stem for the first half, the branch for the second. */
-function byHalves(y: YearLuck, d: Direct) {
-  const first = d.gods[y.stem.god]![y.stem.sign][1];
+function byHalves(y: YearLuck, d: Direct, scene?: ReturnType<typeof scenes>) {
+  const first = scene?.year(y.stem) ?? d.gods[y.stem.god]![y.stem.sign][1];
   if (y.stem.god === y.branch.god && y.stem.sign === y.branch.sign) return first;
   // The branch has its own words, so that two years with the same god do not repeat each other.
   const { god, sign } = y.branch;
-  return d.halfYear(first, sign === 'flat' ? d.gods[god]!.flat[1] : d.later[god]![sign]);
+  return d.halfYear(
+    first,
+    scene?.year(y.branch, true) ?? (sign === 'flat' ? d.gods[god]!.flat[1] : d.later[god]![sign]),
+  );
 }
 /** Relationship words by the sign that makes the year, so that two years of one kind differ. */
 function loveWords(y: YearLuck, d: Direct) {
@@ -188,7 +193,8 @@ const forReader = (d: Direct, who?: Reader) => (d === zh && who && unpaid(who) ?
 
 export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Reader, beside?: Decade) {
   d = forReader(d, who);
-  const said = both(y, d);
+  const scene = d === preview ? undefined : scenes(chart, who);
+  const said = both(y, d, undefined, scene?.year);
   const seats = y.seats.map((s) => d.seats[s.kind][s.seat]!).filter(Boolean);
   const month = y.starts ? monthYear(w, y.starts.start) : '';
   const turn = !y.starts
@@ -232,13 +238,11 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
   });
   const [money, moneyText] = sayMoneyYear(y, d);
   const [loveTitle, loveText] = sayLoveYear(y, d, who);
+  const [workTitle, workText] = sayWork(y, d, who);
   const areas = [
-    area('work', sayWork(y, d, who)),
-    area('money', [
-      money,
-      d === preview ? moneyText : moneyStep(who, y.money.sign, y.money.side.god, moneyText),
-    ]),
-    area('love', [loveTitle, loveText + (d === preview ? '' : loveStep(who, y.love.kind))]),
+    area('work', [workTitle, scene?.job(y.work) ?? workText]),
+    area('money', [money, scene?.cash(y.money) ?? moneyText]),
+    area('love', [loveTitle, scene?.love(y) ?? loveText]),
   ];
   const link = (s: YearLuck['seats'][number]) => {
     const place =
@@ -291,7 +295,11 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
     title: news?.[0] ?? (echoesNext ? highlight[0] : said.title),
     text: [
       // A change of period already splits the year at its own month.
-      news?.[1] ?? (y.before ? said.text : byHalves(y, d)),
+      news
+        ? (scene?.year(change && !y.twice ? fresh : lead) ?? news[1])
+        : y.before
+          ? said.text
+          : byHalves(y, d, scene),
       ...seats,
       turn,
     ].join(''),
@@ -333,12 +341,13 @@ export function sayDecade(
 ) {
   d = forReader(d, who);
   const j = judgeDecade(chart, x);
+  const scene = d === preview ? undefined : scenes(chart, who ?? { job: null, love: null });
   return {
     id: `decade-${x.start.getUTCFullYear()}`,
     tone: j.tone,
     tag: d.tones[j.tone],
-    ...both(j, d, beside && judgeDecade(chart, beside)),
-    tip: d.decadeTip[j.branch.god]!,
+    ...both(j, d, beside && judgeDecade(chart, beside), scene?.period),
+    tip: scene?.tip(j.branch.god) ?? d.decadeTip[j.branch.god]!,
     why: plainFirst(
       w.decadeWhy(w.pair(x.stem, x.branch)) +
         whyChars(w, d, x, j) +
@@ -443,8 +452,9 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
       settle,
       title: both.length ? `${both.join('；')}。` : d.ask.pairNone,
       text:
-        lines(marked) + (settle.length ? d.ask.pairNote : '') + (hard.length ? d.ask.hardNote : '') ||
-        (mixed.length ? lines(mixed) : d.ask.pairNoneNote),
+        (settle.length ? d.ask.pairNote : '') +
+          (hard.length ? d.ask.hardNote : '') +
+          (mixed.length ? d.ask.strainAdvice[scenes(chart, who).slot]! : '') || d.ask.pairNoneNote,
       why: reasons(years),
     };
   }
@@ -462,8 +472,6 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
     text:
       (lines(all) || d.ask.loveNoneNote) +
       (meet.length ? byJob(d.ask.singleNote, who) : '') +
-      (settle.length ? d.ask.pairedNote : '') +
-      (hard.length ? d.ask.singleHardNote : '') +
       (mixed.length ? d.ask.singleMixedNote : ''),
     why: reasons(years),
   };
@@ -552,7 +560,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const own = forSituation(personOf(chart, w, now, who), who);
   const say = ({ title, ...rest }: Person['core']) => ({ title, text: atWork(rest, who) });
   const self = readSelf(chart);
-  const job = sayJob(self, ten, w, d, workReader(who), !own && !who.elder);
+  const job = sayJob(self, ten, w, d, workReader(who), !own && !who.elder, scenes(chart, who).slot);
   const trade = workCard(chart, self, w, who, true, !!own);
   const boss = byJob(d.situation.boss, who);
   const [bossTitle, bossText] = boss[self.workStyle];
@@ -586,7 +594,10 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     {
       id: 'rich',
       q: `往后十年（${focus}到${last}年），${d.ask.rich}`,
-      a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
+      a:
+        money.title +
+        '。' +
+        d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
       text: money.text,
       why:
         d.ask.richWhy(
@@ -652,7 +663,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       ),
     },
   ].map((a) => ({ ...a, why: plainFirst(a.why) }));
-  const running = current && sayDecade(chart, current, w, d);
+  const running = current && sayDecade(chart, current, w, d, { who });
   return {
     now: running
       ? { ...running, text: running.text + sayLeft(chart, current, next, ten, d), decade: current }
@@ -662,7 +673,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     own: own && { pair: say(own.pair), single: say(own.single), money: say(own.money) },
     turn: next
       ? {
-          ...sayDecade(chart, next, w, d, { brief: true }),
+          ...sayDecade(chart, next, w, d, { brief: true, who }),
           text: sayTurn(chart, current ?? null, next, focus, w, d),
           decade: next,
         }

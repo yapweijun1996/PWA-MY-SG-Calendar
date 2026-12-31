@@ -1,4 +1,5 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
+import { dailyHabits } from './scenes.zh';
 import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
 import { circleFor, personOf, pupilPage, youngOf, type Person } from './circle';
@@ -309,8 +310,30 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       : personal
         ? w.themes[themeOf(s.type.god)]!
         : w.typeTitle(typeName, typeTitle),
-    line: direct || personal ? level : pattern,
-    text: [pupil ? '命格看出生月份里哪一类最突出。' : personal ? personWords.type : typeText],
+    line: pupil
+      ? level +
+        '，' +
+        {
+          strong: '自己有主见，遇到难事也有力气应付。',
+          even: '自己能做一些，碰到难处也用得上别人的帮忙。',
+          weak: '遇到难事，有人先带着做一遍更顺手。',
+        }[chart.level]
+      : direct || personal
+        ? level
+        : pattern,
+    text: [
+      pupil
+        ? [
+            '同伴这一项看孩子跟人一起做事时，爱不爱跟别人比。',
+            '表达看的是孩子怎样把心里的想法讲出来。',
+            '分配看的是孩子怎样安排时间、分东西。',
+            '规矩看的是孩子遇到要求时会怎样做。',
+            '学习看的是孩子怎样把别人教的东西学会。',
+          ][themeOf(s.type.god)]!.replace('孩子', isChild(chart, now) ? '孩子' : '你')
+        : personal
+          ? personWords.type
+          : typeText,
+    ],
     ...(!personal && { tip: typeTip }),
     why: join(w, [
       ...(direct || personal ? ['⟦' + pattern + '。⟧'] : []),
@@ -427,7 +450,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const match = own && said('me-match', 'match');
   const home: Part = {
     id: 'me-home',
-    title: w.home[themeOf(s.homeGod)]!,
+    title:
+      direct && !older && s.parents === 'none'
+        ? '跟父母少有争执，忙起来就少见面'
+        : w.home[themeOf(s.homeGod)]!,
     text: older
       ? []
       : [
@@ -488,7 +514,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       const [color, way, place, habit] = w.luck[e]!;
       return {
         name: w.luckRow(w.elements[e]!, color, way),
-        habits: pupil && e === 3 ? ['书桌上的东西用完放回原位。', '每周整理一次书包。'] : [place, habit],
+        habits: pupil || direct ? dailyHabits(chart, e, reader.stage) : [place, habit],
       };
     }),
     tip: w.luckNote,
@@ -690,7 +716,7 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
       !d || own || (direct && (job !== null || love !== null))
         ? null
         : wording
-          ? sayDecade(chart, d, w, wording).text
+          ? sayDecade(chart, d, w, wording, { who: reader }).text
           : w.nowTheme[d.theme]!,
     job:
       job === null
