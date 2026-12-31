@@ -130,48 +130,72 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
   for (const [name, count] of Object.entries(seen)) expect(count, name).toBeGreaterThan(50);
 });
 
-test.skipIf(!built)('a year of quarrels is never called nothing special, and ten years are never called one year', async () => {
-  const seen = { mixed: 0, none: 0, hard: 0, good: 0, differs: 0 };
-  for (const c of await people(1000)) {
-    const born = c.pillars.map((p) => w.pair(p.stem, p.branch)).join(' ');
-    const d = directPage(w, c, now)!;
-    for (const love of [null, 0, 1]) {
-      const who = { job: null, love };
-      const f = composeFront(c, w, d, now, focus, who);
-      const run = f.ten[3]!;
-      const answer = f.asks.find((a) => a.id === 'love')!;
-      const page = pageAnswers(c, w, now, who)!;
-      const kinds = run.years.map((y) => ({ ...y, kind: judgeYear(c, y.year).love.kind }));
-      const mixed = kinds.filter((y) => y.kind === 'strain').map((y) => y.year);
-      const named = `又爱又吵的是${yearRuns(mixed, w)}`;
-      const at = `${born} ${love} ${answer.a} ${run.text}`;
-      if (mixed.length) {
-        seen.mixed++;
-        expect(run.text, at).toContain(named);
-        if (love === 1) expect(answer.a, at).toContain(named);
+test.skipIf(!built)(
+  'a year of quarrels is never called nothing special, and ten years are never called one year',
+  async () => {
+    const seen = { mixed: 0, none: 0, hard: 0, good: 0, differs: 0, reason: 0, leaves: 0, keeps: 0 };
+    for (const c of await people(1000)) {
+      const born = c.pillars.map((p) => w.pair(p.stem, p.branch)).join(' ');
+      const d = directPage(w, c, now)!;
+      for (const love of [null, 0, 1]) {
+        const who = { job: null, love };
+        const f = composeFront(c, w, d, now, focus, who);
+        const run = f.ten[3]!;
+        const answer = f.asks.find((a) => a.id === 'love')!;
+        const page = pageAnswers(c, w, now, who)!;
+        const kinds = run.years.map((y) => ({ ...y, kind: judgeYear(c, y.year).love.kind }));
+        const mixed = kinds.filter((y) => y.kind === 'strain').map((y) => y.year);
+        const named = `又爱又吵的是${yearRuns(mixed, w)}`;
+        const at = `${born} ${love} ${answer.a} ${run.text}`;
+        if (mixed.length) {
+          seen.mixed++;
+          expect(run.text, at).toContain(named);
+          if (love === 1) expect(answer.a, at).toContain(named);
+        }
+        const marked = kinds.some((y) => y.sign !== 'flat') || mixed.length > 0;
+        for (const y of kinds) if (y.kind === 'strain') expect(y.tag, at).toBe(d.ui.mixedTag);
+        // The reason names each year of quarrels, and never a happy sign for one that breaks up.
+        if (love === 1)
+          for (const y of [...answer.a.matchAll(/最容易吵的先看([^；。]*)/g)].flatMap((m) =>
+            m[1]!.match(/\d{4}/g)!,
+          )) {
+            seen.reason++;
+            expect(answer.why, at).toContain(`${y}年：${d.why.loveClash}`);
+          }
+        // What leaves with the old period is not in the title of the new one.
+        const leaves = /压着你的「(.*?)」(?:走了|会轻)/.exec(f.turn?.text ?? '');
+        if (leaves) {
+          seen.leaves++;
+          const to = judgeDecade(c, f.turn!.decade);
+          for (const s of [to.stem, to.branch])
+            if (s.sign === 'bad') expect(leaves[1]!.split('」和「'), at).not.toContain(d.things[s.god]![1]);
+        }
+        if (/只是「.*」还没走。|好在「.*」还在帮你/.test(f.turn?.text ?? '')) seen.keeps++;
+        if (marked) expect(run.text, at).not.toContain(d.ui.runPair[2]);
+        if (love === 1) {
+          // The answer and the list agree whether there is anything to name.
+          expect(answer.a === d.ask.pairNone, at).toBe(!marked);
+          seen[marked ? (kinds.some((y) => y.sign === 'bad') ? 'hard' : 'good') : 'none']++;
+        }
+        // The usual quarrels of a period are a reason for a year of quarrels only.
+        for (const y of kinds)
+          if (!['strain', 'clash'].includes(y.kind))
+            expect(yearOf(c, y.year, w, d, who).why, at).not.toContain('本来就容易吵');
+        if (f.turn) {
+          const { start, end } = f.turn.decade;
+          expect(page.nextTurn!.when, at).toBe(`下一个十年，${monthYear(w, start)}到${monthYear(w, end)}`);
+          const first = f.ten[0]!.years.find((y) => y.year === start.getUTCFullYear());
+          if (first && first.tag !== f.turn.tag) seen.differs++;
+        }
+        if (f.now) expect(page.now!.when, at).toContain('这个十年');
       }
-      const marked = kinds.some((y) => y.sign !== 'flat') || mixed.length > 0;
-      if (marked) expect(run.text, at).not.toContain(d.ui.runPair[2]);
-      if (love === 1) {
-        // The answer and the list agree whether there is anything to name.
-        expect(answer.a === d.ask.pairNone, at).toBe(!marked);
-        seen[marked ? (kinds.some((y) => y.sign === 'bad') ? 'hard' : 'good') : 'none']++;
-      }
-      // The usual quarrels of a period are a reason for a year of quarrels only.
-      for (const y of kinds)
-        if (!['strain', 'clash'].includes(y.kind))
-          expect(yearOf(c, y.year, w, d, who).why, at).not.toContain('本来就吵得多');
-      if (f.turn) {
-        const { start, end } = f.turn.decade;
-        expect(page.nextTurn!.when, at).toBe(`下一个十年，${monthYear(w, start)}到${monthYear(w, end)}`);
-        const first = f.ten[0]!.years.find((y) => y.year === start.getUTCFullYear());
-        if (first && first.tag !== f.turn.tag) seen.differs++;
-      }
-      if (f.now) expect(page.now!.when, at).toContain('这个十年');
     }
-  }
-  for (const [name, count] of Object.entries(seen)) expect(count, name).toBeGreaterThan(50);
-});
+    // A subject that stays against the verdict is rare, but it exists.
+    const { keeps, ...often } = seen;
+    expect(keeps).toBeGreaterThan(0);
+    for (const [name, count] of Object.entries(often)) expect(count, name).toBeGreaterThan(50);
+  },
+);
 
 test('the lines about work, money and love leave the year itself to its headline', () => {
   const { work, mixed, moves } = situation;

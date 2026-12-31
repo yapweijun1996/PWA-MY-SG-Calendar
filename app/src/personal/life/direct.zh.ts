@@ -227,7 +227,7 @@ export const direct = {
       '一起吃顿好的，比讲大道理有用。',
       '日子安稳，少了新鲜',
     ],
-    ['话不投机的一年', '见了面容易抬杠，第二次就没人约。', '少纠正对方一句，就少吵一次。'],
+    ['聊得多，没来电', '见了面容易抬杠，第二次就没人约。', '想纠正对方的时候，先听对方讲完。', '话多的一年'],
     ['心思都在钱上', '这一年忙着找钱，没空谈情。', '钱花去哪里讲清楚，别让对方猜。'],
     ['平平淡淡过日子', '没有人让你冲昏头。', '柴米油盐就是这一年的主题。'],
     ['累到没力气谈情', '约好的见面，一改再改就没了。', '别把外面的气带回家撒。'],
@@ -431,7 +431,9 @@ export const direct = {
     follow:
       '⟦你自己几乎没有根，有的师傅当成「从格」，好坏会对调。这里照一般的看法来定，这一项只算一半的力。⟧',
     love: (signs: string) => `感情方面，这一年${signs}。`,
-    strained: '你这十年谈感情，本来就吵得多。⟦大运冲你的夫妻宫。⟧',
+    /** Why a year is one of quarrels. Good signs of the same year would deny the verdict. */
+    loveClash: '跟你代表婚姻的字相冲',
+    strained: '那十年的运，感情本来就容易吵。⟦大运冲你的夫妻宫。⟧',
     clash: (a: string, b: string, place: string) => `「${place}」会有变动。⟦「${a}」冲你的「${b}」。⟧`,
     combine: (a: string, b: string, place: string) => `「${place}」这时候谈得拢。⟦「${a}」合你的「${b}」。⟧`,
   },
@@ -474,6 +476,8 @@ export const direct = {
     runPair: ['两个人最合的是', '容易闹分手的是', '没有特别明显的年份。'],
     tenPair: { good: '合', flat: '平', bad: '吵' } satisfies Record<Sign, string>,
     someLove: (years: string) => `有小桃花的是${years}。`,
+    /** The badge of such a year in the list. */
+    mixedTag: '磨',
     mixedLove: (years: string) => `又爱又吵的是${years}。`,
     /** Without any marked year, the relatively best and hardest still have names. */
     slight: (best: string, hard: string) => `硬要挑，${best}好一点，${hard}差一点。`,

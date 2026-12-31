@@ -187,6 +187,11 @@ export const own = {
   /** A subject joins the one that stays. */
   turnMore: (stays: string, come: string, way: Way) =>
     `「${stays}」还在，再加上「${come}」，${{ up: '比现在好走', same: '日子跟现在差不多', down: '比现在吃力' }[way]}。`,
+  /** The new subject decides, while the old one stays and pulls the other way. */
+  turnKeep: (stays: string, come: string, to: Tone) =>
+    to === 'smooth'
+      ? `一换运，「${come}」就来帮你，路会顺很多，只是「${stays}」还没走。`
+      : `一换运，「${come}」就压上来，会比现在累，好在「${stays}」还在帮你。`,
   /** The years that go against the direction of the change, by name or by number. */
   against: (years: string, tone: Tone) =>
     `不过${years}还是${tone === 'heavy' ? '累，要先撑过去' : '顺的，要做的事放在那时候'}。`,

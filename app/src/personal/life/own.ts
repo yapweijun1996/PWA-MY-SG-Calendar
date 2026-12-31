@@ -107,10 +107,10 @@ export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, who: Re
 
 type Judged = ReturnType<typeof judgeDecade>;
 /** A mixed period is named by both of its halves. */
+/** A half that neither helps nor burdens has a name of its own: "helpful peers" would promise too much. */
+const name = (d: Direct, s: Side): string => (s.sign === 'flat' ? d.things[s.god]![2] : thing(d, s));
 function subject(d: Direct, j: Judged) {
-  // A half that neither helps nor burdens has a name of its own: "helpful peers" would promise too much.
-  const name = (s: Side) => (s.sign === 'flat' ? d.things[s.god]![2] : thing(d, s));
-  const [one, two] = speakers(j).map(name) as [string, string];
+  const [one, two] = speakers(j).map((s) => name(d, s)) as [string, string];
   return j.tone === 'mixed' && one !== two ? [one, two] : [one];
 }
 /** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
@@ -148,7 +148,12 @@ export function sayTurn(
   const from = now && judgeDecade(chart, now);
   const [had, has] = [from ? subject(d, from) : [], subject(d, to)];
   // What stays is no change, so only the rest is told as one.
-  const [gone, come] = [had.filter((x) => !has.includes(x)), has.filter((x) => !had.includes(x))];
+  // The quieter half of the next period stands in its title, so it cannot be called gone either.
+  const quiet = speakers(to).filter((s) => had.includes(name(d, s)) && !has.includes(name(d, s)));
+  const kept = quiet.map((s) => name(d, s));
+  const gone = had.filter((x) => !has.includes(x) && !kept.includes(x));
+  const come = has.filter((x) => !had.includes(x));
+  const opposed = quiet.some((s) => s.sign === (to.tone === 'smooth' ? 'bad' : 'good'));
   const say = (list: string[]) => list.join('」和「');
   // Only good subjects and "harder than now", or only burdens and "easier", would contradict each other in one sentence.
   const signs = [to.stem.sign, to.branch.sign];
@@ -176,7 +181,9 @@ export function sayTurn(
       : !come.length
         ? o.turnLess(say(has), to.tone, way)
         : !gone.length
-          ? o.turnMore(say(had), say(come), way)
+          ? to.tone !== 'mixed' && opposed
+            ? o.turnKeep(say(kept), say(come), to.tone)
+            : o.turnMore(say(had), say(come), way)
           : o.turn(from.tone, to.tone, say(gone), say(come), way),
     against ||
       (best && worst && best.score - worst.score >= 0.1

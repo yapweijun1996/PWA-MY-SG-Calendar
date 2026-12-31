@@ -93,6 +93,9 @@ function loveWords(y: YearLuck, d: Direct) {
       if (has(s)) return d.loveBy[s];
   return kind === 'quiet' || kind === 'some' ? d.quietLove[y.stem.god]! : d.love[kind];
 }
+/** What decides the verdict of a year about love. */
+const whyLove = (y: YearLuck, d: Direct) =>
+  y.love.kind === 'clash' ? d.why.loveClash : y.love.signs.map((s) => d.signs[s]).join('，');
 /** Only the half that is for this reader; both before the reader says which. */
 function sayLoveYear(y: YearLuck, d: Direct, { love }: Reader): [string, string] {
   const [title, single, pair, pairTitle = title] = loveWords(y, d);
@@ -180,7 +183,7 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
   const base = w.yearWhy(y.year, w.pair(y.pair.stem, y.pair.branch)) + whyChars(w, d, y.pair, y);
   const brings = d.why.brings(y.stem.god, y.stem.sign, y.branch.god, y.branch.sign);
   const love =
-    (y.love.signs.length ? d.why.love(y.love.signs.map((s) => d.signs[s]).join('，')) : '') +
+    (whyLove(y, d) ? d.why.love(whyLove(y, d)) : '') +
     // A reason only where it decides the verdict; in a quiet year it would deny the title.
     (y.love.kind === 'strain' || (y.love.strained && y.love.kind === 'clash') ? d.why.strained : '');
   // A hidden stem that decides work or money, but that the lines above have not named.
@@ -330,7 +333,10 @@ export function sayRun(years: YearLuck[], view: View, w: Words, d: Direct, who: 
       : '';
   return {
     text: parts.join('') || none + slight,
-    years: signs.map((y) => ({ ...y, tag: (couple ? d.ui.tenPair : d.ui.tenTags[view])[y.sign] })),
+    years: signs.map((y) => ({
+      ...y,
+      tag: mixed.includes(y.year) ? d.ui.mixedTag : (couple ? d.ui.tenPair : d.ui.tenTags[view])[y.sign],
+    })),
   };
 }
 
@@ -343,12 +349,9 @@ export function sayLove(chart: Chart, from: number, to: number, w: Words, d: Dir
     plainFirst(
       years
         .map((y) => judgeYear(chart, y))
-        .map((y) =>
-          y.love.signs.length
-            ? `${w.yearName(y.year)}：${y.love.signs.map((s) => d.signs[s]).join('，')}。`
-            : '',
-        )
-        .join('') || whyLevel(chart, w, d),
+        .map((y) => (whyLove(y, d) ? `${w.yearName(y.year)}：${whyLove(y, d)}。` : ''))
+        .join('') + (years.some((x) => judgeYear(chart, x).love.kind === 'strain') ? d.why.strained : '') ||
+        whyLevel(chart, w, d),
     );
   if (who.love === 1) {
     // A couple has met already: the years that bring them together, and the years that pull them apart.
@@ -581,7 +584,8 @@ export function pageAnswers(chart: Chart, w: Words, now: Date, who: Reader) {
       ...said(f.year.when, f.year),
       areas: f.year.areas.map(({ name, verdict, text }) => ({ name, verdict, text })),
     },
-    nextTurn: f.turn && said(d.ui.then(monthName(w, f.turn.decade.start), monthName(w, f.turn.decade.end)), f.turn),
+    nextTurn:
+      f.turn && said(d.ui.then(monthName(w, f.turn.decade.start), monthName(w, f.turn.decade.end)), f.turn),
     questions: f.asks.map(({ q, a, text, why }) => ({ question: q, answer: a, text, why })),
     tenYears: f.ten.map(({ text }, i) => ({ about: d.ui.tenViews[i] || areaName('work', d, who), text })),
     wholeLife: f.life && { verdict: f.life.title, text: f.life.text },

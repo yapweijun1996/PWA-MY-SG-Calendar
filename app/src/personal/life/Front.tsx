@@ -122,7 +122,13 @@ export function Front({
         >
           <Areas areas={f.year.areas} />
         </Verdict>
-        {f.turn && <Verdict id="turn" when={u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))} p={f.turn} />}
+        {f.turn && (
+          <Verdict
+            id="turn"
+            when={u.then(monthYear(w, f.turn.decade.start), monthYear(w, f.turn.decade.end))}
+            p={f.turn}
+          />
+        )}
       </div>
       <Listen key={focus} lines={lines} />
       <h2 className="head">{u.asks}</h2>
