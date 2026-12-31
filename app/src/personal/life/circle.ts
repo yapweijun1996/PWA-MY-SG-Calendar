@@ -1,6 +1,6 @@
 // How several people get along. The rules and the wording are not part of this repository: a build that has them
 // names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
-import { stageOf, youthTopics } from './stage';
+import { isMinor, stageOf, youthTopics } from './stage';
 import { circle as given } from './circle.none';
 import { ageIn, type Chart, type Pair, type Sex } from './facts';
 import type { Answer, Hour, Matter } from './ask';
@@ -93,6 +93,14 @@ export type Circle = {
   };
   /** Null for a reader that it has no words for: under 18, or without a birth time. */
   person: (row: { sex: Sex; age: number; level: string; pillars: Pair[]; shares: number[] }) => Person | null;
+  youngTime?: (row: {
+    age: number;
+    teen: boolean;
+    scope: 'decade' | 'year';
+    theme: number;
+    sign: import('./luck').Sign;
+    draw: number;
+  }) => { title: string; text: string; tip: string };
   young?: (
     row: Pick<Chart, 'sex' | 'level' | 'pillars' | 'shares' | 'help'> & { age: number },
   ) => Young | null;
@@ -153,6 +161,9 @@ export type Circle = {
 };
 
 export const circleFor = (w: Words): Circle | null => (w.lang === 'zh-Hans' ? given : null);
+
+export const pupilPage = (chart: Chart, w: Words, now: Date) =>
+  isMinor(chart, now) && !!circleFor(w)?.youngTime;
 
 export function youngOf(chart: Chart, w: Words, now: Date) {
   const stage = stageOf(chart, now);

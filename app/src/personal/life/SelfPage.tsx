@@ -49,18 +49,26 @@ export function SelfPage({ full }: { full: () => void }) {
   const [pillars, openPillars] = useState(false);
   const s = composeSelf(chart, w, now, saved);
   const child = isChild(chart, now);
+  const sections: Record<string, string> = {
+    'me-study': '学习',
+    'me-talent': '长处',
+    'me-home': '家人',
+    'me-raise': child ? '引导' : '朋友',
+    'me-trade': '长大以后',
+  };
+  const showNow = !child && !s.pupil && !s.young;
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
   const targets = [
     s.sky && 'me-sky',
-    child ? null : 'me-now',
+    showNow ? 'me-now' : null,
     'me-type',
     s.face && 'me-face',
     'me-help',
-    !s.young && 'me-work',
-    !s.young && 'me-money',
+    s.career && 'me-work',
+    !s.pupil && !s.young && 'me-money',
     s.love && 'me-love',
-    'me-home',
+    (!s.pupil || s.young) && 'me-home',
     'me-health',
     'me-luck',
     s.time && 'me-time',
@@ -83,13 +91,13 @@ export function SelfPage({ full }: { full: () => void }) {
             ),
         )}
       </div>
-      {child && <p className="tip">{u.child}</p>}
+      {child && !s.pupil && <p className="tip">{u.child}</p>}
       <Card id={s.core.id}>
         <div className="core">
           <span className="glyph" aria-hidden="true">
             {w.stem(chart.me).slice(-1)}
           </span>
-          <h2>{s.core.title}</h2>
+          <h2>{s.young ? '性格' : s.core.title}</h2>
         </div>
         {s.core.text.map((t) => (
           <p key={t} className="lines">
@@ -99,7 +107,7 @@ export function SelfPage({ full }: { full: () => void }) {
         <Foot part={s.core} />
       </Card>
       {s.young?.slice(1).map((part) => (
-        <Body key={part.id} part={part} />
+        <Body key={part.id} part={{ ...part, title: sections[part.id] ?? part.title }} />
       ))}
       {s.sky && (
         <Body part={s.sky} area={u.sky}>
@@ -107,7 +115,7 @@ export function SelfPage({ full }: { full: () => void }) {
         </Body>
       )}
       <div className="grid">
-        {!child && (
+        {showNow && (
           <Card id="me-now">
             <h2>{u.nowTitle}</h2>
             <p className="small soft">{u.nowSub}</p>
@@ -180,31 +188,29 @@ export function SelfPage({ full }: { full: () => void }) {
       <h2 className="head">{u.life}</h2>
       <div className="grid">
         <Body part={s.help} area={u.areas.help} />
-        {!s.young && (
-          <>
-            <Body part={s.work} area={u.areas.work}>
-              <p className="small soft gap">{u.consider}</p>
-              <div className="tags">
-                {s.work.jobs.map((j) => (
-                  <span key={j}>{j}</span>
-                ))}
-              </div>
-              <p className="small soft gap">
-                {u.helpFields}
-                {colon}
-                {s.work.fields}
-              </p>
-            </Body>
-            <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />
-          </>
+        {s.career && (
+          <Body part={s.work} area={u.areas.work}>
+            <p className="small soft gap">{u.consider}</p>
+            <div className="tags">
+              {s.work.jobs.map((j) => (
+                <span key={j}>{j}</span>
+              ))}
+            </div>
+            <p className="small soft gap">
+              {u.helpFields}
+              {colon}
+              {s.work.fields}
+            </p>
+          </Body>
         )}
+        {!s.young && !s.pupil && <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />}
         {s.love && (
           <Body part={s.love} area={s.match ? personWords.love : u.areas.love}>
             {s.match && <Situation of="love" />}
           </Body>
         )}
         {s.match && <Body part={s.match} area={personWords.match} />}
-        {!s.young && <Body part={s.home} area={u.areas.home} />}
+        {!s.young && !s.pupil && <Body part={s.home} area={u.areas.home} />}
         {s.kids && <Body part={s.kids} area={u.areas.kids} />}
         {s.guide && <Body part={s.guide} area={u.areas.guide} />}
         {health ? (

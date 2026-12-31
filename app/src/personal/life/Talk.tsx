@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Result } from './Asked';
 import { Glyph, useLife } from './bits';
 import { canCall } from './call';
-import { ask as wording, sameQuestion, suggestions, type Question } from './cards';
-import { cardOf, isMinor, yearCard } from './compose';
+import { sameQuestion, readyFor, readyLabel, type Question } from './cards';
+import { cardOf, yearCard } from './compose';
+import { pupilPage } from './circle';
+import { adult } from './stage';
 import { directPage } from './direct';
 import { focusYear } from './luck';
 import { solarYear } from './solarYear';
@@ -47,8 +49,11 @@ export function Chat({
   const focus = focusYear(now);
   const direct = directPage(w, chart, now);
   const first = direct && cardOf(chart, focus, w, now, saved);
-  const turn = next ? yearCard(chart, next, w, now, saved) : null;
-  const ready = suggestions(now.getFullYear(), isMinor(chart, now), focusYear(now))
+  const turn =
+    next && (!pupilPage(chart, w, now) || next.year - chart.born.year < adult)
+      ? yearCard(chart, next, w, now, saved)
+      : null;
+  const ready = readyFor(chart, w, now, focusYear(now))
     .filter((q) => !saved.cards.some((c) => sameQuestion(c, q)))
     .slice(0, 3);
   const off = ai.busy || !open?.credit;
@@ -90,7 +95,7 @@ export function Chat({
           <div className="chips">
             {ready.map((q) => (
               <button key={JSON.stringify(q)} onClick={() => ask(q)}>
-                {q.tool === 'years' ? w.questions.next3 : wording(q, w)}
+                {readyLabel(q, chart, w, now)}
               </button>
             ))}
           </div>

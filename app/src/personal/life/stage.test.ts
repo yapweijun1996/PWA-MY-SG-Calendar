@@ -149,7 +149,7 @@ test.skipIf(!built)(
         const expected =
           age < 30
             ? [
-                'trade',
+                ...(job === 5 ? [] : ['trade']),
                 ...(job === 4 ? ['study'] : []),
                 'love',
                 'rich',

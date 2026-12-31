@@ -1,6 +1,6 @@
 import { ageIn, type Chart, type Reader } from './facts';
 
-const youth = ['core', 'study', 'talent', 'raise', 'home', 'trade'] as const;
+const youth = ['core', 'study', 'talent', 'home', 'raise', 'trade'] as const;
 const stages = {
   child: { from: 0, topics: youth },
   teen: { from: 13, topics: youth },
@@ -22,9 +22,12 @@ export const stageOf = (chart: Chart, now: Date): Stage => {
 export const isChild = (chart: Chart, now: Date) => stageOf(chart, now) === 'child';
 export const isMinor = (chart: Chart, now: Date) => ageIn(chart, now) < adult;
 export const youthTopics = (stage: 'child' | 'teen') => stages[stage].topics;
+export const showTrade = (stage: Stage, job: Reader['job']) =>
+  job !== 5 && (stage !== 'elder' || job === 0 || job === 1);
 export function adultTopics(stage: Stage, job: Reader['job']) {
   if (stage === 'child' || stage === 'teen') return [];
   return stages[stage].topics.filter((id) => {
+    if (id === 'trade') return showTrade(stage, job);
     if (stage === 'elder' && (id === 'job' || id === 'boss')) return job === 0 || job === 1;
     // The study question is the student's version of the job question.
     if (id === 'study') return job === 4;

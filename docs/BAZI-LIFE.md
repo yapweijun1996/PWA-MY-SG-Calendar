@@ -112,10 +112,24 @@ summary and expand on tap. Both agent tools use this order.
 | 65 and up | Money, love, job and work style only if employed or running a business, helpers, match |
 
 The optional Chinese `Circle.young` takes `{ sex, age, level, pillars, shares, help }`
-and returns `core`, `study`, `talent`, `raise`, `home` and `trade`, each with a
+and returns `core`, `study`, `talent`, `home`, `raise` and `trade`, each with a
 title, text and reason (`why`). Timeline links to their full cards in About me.
 They replace core, face, pull, stress, blind, work, money and the old home card.
-A missing function or null result keeps the general reading.
+The fifth question covers guidance before 13 and friends thereafter. Without the
+six answers, the general character card remains.
+
+Optional Chinese `Circle.youngTime({ age, teen, scope, theme, sign, draw })` supplies
+`title`, `text` and `tip` for years before 18 and periods starting before 18.
+The reader's current age determines the voice. The leading side and overall verdict
+come from `luck.ts`. The draw advances by one per year or period. Adult previews
+require expanding the lifetime view. Timeline owns the periods. The situation
+picker and adult prompts stay off the pupil page. English and Malay keep their
+general readings. Retired readers and readers aged 65+ skip the career card and
+jump unless they chose employment or business.
+
+`audience.test.ts` scans both tabs including closed answers and every year for 300
+charts per group. Use `CALENDAR_CIRCLE` for the four pupil groups. Set `LIFE_PRINT=1`
+to print to stdout or set it to a private file path to append full readings without runner truncation. Keep the output outside this repository.
 
 **The reader's situation.** Work (six choices) and love (single or with a partner) are asked on the first page and
 under "About me"; both change the same saved record. `Reader` in `facts.ts` is a required argument of every function

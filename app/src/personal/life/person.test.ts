@@ -138,7 +138,7 @@ describe.skipIf(!built)('the personal reading', () => {
     const self = composeSelf(c, zh, now, unsaid);
     const ids = self.all.map((p) => p.id);
     for (const id of [...old, 'me-work', 'me-money']) expect(ids).not.toContain(id);
-    const titles = ['少年', '学习', '长处', '陪伴', '家里', '方向'].map((x) => x + '结论');
+    const titles = ['少年', '学习', '长处', '家里', '陪伴', '方向'].map((x) => x + '结论');
     expect(self.all.slice(0, 6).map((p) => p.title)).toEqual(titles);
     expect(new Set(ids).size).toBe(ids.length);
     const answers = pageAnswers(c, zh, now, unsaid);

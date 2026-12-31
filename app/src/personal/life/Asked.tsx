@@ -1,6 +1,5 @@
-import { allowed, answer, ask as wording, sameQuestion, suggestions, type Question } from './cards';
+import { suitable, answer, ask as wording, sameQuestion, readyFor, readyLabel, type Question } from './cards';
 import { Bar, Card, Reason, useLife } from './bits';
-import { isMinor } from './compose';
 import { focusYear } from './luck';
 
 export type AskFn = (q: Question) => void;
@@ -9,7 +8,7 @@ export const cardId = (q: Question) => `ask-${JSON.stringify(q).replace(/\W+/g, 
 /** The answer to a ready question. The page and the chat show the same one. */
 export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) => void }) {
   const { w, chart, now, saved } = useLife();
-  if (!allowed(q, chart, now)) return null;
+  if (!suitable(q, chart, w, now)) return null;
   const r = answer(q, chart, w, now, saved);
   return (
     <>
@@ -56,7 +55,7 @@ export function Result({ q, pickYear }: { q: Question; pickYear: (year: number) 
 export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) => void }) {
   const { w, chart, now, saved, update } = useLife();
   const u = w.ui;
-  const cards = saved.cards.filter((q) => allowed(q, chart, now));
+  const cards = saved.cards.filter((q) => suitable(q, chart, w, now));
   if (!cards.length)
     return (
       <section className="empty">
@@ -71,7 +70,7 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
       <div className="asked">
         {cards.map((q) => {
           const r = answer(q, chart, w, now, saved);
-          const label = wording(q, w);
+          const label = q.tool === 'shares' ? readyLabel(q, chart, w, now) : wording(q, w);
           return (
             <Card key={cardId(q)} id={cardId(q)}>
               <p className="small soft">{label}</p>
@@ -96,14 +95,14 @@ export function Asked({ ask, pickYear }: { ask: AskFn; pickYear: (year: number) 
 
 export function Questions({ ask }: { ask: AskFn }) {
   const { w, chart, now, saved } = useLife();
-  const left = suggestions(now.getFullYear(), isMinor(chart, now), focusYear(now)).filter(
+  const left = readyFor(chart, w, now, focusYear(now)).filter(
     (q) => !saved.cards.some((c) => sameQuestion(c, q)),
   );
   return (
     <div className="chips">
       {left.map((q) => (
         <button key={cardId(q)} onClick={() => ask(q)}>
-          {q.tool === 'years' ? w.questions.next3 : wording(q, w)}
+          {readyLabel(q, chart, w, now)}
         </button>
       ))}
     </div>

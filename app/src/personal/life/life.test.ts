@@ -16,7 +16,7 @@ import {
   wordsFor,
   type Words,
 } from './compose';
-import { personOf } from './circle';
+import { personOf, pupilPage } from './circle';
 import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
@@ -255,6 +255,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
         const { health } = composeSelf(c, w, now, unsaid);
         expect(health.tip).toBe(w.healthNote);
         if (directPage(w, c, now)) expect(health.text.join('')).not.toMatch(/寿|病|活多久/);
+        else if (pupilPage(c, w, now)) expect(health.text.join('')).not.toMatch(/寿|活多久/);
         else expect(health.text).toContain(w.lifespan);
         expect(health.text.join('')).not.toMatch(/\d/);
       }

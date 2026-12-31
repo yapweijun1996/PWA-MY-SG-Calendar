@@ -1,7 +1,7 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
 import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
-import { circleFor, personOf, youngOf, type Person } from './circle';
+import { circleFor, personOf, pupilPage, youngOf, type Person } from './circle';
 import { hidden } from '../baziStrengthRules';
 import {
   monthYear,
@@ -11,13 +11,15 @@ import {
   directPage,
   sayDecade,
   sayMeet,
+  schoolTime,
+  schoolThemes,
   yearOf,
 } from './direct';
 import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
 import { personWords, selfAreas, selfWords } from './self.zh';
-import { adult, isMinor, isChild, readerFor, stageOf, unpaid } from './stage';
+import { adult, isMinor, isChild, readerFor, showTrade, stageOf, unpaid } from './stage';
 import { atWork, forSituation, situation, tradeOf } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
@@ -63,6 +65,15 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
     theme(chart.me, stem),
   );
 
+// Childhood in an adult retrospective, where there is no direct reading.
+const schoolPast = [
+  ['同伴多', '一起活动的机会多，彼此也爱比较。', '从家里走到人群里，开始学着跟同伴打交道。'],
+  ['想法多', '有了新点子，就想亲手试一试。', '喜欢的东西变多了，也更愿意讲给别人听。'],
+  ['学着安排', '手上的东西怎么分，开始自己拿主意。', '从收拾自己的东西开始，慢慢学会安排时间。'],
+  ['规矩多', '家里和学校的要求都多了起来。', '习惯了按时做完该做的事，也开始帮家里的忙。'],
+  ['有人教', '碰到不懂的地方，有人愿意慢慢讲。', '身边有人耐心示范，跟着做就能学会不少本领。'],
+] as const;
+
 export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
   const card = composeYear(chart, y, w, now, who);
   return { ...card, why: plainFirst(card.why) };
@@ -90,6 +101,20 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
     when: w.yearName(y.year),
     key: isKey(y),
   };
+  const school = schoolTime(chart, w, now, y.year);
+  if (school) return { ...base, ...school };
+  // Adults looking back at their school years also have no workplace there.
+  if (w.lang === 'zh-Hans' && !isMinor(chart, now) && unpaid(readerFor(chart, now, who))) {
+    const [title, text] = schoolPast[y.theme]!;
+    return {
+      ...base,
+      title,
+      text,
+      tip: w.calmTip,
+      tag: schoolThemes[y.theme]!,
+      why: w.yearWhy(y.year, word(w, y)) + w.liChun,
+    };
+  }
   const [title, text] = w.year[y.theme]!;
   const own = [w.yearWhy(y.year, word(w, y)), stemWhy(w, chart, y.stem)];
   if (!lead)
@@ -131,11 +156,25 @@ export function decadeCard(
   d: Decade,
   w: Words,
   now: Date,
+  who: Reader = { job: null, love: null },
 ): Omit<Part, 'text'> & { when: string; text: string } {
+  const school = schoolTime(chart, w, now, d);
+  if (school) return { id: `decade-${d.start.getUTCFullYear()}`, when: span(w, d), ...school };
   const plain = directDecade(w, chart, d, now);
   if (plain) {
-    const { id, title, text, tip, why } = sayDecade(chart, d, w, plain);
+    const { id, title, text, tip, why } = sayDecade(chart, d, w, plain, { who: readerFor(chart, now, who) });
     return { id, when: span(w, d), title, text, tip, why };
+  }
+  if (w.lang === 'zh-Hans' && !isMinor(chart, now) && unpaid(readerFor(chart, now, who))) {
+    const [title, , text] = schoolPast[d.theme]!;
+    return {
+      id: `decade-${d.start.getUTCFullYear()}`,
+      when: span(w, d),
+      title,
+      text,
+      tip: w.calmTip,
+      why: plainFirst(w.decadeWhy(word(w, d))),
+    };
   }
   const [title, text, tip] = w.decade[d.theme]!;
   return {
@@ -187,7 +226,9 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const reader = readerFor(chart, now, who);
   if (direct) who = reader;
   const own = forSituation(personOf(chart, words, now), who);
-  const personal = own || young;
+  const pupil = pupilPage(chart, w, now);
+  const career = !young && !pupil && (!direct || showTrade(stageOf(chart, now), who.job));
+  const personal = own || young || pupil;
   const said = (id: string, key: 'core' | 'money' | 'match'): Part => {
     const { title, text, why } = own![key];
     return { id, title, text: text ? [atWork(own![key], who)] : [], why, mark: own!.ids[key] };
@@ -215,13 +256,23 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const type: Part & { line: string } = {
     id: 'me-type',
     // Keep the technical name in the reason and leave character to the personal reading.
-    title: personal ? w.themes[themeOf(s.type.god)]! : w.typeTitle(typeName, typeTitle),
-    line: direct || young ? level : pattern,
-    text: [personal ? personWords.type : typeText],
+    title: pupil
+      ? schoolThemes[themeOf(s.type.god)]!
+      : personal
+        ? w.themes[themeOf(s.type.god)]!
+        : w.typeTitle(typeName, typeTitle),
+    line: direct || personal ? level : pattern,
+    text: [pupil ? '命格看出生月份里哪一类最突出。' : personal ? personWords.type : typeText],
     ...(!personal && { tip: typeTip }),
     why: join(w, [
-      ...(direct || young ? ['⟦' + pattern + '。⟧'] : []),
-      w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
+      ...(direct || personal ? ['⟦' + pattern + '。⟧'] : []),
+      pupil
+        ? '月份里的字，配合出生日的五行，定出这一类。⟦月支「' +
+          branch(1) +
+          '」，取「' +
+          w.stem(s.type.stem) +
+          '」。⟧'
+        : w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
       w.levelWhy(chart.side, level, chart.firm),
     ]),
   };
@@ -347,12 +398,21 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
           text: [direct && themeOf(s.childGod) === 2 ? personWords.laterSave : w.laterText],
           why: w.laterWhy(branch(3), main(3), w.gods[s.childGod]!),
         };
+  const guides = pupil
+    ? [
+        '一起练习的同学最帮得上忙。',
+        '愿意听新点子的人能帮上忙。',
+        '遇到难题，找会安排时间的人。',
+        '有耐心讲清规矩的老师最能帮忙。',
+        '有问题就请教愿意示范的长辈。',
+      ]
+    : w.guideText;
   const guide: Part | null = own
     ? null
     : {
         id: 'me-guide',
         title: w.guideTitle(s.nobles.map((b) => w.animals[b]!)),
-        text: [w.guideText[chart.help[0]!]!],
+        text: [guides[chart.help[0]!]!],
         why: w.guideWhy(
           w.stem(me),
           s.nobles.map((b) => w.branch(b)),
@@ -366,8 +426,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       vigourText,
       w.healthText(w.body[s.heavyElement]!, w.body[s.lightElement]!),
       w.careHeavy[s.heavyElement]!,
-      w.careLight[s.lightElement]!,
-      ...(!direct ? [w.lifespan] : []),
+      pupil && s.lightElement === 2 ? '吃过早餐再出门。' : w.careLight[s.lightElement]!,
+      ...(!direct && !pupil ? [w.lifespan] : []),
     ],
     tip: w.healthNote,
     why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length),
@@ -378,7 +438,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     text: [],
     rows: s.helpElements.map((e) => {
       const [color, way, place, habit] = w.luck[e]!;
-      return { name: w.luckRow(w.elements[e]!, color, way), habits: [place, habit] };
+      return {
+        name: w.luckRow(w.elements[e]!, color, way),
+        habits: pupil && e === 3 ? ['书桌上的东西用完放回原位。', '每周整理一次书包。'] : [place, habit],
+      };
     }),
     tip: w.luckNote,
     why: w.luckWhy(helps),
@@ -386,7 +449,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
 
   const at = decadeAt(chart, now);
   const met: string[] = [];
-  const turns = own
+  const turns = personal
     ? []
     : (['past', 'now', 'next'] as const).flatMap((when, i) => {
         const d = at < 0 ? undefined : chart.decades[at - 1 + i];
@@ -397,6 +460,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         const plain =
           wording &&
           sayDecade(chart, d, w, wording, {
+            who,
             beside: direct && when === 'past' ? chart.decades[at] : undefined,
           });
         const meet = wording ? sayMeet(chart, d, wording, met) : null;
@@ -411,7 +475,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
             label: w.turnLabels[when],
             when: span(w, d),
             title: plain?.title ?? w.decade[t]![0],
-            ...(direct && when !== 'past' && { summaryOnly: true }),
+            ...(direct && (when !== 'past' || unpaid(who)) && { summaryOnly: true }),
             text: meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
             why: wording
               ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
@@ -443,10 +507,11 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     stress,
     blind,
     help,
-    ...(!young ? [work, money] : []),
+    ...(career ? [work] : []),
+    ...(!young && !pupil ? [money] : []),
     love,
     match,
-    young ? null : home,
+    young || pupil ? null : home,
     kids,
     guide,
     health,
@@ -458,6 +523,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   return {
     core,
     young,
+    pupil,
+    career,
     sky,
     type,
     face,

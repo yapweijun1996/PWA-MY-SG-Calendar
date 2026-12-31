@@ -2,8 +2,9 @@
 import type { Chart, Reader } from './facts';
 import { cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
-import { areaName, directFor, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
-import { readerFor } from './stage';
+import { areaName, directFor, schoolThemes, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
+import { pupilPage } from './circle';
+import { adult, readerFor } from './stage';
 import { judgeYear, lastDirect, loveYears, yearsOf } from './luck';
 import { readMonths, readSelf, readYear, topicYears } from './reading';
 
@@ -32,7 +33,8 @@ export const allowed = (q: Question, chart: Chart, now: Date) =>
   !(q.tool === 'topic' && q.topic === 'love' && isMinor(chart, now));
 export function answer(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answer {
   if (!allowed(q, chart, now)) throw new Error('minor');
-  const found = find(q, chart, w, now, w.lang === 'zh-Hans' ? readerFor(chart, now, who) : who);
+  const words = pupilPage(chart, w, now) ? { ...w, themes: schoolThemes, shortThemes: schoolThemes } : w;
+  const found = find(q, chart, words, now, w.lang === 'zh-Hans' ? readerFor(chart, now, who) : who);
   return { ...found, why: plainFirst(found.why) };
 }
 function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answer {
@@ -195,6 +197,25 @@ export const suggestions = (year: number, minor: boolean, focus = year): Questio
     .map((topic): Question => ({ tool: 'topic', topic, from: focus })),
   { tool: 'shares' },
 ];
+export function readyFor(chart: Chart, w: Words, now: Date, focus: number) {
+  const list = suggestions(now.getFullYear(), isMinor(chart, now), focus);
+  return list.filter(
+    (q) =>
+      suitable(q, chart, w, now) &&
+      !(pupilPage(chart, w, now) && q.tool === 'months' && q.year >= chart.born.year + adult),
+  );
+}
+export function suitable(q: Question, chart: Chart, w: Words, now: Date) {
+  if (!pupilPage(chart, w, now)) return allowed(q, chart, now);
+  const grown = chart.born.year + adult;
+  return (
+    q.tool === 'shares' || q.tool === 'months' || (q.tool === 'years' && q.years.every((y) => y < grown))
+  );
+}
+export function readyLabel(q: Question, chart: Chart, w: Words, now: Date) {
+  if (pupilPage(chart, w, now) && q.tool === 'shares') return '平常最用心的是哪一方面？';
+  return q.tool === 'years' ? w.questions.next3 : ask(q, w);
+}
 export const sameQuestion = (a: Question, b: Question) => JSON.stringify(a) === JSON.stringify(b);
 const isYear = (n: unknown): n is number =>
   typeof n === 'number' && Number.isInteger(n) && n >= 1900 && n <= 2200;

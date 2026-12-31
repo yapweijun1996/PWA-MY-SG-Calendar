@@ -1,6 +1,6 @@
 // Puts the verdicts of luck.ts into sentences. The page, the cards and the agent tools share these results.
 import { hidden } from '../baziStrengthRules';
-import { direct as zh, preview, type Direct } from './direct.zh';
+import { direct as zh, outsideWork, preview, type Direct } from './direct.zh';
 import { ageIn, type Chart, type Decade, type Reader } from './facts';
 import {
   focusYear,
@@ -20,7 +20,7 @@ import {
   type YearLuck,
 } from './luck';
 import { adult, adultTopics, previewEnd, isMinor, readerFor, stageOf, workReader, unpaid } from './stage';
-import { personOf, youngOf, type Person } from './circle';
+import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
 import { atWork, byJob, forSituation, workText, tradeOf } from './situation.zh';
@@ -49,6 +49,35 @@ export const directDecade = (w: Words, chart: Chart, d: Decade, now: Date): Dire
 
 const elementOf = (stem: number) => Math.floor(stem / 2);
 const signTone = { smooth: 'good', mixed: 'flat', heavy: 'bad' } as const;
+
+export const schoolThemes = ['同伴', '表达', '分配', '规矩', '学习'];
+export function schoolTime(chart: Chart, w: Words, now: Date, period: number | Decade) {
+  const read = circleFor(w)?.youngTime;
+  if (!read || !isMinor(chart, now)) return null;
+  const age = ageIn(chart, now);
+  const annual = typeof period === 'number';
+  if ((annual ? period - chart.born.year : period.age) >= adult) return null;
+  const verdict = annual ? judgeYear(chart, period) : judgeDecade(chart, period);
+  const theme = speakers(verdict)[0].theme;
+  const sign = signTone[verdict.tone];
+  const seed = chart.pillars.reduce((n, p) => n * 31 + p.stem * 12 + p.branch, 0);
+  const draw = seed + (annual ? period : chart.decades.indexOf(period));
+  const result = read({
+    age,
+    teen: stageOf(chart, now) === 'teen',
+    scope: annual ? 'year' : 'decade',
+    theme,
+    sign,
+    draw,
+  });
+  const tag = zh.tones[verdict.tone];
+  const when = annual ? w.yearName(period) : monthYear(w, period.start) + '起的十年';
+  return {
+    ...result,
+    tag,
+    why: `${when}，把这一段的干支和出生的八字合起来看，重点在「${schoolThemes[theme]}」，整体是「${tag}」。`,
+  };
+}
 
 type Halves = Parameters<typeof speakers>[0];
 /** The side that agrees with the verdict leads. The other follows when it adds something. */
@@ -155,7 +184,10 @@ export function monthYear(w: Words, date: Date) {
   }
   return format.format(date);
 }
+const forReader = (d: Direct, who?: Reader) => (d === zh && who && unpaid(who) ? outsideWork : d);
+
 export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Reader, beside?: Decade) {
+  d = forReader(d, who);
   const said = both(y, d);
   const seats = y.seats.map((s) => d.seats[s.kind][s.seat]!).filter(Boolean);
   const month = y.starts ? monthYear(w, y.starts.start) : '';
@@ -168,14 +200,17 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
       );
   // Two different pillars can have the same speakers. Only a new side is news.
   const [lead, other] = speakers(y);
+  const next = beside && chart.decades[chart.decades.indexOf(beside) + 1];
+  // A February switch gives the new period the whole solar year, even though
+  // the previous period still appears beside it on the December page.
   const periodSides =
-    beside && (beside === y.decade || beside === y.before || beside === y.starts)
+    beside &&
+    (beside === y.decade || beside === y.before || beside === y.starts || (next && y.starts === next))
       ? speakers(judgeDecade(chart, beside))
       : [];
   const known = ({ god, sign }: Side) => periodSides.some((s) => s.god === god && s.sign === sign);
   const overlap = known(lead) || known(other);
   const fresh = known(lead) ? other : lead;
-  const next = beside && chart.decades[chart.decades.indexOf(beside) + 1];
   const echoesNext = next && said.title === both(judgeDecade(chart, next), d).title;
   // A new burden alone must not be the headline of a smooth year, or vice versa.
   const change =
@@ -289,8 +324,9 @@ export function sayDecade(
   x: Decade,
   w: Words,
   d: Direct,
-  { beside, brief }: { beside?: Decade | undefined; brief?: boolean } = {},
+  { beside, brief, who }: { beside?: Decade | undefined; brief?: boolean; who?: Reader } = {},
 ) {
+  d = forReader(d, who);
   const j = judgeDecade(chart, x);
   return {
     id: `decade-${x.start.getUTCFullYear()}`,
@@ -489,7 +525,7 @@ export function youngQuestions(chart: Chart, w: Words, now: Date): Question[] | 
   const labels = zh.ask.young;
   return youngOf(chart, w, now)?.map(({ key, title }) => ({
     id: key,
-    q: labels[key],
+    q: key === 'raise' && stageOf(chart, now) === 'teen' ? zh.ask.friends : labels[key],
     a: title,
     text: '',
     why: '',
@@ -501,6 +537,7 @@ export function youngQuestions(chart: Chart, w: Words, now: Date): Question[] | 
 export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus: number, picked: Reader) {
   const topics = adultTopics(stageOf(chart, now), picked.job);
   const who = readerFor(chart, now, picked);
+  d = forReader(d, who);
   const last = lastDirect(focus);
   const ten = yearsOf(chart, focus, last);
   const at = decadeAt(chart, now);

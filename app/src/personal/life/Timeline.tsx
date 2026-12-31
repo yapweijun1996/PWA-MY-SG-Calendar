@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Asked, type AskFn } from './Asked';
 import { cardOf, composeSelf, decadeCard, isChild, join, span, yearCard } from './compose';
 import { Card, Fit, Glyph, Reason, useLife } from './bits';
-import { directPage, youngQuestions } from './direct';
+import { pupilPage } from './circle';
+import { adult } from './stage';
+import { direct as chinese } from './direct.zh';
+import { directPage, schoolTime, youngQuestions } from './direct';
 import { Areas, Front, Questions } from './Front';
 import { focusYear, lastDirect } from './luck';
 import { solarYear, startYear } from './solarYear';
@@ -10,7 +13,7 @@ import { decadeAt, isKey, keyYears, readYear } from './reading';
 
 export function Timeline({
   ask,
-  year,
+  year: selected,
   setYear,
   story,
   deeper,
@@ -28,6 +31,11 @@ export function Timeline({
   const young = youngQuestions(chart, w, now);
   const [more, openMore] = useState(false);
   const thisYear = solarYear(now);
+  const pupil = pupilPage(chart, w, now);
+  const grown = chart.born.year + adult;
+  const folded = pupil && !more;
+  const year = folded ? Math.min(selected, grown - 1) : selected;
+
   const first = chart.decades[0] && startYear(chart.decades[0]);
   // Childhood before the first ten-year period, then the periods. Without periods, only the years around now.
   const spans = [
@@ -44,20 +52,31 @@ export function Timeline({
   // The periods end about age 100. Later years get a span of their own, without a period.
   const end = spans.at(-1)!.to;
   if (year > end) spans.push({ from: end + 1, to: Math.max(year, end + 10), decade: null });
+  const visible = folded ? spans.filter((s) => s.from < grown && (!s.decade || s.decade.age < adult)) : spans;
+  // A January start belongs to the preceding solar year. Keep that last school year reachable.
+  const last = visible.at(-1);
+  if (folded && last && last.to < grown - 1 && chart.decades.length) last.to = grown - 1;
   const current = decadeAt(chart, now);
   const at = Math.max(
     0,
-    spans.findIndex((s) => year <= s.to),
+    visible.findIndex((s) => year <= s.to),
   );
-  const shown = spans[at]!;
+  const shown = visible[at]!;
   const d = shown.decade;
   const isNow = d !== null && d === chart.decades[current];
   const card = cardOf(chart, year, w, now, saved);
-  const next = keyYears(chart, thisYear + 1, thisYear + 10, 1)[0];
+  const next = keyYears(
+    chart,
+    thisYear + 1,
+    pupil ? Math.min(grown - 1, thisYear + 10) : thisYear + 10,
+    1,
+  )[0];
   const nextCard = next && yearCard(chart, next, w, now, saved);
   const self = composeSelf(chart, w, now, saved);
-  const head = d ? decadeCard(chart, d, w, now) : null;
-  const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i);
+  const head = d ? decadeCard(chart, d, w, now, saved) : null;
+  const years = Array.from({ length: shown.to - shown.from + 1 }, (_, i) => shown.from + i).filter(
+    (y) => !folded || y < grown,
+  );
   const pickYear = (y: number) => {
     setYear(y);
     show('year');
@@ -70,7 +89,7 @@ export function Timeline({
     <>
       {!direct && (
         <div className="lead">
-          {nextCard && (
+          {nextCard && (!pupil || nextCard.year !== year) && (
             <button className="next" onClick={() => pickYear(nextCard.year)}>
               <small>{u.nextKey(nextCard.when)}</small>
               <b>{nextCard.title}</b>
@@ -82,29 +101,37 @@ export function Timeline({
           </button>
         </div>
       )}
-      {spans.length > 1 && (
+      {visible.length > 1 && (
         <Decades
           label={u.eachDecade}
           at={at}
-          items={spans.map((s) => {
+          items={visible.map((s) => {
             const here = s.decade ? s.decade === chart.decades[current] : current < 0 && thisYear <= s.to;
             return {
               key: s.from,
               past: s.to < thisYear && !here,
               top: here ? u.now : u.age(s.decade?.age ?? 0),
-              name: s.decade ? w.shortThemes[s.decade.theme]! : '–',
+              name: s.decade
+                ? (schoolTime(chart, w, now, s.decade)?.tag ?? w.shortThemes[s.decade.theme]!)
+                : '–',
               go: () => setYear(here && thisYear >= s.from && thisYear <= s.to ? thisYear : s.from),
             };
           })}
         />
       )}
+      {pupil && more && <p className="small soft">18岁起的年份和十年，讲的是长大以后的生活。</p>}
       <div className="duo">
         <section className="stage">
           {head ? (
             <>
               <p className="when">{head.when}</p>
-              <h2>{head.title}</h2>
-              <p>{head.text}</p>
+              {(!direct || !isNow) && (
+                <>
+                  <h2>{head.title}</h2>
+                  <p>{head.text}</p>
+                </>
+              )}
+              {pupil && head.tip && <p className="tip">{head.tip}</p>}
               {isNow && (
                 <>
                   <div className="left">
@@ -209,10 +236,22 @@ export function Timeline({
             </div>
           )}
           {life}
+          {pupil && (
+            <button
+              className="line"
+              aria-expanded={more}
+              onClick={() => {
+                if (more && year >= grown) setYear(Math.min(focus, grown - 1));
+                openMore(!more);
+              }}
+            >
+              {more ? chinese.ui.lifeHide : chinese.ui.lifeShow}
+            </button>
+          )}
         </>
       )}
       <Asked ask={ask} pickYear={pickYear} />
-      {!direct && !young && (
+      {!direct && !young && !pupil && (
         <>
           <h2 className="head">{u.who}</h2>
           <article className="card">
@@ -272,10 +311,11 @@ function Decades({
 export function useStory() {
   const { w, chart, now, saved } = useLife();
   const u = w.ui;
-  const thisYear = now.getFullYear();
+  const pupil = pupilPage(chart, w, now);
+  const thisYear = pupil ? Math.min(now.getFullYear(), chart.born.year + adult - 1) : now.getFullYear();
   const self = composeSelf(chart, w, now, saved);
   const d = chart.decades[decadeAt(chart, now)];
-  const today = d ? decadeCard(chart, d, w, now) : cardOf(chart, thisYear, w, now, saved);
+  const today = d ? decadeCard(chart, d, w, now, saved) : cardOf(chart, thisYear, w, now, saved);
   const comma = w.lang === 'zh-Hans' ? '，' : ', ';
   return [
     {
@@ -292,7 +332,12 @@ export function useStory() {
       return { ...c, label: `${u.past}${comma}${c.when}`, tip: '', past: true };
     }),
     { ...today, tip: today.tip ?? '', label: `${u.now}${comma}${d ? span(w, d) : today.when}`, past: false },
-    ...keyYears(chart, thisYear + 1, thisYear + 10, 2).map((y) => {
+    ...keyYears(
+      chart,
+      thisYear + 1,
+      pupil ? Math.min(thisYear + 10, chart.born.year + adult - 1) : thisYear + 10,
+      2,
+    ).map((y) => {
       const c = yearCard(chart, y, w, now, saved);
       return { ...c, label: `${u.future}${comma}${c.when}`, past: false };
     }),
