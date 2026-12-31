@@ -235,7 +235,10 @@ describe.skipIf(!built)('readings from the real engine', () => {
         Array.from({ length: 20 }, (_, y) => cardOf(c, 2016 + y, w, now, unsaid)),
         aiBrief(c, w, now, unsaid),
       ]);
-      expect(output).not.toMatch(/undefined|NaN|\[object|(?<!"love":)null,"why"|""(?!,"past")/);
+      // With the personal reading, a period that is over has a title and no text.
+      expect(output.replace(/("title":"[^"]+","text":)""(,"why":"上一个十年)/g, '$1"-"$2')).not.toMatch(
+        /undefined|NaN|\[object|(?<!"love":)null,"why"|""(?!,"past")/,
+      );
       if (w.lang !== 'zh-Hans') expect(output.replace(/[甲-鿿]{1,4}/g, '')).not.toMatch(/[，。！？]/);
       if (w.lang === 'en') self.all.forEach((p) => seen.add(p.title));
     });
@@ -431,9 +434,9 @@ describe.skipIf(!built)('a verdict that holds together', () => {
       expect(cards.join('')).not.toMatch(/undefined|。。|「」/);
       for (const line of new Set(cards.join('').split(/(?<=[。？！])/)))
         seen.set(line, (seen.get(line) ?? 0) + 1);
-      // The first page and the deep page do not repeat the same passage.
+      // With the personal reading a period has one text everywhere. Without it, the deep page says what it does to this reader.
       const turns = self.time?.turns.map((t) => t.text) ?? [];
-      expect(turns).not.toContain(f.now?.text);
+      if (!f.own) expect(turns).not.toContain(f.now?.text);
       expect(turns).not.toContain(f.turn?.text);
     }
     expect(people).toBeGreaterThan(400);

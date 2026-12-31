@@ -254,7 +254,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       expect(signs(2)[y.year]).toBe(y.money.sign);
     }
     // The year card does not repeat the period card above it, and leaves settling down to the settling years.
-    expect(f.year.title).toBe('漏财特别凶的一年');
+    expect(f.year.title).toBe('又一次漏财的一年');
     expect(f.year.areas[2]!.text).not.toMatch(/婚/);
     // No two years of the ten say the same.
     const years = yearsOf(c, 2027, 2036).map((y) => cardOf(c, y.year, w, today, unsaid));
