@@ -464,10 +464,12 @@ async function journey({ width, language, dark }) {
     await app.locator('.tabs button').nth(1).click();
     await step('7-self');
     await app.locator('#me-health .line').click();
+    // Before the reader says single or with a partner, a build with the personal reading shows both, like the tool.
+    const open = await app.locator('main').innerText();
     await app.locator('#me-now .chips').nth(0).locator('button').nth(1).click();
     await app.locator('#me-now .chips').nth(1).locator('button').nth(0).click();
     await app.locator('.mini button').first().click();
-    const shown = await app.locator('main').innerText();
+    const shown = open + (await app.locator('main').innerText());
     const said = await page.evaluate(
       async ([birth, lang]) => ({
         reading: await window.baziTools.call('bazi_reading', { birth, lang }),

@@ -73,7 +73,7 @@ export const direct = {
     },
     {
       good: ['贵人到', '有长辈或上司肯教你，也肯在背后替你说话。'],
-      bad: ['靠人靠惯了', '样样等人安排，别人早就走到你前面。'],
+      bad: ['样样靠人，自己走得慢', '一直等人安排，别人早就走到你前面。'],
       flat: ['慢慢累积', '看不到大变化，底子却在长。'],
     },
   ] satisfies Pick[],
@@ -527,6 +527,8 @@ export const direct = {
     pairedNote: '能定下来的年份，再拖就容易淡掉。',
     loveNoneNote: '不是没有姻缘，是不会突然掉下来。要靠朋友介绍，靠自己主动。',
     mate: '我的另一半是怎样的人？',
+    /** For a build with the personal reading. */
+    match: '我跟怎样的人合得来？',
     /** By the main hidden stem of the day branch. */
     mates: [
       '像朋友，有主见，谁也不服谁',

@@ -180,13 +180,16 @@ export function Front({
           </div>
         </Card>
       )}
-      <Card id={f.temper.id}>
-        <p className="when">{u.temper}</p>
-        <p>{f.temper.text}</p>
-        <div className="acts">
-          <Reason about={u.temper}>{f.temper.why}</Reason>
-        </div>
-      </Card>
+      {/* With the personal reading, the card at the end of this page says who the reader is. */}
+      {!f.own && (
+        <Card id={f.temper.id}>
+          <p className="when">{u.temper}</p>
+          <p>{f.temper.text}</p>
+          <div className="acts">
+            <Reason about={u.temper}>{f.temper.why}</Reason>
+          </div>
+        </Card>
+      )}
       {f.past.length > 0 && (
         <Card id="past" className="past-check">
           <h2>{u.past}</h2>

@@ -1,6 +1,6 @@
 # BaZi reading: past, present and future
 
-**R09 · BZ-LIFE-3 · built and checked by machine, 2026-12-29. Live in Pomelo; the owner tests it with real people.** The pillars and
+**R10 · BZ-LIFE-3 · built and checked by machine, 2026-12-31. Live in Pomelo; the owner tests it with real people.** The pillars and
 dates are checked calculations. The interpretations are simplified tradition: no
 practitioner and no native Malay or English reader has reviewed them. Every page
 says that the reading is for reference and entertainment.
@@ -83,6 +83,19 @@ of `self.zh.ts` for the same readers who get the direct first page; children and
 readers keep the calmer words. The built-in AI reads the first page's answers with
 `read_answers`, and outside agents get them in `bazi_reading`, so neither contradicts
 the page.
+
+A build with relationship rules may also bring a personal reading (`Circle.person` in
+`circle.ts`): character, life with a partner, single life, money and who fits, chosen from
+ready paragraphs by two facts of the chart. It is Chinese only, for ages from 18 with a
+known birth time; everybody else keeps the page as it was. The rule for such a reader:
+**who somebody is comes only from the personal reading, when things happen comes only from
+`luck.ts`.** So the older character, two-sided, stress, blind-spot, money and partner
+sentences stay out, and the cards about a year, a period or a job drop their half sentence
+about the reader (`habits` in `own.ts`). Star signs stay, with a line that BaZi counts when
+the two differ. Love shows life with a partner or single life as the reader chose, and both
+when nothing is chosen. The texts are not in this repository. `person.test.ts` checks all
+this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well before a
+release.
 
 The owner chose a bold voice for entertainment (2026-12-29): the page answers six
 questions first (money, love, partner, job, own business, people) and says good and

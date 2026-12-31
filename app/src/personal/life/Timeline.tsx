@@ -206,10 +206,7 @@ export function Timeline({
       <h2 className="head">{u.who}</h2>
       <article className="card">
         <h3>{self.core.title}</h3>
-        <p>
-          {self.core.text[1]}
-          {u.andPull(self.pull.title)}
-        </p>
+        <p>{self.pull ? self.core.text[1] + u.andPull(self.pull.title) : self.core.text[0]}</p>
         <button className="line" onClick={deeper}>
           {u.deeper}
         </button>

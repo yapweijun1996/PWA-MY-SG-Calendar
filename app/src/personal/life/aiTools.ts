@@ -79,7 +79,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
     return { result: { ...facts, readerIsChild: isChild(chart, now), readerIsUnder18: isMinor(chart, now) } };
   }
   if (name === 'read_person') {
-    const parts = composeSelf(chart, w, now).all;
+    const parts = composeSelf(chart, w, now, saved.love).all;
     if (args.part === undefined) return { result: { parts } };
     const id = `me-${String(args.part)}`;
     const part = parts.find((p) => p.id === id);

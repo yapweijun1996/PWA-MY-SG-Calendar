@@ -1,13 +1,13 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
 import { ageIn, mod, theme, type Chart, type Decade } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
-import { circleFor } from './circle';
+import { circleFor, personOf, type Person } from './circle';
 import { hidden } from '../baziStrengthRules';
 import { bringsDecade, directDecade, directFor, directPage, sayDecade, sayMeet, yearOf } from './direct';
 import { focusYear, loveYears as strongest } from './luck';
 import { en } from './words.en';
 import { ms } from './words.ms';
-import { selfAreas, selfWords } from './self.zh';
+import { personWords, selfAreas, selfWords } from './self.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -15,7 +15,15 @@ export { ageIn };
 /** Tamil has no reviewed BaZi wording, so it reads the English text. */
 export const wordsFor = (locale: string): Words => (locale === 'zh-Hans' ? zh : locale === 'ms' ? ms : en);
 
-export type Part = { id: string; title: string; text: string[]; tip?: string; why: string };
+export type Part = {
+  id: string;
+  title: string;
+  text: string[];
+  tip?: string;
+  why: string;
+  /** Names the chosen paragraph, so that "does it fit?" belongs to these words and not to the part. */
+  mark?: string;
+};
 export type YearCard = Omit<Part, 'text'> & {
   year: number;
   when: string;
@@ -130,8 +138,11 @@ export type SelfPage = ReturnType<typeof composeSelf>;
 /** The bold wording of the deep page for the same readers who get the direct first page. */
 export const selfFor = (w: Words, chart: Chart, now: Date): Words =>
   directPage(w, chart, now) ? { ...w, ...selfWords, ui: { ...w.ui, areas: selfAreas } } : w;
-/** Everything a reading usually covers, in one fixed order. */
-export function composeSelf(chart: Chart, words: Words, now: Date) {
+/**
+ * Everything a reading usually covers, in one fixed order. `status` indexes w.loves. Where a build has the personal
+ * reading, only that says what the reader is like: older sentences about the same subject stay out.
+ */
+export function composeSelf(chart: Chart, words: Words, now: Date, status: number | null = null) {
   const w = selfFor(words, chart, now);
   const s = readSelf(chart);
   const { pillars, me, shares } = chart;
@@ -151,65 +162,80 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   // The verdict that some practitioners give instead, and what would help then.
   const rival = !chart.contested ? null : chart.level === 'strong' ? ('weak' as const) : ('strong' as const);
   const rivalHelps = (rival === 'weak' ? [4, 0] : [1, 2]).map((t) => w.elements[(elementOf(me) + t) % 5]!);
-  const core: Part = {
-    id: 'me-core',
-    title: natureTitle,
-    text: [nature, w.ground[ground]],
-    why: w.coreWhy(
-      w.stem(me),
-      element,
-      w.elements[(elementOf(me) + s.command) % 5]!,
-      s.ownSeason,
-      chart.roots.map((i) => w.seats[i]!),
-    ),
+  const own = personOf(chart, words, now);
+  const said = (id: string, key: 'core' | 'money' | 'match'): Part => {
+    const { title, text, why } = own![key];
+    return { id, title, text: [text], why, mark: own!.ids[key] };
   };
+  const core: Part = own
+    ? said('me-core', 'core')
+    : {
+        id: 'me-core',
+        title: natureTitle,
+        text: [nature, w.ground[ground]],
+        why: w.coreWhy(
+          w.stem(me),
+          element,
+          w.elements[(elementOf(me) + s.command) % 5]!,
+          s.ownSeason,
+          chart.roots.map((i) => w.seats[i]!),
+        ),
+      };
   const [typeTitle, typeText, typeTip] = w.types[s.type.god]!;
   const typeName = w.typeName(s.type.god, s.type.peer);
   const type: Part & { line: string } = {
     id: 'me-type',
     title: w.typeTitle(typeName, typeTitle),
     line: w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : ''),
-    text: [typeText],
-    tip: typeTip,
+    text: [own ? personWords.type : typeText],
+    ...(!own && { tip: typeTip }),
     why: join(w, [
       w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
       w.levelWhy(chart.side, level, chart.firm),
     ]),
   };
-  const face: Part & { outer: string; inner: string } = {
-    id: 'me-face',
-    title: w.ui.faceTitle,
-    outer: w.outer[s.outer]!,
-    inner: w.inner[s.inner]!,
-    text: [themeOf(s.outer) === themeOf(s.inner) ? w.faceSame : w.faceApart],
-    why: w.faceWhy(w.stem(pillars[1]!.stem), w.gods[s.outer]!, branch(2), main(2), w.gods[s.inner]!),
-  };
+  const face: (Part & { outer: string; inner: string }) | null = own
+    ? null
+    : {
+        id: 'me-face',
+        title: w.ui.faceTitle,
+        outer: w.outer[s.outer]!,
+        inner: w.inner[s.inner]!,
+        text: [themeOf(s.outer) === themeOf(s.inner) ? w.faceSame : w.faceApart],
+        why: w.faceWhy(w.stem(pillars[1]!.stem), w.gods[s.outer]!, branch(2), main(2), w.gods[s.inner]!),
+      };
   const [pullTitle, pullText, pullTip] = w.pull[[s.first, s.second].sort().join('')]!;
-  const pull: Part & { sides: number[] } = {
-    id: 'me-pull',
-    title: pullTitle,
-    text: [pullText],
-    tip: pullTip,
-    sides: [s.first, s.second],
-    why: w.pullWhy(share(w, chart, s.first), share(w, chart, s.second)),
-  };
+  const pull: (Part & { sides: number[] }) | null = own
+    ? null
+    : {
+        id: 'me-pull',
+        title: pullTitle,
+        text: [pullText],
+        tip: pullTip,
+        sides: [s.first, s.second],
+        why: w.pullWhy(share(w, chart, s.first), share(w, chart, s.second)),
+      };
   const [stressTitle, stressText] = w.stress[s.first]!;
   const [ease, easeWhy] = w.ease[chart.level];
-  const stress: Part = {
-    id: 'me-stress',
-    title: stressTitle,
-    text: [stressText],
-    tip: ease,
-    why: w.stressWhy(share(w, chart, s.first), easeWhy),
-  };
+  const stress: Part | null = own
+    ? null
+    : {
+        id: 'me-stress',
+        title: stressTitle,
+        text: [stressText],
+        tip: ease,
+        why: w.stressWhy(share(w, chart, s.first), easeWhy),
+      };
   const [blindTitle, blindText, blindTip] = w.blind[s.last]!;
-  const blind: Part = {
-    id: 'me-blind',
-    title: blindTitle,
-    text: [blindText],
-    tip: blindTip,
-    why: w.blindWhy(share(w, chart, s.last)),
-  };
+  const blind: Part | null = own
+    ? null
+    : {
+        id: 'me-blind',
+        title: blindTitle,
+        text: [blindText],
+        tip: blindTip,
+        why: w.blindWhy(share(w, chart, s.last)),
+      };
   const help: Part = {
     id: 'me-help',
     title: w.helpTitle(helps, chart.level),
@@ -223,42 +249,47 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
   const work: Part & { jobs: string[]; fields: string } = {
     id: 'me-work',
     title: workTitle,
-    text: [workText, w.workStyle[s.workStyle]],
+    text: !own
+      ? [workText, w.workStyle[s.workStyle]]
+      : [s.workGod === 7 && s.workStyle === 'free' ? personWords.firmFirst : w.workStyle[s.workStyle]],
     jobs: w.jobs[s.workGod]!,
     fields: s.helpElements.map((e) => w.fields[e]!).join(w.lang === 'zh-Hans' ? '；' : '; '),
     why: w.workWhy(branch(1), main(1), w.gods[s.workGod]!),
   };
   const [moneyTitle, moneyText] = w.money[s.money];
-  const money: Part = {
-    id: 'me-money',
-    title: moneyTitle,
-    text: [moneyText],
-    tip: w.keep[s.keep],
-    why: w.moneyWhy(
-      w.elements[(elementOf(me) + 2) % 5]!,
-      s.money,
-      s.moneySeats.map((i) => w.seats[i]!),
-    ),
-  };
-  const from = focusYear(now);
-  const loveYears = strongest(chart, from, from + 9).settle;
-  const love: Part | null = isMinor(chart, now)
-    ? null
+  const money: Part = own
+    ? said('me-money', 'money')
     : {
-        id: 'me-love',
-        title: w.need[themeOf(s.inner)]!,
-        text: [
-          w.close[s.love.kind],
-          ...(loveYears.length ? [w.loveYears(w.list(loveYears.map((y) => w.yearName(y))))] : []),
-        ],
-        why: w.loveWhy(
-          branch(2),
-          w.gods[s.inner]!,
-          s.love.kind,
-          w.seats[s.love.seat] ?? '',
-          s.love.seat < 0 ? '' : branch(s.love.seat),
+        id: 'me-money',
+        title: moneyTitle,
+        text: [moneyText],
+        tip: w.keep[s.keep],
+        why: w.moneyWhy(
+          w.elements[(elementOf(me) + 2) % 5]!,
+          s.money,
+          s.moneySeats.map((i) => w.seats[i]!),
         ),
       };
+  const from = focusYear(now);
+  const loveYears = strongest(chart, from, from + 9).settle;
+  const settle = loveYears.length ? [w.loveYears(w.list(loveYears.map((y) => w.yearName(y))))] : [];
+  const love: Part | null = isMinor(chart, now)
+    ? null
+    : own
+      ? sayStatus(own, status, settle)
+      : {
+          id: 'me-love',
+          title: w.need[themeOf(s.inner)]!,
+          text: [w.close[s.love.kind], ...settle],
+          why: w.loveWhy(
+            branch(2),
+            w.gods[s.inner]!,
+            s.love.kind,
+            w.seats[s.love.seat] ?? '',
+            s.love.seat < 0 ? '' : branch(s.love.seat),
+          ),
+        };
+  const match = own && said('me-match', 'match');
   const home: Part = {
     id: 'me-home',
     title: w.home[themeOf(s.homeGod)]!,
@@ -318,7 +349,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     const wording = directDecade(w, chart, d, now);
     const plain =
       wording && sayDecade(chart, d, w, wording, { beside: when === 'past' ? chart.decades[at] : undefined });
-    const meet = wording && sayMeet(chart, d, wording, met);
+    const meet = wording && sayMeet(chart, d, wording, met, !own);
     if (meet) met.push(meet);
     const place = s.order.indexOf(t);
     const how =
@@ -350,7 +381,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
       }
     : null;
   // Western signs, where a build has their wording.
-  const sky = (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now))) ?? null;
+  const sky =
+    (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now), own !== null)) ?? null;
   const parts = [
     core,
     sky,
@@ -363,6 +395,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     work,
     money,
     love,
+    match,
     home,
     kids,
     guide,
@@ -384,6 +417,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     work,
     money,
     love,
+    match,
     home,
     kids,
     guide,
@@ -393,10 +427,39 @@ export function composeSelf(chart: Chart, words: Words, now: Date) {
     all: parts.filter((p) => p !== null) as Part[],
   };
 }
+/** Love as it is for this reader. Before the reader says which, both, each with its condition. */
+function sayStatus(own: Person, status: number | null, settle: string[]): Part {
+  const part = { id: 'me-love', why: `${own.pair.why}${personWords.yearsWhy}` };
+  if (status !== null) {
+    const key = status ? 'pair' : 'single';
+    const { title, text, why } = own[key];
+    return {
+      ...part,
+      title,
+      text: [text, ...settle],
+      why: `${why}${personWords.yearsWhy}`,
+      mark: own.ids[key],
+    };
+  }
+  const both = ([1, 0] as const).map((i) => {
+    const { title, text } = own[i ? 'pair' : 'single'];
+    return `${personWords.either[i]}${title}。${text}`;
+  });
+  return {
+    ...part,
+    title: personWords.both,
+    text: [...both, ...settle],
+    mark: `${own.ids.pair} ${own.ids.single}`,
+  };
+}
 /** The plain sentences of a part, including the pieces a page draws on their own. */
 export function sayPart(p: Part, w: Words) {
   const { outer, inner, jobs, rows, turns, line } = p as Partial<
-    SelfPage['face'] & SelfPage['work'] & SelfPage['luck'] & SelfPage['type'] & NonNullable<SelfPage['time']>
+    NonNullable<SelfPage['face']> &
+      SelfPage['work'] &
+      SelfPage['luck'] &
+      SelfPage['type'] &
+      NonNullable<SelfPage['time']>
   >;
   const stop = w.lang === 'zh-Hans' ? '。' : '.';
   const end = (s: string) => (/[。.？?！!：:]$/.test(s) ? s : s + stop);
@@ -423,6 +486,10 @@ export function sayPart(p: Part, w: Words) {
 export function adviceNow(chart: Chart, words: Words, now: Date, job: number | null, love: number | null) {
   const w = selfFor(words, chart, now);
   const s = readSelf(chart);
+  // How the day branch is linked says how two people live together. A single reader of the personal reading is told there
+  // how they fall in love, so the advice here is only the one that fits everybody.
+  const own = personOf(chart, words, now);
+  const link = !own ? s.love.kind : love === 0 ? 'none' : own.link;
   const d = chart.decades[decadeAt(chart, now)];
   const wording = d ? directDecade(w, chart, d, now) : null;
   return {
@@ -432,7 +499,7 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
     love:
       love === null || isMinor(chart, now)
         ? null
-        : { name: w.loves[love]!, text: w.loveAdvice[love]![s.love.kind]! },
+        : { name: w.loves[love]!, text: w.loveAdvice[love]![link]! },
     why: plainFirst(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
   };
 }

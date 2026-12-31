@@ -223,7 +223,8 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
   };
   function copy() {
     const done =
-      navigator.clipboard?.writeText(aiBrief(chart!, w, now)) ?? Promise.reject(new Error('No clipboard'));
+      navigator.clipboard?.writeText(aiBrief(chart!, w, now, saved?.love)) ??
+      Promise.reject(new Error('No clipboard'));
     done.then(
       () => setCopied(u.copied),
       () => setCopied(u.copyFail),

@@ -261,7 +261,7 @@ export const selfWords = {
   loveYears: (years: string) => `最适合定下来的，是${years}。`,
   home: [
     '从小靠自己，朋友比家人更懂你',
-    '从小有主见，大人讲你，你会顶回去',
+    '小时候有主见，大人讲你，你会顶回去',
     '从小就知道钱不好赚',
     '从小被要求懂事，没怎么任性过',
     '从小有人教、有人顾，家里是你的后盾',
@@ -302,7 +302,7 @@ export const selfWords = {
     {
       clash: '别一见钟情就定下来。吵过一次，还能好好和好，才算合。',
       harm: '别让对方猜。喜欢就说喜欢，不舒服当天就说。',
-      combine: '你太快投入。先看对方三个月，再决定要给多少。',
+      combine: '别太快投入。先看对方三个月，再决定要给多少。',
       none: '缘分不会自己上门。固定参加一个活动，去认识新的人。',
     },
     {
@@ -314,3 +314,16 @@ export const selfWords = {
   ],
 } satisfies Partial<Words>;
 export const selfAreas = areas;
+
+/** Around the personal reading of a build that has it. */
+export const personWords = {
+  money: '你怎样用钱？',
+  love: '你的感情怎样？什么时候定下来？',
+  match: '你跟怎样的人合得来？',
+  type: '命格讲的是你靠什么出头，不是讲你的脾气。',
+  /** A month that suits a large firm in a chart that suits an own business: first one, then the other. */
+  firmFirst: '先在制度清楚的地方学本事、认识客人，学会了，再出来自己做。',
+  both: '有伴和单身，各有各的读法',
+  either: ['单身的话，', '有伴的话，'],
+  yearsWhy: '⟦适合的年份看配偶星、和日支的相合、红鸾、天喜和桃花。⟧',
+} as const;

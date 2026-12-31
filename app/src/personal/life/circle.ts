@@ -1,10 +1,10 @@
 // How several people get along. The rules and the wording are not part of this repository: a build that has them
 // names the file in CALENDAR_CIRCLE. Without it, and in other languages, the page of two people stays.
 import { circle as given } from './circle.none';
-import { ageIn, type Chart } from './facts';
+import { ageIn, type Chart, type Pair, type Sex } from './facts';
 import type { Answer, Hour, Matter } from './ask';
 import type { DayAsk, DayFacts, DayPlan, Event, Meets } from './days';
-import { readPair, readSelf, type PairFacts } from './reading';
+import { readPair, readSelf, type Link, type PairFacts } from './reading';
 import type { Part, Words } from './compose';
 import type { Signs } from './signs';
 import { landing, seat, type Seat } from './stars';
@@ -62,6 +62,13 @@ export type GroupAnswer = {
   note: string;
   pairs: { a: string; b: string; level: Level; word: string }[];
 };
+type Said = { title: string; text: string; why: string };
+/** The personal reading: who somebody is. `title` is the verdict, `ids` name the chosen paragraphs. */
+export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said> & {
+  /** How the day branch meets the others, as this reading counts it. */
+  link: Link;
+  ids: Record<'core' | 'pair' | 'single' | 'money' | 'match', string>;
+};
 export type Circle = {
   kinds: { id: Kind; name: string; max: number }[];
   pool: (kind: Kind, people: Member[]) => Member[];
@@ -74,9 +81,15 @@ export type Circle = {
   sky: {
     /** The names of the signs. */
     say: (signs: Signs) => Record<keyof Signs, string>;
-    /** The part of the personal reading about them. */
-    person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
+    /** The part of the reading about them. `own`: the page also has the personal reading, which speaks about love. */
+    person: (
+      signs: Signs,
+      age: number,
+      own: boolean,
+    ) => Part & { rows: { name: string; habits: string[] }[] };
   };
+  /** Null for a reader that it has no words for: under 18, or without a birth time. */
+  person: (row: { sex: Sex; age: number; level: string; pillars: Pair[]; shares: number[] }) => Person | null;
   /** One question about now, read from a Qi Men board. */
   ask: {
     topics: (minor: boolean) => { id: Matter; name: string }[];
@@ -134,6 +147,21 @@ export type Circle = {
 };
 
 export const circleFor = (w: Words): Circle | null => (w.lang === 'zh-Hans' ? given : null);
+
+const read = new WeakMap<Chart, { age: number; person: Person | null }>();
+/** The personal reading of one chart, where a build has it. It replaces every other sentence about what somebody is like. */
+export function personOf(chart: Chart, w: Words, now: Date): Person | null {
+  const circle = circleFor(w);
+  if (!circle) return null;
+  const age = ageIn(chart, now);
+  let known = read.get(chart);
+  if (known?.age !== age) {
+    const { sex, level, pillars, shares } = chart;
+    known = { age, person: circle.person({ sex, age, level, pillars, shares }) };
+    read.set(chart, known);
+  }
+  return known.person;
+}
 
 export function memberOf(
   chart: Chart,

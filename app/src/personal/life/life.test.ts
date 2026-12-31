@@ -16,6 +16,7 @@ import {
   wordsFor,
   type Words,
 } from './compose';
+import { personOf } from './circle';
 import { composeFront, directPage } from './direct';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
@@ -179,7 +180,16 @@ describe.skipIf(!built)('readings from the real engine', () => {
         child ? null : adviceNow(c, w, now, i % w.situations.length, i % w.loves.length),
         composePair(c, all[(i + 1) % all.length]!, 'A', i % 6, w, now),
       ];
-      expect(JSON.stringify(said).match(new RegExp(`.{0,20}(${soft.source}).{0,20}`))?.[0]).toBeUndefined();
+      // The stories of the personal reading, where a build has it, are checked with their own list of words.
+      const own = personOf(c, w, now);
+      const stories = own
+        ? [own.core, own.pair, own.single, own.money, own.match].flatMap((x) => [x.title, x.text])
+        : [];
+      const text = stories.reduce(
+        (all, story) => all.replaceAll(JSON.stringify(story).slice(1, -1), ''),
+        JSON.stringify(said),
+      );
+      expect(text.match(new RegExp(`.{0,20}(${soft.source}).{0,20}`))?.[0]).toBeUndefined();
     }
   });
 

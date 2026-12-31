@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { adviceNow, composeSelf, isChild, isMinor, sayPart, selfFor, word, type Part } from './compose';
 import { Card, Fit, Listen, Reason, useLife } from './bits';
+import { personWords } from './self.zh';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
 const advice = ['me-now', 'me-luck'];
-function Foot({ part }: { part: Pick<Part, 'id' | 'why'> }) {
+const markOf = (part: Pick<Part, 'id' | 'mark'>) => part.mark ?? part.id;
+function Foot({ part }: { part: Pick<Part, 'id' | 'why' | 'mark'> }) {
   return (
     <div className="acts">
       <Reason>{part.why}</Reason>
-      {!advice.includes(part.id) && <Fit id={part.id} />}
+      {!advice.includes(part.id) && <Fit id={markOf(part)} />}
     </div>
   );
 }
@@ -45,7 +47,7 @@ export function SelfPage({ full }: { full: () => void }) {
   const u = selfFor(w, chart, now).ui;
   const [health, openHealth] = useState(false);
   const [pillars, openPillars] = useState(false);
-  const s = composeSelf(chart, w, now);
+  const s = composeSelf(chart, w, now, saved.love);
   const child = isChild(chart, now);
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
@@ -53,7 +55,7 @@ export function SelfPage({ full }: { full: () => void }) {
     s.sky && 'me-sky',
     child ? null : 'me-now',
     'me-type',
-    'me-face',
+    s.face && 'me-face',
     'me-help',
     'me-work',
     'me-money',
@@ -64,7 +66,7 @@ export function SelfPage({ full }: { full: () => void }) {
     s.time && 'me-time',
   ];
   const judged = s.all.filter((p) => !advice.includes(p.id));
-  const said = judged.filter((p) => saved.fit[p.id] === 0).length;
+  const said = judged.filter((p) => saved.fit[markOf(p)] === 0).length;
   const lines = s.all
     .filter((p) => p.id !== 'me-health' || health)
     .map((p) => ({ id: p.id, text: sayPart(p, w) }));
@@ -146,40 +148,44 @@ export function SelfPage({ full }: { full: () => void }) {
           <h2>{s.type.title}</h2>
           <p className="when">{s.type.line}</p>
           <p>{s.type.text[0]}</p>
-          <p className="tip">{s.type.tip}</p>
+          {s.type.tip && <p className="tip">{s.type.tip}</p>}
           <Foot part={s.type} />
         </Card>
-        <Card id={s.face.id}>
-          <h3>{s.face.title}</h3>
-          <div className="faces">
-            <div>
-              <small>{u.faceOut}</small>
-              <p>{s.face.outer}</p>
+        {s.face && (
+          <Card id={s.face.id}>
+            <h3>{s.face.title}</h3>
+            <div className="faces">
+              <div>
+                <small>{u.faceOut}</small>
+                <p>{s.face.outer}</p>
+              </div>
+              <div className="in">
+                <small>{u.faceIn}</small>
+                <p>{s.face.inner}</p>
+              </div>
             </div>
-            <div className="in">
-              <small>{u.faceIn}</small>
-              <p>{s.face.inner}</p>
+            <p>{s.face.text[0]}</p>
+            <Foot part={s.face} />
+          </Card>
+        )}
+        {s.pull && (
+          <Card id={s.pull.id}>
+            <p className="small soft">{u.pullHead}</p>
+            <h3>{s.pull.title}</h3>
+            <div className="tug">
+              {s.pull.sides.map((t) => (
+                <span key={t} style={{ flexGrow: chart.shares[t] }}>
+                  {w.shortThemes[t]} {chart.shares[t]}%
+                </span>
+              ))}
             </div>
-          </div>
-          <p>{s.face.text[0]}</p>
-          <Foot part={s.face} />
-        </Card>
-        <Card id={s.pull.id}>
-          <p className="small soft">{u.pullHead}</p>
-          <h3>{s.pull.title}</h3>
-          <div className="tug">
-            {s.pull.sides.map((t) => (
-              <span key={t} style={{ flexGrow: chart.shares[t] }}>
-                {w.shortThemes[t]} {chart.shares[t]}%
-              </span>
-            ))}
-          </div>
-          <p>{s.pull.text[0]}</p>
-          <p className="tip">{s.pull.tip}</p>
-          <Foot part={s.pull} />
-        </Card>
-        <Body part={s.stress} area={u.stressHead} />
-        <Body part={s.blind} area={u.blindHead} />
+            <p>{s.pull.text[0]}</p>
+            <p className="tip">{s.pull.tip}</p>
+            <Foot part={s.pull} />
+          </Card>
+        )}
+        {s.stress && <Body part={s.stress} area={u.stressHead} />}
+        {s.blind && <Body part={s.blind} area={u.blindHead} />}
       </div>
       <h2 className="head">{u.life}</h2>
       <div className="grid">
@@ -197,8 +203,13 @@ export function SelfPage({ full }: { full: () => void }) {
             {s.work.fields}
           </p>
         </Body>
-        <Body part={s.money} area={u.areas.money} />
-        {s.love && <Body part={s.love} area={u.areas.love} />}
+        <Body part={s.money} area={s.match ? personWords.money : u.areas.money} />
+        {s.love && (
+          <Body part={s.love} area={s.match ? personWords.love : u.areas.love}>
+            {s.match && choose('love', w.loves)}
+          </Body>
+        )}
+        {s.match && <Body part={s.match} area={personWords.match} />}
         <Body part={s.home} area={u.areas.home} />
         {s.kids && <Body part={s.kids} area={u.areas.kids} />}
         <Body part={s.guide} area={u.areas.guide} />

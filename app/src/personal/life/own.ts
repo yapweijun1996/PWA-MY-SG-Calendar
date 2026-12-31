@@ -27,7 +27,16 @@ const most = <T>(list: T[], size: (x: T) => number) =>
   list.reduce<T | null>((best, x) => (!best || size(x) > size(best) ? x : best), null);
 const thing = (d: Direct, { god, sign }: Side) => d.things[god]![sign === 'bad' ? 1 : 0];
 
-export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[], w: Words, d: Direct) {
+/** `habits`: also how this person handles money. A build with the personal reading says that there. */
+export function sayMoney(
+  chart: Chart,
+  self: Self,
+  rich: string,
+  ten: YearLuck[],
+  w: Words,
+  d: Direct,
+  habits: boolean,
+) {
   const o = d.own;
   const share = chart.shares[wealth]!;
   // A chart said to have few ways to money is never told that it earns easily.
@@ -43,7 +52,7 @@ export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[]
   const clear = (list: YearLuck[], top: YearLuck) =>
     list.every((y) => y === top || Math.abs(y.money.value - top.money.value) >= 0.05);
   return [
-    rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
+    !habits ? '' : rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
     best ? o.gain(w.yearName(best.year), clear(gain, best), o.moneyFrom[best.money.side.god]!) : '',
     worst
       ? o.loss(
@@ -58,21 +67,22 @@ export function sayMoney(chart: Chart, self: Self, rich: string, ten: YearLuck[]
   ].join('');
 }
 
-export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct) {
+/** `habits` as in sayMoney. */
+export function sayJob(self: Self, ten: YearLuck[], w: Words, d: Direct, habits: boolean) {
   const o = d.own;
   const year = ten[0]!;
   const { side, sign } = year.work;
   const good = ten.filter((y) => y !== year && y.work.sign === 'good').slice(0, 3);
   const best = most(good, (y) => y.work.value);
   return [
-    o.work[Math.floor(self.workGod / 2)]![self.workStyle],
+    habits ? o.work[Math.floor(self.workGod / 2)]![self.workStyle] : '',
     o.jobYear(
       w.yearName(year.year),
       thing(d, { ...side, sign }),
       sign,
       sign !== 'good' && best ? { year: w.yearName(best.year), thing: thing(d, best.work.side) } : null,
     ),
-    o.jobAct[self.last]![sign],
+    ...o.jobAct[self.last]![sign].slice(habits ? 0 : 1),
   ].join('');
 }
 
@@ -111,11 +121,13 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, last: nu
   ].join('');
 }
 
-/** What a period does to this chart. `said` is what the page has said about the periods before it. */
-export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[]) {
+/** What a period does to this chart. `said` is what the page has said about the periods before it; `habits` as in sayMoney. */
+export function sayMeet(chart: Chart, x: Decade, d: Direct, said: string[], habits: boolean) {
   const [first, second] = speakers(judgeDecade(chart, x));
-  const [one, two] = [first, second].map(
-    ({ theme, sign }) => d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign],
+  const [one, two] = [first, second].map(({ theme, sign }) =>
+    habits
+      ? d.own.meet[theme]![chart.shares[theme]! < 15 ? 'few' : 'many'][sign]
+      : d.own.meetOnly[theme]![sign],
   ) as [string, string];
   if (!said.includes(one)) return one;
   return second.sign === 'flat' || said.includes(two) ? d.own.again[first.sign] : two;

@@ -18,6 +18,7 @@ import {
   type Sign,
   type YearLuck,
 } from './luck';
+import { personOf } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
 import { plainFirst, type Words } from './words.zh';
@@ -383,6 +384,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const year = ten[0]!;
   const said = sayYear(chart, year, w, d);
   const love = sayLove(chart, focus, focus + 9, w, d);
+  // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
+  const own = personOf(chart, w, now);
   const self = readSelf(chart);
   const style = self.workStyle;
   const rich = richKind(chart);
@@ -404,6 +407,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   return {
     now: current ? { ...sayDecade(chart, current, w, d), decade: current } : null,
     year: said,
+    own,
     turn: next
       ? {
           ...sayDecade(chart, next, w, d, { brief: true }),
@@ -413,8 +417,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       : null,
     temper: {
       id: 'temper',
-      text: d.temper[manner]!,
-      why: plainFirst(d.temperWhy(w.stem(month), w.gods[manner]!)),
+      text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
+      why: plainFirst(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d) })),
     life: sayLife(chart, now, w, d, ten),
@@ -423,7 +427,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
         id: 'rich',
         q: d.ask.rich,
         a: d.ask.richTitle[rich === 'seek' && current && paysNow(chart, current) ? 'seekNow' : rich],
-        text: sayMoney(chart, self, rich, ten, w, d),
+        text: sayMoney(chart, self, rich, ten, w, d, !own),
         why:
           d.ask.richWhy(
             w.elements[(elementOf(chart.me) + wealth) % 5]!,
@@ -434,18 +438,26 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           (mayFollow(chart) ? d.why.follow : ''),
       },
       { id: 'love', q: d.ask.love, a: love.title, text: love.text, why: love.why },
-      {
-        id: 'mate',
-        q: d.ask.mate,
-        a: d.ask.mates[self.inner]!,
-        text: d.ask.mateHow[self.love.kind] + d.ask.mateNote,
-        why: d.ask.mateWhy(
-          w.branch(home),
-          w.stem(mate),
-          w.gods[self.inner]!,
-          linked + w.linkWords[self.love.kind],
-        ),
-      },
+      own
+        ? {
+            id: 'mate',
+            q: d.ask.match,
+            a: own.match.title,
+            text: own.match.text,
+            why: plainFirst(own.match.why),
+          }
+        : {
+            id: 'mate',
+            q: d.ask.mate,
+            a: d.ask.mates[self.inner]!,
+            text: d.ask.mateHow[self.love.kind] + d.ask.mateNote,
+            why: d.ask.mateWhy(
+              w.branch(home),
+              w.stem(mate),
+              w.gods[self.inner]!,
+              linked + w.linkWords[self.love.kind],
+            ),
+          },
       {
         id: 'job',
         q: d.ask.job(focus),
@@ -453,7 +465,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           year.work.sign === 'bad' && year.work.moves
             ? d.ask.jobMove
             : { good: d.ask.jobYes, flat: d.ask.jobMaybe, bad: d.ask.jobNo }[year.work.sign],
-        text: sayJob(self, ten, w, d),
+        text: sayJob(self, ten, w, d, !own),
         why: said.whyWork,
       },
       {
@@ -503,5 +515,10 @@ export function pageAnswers(chart: Chart, w: Words, now: Date) {
     tenYears: f.ten.map(({ text }, i) => ({ about: d.ui.tenViews[i]!, text })),
     wholeLife: f.life && { verdict: f.life.title, text: f.life.text },
     temper: f.temper.text,
+    ...(f.own && {
+      withPartner: `${f.own.pair.title}。${f.own.pair.text}`,
+      single: `${f.own.single.title}。${f.own.single.text}`,
+      moneyHabits: `${f.own.money.title}。${f.own.money.text}`,
+    }),
   };
 }

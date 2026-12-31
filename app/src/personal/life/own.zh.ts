@@ -143,32 +143,35 @@ export const own = {
           flat: `${when}有「${thing}」，但条件要你开口谈。`,
           bad: `${when}碰上「${thing}」，跳了只是换个地方受气。`,
         }[sign],
-  /** The next step at work: the reader's thinnest side (rows), and whether to go, to talk or to stay. */
+  /**
+   * The next step at work: the reader's thinnest side (rows), and whether to go, to talk or to stay. A habit and a step:
+   * a build with the personal reading leaves the habit out.
+   */
   jobAct: [
     {
-      good: '你不爱求人，这次先问两个旧同事，再投履历。',
-      flat: '你习惯自己想破头，先找个在那家公司做过的人吃顿饭。',
-      bad: '你什么都自己撑，先把一件事分给信得过的同事。',
+      good: ['你不爱求人，', '这次先问两个旧同事，再投履历。'],
+      flat: ['你习惯自己想破头，', '先找个在那家公司做过的人吃顿饭。'],
+      bad: ['你什么都自己撑，', '先把一件事分给信得过的同事。'],
     },
     {
-      good: '你不会讲自己，先把做成的三件事背熟。',
-      flat: '你做了什么没人知道，先写成一页，给能决定的人看。',
-      bad: '你不满都放在心里，挑最要紧的一件，私下跟上司说。',
+      good: ['你不会讲自己，', '先把做成的三件事背熟。'],
+      flat: ['你做了什么没人知道，', '先写下成绩，给能决定的人看。'],
+      bad: ['你不满都放在心里，', '挑最要紧的一件不满，私下跟上司说。'],
     },
     {
-      good: '你不会谈钱，先想好一个数目，由你先讲。',
-      flat: '你不好意思问薪水，先问清楚底薪，再听他讲前景。',
-      bad: '你手上没留后路，先存几个月的开销，才敢说不。',
+      good: ['你不会谈钱，', '谈薪水先想好一个数目，由你先讲。'],
+      flat: ['你不好意思问薪水，', '先问清楚底薪，再听他讲前景。'],
+      bad: ['你手上没留后路，', '先存几个月的开销，才敢说不。'],
     },
     {
-      good: '你最会拖，今天就定一个日期，到了就开口。',
-      flat: '你没人催就不动，给自己三个月，谈不成就安心留下。',
-      bad: '你手上有拖着的事，先做完最久的那件。',
+      good: ['你最会拖，', '今天就定一个日期，到了就开口。'],
+      flat: ['你没人催就不动，', '给自己三个月，谈不成就安心留下。'],
+      bad: ['你手上有拖着的事，', '先做完拖得最久的那件事。'],
     },
     {
-      good: '你一向边做边学，先问做过这行的人，最难的是什么。',
-      flat: '你靠临场反应，先补一样那个职位要的本事。',
-      bad: '你太久没学新东西，先补一样，要走的时候才有人抢。',
+      good: ['你一向边做边学，', '先问做过这行的人，最难的是什么。'],
+      flat: ['你靠临场反应，', '先补一样那个职位要的本事。'],
+      bad: ['你太久没学新东西，', '先补一样新本事，要走的时候才有人抢。'],
     },
   ],
 
@@ -206,6 +209,34 @@ export const own = {
     bad: '上一个十年的麻烦还没走，这十年还要再应付。',
     flat: '跟上一个十年差不多，没有大起大落。',
   } satisfies Record<Sign, string>,
+  /** What a period does, for a build with the personal reading: without a word about what the reader is like. */
+  meetOnly: [
+    {
+      good: '这十年有人肯跟你站在一起，人脉真的变成力量。',
+      bad: '这十年身边来抢的、来借钱的都多，钱和机会都被分薄。',
+      flat: '这十年身边的人多了几个，热闹有了，帮忙不多。',
+    },
+    {
+      good: '这十年你的本事有了舞台，一拿出来就有人要。',
+      bad: '这十年心容易散，力气用在太多地方，先做完一件再说。',
+      flat: '这十年会多出一些想法，做成的还不多。',
+    },
+    {
+      good: '这十年赚钱的机会比平常多，是下手的好时候。',
+      bad: '这十年钱的事一件接一件，进来的多，留下的少。',
+      flat: '这十年钱照样进进出出，谈不上发财，也不至于缺。',
+    },
+    {
+      good: '这十年有人给你位置，责任终于换成名分。',
+      bad: '这十年每件事都有人管，担子还要再加一件。',
+      flat: '这十年规矩多一点，但还过得去。',
+    },
+    {
+      good: '这十年有人肯教你，学的东西真的派得上用场。',
+      bad: '这十年容易等来等去，机会就在旁边走过。',
+      flat: '这十年适合慢慢学、慢慢准备，差的是动手那一步。',
+    },
+  ] satisfies Record<Sign, string>[],
   /** What a period does to this chart: its leading theme, whether the chart had little or plenty of it, and the verdict. */
   meet: [
     {
