@@ -23,7 +23,7 @@ import { ms } from './words.ms';
 import { personWords, pupilType, selfAreas, selfWords, strengthLine, typeCard } from './self.zh';
 import { adult, isMinor, isChild, readerFor, showTrade, stageOf, unpaid } from './stage';
 import { forSituation, situation, workCard } from './situation.zh';
-import { plainFirst, zh, type Words } from './words.zh';
+import { plainOnly, zh, type Words } from './words.zh';
 
 export type { Words };
 export { ageIn };
@@ -86,12 +86,12 @@ export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: R
       title: childVoice(card.title),
       text: childVoice(card.text),
       tip: childVoice(card.tip),
-      why: childVoice(plainFirst(card.why)),
+      why: childVoice(plainOnly(card.why)),
       ...(card.areas && {
         areas: card.areas.map((a) => ({ ...a, verdict: childVoice(a.verdict), text: childVoice(a.text) })),
       }),
     };
-  return { ...card, why: plainFirst(card.why) };
+  return { ...card, why: plainOnly(card.why) };
 }
 function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
   const d = directFor(w, chart, y.year, now);
@@ -127,7 +127,7 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
       text,
       tip: w.calmTip,
       tag: schoolThemes[y.theme]!,
-      why: w.yearWhy(y.year, word(w, y)) + w.liChun,
+      why: w.yearWhy(y.year, word(w, y)) + stemWhy(w, chart, y.stem) + w.liChun,
     };
   }
   const [title, text] = w.year[y.theme]!;
@@ -202,7 +202,7 @@ function periodCard(chart: Chart, d: Decade, w: Words, now: Date, who: Reader) {
       title,
       text,
       tip: w.calmTip,
-      why: plainFirst(w.decadeWhy(word(w, d))),
+      why: plainOnly(w.decadeWhy(word(w, d)) + stemWhy(w, chart, d.stem)),
     };
   }
   const [title, text, tip] = w.decade[d.theme]!;
@@ -212,7 +212,7 @@ function periodCard(chart: Chart, d: Decade, w: Words, now: Date, who: Reader) {
     title,
     text,
     tip,
-    why: plainFirst(join(w, [w.decadeWhy(word(w, d)), stemWhy(w, chart, d.stem)])),
+    why: plainOnly(join(w, [w.decadeWhy(word(w, d)), stemWhy(w, chart, d.stem)])),
   };
 }
 
@@ -342,13 +342,12 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     why: join(w, [
       ...(direct || personal ? ['⟦' + pattern + '。⟧'] : []),
       pupil
-        ? '月份里的字，配合出生日的五行，定出这一类。⟦月支「' +
-          branch(1) +
-          '」，取「' +
-          w.stem(s.type.stem) +
-          '」。⟧'
+        ? '八字里，每个出生月份都代表一样东西。你那个月代表的是「' +
+          ['朋友', '想法', '安排', '规矩', '学习'][themeOf(s.type.god)] +
+          '」，所以先讲这一样。'
         : w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
-      w.levelWhy(chart.side, level, chart.firm),
+      // The card of a pupil says nothing about strength.
+      ...(pupil ? [] : [w.levelWhy(chart.side, level, chart.firm)]),
     ]),
   };
   const face: (Part & { outer: string; inner: string }) | null = personal
@@ -381,7 +380,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         title: stressTitle,
         text: [stressText],
         tip: ease,
-        why: w.stressWhy(share(w, chart, s.first), easeWhy),
+        why: w.stressWhy(share(w, chart, s.first), easeWhy, s.first),
       };
   const [blindTitle, blindText, blindTip] = w.blind[s.last]!;
   const blind: Part | null = personal
@@ -511,7 +510,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       ...(!direct && !pupil ? [w.lifespan] : []),
     ],
     tip: w.healthNote,
-    why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length),
+    why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length, level),
   };
   const luck: Part & { rows: { name: string; habits: string[] }[] } = {
     id: 'me-luck',
@@ -617,8 +616,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     }
     if (time) time.title = '孩子的成长阶段';
   }
-  for (const p of parts) if (p) p.why = plainFirst(p.why);
-  for (const x of turns) x.why = plainFirst(x.why);
+  for (const p of parts) if (p) p.why = plainOnly(p.why);
+  for (const x of turns) x.why = plainOnly(x.why);
   return {
     core,
     young,
@@ -740,7 +739,7 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
             name: w.loves[love]!,
             text: love === 0 && own?.single.tip ? own.single.tip : w.loveAdvice[love]![link]!,
           },
-    why: plainFirst(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
+    why: plainOnly(w.nowWhy(d ? word(w, d) : null, w.themes[s.first]!, chart.shares[s.first]!)),
   };
 }
 
@@ -774,7 +773,7 @@ export function composePair(a: Chart, b: Chart, name: string, asked: number, w: 
     area: voice(names[id]),
     title: voice(title),
     text: [text, ...more].map(voice),
-    why: voice(plainFirst(why)),
+    why: voice(plainOnly(why)),
     tone: f.tones[id],
   });
   const shareWhy = (t: number) => w.pairShareWhy(w.themes[t]!, a.shares[t]!, b.shares[t]!);

@@ -22,6 +22,7 @@ export function Reason({ about, children }: { about?: string; children: ReactNod
   const { w } = useLife();
   const [open, set] = useState(false);
   const name = open ? w.ui.whyHide : w.ui.why;
+  if (!children) return null;
   return (
     <>
       <button

@@ -1,7 +1,7 @@
 // Question cards. Each one is an algorithm with small inputs; the page and outside agents run the same function.
 import type { Chart, Reader } from './facts';
 import { aboutChild, childVoice, cardOf, isMinor, word, type Words, type YearCard } from './compose';
-import { plainFirst } from './words.zh';
+import { plainOnly } from './words.zh';
 import {
   areaName,
   areaText,
@@ -46,7 +46,7 @@ export function answer(q: Question, chart: Chart, w: Words, now: Date, who: Read
   const words = pupilPage(chart, w, now) ? { ...w, themes: schoolThemes, shortThemes: schoolThemes } : w;
   const found = find(q, chart, words, now, w.lang === 'zh-Hans' ? readerFor(chart, now, who) : who);
   const voice = aboutChild(w, chart, now) ? childVoice : (x: string) => x;
-  return { ...found, title: voice(found.title), say: voice(found.say), why: voice(plainFirst(found.why)) };
+  return { ...found, title: voice(found.title), say: voice(found.say), why: voice(plainOnly(found.why)) };
 }
 function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answer {
   const t = w.tools;

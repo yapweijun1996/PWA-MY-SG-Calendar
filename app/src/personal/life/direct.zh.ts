@@ -5,6 +5,7 @@
 import { own, things, signWord } from './own.zh';
 import { situation } from './situation.zh';
 import type { LoveSign, Sign, Tone } from './luck';
+import { strengthWhy } from './words.zh';
 
 type Pick = Record<Sign, [string, string]>;
 type Advice = Record<'good' | 'bad', [string, string]>;
@@ -12,12 +13,15 @@ type Love = readonly [title: string, single: string, pair: string, pairTitle?: s
 
 /** The five themes, for a year that completes a group of three branches. */
 const themesPlain = ['朋友和同辈', '才华和点子', '钱', '压力和规矩', '学习和贵人'];
+/** The ten gods by name, in the order that gives each pair its theme. */
+const tenGods = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
+const born = ['年份代表老家和长辈', '月份代表工作和家里', '那一天代表最亲近的人', '时辰代表以后的打算'];
 /** The strength of a chart as something a reader can feel. */
 const strengthPlain = (level: string) =>
-  ({
-    偏弱: '你的八字里，拖累你的比帮你的多，所以最怕再加担子。',
-    偏强: '你的八字里，帮你的比拖累你的多，所以扛得住，最怕没地方发挥。',
-  })[level] ?? '你的八字里，帮你的和拖累你的差不多，所以好坏要看那一年来的是什么。';
+  strengthWhy(
+    level,
+    { 偏弱: '最怕再加担子', 偏强: '你扛得住，最怕没地方发挥' }[level] ?? '好坏要看那一年来的是什么',
+  );
 
 // The general page can preview adult years before the reader turns 18.
 const wording = (preview: boolean, free = false) => ({
@@ -513,7 +517,7 @@ const wording = (preview: boolean, free = false) => ({
     '你太难拒绝别人。大家有事都找你，你有事却不知道找谁。',
   ],
   temperWhy: (stem: string, god: string) =>
-    `看的是你出生月份的字，它管你在外面做事的样子。⟦你的月干是「${stem}」，对你来说是${god}。⟧`,
+    `你在外面的样子，看你出生的月份。你那个月代表的是「${themesPlain[tenGods.indexOf(god) >> 1]}」，所以这样说。⟦你的月干是「${stem}」，对你来说是${god}。⟧`,
 
   /** The shape of the ten-year periods between 16 and 75. */
   life: {
@@ -550,10 +554,11 @@ const wording = (preview: boolean, free = false) => ({
     hardest: (span: string, when: 'past' | 'now' | 'next') =>
       `最难熬的，是${span}，${{ past: '你已经熬过来了', now: '就是现在', next: '先存好本钱' }[when]}。`,
     soon: (year: string) => `不用等那么久，${year}就会先顺一次。`,
-    why: (best: string, hardest: string, heavy: boolean) =>
-      heavy
-        ? `把你从少年到晚年的每个十年都比过一遍，挑出最帮你的和最拖累你的。⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`
-        : `把你从少年到晚年的每个十年都比过一遍，看看哪段更顺，哪段没那么顺。⟦「${best}」大运最有帮助，「${hardest}」大运比较没那么顺。⟧`,
+    why: (best: string, hardest: string, heavy: boolean, age: number | null) =>
+      `把你从少年到晚年的每个十年都比过一遍，${age === null ? '没有哪一段差很多' : `${age}岁开始的那十年，最帮得到你`}，所以这样说。` +
+      (heavy
+        ? `⟦「${best}」大运最有帮助，「${hardest}」大运最吃力。⟧`
+        : `⟦「${best}」大运最有帮助，「${hardest}」大运比较没那么顺。⟧`),
   },
 
   /** Marks ⟦…⟧ hold expert terms. compose.ts moves them behind the plain words. */
@@ -568,15 +573,19 @@ const wording = (preview: boolean, free = false) => ({
         return `「${signWord(god, sign)}」`;
       };
       const [x, y] = [name(a, first), name(b, second)];
-      const does = { good: '在帮你', bad: '在拖累你', flat: '影响不大' };
-      if (x === y) return `这段时间，影响你的主要是${x}，${does[first === 'flat' ? second : first]}。`;
-      return first === second
-        ? `这段时间有${x}和${y}，两样都${does[first]}。`
-        : `这段时间，${x}${does[first]}，${y}${does[second]}。`;
+      const does = { good: '对你有帮助', bad: '会拖累你', flat: '没帮你，也没拖累你' };
+      const open = '照八字看，这段时间你碰到的是';
+      if (x === y) return `${open}${x}，${does[first === 'flat' ? second : first]}。`;
+      if (first === second)
+        return `${open}${x}和${y}，${first === 'flat' ? does.flat : first === 'good' ? '两样都对你有帮助' : '两样都会拖累你'}。`;
+      // What does nothing explains nothing.
+      if (first === 'flat') return `${open}${y}，${does[second]}。`;
+      if (second === 'flat') return `${open}${x}，${does[first]}。`;
+      return `${open}${x}，${does[first]}；还有${y}，${does[second]}。`;
     },
     /** For a question about work alone. */
     work: (god: number, sign: Sign, area: string) =>
-      `看${area}，这一年碰到的是「${signWord(god, sign)}」，${{ good: '正好帮你', bad: '会拖累你', flat: '有好有坏' }[sign]}。`,
+      `看${area}，这一年你碰到的是「${signWord(god, sign)}」，${{ good: '对你有帮助，所以可以主动一点', bad: '会拖累你，所以先别急', flat: '没帮你，也没拖累你，所以要看条件' }[sign]}。`,
     char: (name: string, element: string, god: string, sign: Sign) =>
       `⟦「${name}」属${element}，对你来说是${god}，${{ good: '是助力', bad: '是负担', flat: '影响不大' }[sign]}。⟧`,
     inside: (branch: string, name: string) => `⟦「${branch}」里主要起作用的是「${name}」。⟧`,
@@ -588,27 +597,34 @@ const wording = (preview: boolean, free = false) => ({
     periods: (month: string, before: string, after: string) =>
       `⟦${month}以前走「${before}」大运，之后走「${after}」大运，两段按月份算。⟧`,
     trine: (element: string, t: number) =>
-      `「${themesPlain[t]!}」的影响特别大。⟦加上你原本的盘或大运里的字，刚好凑成三合${element}局。⟧`,
+      `⟦「${themesPlain[t]!}」的影响特别大，加上你原本的盘或大运里的字，刚好凑成三合${element}局。⟧`,
     unsure: '⟦你的强弱很接近界线，有的师傅会归到另一边。这里照五行的比重来定，这一项只算一半的力。⟧',
     follow:
       '⟦你自己几乎没有根，有的师傅当成「从格」，好坏会对调。这里照一般的看法来定，这一项只算一半的力。⟧',
     love: (signs: string) => `感情方面，这一年${signs}。`,
+    /** Which day a year is held against, before a list of years about love. */
+    loveDay: '感情看每一年跟你出生的那一天合不合，那一天代表你的另一半。',
+    loveNone: '这十年里，没有哪一年特别合，也没有特别不合。',
+    /** What a question about one past year stands on. */
+    asked: { smooth: '顺的年份，常有人帮一把，所以这样问。', heavy: '难的年份，钱也难存，所以这样问。' },
     /** Why a year is one of quarrels. Good signs of the same year would deny the verdict. */
-    loveClash: '跟你代表婚姻的字相冲',
-    strained: (signs: string) => `${signs}，可是那时的运又冲它`,
-    clash: (a: string, b: string, place: string) => `「${place}」会有变动。⟦「${a}」冲你的「${b}」。⟧`,
-    combine: (a: string, b: string, place: string) => `「${place}」这时候谈得拢。⟦「${a}」合你的「${b}」。⟧`,
+    loveClash: '跟你出生的那一天合不来',
+    strained: (signs: string) => `${signs}，可是你那十年的运，跟那一天合不来`,
+    clash: (a: string, b: string, place: string, seat: number) =>
+      `你出生的${born[seat]!}，这一年跟它合不来，所以${seat === 2 ? '你们容易有摩擦' : place + '会有变动'}。⟦「${a}」冲你的「${b}」。⟧`,
+    combine: (a: string, b: string, place: string, seat: number) =>
+      `你出生的${born[seat]!}，这一年跟它合得来，所以${seat === 2 ? '你们' : place}谈得拢。⟦「${a}」合你的「${b}」。⟧`,
   },
   signs: {
-    bond: '出现代表另一半的字，还跟你特别合',
-    star: '出现代表另一半的字',
-    starInside: '藏着代表另一半的字',
+    bond: '代表另一半的正好出现，又跟你特别合',
+    star: '代表另一半的正好出现',
+    starInside: '代表另一半的出现了一点',
     phoenix: '是传统说的喜事年⟦红鸾。⟧',
     joy: '是传统说的喜事年⟦天喜。⟧',
     blossom: '是传统说的桃花年',
-    join: '跟你代表婚姻的字相合',
-    trio: '跟你代表婚姻的字凑成一组',
-    half: '跟你代表婚姻的字有点合',
+    join: '跟你出生的那一天合得来',
+    trio: '跟你出生的那一天合得来',
+    half: '跟你出生的那一天有点合',
   } satisfies Record<LoveSign, string>,
 
   ui: {
@@ -710,8 +726,14 @@ const wording = (preview: boolean, free = false) => ({
       enough: '平常够用，别指望一夜暴富',
     },
     richWhy: (element: string, share: number, level: string) =>
-      `代表钱的字，在你的八字里${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthPlain(level)}⟦属${element}的字代表钱，占${share}%。整体${level}。⟧`,
-    richFlow: '平常赚钱的机会多，顾不过来时，进账也容易花掉。⟦传统叫「富屋贫人」。⟧',
+      `你出生的年、月、日、时里，代表钱的${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthWhy(
+        level,
+        {
+          偏弱: share < 25 ? '要量力而为' : '钱来得多，也留不住',
+          偏强: share < 15 ? '接得住，只是要自己去找' : '大钱也接得住',
+        }[level] ?? '够用就好',
+      ).replace('按你出生的年、月、日、时来算，', '')}⟦属${element}的字代表钱，占${share}%。整体${level}。⟧`,
+    richFlow: '⟦传统叫「富屋贫人」。⟧',
     love: '我的桃花和婚事在哪一年？',
     /** For a reader with a partner. */
     lovePair: '我们的感情，哪几年好，哪几年难？',
@@ -842,13 +864,13 @@ const wording = (preview: boolean, free = false) => ({
     },
     mateNote: '刚认识时，留意对方怎样对待意见不同的人。',
     mateWhy: (branch: string, main: string, god: string, link: string) =>
-      `看的是你出生那天的字，它代表另一半。⟦你的日支（夫妻宫）是「${branch}」，以「${main}」为主，对你是${god}。「${branch}」和${link}。⟧`,
+      `你的另一半，看你出生的那一天。你那天代表的是「${themesPlain[tenGods.indexOf(god) >> 1]}」，所以说是这样的人。⟦你的日支（夫妻宫）是「${branch}」，以「${main}」为主，对你是${god}。「${branch}」和${link}。⟧`,
     bossWhy: (style: import('./reading').WorkStyle, steady: number, free: number) =>
-      `你按规矩做事的那部分占${steady}%，靠自己想办法的占${free}%。` +
+      `你出生的年、月、日、时里，代表按规矩做事的占${steady}%，代表自己想办法的占${free}%。` +
       {
-        steady: '按规矩做事更占优势，有明确的分工和步骤，做起来更顺。',
-        free: '自己想办法更占优势，能自己定做法和进度，更好发挥。',
-        both: '两边差不多，两种做法都行。',
+        steady: '按规矩的比较多，所以分工讲清楚的事，你做起来更顺。',
+        free: '自己想办法的比较多，所以能自己作主的事，你做起来更顺。',
+        both: '两边差不多，所以两种都行。',
       }[style],
     partner: (years: string) => `想找人合伙，${years}比较有人肯帮。`,
     people: '谁是贵人，谁是小人？',
@@ -868,8 +890,10 @@ const wording = (preview: boolean, free = false) => ({
       '要防的是画大饼的人：事情给你，功劳给别人。',
       '要防的是样样替你作主的人：决定是他下的，后果是你扛的。',
     ],
+    /** What drags a chart down, named as a burden: "贵人" beside "拖累" would contradict the answer. */
+    burden: ['跟你争的人', '停不下来的点子', '钱', '压力和规矩', '太多人替你拿主意'],
     peopleWhy: (me: string, branches: string, theme: string | null) =>
-      `贵人的生肖，是用代表你的字，从传统的贵人表查出来的。${theme ? `要防什么，看的是八字里最拖累你的「${theme}」。` : ''}⟦日主「${me}」的天乙贵人在「${branches}」。⟧`,
+      `贵人的生肖，是按你出生的那一天，从传统的贵人表查出来的。${theme ? `最拖累你的是「${theme}」，所以提醒你防这样的人。` : ''}⟦日主「${me}」的天乙贵人在「${branches}」。⟧`,
   },
 });
 export const direct = wording(false);

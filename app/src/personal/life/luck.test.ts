@@ -24,6 +24,7 @@ import { adviceNow, cardOf, composeSelf, wordsFor } from './compose';
 import { composeFront, directDecade, directFor, directPage, yearOf } from './direct';
 import { liChun, solarYear } from './solarYear';
 import { built, nodeEngine } from './nodeEngine.fixture';
+import { jargon } from './people.fixture';
 
 // Hundreds of charts are read here, which takes longer when the computer is busy.
 vi.setConfig({ testTimeout: 180_000 });
@@ -268,8 +269,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(asked('rich').text).toMatch(/^平时难有外快，靠本事吃饭。/);
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
-    expect(f.past[1]!.why).toMatch(/「寅」合你的「亥」/);
-    expect(f.past[1]!.why).not.toMatch(/冲/);
+    expect(f.past[1]!.why).toContain('所以你们谈得拢');
+    expect(f.past[1]!.why).not.toMatch(/会有变动/);
     // Each view of the ten years follows its own verdicts.
     const signs = (view: number) => Object.fromEntries(f.ten[view]!.years.map((y) => [y.year, y.sign]));
     for (const y of yearsOf(c, 2027, 2036)) {
@@ -377,10 +378,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const next = front(near).turn!;
     expect(directDecade(w, near, next.decade, now)).not.toBeNull();
     const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
-    // The years use the usual rule, so the answer does too, and only the reason names the other school.
+    // The years use the usual rule, so the answer does too.
     expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔');
     expect(follow.asks[0]!.text).toMatch(/^论本事，赚得到大钱，守不住。/);
-    expect(follow.asks[0]!.why).toMatch(/从格/);
     // Nobody to watch when nothing burdens the chart.
     const light = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
     expect(light.asks.at(-1)!.text).not.toMatch(/要防/);
@@ -508,15 +508,12 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
       const relationship = f.asks.find((x) => x.id === 'love')!;
       const named = relationship.a + relationship.text + (love ? love.text.join('') : '');
       for (const [y] of named.matchAll(/20\d\d/g)) expect(Number(y)).toBeLessThanOrEqual(last);
-      // Every reason starts with plain words; expert terms stay on the last line.
+      // A reason is for everybody: it is never empty, and it has no terms of the trade.
       const reasons = [f, composeSelf(c, w, now, unsaid), adviceNow(c, w, now, 0, 0)].map((x) =>
         JSON.stringify(x),
       );
-      expect(reasons.join('')).not.toMatch(/[⟦⟧]|"why":"懂八字/);
-      for (const [, plain] of reasons.join('').matchAll(/"why":"(.*?)(?:\\n|")/g))
-        expect(plain).not.toMatch(
-          /[正偏]财|[正偏]印|七杀|正官|伤官|食神|劫财|比肩|日主|日支|月支|天干|地支|大运/,
-        );
+      expect(reasons.join('')).not.toMatch(/[⟦⟧]|看这里|"why":""/);
+      for (const [, plain] of reasons.join('').matchAll(/"why":"(.*?)"/g)) expect(plain).not.toMatch(jargon);
       expect(text).not.toMatch(/undefined|NaN|\[object|。。|，。|，，|：。/);
       // Everyday words for a fault or a stubborn person are neither illness nor death.
       expect(text.replace(/毛病|死板|丑死了|讲得太死/g, '')).not.toMatch(

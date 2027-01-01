@@ -79,10 +79,10 @@ export function sayMoney(
     const stem = w.stem(side.stem);
     const where =
       side.stem === y.pair.stem ? `年干「${stem}」` : `年支「${w.branch(y.pair.branch)}」里藏的「${stem}」`;
-    return `${w.yearName(y.year)}，最影响钱的是「${signWord(side.god, sign)}」，${sign === 'good' ? '有助于把钱留下' : '不利于留钱'}。⟦${w.yearName(y.year)}的${where}对你是${w.gods[side.god]}。⟧`;
+    return `${w.yearName(y.year)}碰到「${signWord(side.god, sign)}」，${sign === 'good' ? '对钱有帮助' : '钱会变少'}。⟦${w.yearName(y.year)}的${where}对你是${w.gods[side.god]}。⟧`;
   };
   const why =
-    (best || worst ? '把这十年逐年比较，看每年的字怎样影响钱，再算上当时走的十年运。' : '') +
+    (best || worst ? '再把这十年一年一年比过。' : '') +
     [best, worst].flatMap((y) => (y ? [reason(y)] : [])).join('');
   const refund = best && unpaid(who) && best.money.side.god === 7;
   const text = [

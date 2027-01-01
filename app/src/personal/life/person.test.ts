@@ -139,7 +139,7 @@ describe.skipIf(!built)('the personal reading', () => {
     const { output } = await runAiTool('read_person', '{"part":"love"}', page);
     expect(JSON.parse(output)).toMatchObject({ title: '单身结论' });
     expect(aiBrief(c, zh, now, { job: null, love: 1 })).toContain('有伴结论');
-    expect(love(1).why).toMatch(/^有伴原因。\n懂八字的人看这里：/);
+    expect(love(1).why).toBe('有伴原因。');
   });
 
   test('uses the optional youth reading on both pages and in both tools', async () => {

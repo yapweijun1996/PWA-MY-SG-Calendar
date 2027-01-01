@@ -34,7 +34,7 @@ import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
 import { byJob, forSituation, workText, workCard } from './situation.zh';
-import { plainFirst, type Words } from './words.zh';
+import { plainOnly, type Words } from './words.zh';
 import { scenes, told } from './scenes.zh';
 
 export { sayMeet, yearRuns };
@@ -88,7 +88,7 @@ export function schoolTime(chart: Chart, w: Words, now: Date, period: number | D
   return {
     ...result,
     tag,
-    why: `${when}，把这一段的干支和出生的八字合起来看，重点在「${schoolThemes[theme]}」，整体是「${tag}」。`,
+    why: `${when}，把这段时间跟孩子出生的年、月、日、时合起来看，重点在「${schoolThemes[theme]}」，整体是「${tag}」。`,
   };
 }
 
@@ -159,7 +159,13 @@ function loveWords(y: YearLuck, d: Direct) {
 }
 /** What decides the verdict of a year about love. */
 const whyLove = ({ love }: YearLuck, d: Direct) => {
-  const signs = love.signs.map((s) => d.signs[s]).join('，');
+  // One sign of the same kind is enough in a reason.
+  const has = (s: LoveSign) => love.signs.includes(s);
+  const signs = love.signs
+    .filter((s) => s !== 'starInside' || !(has('star') || has('bond')))
+    .map((s) => d.signs[s])
+    .join('，')
+    .replace('，是传统说的桃花年', has('phoenix') || has('joy') ? '，也是桃花年' : '$&');
   return love.kind === 'clash' ? d.why.loveClash : love.kind === 'strain' ? d.why.strained(signs) : signs;
 };
 /** Only the half that is for this reader; both before the reader says which. */
@@ -184,7 +190,7 @@ function whyChars(w: Words, d: Direct, p: { stem: number; branch: number }, j: J
     (j.against ? d.why.against(w.branch(p.branch), w.stem(j.against.stem), w.gods[j.against.god]!) : '')
   );
 }
-/** `brief` leaves the plain sentence to a card that has already said it, and keeps the figures for experts. */
+/** `brief` leaves the plain sentence to a card that has already said it. */
 export function whyLevel(chart: Chart, w: Words, d: Direct, brief = false) {
   const name = (t: number) => w.elements[(elementOf(chart.me) + t) % 5]!;
   const burden = themeValues(chart).flatMap((v, t) => (v <= -0.5 ? [name(t)] : []));
@@ -216,7 +222,7 @@ const whyPast = (said: SaidYear, ask: ReturnType<typeof pastYears>[number]['ask'
       ? said.whySeat('clash', 1)
       : ask === 'join'
         ? said.whySeat('combine', 2)
-        : said.whyWork;
+        : said.whyTone;
 
 const months = new Map<string, Intl.DateTimeFormat>();
 export function monthYear(w: Words, date: Date) {
@@ -302,12 +308,14 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
           : s.seat === 1 && unpaid(who)
             ? '日常安排'
             : w.places[s.seat]!;
-    return d.why[s.kind](w.branch(y.pair.branch), w.branch(chart.pillars[s.seat]!.branch), place);
+    return d.why[s.kind](w.branch(y.pair.branch), w.branch(chart.pillars[s.seat]!.branch), place, s.seat);
   };
   const clashes = y.seats.filter((s) => s.kind === 'clash').map(link);
+  const atWork = y.seats.filter((s) => s.kind === 'clash' && s.seat === 1).map(link);
   const base = w.yearWhy(y.year, w.pair(y.pair.stem, y.pair.branch)) + whyChars(w, d, y.pair, y);
   const brings = d.why.brings(y.stem.god, y.stem.sign, y.branch.god, y.branch.sign);
-  const love = whyLove(y, d) ? d.why.love(whyLove(y, d)) : '';
+  // A clash with the day is told once, by the seat.
+  const love = whyLove(y, d) && y.love.kind !== 'clash' ? d.why.love(whyLove(y, d)) : '';
   // A hidden stem that decides work or money, but that the lines above have not named.
   const also = (['work', 'money'] as const)
     .filter(
@@ -353,25 +361,26 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
     tip: areas[0]!.text,
     areas,
     /** Without the signs of love, for a question about work. */
-    whyWork: plainFirst(
+    whyWork: plainOnly(
       d.why.work(y.work.side.god, y.work.sign, areaName('work', d, who)) +
         base.replace(brings, '') +
-        clashes.join('') +
+        atWork.join('') +
         also.join('') +
         period.replace(d.twice.why, ''),
     ),
     whySeat: (kind: 'clash' | 'combine', seat: number) =>
-      plainFirst(
-        base +
-          y.seats
-            .filter((s) => s.kind === kind && s.seat === seat)
-            .map(link)
-            .join('') +
-          period,
-      ),
-    why: plainFirst(whole + love + w.liChun),
+      plainOnly(
+        y.seats
+          .filter((s) => s.kind === kind && s.seat === seat)
+          .map(link)
+          .join(''),
+      ).replace('这一年', '那年'),
+    whyTone:
+      plainOnly(brings).replace('这段时间', '那年') +
+      (d.why.asked[y.tone === 'smooth' ? 'smooth' : 'heavy'] ?? ''),
+    why: plainOnly(whole + love + w.liChun).replace('这段时间', '这一年'),
     /** For a reader under 18. */
-    whyYoung: plainFirst(whole + w.liChun),
+    whyYoung: plainOnly(whole + w.liChun).replace('这段时间', '这一年'),
   };
 }
 export type SaidYear = ReturnType<typeof sayYear>;
@@ -399,22 +408,19 @@ export function sayDecade(
       scene && speakers(j).some((s) => s.god === 8 && s.sign === 'bad')
         ? d.unclear[scene.slot]!
         : (scene?.tip(j.branch.god) ?? d.decadeTip[j.branch.god]!),
-    why: plainFirst(
-      w.decadeWhy(w.pair(x.stem, x.branch)) +
+    why: plainOnly(
+      whyLevel(chart, w, d, brief) +
+        w.decadeWhy(w.pair(x.stem, x.branch)) +
         whyChars(w, d, x, j) +
-        (j.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + j.trine) % 5]!, j.trine)) +
-        whyLevel(chart, w, d, brief),
-    ),
+        (j.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + j.trine) % 5]!, j.trine)),
+    ).replace('这段时间', '这十年'),
   };
 }
 
 /** What a period brings, in one plain sentence. */
 export function bringsDecade(chart: Chart, x: Decade, d: Direct) {
   const { stem, branch } = judgeDecade(chart, x);
-  return d.why
-    .brings(stem.god, stem.sign, branch.god, branch.sign)
-    .replace('这段时间，', '')
-    .replace('这段时间', '');
+  return d.why.brings(stem.god, stem.sign, branch.god, branch.sign).replace('照八字看，这段时间', '');
 }
 
 export const views = ['all', 'work', 'money', 'love'] as const;
@@ -483,13 +489,13 @@ export function sayLove(
 ) {
   const { meet, settle, all } = loveYears(chart, from, to);
   const slot = scenes(chart, who).slot;
-  const reasons = (years: number[]) =>
-    plainFirst(
-      years
-        .map((y) => judgeYear(chart, y))
-        .map((y) => (whyLove(y, d) ? `${w.yearName(y.year)}：${whyLove(y, d)}。` : ''))
-        .join('') || whyLevel(chart, w, d),
-    );
+  const reasons = (years: number[]) => {
+    const each = years
+      .map((y) => judgeYear(chart, y))
+      .map((y) => (whyLove(y, d) ? `${w.yearName(y.year)}：${whyLove(y, d)}。` : ''))
+      .join('');
+    return plainOnly(d.why.loveDay + (each || d.why.loveNone));
+  };
   const run = yearsOf(chart, from, to);
   const hard = run
     .filter((y) => y.love.kind === 'clash')
@@ -598,11 +604,12 @@ export function sayLife(chart: Chart, now: Date, w: Words, d: Direct, ten: YearL
             young && at(best) === 'past' ? 'neutral' : over ? 'fading' : at(best),
           ) + (run.hardestTone === 'heavy' ? t.hardest(span(hardest), when) : t.weaker(span(hardest)))) +
       early,
-    why: plainFirst(
+    why: plainOnly(
       t.why(
         w.pair(best.stem, best.branch),
         w.pair(hardest.stem, hardest.branch),
         run.hardestTone === 'heavy',
+        shape === 'level' || shape === 'easy' || shape === 'hard' ? null : best.age,
       ) + whyLevel(chart, w, d, true),
     ),
   };
@@ -616,7 +623,7 @@ export function youngQuestions(chart: Chart, w: Words, now: Date): Question[] | 
     q: key === 'raise' && stageOf(chart, now) === 'teen' ? zh.ask.friends : labels[key],
     a: title,
     text,
-    why: plainFirst(why),
+    why: plainOnly(why),
     target: 'me-' + key,
   }));
 }
@@ -697,8 +704,8 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           chart.shares[wealth]!,
           w.levels[chart.level],
         ) +
-        money.why +
         (rich === 'flow' ? d.ask.richFlow : '') +
+        money.why +
         (mayFollow(chart) ? d.why.follow : ''),
     },
     loveAnswer(love),
@@ -751,10 +758,10 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       why: d.ask.peopleWhy(
         w.stem(chart.me),
         w.list(self.nobles.map((b) => w.branch(b))),
-        values[watch]! < 0 ? w.themes[watch]! : null,
+        values[watch]! < 0 ? d.ask.burden[watch]! : null,
       ),
     },
-  ].map((a) => ({ ...a, why: plainFirst(a.why) }));
+  ].map((a) => ({ ...a, why: plainOnly(a.why) }));
   const first = firstTopics(ageIn(chart, now), picked, topics);
   const order = [...first, ...topics.filter((id) => !first.includes(id))];
   const running = current && sayDecade(chart, current, w, d, { who });
@@ -775,7 +782,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     temper: {
       id: 'temper',
       text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
-      why: plainFirst(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
+      why: plainOnly(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),
     life: sayLife(chart, now, w, d, ten),

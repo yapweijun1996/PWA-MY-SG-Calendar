@@ -15,13 +15,6 @@ const areas: Words['ui']['areas'] = {
   luck: '怎样转运？',
 };
 
-/** Strength in words that say what it means. Beside another noun, "偏弱" reads as a verdict on that noun. */
-const strengthPlain: Record<string, string> = {
-  偏强: '「力气够」',
-  偏弱: '「力气不够」',
-  平衡: '「力气刚好」',
-};
-
 export const selfWords = {
   nature: [
     [
@@ -294,11 +287,11 @@ export const selfWords = {
       {
         strong: `${go}。长期没有事做，你反而不顺。`,
         weak: '有人带着做，有人分担，你才走得快。',
-        even: '你的八字很平均，别人说旺的东西，照抄没有用。',
+        even: '帮你的和要你出力的差不多，别人说好的东西，照抄没有用。',
       }[level]!
     }金木水火土这五样里，${els.join('和')}对你最好，做法看下面的「怎样转运」。`,
-  helpRival: (mine: string, other: string, els: string[]) =>
-    `也有师傅看成${strengthPlain[other]}，就会说${els.join('和')}对你最好。这里照${strengthPlain[mine]}来讲。`,
+  helpRival: (_mine: string, _other: string, els: string[]) =>
+    `别的师傅算法不同，会说${els.join('和')}。两种说法不要混着用。`,
   guideTitle: (animals: string[]) => `遇到属${animals.join('、')}的人，对他好一点`,
   guideText: [
     '你的贵人就在一起做事的人里：肯陪你做到最后的那一个。',

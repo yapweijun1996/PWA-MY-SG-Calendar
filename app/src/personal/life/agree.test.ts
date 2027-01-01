@@ -195,7 +195,7 @@ test.skipIf(!built)(
           if (mixed.length) expect(full, at).toContain(`容易心动却难定下来的是${yearRuns(mixed, w)}`);
           for (const year of hard) expect(answer.why, at).toContain(`${year}年：${d.why.loveClash}。`);
           for (const year of mixed)
-            expect(answer.why, at).toMatch(new RegExp(`${year}年：[^。]+可是那时的运又冲它`));
+            expect(answer.why, at).toMatch(new RegExp(`${year}年：[^。]+可是你那十年的运，跟那一天合不来`));
         }
         const marked = kinds.some((y) => y.sign !== 'flat') || mixed.length > 0;
         for (const y of kinds) if (y.kind === 'strain') expect(y.tag, at).toBe(d.ui.mixedTag);
@@ -224,7 +224,7 @@ test.skipIf(!built)(
         }
         // The clash of a period is a reason for a year of quarrels only.
         for (const y of kinds)
-          expect(yearOf(c, y.year, w, d, who).why.includes('可是那时的运又冲它'), at).toBe(
+          expect(yearOf(c, y.year, w, d, who).why.includes('可是你那十年的运，跟那一天合不来'), at).toBe(
             y.kind === 'strain',
           );
         if (f.turn) {

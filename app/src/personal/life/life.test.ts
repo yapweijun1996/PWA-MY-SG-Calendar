@@ -19,6 +19,7 @@ import {
 } from './compose';
 import { personOf, pupilPage } from './circle';
 import { composeFront, directPage } from './direct';
+import { readSelf } from './reading';
 import { birthData, buildChart, solarChart, type Birth, type Chart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { callTool, tools, ToolError } from './tools';
@@ -389,18 +390,16 @@ describe.skipIf(!built)('a verdict that holds together', () => {
     };
     const seen = new Map<string, number>();
     for (const c of await many(600)) {
-      const { why: line } = composeSelf(c, w, now, unsaid).type;
-      const name = /传统叫「(.+?)」/.exec(line)![1]!;
+      const { type } = readSelf(c);
+      const name = w.typeName(type.god, type.peer);
       seen.set(name, (seen.get(name) ?? 0) + 1);
       const month = w.branch(c.pillars[1]!.branch);
-      if (months[name]) expect(months[name][c.me], `${line} ${month}`).toBe(month);
-      expect(line.includes('有的师傅看成')).toBe(c.contested);
+      if (months[name]) expect(months[name][c.me], `${name} ${month}`).toBe(month);
     }
     // 庚 in 巳 with another 庚 on top: 七杀, not 建禄.
     const metal = await chartOf('1990-05-15', 600);
-    expect(composeSelf(metal, w, now, unsaid).type.why).toContain(
-      '庚金命，传统叫「七杀格」，偏强（有的师傅看成偏弱）',
-    );
+    expect(readSelf(metal).type).toMatchObject({ god: 6, peer: null });
+    expect(metal).toMatchObject({ level: 'strong', contested: true });
     expect(seen.size).toBeGreaterThan(9);
   });
   test('one reading never says two opposite things, and the three first cards are about this person', async () => {

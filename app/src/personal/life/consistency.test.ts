@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { adviceNow, composeSelf } from './compose';
 import { composeFront, sayYear } from './direct';
 import { direct } from './direct.zh';
+import { signWord } from './own.zh';
 import { judgeYear, judgeDecade, lifeRun } from './luck';
 import { built } from './nodeEngine.fixture';
 import { focus, now, nobody, people, w } from './people.fixture';
@@ -24,7 +25,9 @@ test.skipIf(!built)('all work choices explain the actual work style', async () =
       const q = composeFront(c, w, direct, now, focus, { job, love: null }).asks.find(
         (x) => x.id === 'boss',
       )!;
-      expect(q.why).toContain({ steady: '按规矩做事更', free: '自己想办法更', both: '两边差不多' }[style]);
+      expect(q.why).toContain(
+        { steady: '按规矩的比较多', free: '自己想办法的比较多', both: '两边差不多' }[style],
+      );
     }
   }
   expect(seen.size).toBe(3);
@@ -78,7 +81,7 @@ test.skipIf(!built)('money explains the deciding side for each named year', asyn
     for (const [, word] of q.text.matchAll(/(\d{4})年/g)) {
       const money = judgeYear(c, Number(word)).money;
       expect(q.why).toContain(word + '年');
-      expect(q.why).toContain(w.gods[money.side.god]);
+      expect(q.why).toContain('「' + signWord(money.side.god, money.sign) + '」');
       count++;
     }
   }
@@ -100,8 +103,7 @@ test.skipIf(!built)('life dates use the boundaries of the named periods', async 
     const heavy = r.hardestTone === 'heavy';
     tones.add(heavy);
     expect(f.life!.text).toContain(heavy ? '最难熬的，是' : '比较没那么顺的十年，是');
-    expect(f.life!.why.includes('最拖累你的')).toBe(heavy);
-    expect(f.life!.why.includes('最吃力')).toBe(heavy);
+    expect(f.life!.why).toContain(`${r.best.age}岁开始的那十年，最帮得到你`);
     for (const d of [r.best, r.hardest])
       for (const date of [d.start, d.end])
         expect(f.life!.text).toContain(date.getUTCFullYear() + '年' + (date.getUTCMonth() + 1) + '月');

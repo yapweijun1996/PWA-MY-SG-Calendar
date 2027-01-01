@@ -13,6 +13,10 @@ export const readers: Reader[] = [
   ...w.situations.flatMap((_, job) => w.loves.map((_, love): Reader => ({ job, love }))),
 ];
 
+/** Words that only somebody who studied this knows. No page for everybody may use them, not even in a reason. */
+export const jargon =
+  /[⟦⟧]|看这里|[正偏]财格?|[正偏]印|七杀|正官|伤官|食神|劫财|比肩|日主|[年月日时][干支]|天干|地支|大运|月令|五行|用神|喜神|通根|从格|命格|格局|四柱|偏[弱强]|身[弱强]|红鸾|天喜|化[禄忌]|[相犯]害|相刑|刑冲|印星|财星|官杀|食伤|比劫|(代表|帮你|力气|分类|属于)[^，。「」]{0,6}的字|字[^，。]{0,4}(天生一对|合得来|相[冲合])/;
+
 export async function people(count: number) {
   const engine = await nodeEngine();
   let n = 20270101;
