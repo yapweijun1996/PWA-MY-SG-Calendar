@@ -1,11 +1,28 @@
 import type { Chart, Reader } from './facts';
-import type { Side, YearLuck } from './luck';
+import type { Side, Sign, YearLuck } from './luck';
 import { readSelf } from './reading';
 import { loanRisk } from './situation.zh';
 import { unpaid, type readerFor } from './stage';
 
 // Scene choices are editorial. They never contribute to a score or a verdict.
 type Audience = Reader & Partial<Pick<ReturnType<typeof readerFor>, 'stage'>>;
+/**
+ * For each of the ten gods, whether the line about work or money tells the same story as the line about the whole year.
+ * Read against the wording below: change both together. Without an entry the two lines say different things.
+ */
+export const told: readonly Partial<Record<Sign, 'work' | 'money'>>[] = [
+  { bad: 'work' },
+  { good: 'work', bad: 'money', flat: 'money' },
+  { good: 'work', bad: 'work' },
+  { good: 'work', bad: 'work', flat: 'work' },
+  { good: 'money', flat: 'money' },
+  { good: 'money', bad: 'money', flat: 'money' },
+  { good: 'work' },
+  { good: 'work' },
+  { good: 'work', bad: 'work' },
+  { good: 'work', bad: 'work', flat: 'work' },
+];
+
 export function scenes(chart: Chart, who: Audience) {
   const stage = who.stage === 'elder' ? 3 : who.stage === 'later' ? 2 : who.stage === 'middle' ? 1 : 0;
   const role = who.job ?? 6;
@@ -208,7 +225,7 @@ const halves = [
       '多收一笔也多付一笔，月底跟平常差不多。',
       '刚有了余钱，换件旧东西就用掉了。',
       '进出两笔钱差不多大，别急着把余钱花掉。',
-      '额外的钱够付那次出门的花费，剩不下多少。',
+      '额外的钱够付一次出门的花费，剩不下多少。',
     ],
   },
   {
@@ -947,7 +964,7 @@ const single = [
   ],
   [
     '有人跟你投缘，@先聊得开心再约下一回。',
-    '容易碰上聊得来的人，@别急着问结果。',
+    '容易碰上聊得来的人，@多聊几句，别急着定关系。',
     '有人想跟你多坐一会儿，@先听听对方怎么想。',
     '有点好感，@找个轻松的场合再见一面就好。',
   ],
@@ -1195,7 +1212,7 @@ const habits = [
   ],
   [
     ['洗完手把洗手台擦干，毛巾摊开晾好。', '晚上留一小段安静的时间听听音乐。'],
-    ['用过的杯子洗干净，倒扣在架子上。', '每天留几分钟，安安静静看一会儿书。'],
+    ['用过的杯子洗干净，倒扣在架子上。', '每天留几分钟，坐下来慢慢喝杯温水。'],
     ['洗好水果，把水槽边溅出来的水擦掉。', '下雨时关小电视的声音，听听窗外的雨声。'],
     ['把喝水的杯子放在固定的地方，别挤在桌边。', '晚饭后找个安静的角落坐一会儿。'],
   ],

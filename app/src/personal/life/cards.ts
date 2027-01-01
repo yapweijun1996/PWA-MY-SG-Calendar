@@ -2,7 +2,17 @@
 import type { Chart, Reader } from './facts';
 import { aboutChild, childVoice, cardOf, isMinor, word, type Words, type YearCard } from './compose';
 import { plainFirst } from './words.zh';
-import { areaName, directFor, schoolThemes, sayLove, sayRun, viewSign, whyLevel, yearRuns } from './direct';
+import {
+  areaName,
+  areaText,
+  directFor,
+  schoolThemes,
+  sayLove,
+  sayRun,
+  viewSign,
+  whyLevel,
+  yearRuns,
+} from './direct';
 import { pupilPage } from './circle';
 import { adult, readerFor } from './stage';
 import { judgeYear, lastDirect, loveYears, yearsOf } from './luck';
@@ -49,8 +59,8 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
       return {
         title: only!.title,
         say:
-          only!.text +
-          (only!.areas?.map((a) => `${a.name}：${a.verdict}。${a.text}`).join('') ??
+          (only!.brief ?? only!.text) +
+          (only!.areas?.map((a) => `${a.name}：${a.verdict}。${areaText(a)}`).join('') ??
             `${w.lang === 'zh-Hans' ? '' : ' '}${only!.tip}`),
         why: only!.why,
         years,

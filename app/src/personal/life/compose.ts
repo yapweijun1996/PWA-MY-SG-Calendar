@@ -46,8 +46,10 @@ export type YearCard = Omit<Part, 'text'> & {
   tip: string;
   tag: string;
   key: boolean;
+  /** The text beside the areas, without what they say themselves. Can be empty. */
+  brief?: string;
   /** Work, money and love, where the direct wording has them. */
-  areas?: { id: string; name: string; verdict: string; text: string }[];
+  areas?: { id: string; name: string; half?: string; verdict: string; text: string }[];
 };
 
 export const join = (w: Words, parts: string[]) => parts.join(w.lang === 'zh-Hans' ? '' : ' ');
@@ -94,7 +96,7 @@ export function yearCard(chart: Chart, y: YearFacts, w: Words, now: Date, who: R
 function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reader): YearCard {
   const d = directFor(w, chart, y.year, now);
   if (d) {
-    const { id, year, when, title, text, tip, tag, why, whyYoung, areas } = yearOf(
+    const { id, year, when, title, text, brief, tip, tag, why, whyYoung, areas } = yearOf(
       chart,
       y.year,
       w,
@@ -105,7 +107,7 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
     const card = { id, year, when, key: isKey(y), title, text, tip, tag };
     return isMinor(chart, now)
       ? { ...card, why: whyYoung, areas: areas.filter((a) => a.id !== 'love') }
-      : { ...card, why, areas };
+      : { ...card, why, brief, areas };
   }
   const { lead } = y;
   const base = {
@@ -163,6 +165,9 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
 }
 export const cardOf = (chart: Chart, year: number, w: Words, now: Date, who: Reader) =>
   yearCard(chart, readYear(chart, year), w, now, who);
+
+/** A year for an agent, which reads the text and the areas together. */
+export const yearForAgent = ({ brief, ...card }: YearCard) => ({ ...card, text: brief ?? card.text });
 
 export function decadeCard(
   chart: Chart,

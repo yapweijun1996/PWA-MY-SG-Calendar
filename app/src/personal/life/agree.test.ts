@@ -50,18 +50,19 @@ test.skipIf(!built)('one verdict for each period and each year, on every part of
       if (f.now?.decade === run.hardest) expect(text, born).not.toMatch(/比现在吃力|比现在更累/);
       // Two or more hard years after "better than now" are named, or the list of years would deny it.
       if (/好走|顺很多/.test(text)) {
-        const from = decade.start.getUTCFullYear();
-        const hard = f.ten[0]!.years.filter((y) => y.year >= from && y.sign === 'bad').length;
+        const hard = f.ten[0]!.years.filter(
+          (y) => y.sign === 'bad' && judgeYear(c, y.year).decade === decade,
+        ).length;
         if (hard > 1 && !/比较好走/.test(text)) {
           seen.against++;
-          expect(text, born).toMatch(/不过.*还是累/);
+          expect(text, born).toMatch(/不过(?:.*还是累|到时也有累的年份)/);
         }
       }
       for (const [, year, word] of text.matchAll(/(\d{4})年(最顺|比较好走|要慢一点|最累)/g)) {
         expect(Number(year), born).toBeGreaterThanOrEqual(focus);
-        expect(Number(year), born).toBeGreaterThanOrEqual(decade.start.getUTCFullYear());
-        expect(Number(year), born).toBeLessThan(decade.end.getUTCFullYear());
-        const { tone } = judgeYear(c, Number(year));
+        // A year with a change of period belongs to the period that has most of it.
+        const { tone, decade: owner } = judgeYear(c, Number(year));
+        expect(owner, born).toBe(decade);
         if (word === '最顺') expect(tone, born).toBe('smooth');
         else if (word === '最累') expect(tone, born).toBe('heavy');
         else expect(tone, born).toBe('mixed');

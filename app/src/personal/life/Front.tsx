@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react';
 import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { selfFor, monthYear, type YearCard } from './compose';
-import { composeFront, yearOf, type Question, type SaidYear, topicView, type sayRun } from './direct';
+import {
+  areaText,
+  composeFront,
+  yearOf,
+  type Question,
+  type SaidYear,
+  topicView,
+  type sayRun,
+} from './direct';
 import type { Direct } from './direct.zh';
 import { readerFor } from './stage';
 import type { Tone } from './luck';
@@ -19,7 +27,7 @@ export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
           <dt>{a.name}</dt>
           <dd>
             {a.verdict && <b>{a.verdict}</b>}
-            {a.text}
+            {areaText(a)}
           </dd>
         </div>
       ))}
@@ -217,6 +225,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
       ? ''
       : a.verdict;
   const verdict = area ? verdictOf(selected, area) : '';
+  const when = selected.when + ((preview && preview.half) || '');
   const areasOf = (y: SaidYear) =>
     y.areas.filter((a) => a !== preview).map((a) => ({ ...a, verdict: verdictOf(y, a) }));
   const yearId = (y: SaidYear) => (y.year === year ? 'year' : 'focus');
@@ -237,16 +246,15 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
   const lines = [
     {
       id: 'q-' + answer.id,
-      text:
-        spoken(answer) + (preview ? selected.when + '，' + (verdict && verdict + '。') + preview.text : ''),
+      text: spoken(answer) + (preview ? when + '，' + (verdict && verdict + '。') + preview.text : ''),
     },
     f.now && { id: 'now', text: `${until}${f.now.title}。${f.now.text}` },
     ...years.map((y) => ({
       id: yearId(y),
       text:
-        `${y.when}，${y.title}。${y.text}` +
+        `${y.when}，${y.title}。${y.brief}` +
         areasOf(y)
-          .map((a) => `${a.name}：${a.verdict && a.verdict + '。'}${a.text}`)
+          .map((a) => `${a.name}：${a.verdict && a.verdict + '。'}${areaText(a)}`)
           .join(''),
     })),
     f.turn && { id: 'turn', text: `${then}：${f.turn.title}。${f.turn.text}${f.turn.tip}` },
@@ -286,11 +294,11 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
             }}
           />
         )}
-        <p>{answer.text}</p>
+        {answer.text && <p>{answer.text}</p>}
         {area && (
           <div className="chosen-year">
             <div role="status">
-              <p className="when">{selected.when}</p>
+              <p className="when">{when}</p>
               {preview && (
                 <>
                   {verdict && <b>{verdict}</b>}
@@ -330,7 +338,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
           open={y === selected ? openYear === y.year : undefined}
           onOpen={y === selected ? (open) => expand(open ? y.year : null) : undefined}
         >
-          <p>{y.text}</p>
+          {y.brief && <p>{y.brief}</p>}
           <Areas areas={areasOf(y)} />
           <div className="acts">
             <Reason about={y.when}>{y.why}</Reason>

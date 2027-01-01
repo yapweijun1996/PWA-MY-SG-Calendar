@@ -5,6 +5,7 @@ import type { Direct } from './direct.zh';
 import type { Chart, Decade, Reader } from './facts';
 import {
   judgeDecade,
+  lastDirect,
   speakers,
   wayTo,
   yearsOf,
@@ -109,7 +110,8 @@ export function sayMoney(
             w.yearName(worst.year),
             clear(loss, worst),
             o.moneyLeak[worst.money.side.god]!,
-            o.guard[worst.money.side.god]!,
+            // The first year is told under the answer, with its own advice.
+            worst === ten[0] ? '' : o.guard[worst.money.side.god]!,
           )
       : best
         ? refund
@@ -167,17 +169,21 @@ function subject(j: Judged) {
   const one = name(a);
   return j.tone === 'mixed' && a.god !== b.god && b.sign !== 'flat' ? [one, name(b)] : [one];
 }
-/** Several years against the verdict of their period would look like a mistake in the list of years, so they are named. */
-function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct) {
+/** Several years against the verdict of their period would look like a mistake in the list of years, so the card admits
+ * them. `last` is the end of that list, for the next period: the card names the years itself when one of them comes later. */
+function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct, last?: number) {
   const list = years.filter((y) => y.tone === tone).map((y) => y.year);
   if (!tone || list.length < 2) return '';
-  return d.own.against(list.join('、') + '年', tone);
+  return list.every((y) => y <= (last ?? y))
+    ? d.own.listed(tone, last !== undefined)
+    : d.own.against(list.join('、') + '年', tone);
 }
-/** The same for the years that are left of the period that runs now. */
-export function sayLeft(chart: Chart, now: Decade, ten: YearLuck[], d: Direct) {
+/** The same for the years that are left of the period that runs now, after its own text. */
+export function sayLeft(chart: Chart, now: Decade, ten: YearLuck[], d: Direct, after = '') {
   const { tone } = judgeDecade(chart, now);
-  const left = ten.filter((y) => y.year >= now.start.getUTCFullYear() && y.year < now.end.getUTCFullYear());
-  return sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, d);
+  const left = ten.filter((y) => y.decade === now);
+  const said = sayAgainst(left, tone === 'smooth' ? 'heavy' : tone === 'heavy' ? 'smooth' : null, d);
+  return after.includes(d.but) ? said.replace(/^不过/, '') : said;
 }
 /** `focus` is the first year that the page talks about: a year before it is over. */
 export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: number, w: Words, d: Direct) {
@@ -200,7 +206,12 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
     to.tone === 'mixed' &&
     ((moved === 'down' && !signs.includes('bad')) || (moved === 'up' && !signs.includes('good')));
   const way = odd ? 'same' : moved;
-  const years = yearsOf(chart, Math.max(next.start.getUTCFullYear(), focus), next.end.getUTCFullYear() - 1);
+  // A year with a change of period belongs to the one that has most of it.
+  const years = yearsOf(
+    chart,
+    Math.max(next.start.getUTCFullYear() - 1, focus),
+    next.end.getUTCFullYear(),
+  ).filter((y) => y.decade === next);
   const best = most(years, (y) => y.score);
   const worst = most(years, (y) => -y.score);
   // Several years against the direction of the change would look like a mistake in the list of years.
@@ -210,7 +221,7 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
       : to.tone === 'heavy' || way === 'down'
         ? 'smooth'
         : null;
-  const against = sayAgainst(years, other, d);
+  const against = sayAgainst(years, other, d, lastDirect(focus));
   return [
     !from || (!gone.length && !come.length)
       ? o.turnSame(to.tone, say(has))

@@ -4,7 +4,16 @@ import { answer, sameQuestion, topics, type Question } from './cards';
 import { askNow, type Moment, type Matter } from './ask';
 import { circleFor } from './circle';
 import { comparePair } from './comparePair';
-import { adviceNow, cardOf, composeSelf, isChild, isMinor, selfFor, type Words } from './compose';
+import {
+  adviceNow,
+  cardOf,
+  composeSelf,
+  isChild,
+  isMinor,
+  selfFor,
+  yearForAgent,
+  type Words,
+} from './compose';
 import { answerDays, type DayAsk } from './days';
 import { pageAnswers } from './direct';
 import { forOwner, ruleKind } from './relations';
@@ -116,7 +125,9 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
       to = year(args.to, 'to');
     if (to < from || to - from > 11) refuse('to must be 0 to 11 years after from');
     return {
-      result: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now, saved)),
+      result: Array.from({ length: to - from + 1 }, (_, i) =>
+        yearForAgent(cardOf(chart, from + i, w, now, saved)),
+      ),
     };
   }
   if (name === 'make_card') {

@@ -7,6 +7,7 @@ import { judgeYear, judgeDecade, lifeRun } from './luck';
 import { built } from './nodeEngine.fixture';
 import { focus, now, nobody, people, w } from './people.fixture';
 import { sayLeft } from './own';
+import { told } from './scenes.zh';
 import { readSelf } from './reading';
 import { forSituation } from './situation.zh';
 import { circle } from './circle.fixture';
@@ -101,16 +102,20 @@ test.skipIf(!built)('single advice has no arbitrary meeting count', async () => 
   for (const c of await people(20)) expect(adviceNow(c, w, now, 0, 0).love?.text).not.toContain('见过三次');
 });
 
-test.skipIf(!built)('all four exceptions are named, even when consecutive', async () => {
-  const c = (await people(1))[0]!;
-  const d = c.decades.find((x) => judgeDecade(c, x).tone !== 'mixed')!;
-  const tone = judgeDecade(c, d).tone === 'heavy' ? 'smooth' : 'heavy';
-  const years = [1, 2, 3, 5]
-    .map((i) => d.start.getUTCFullYear() + i)
-    .map((year) => ({ ...judgeYear(c, year), tone }) as ReturnType<typeof judgeYear>);
-  const said = sayLeft(c, d, years, direct);
-  for (const { year } of years) expect(said).toContain(String(year));
-});
+test.skipIf(!built)(
+  'exceptions inside the list of ten years are announced, and never with "but" twice',
+  async () => {
+    const c = (await people(1))[0]!;
+    const d = c.decades.find((x) => judgeDecade(c, x).tone !== 'mixed')!;
+    const tone = judgeDecade(c, d).tone === 'heavy' ? 'smooth' : 'heavy';
+    const years = [1, 2, 3, 5]
+      .map((i) => d.start.getUTCFullYear() + i)
+      .map((year) => ({ ...judgeYear(c, year), tone }) as ReturnType<typeof judgeYear>);
+    const said = sayLeft(c, d, years, direct);
+    expect(said).toMatch(tone === 'heavy' ? /^不过也有累的年份/ : /^不过也有顺的年份/);
+    expect(sayLeft(c, d, years, direct, direct.but)).toBe(said.slice(2));
+  },
+);
 
 test.skipIf(!built)(
   'named years never escape the current or following period, even at the last turn',
@@ -122,8 +127,7 @@ test.skipIf(!built)(
         for (const part of [f.now, f.turn]) {
           if (!part) continue;
           for (const y of part.text.match(/\d{4}/g) ?? []) {
-            expect(Number(y)).toBeGreaterThanOrEqual(part.decade.start.getUTCFullYear());
-            expect(Number(y)).toBeLessThan(part.decade.end.getUTCFullYear());
+            expect(judgeYear(c, Number(y)).decade).toBe(part.decade);
             named++;
           }
         }
@@ -132,3 +136,39 @@ test.skipIf(!built)(
     expect(named).toBeGreaterThan(0);
   },
 );
+
+test.skipIf(!built)('a year is told once: by its overview or by the area that owns the story', async () => {
+  const seen = { owned: 0, empty: 0, turn: 0 };
+  for (const c of await people(300)) {
+    for (let year = focus; year < focus + 10; year++) {
+      const y = judgeYear(c, year);
+      const said = sayYear(c, y, w, direct, nobody);
+      if (said.brief.length < said.text.length) seen.owned++;
+      if (!said.brief) {
+        seen.empty++;
+        expect([y.stem, y.branch].some((side) => told[side.god]![side.sign])).toBe(true);
+      }
+      // Each part of the year stays on the page: in the overview, or as the half that an area speaks about.
+      for (const half of ['上半年', '下半年'] as const)
+        if (said.text.includes(half + '：'))
+          expect(said.brief.includes(half + '：') || said.areas.some((a) => a.half === half)).toBe(true);
+      expect(said.brief).not.toMatch(/半年：(?:[上下]半年：|$)/);
+      // The card of the next period names its subject. The month and the verdicts stay with the year.
+      if (y.starts) {
+        seen.turn++;
+        expect(said.brief).toContain('这一年会换运');
+        expect(said.brief).not.toContain('主题');
+      }
+    }
+  }
+  expect(Math.min(...Object.values(seen))).toBeGreaterThan(20);
+});
+test.skipIf(!built)('a text never starts by saying its title again', async () => {
+  for (const c of await people(120)) {
+    const { life } = composeFront(c, w, direct, now, focus, nobody);
+    if (!life) continue;
+    expect(life.text).not.toMatch(/^最好的一段/);
+    // Advice for the best period is for a reader who still has it.
+    if (/已经走过了/.test(life.text)) expect(life.text).not.toContain('放手去做');
+  }
+});

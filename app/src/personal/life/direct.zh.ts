@@ -484,6 +484,9 @@ const wording = (preview: boolean, free = false) => ({
   /** A period changes inside the year. `halves` holds the verdicts before and after, when they differ. */
   turn: (month: string, halves: [string, string] | null, next: string | null) =>
     `这一年会换运：${halves ? `${month}以前「${halves[0]}」，以后到年底「${halves[1]}」。` : ''}${month}左右，你会走进下一个十年。${next === null ? '新的十年，和这一年是同一个主题。' : `新的十年，主题是「${next}」。`}`,
+  /** The same beside the card of the next period, which names its own subject. */
+  turnBrief: (month: string, halves: [string, string] | null) =>
+    `这一年会换运：${halves ? `${month}以前「${halves[0]}」，以后到年底「${halves[1]}」` : `${month}左右走进下一个十年`}。`,
   /** One lasting piece of advice for a ten-year period, by its deciding god. */
   decadeTip: [
     free ? '找一两个能常常见面的伴。' : '找两三个可以长期合作的人。',
@@ -525,10 +528,10 @@ const wording = (preview: boolean, free = false) => ({
       hard: '一路硬仗',
     },
     text: {
-      early: '最好的一段来得比多数人早，那时候打下的底子，后面一直用得到。',
-      middle: '最好的一段在中年。年轻时练的本事，到那时候最值钱。',
-      late: '最好的一段来得晚。前面的辛苦不会白费，都是在打底。',
-      peak: '前面都在打底，最好的十年来得晚。那十年挑顺的年份放手去做，之后见好就收。',
+      early: '那时候打下的底子，后面一直用得到。',
+      middle: '年轻时练的本事，到那时候最值钱。',
+      late: '前面的辛苦不会白费，都是在打底。',
+      peak: '前面都在打底。到了最旺的那十年，挑顺的年份放手去做，之后见好就收。',
       level: '没有大起，也没有大落。别人羡慕的安稳，你本来就有。',
       easy: '每个十年都在帮你。别人要拼命才有的，你走着走着就到手了。',
       hard: '你这辈子没有一步是白送的。每样东西都要自己打下来，所以打下来的，谁也拿不走。',
@@ -538,6 +541,8 @@ const wording = (preview: boolean, free = false) => ({
     /** The title of a late peak that has already begun. */
     peakNow: '好戏正在上演',
     peakPast: '最好的十年来得晚',
+    /** That period is over, so there is nothing left to wait for. */
+    peakPastText: '前面打下的底子，现在慢慢用，不用再拼。',
     best: (span: string, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
       `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${span}${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */

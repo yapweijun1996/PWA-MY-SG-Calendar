@@ -228,7 +228,12 @@ owners and job hunters. `forSituation` also checks unmarked sentences without ed
 
 **One owner for each claim.** More sentences about one year mean more ways to disagree, so each statement has one place.
 The headline of a year says whether people help, praise or gather. The line about work says how to handle work, the line
-about money what comes in and goes out, the line about love nothing about a purchase. When a year repeats the themes of the running
+about money what comes in and goes out, the line about love nothing about a purchase. The overview of a year leaves out a half that the
+line about work or money tells as well; that line then opens with the half (上半年：). `told` in `scenes.zh.ts` lists these
+pairs, and a change of wording there needs a new look at it. Places without areas keep the full text. Beside the card of the
+next period a year gives only the month and the verdicts of the change, not its subject. A year with a change of period
+belongs to the period that has most of it, in every list. On the first page the year below an answer owns the advice for that
+year. When a year repeats the themes of the running
 period, name the new emphasis or describe the recurrence without ranking the year.
 The three signs have distinct words in yearly, work and period reasons. Work-style
 reasons follow the same style as their verdict. Money and love tips vary by the

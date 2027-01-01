@@ -171,7 +171,8 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, who);
     const years = card.years!.map((y) => y.year);
     expect(years).toEqual([...loveYears(c, 2027, 2036).all, 2027, 2029].sort((a, b) => a - b));
-    expect(card.title + card.say).toBe(ask.a + '。' + ask.text);
+    // The first screen leaves the advice about the first year to the year below it.
+    expect(card.title + card.say).toContain(ask.a + '。' + ask.text);
     expect(card.why).toBe(ask.why);
     for (const y of card.years!) expect(y.tag).toBe(f.ten[3]!.years.find((x) => x.year === y.year)!.tag);
     expect(card.years!.find((y) => y.year === 2027)!.title).toContain('难定下来');
@@ -283,7 +284,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(new Set(years.map((y) => y.title)).size).toBe(10);
     // The cards say the same years as the first screen.
     const card = answer({ tool: 'topic', topic: 'love', from: 2027 }, c, w, today, unsaid);
-    expect(card.title + card.say).toBe(asked('love').a + '。' + asked('love').text);
+    expect(card.title + card.say).toContain(asked('love').a + '。' + asked('love').text);
     expect(card.years!.map((y) => y.year)).toEqual([2027, 2034, 2035]);
     const work = answer({ tool: 'topic', topic: 'work', from: 2027 }, c, w, today, unsaid);
     expect(work.title).toContain(f.ten[1]!.text);

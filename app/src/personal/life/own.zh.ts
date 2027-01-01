@@ -80,9 +80,9 @@ export const own = {
   /** One year for each side. The ten-year list on the same page names the other years. */
   gain: (year: string, clear: boolean, from: string) => `${year}钱${clear ? '最' : '很'}顺，靠${from}。`,
   /** A chart with few ways to money, in a year that brings one all the same. */
-  gainRare: (year: string, from: string) => `平时少有这种钱，${year}最多，${from}会进来。`,
-  loss: (year: string, clear: boolean, leak?: string, act?: string) =>
-    `${year}${clear ? '漏财最凶' : '会漏财'}${leak ? `，漏在${leak}，${act}` : ''}。`,
+  gainRare: (year: string, from: string) => `${year}最多，${from}会进来，平时少有。`,
+  loss: (year: string, clear: boolean, leak = '', act = '') =>
+    `${year}${clear ? '漏财最凶' : '会漏财'}${leak ? `，漏在${leak}${act && '，' + act}` : ''}。`,
   calm: '往后十年，钱没有大起大落，靠的是每个月固定存一笔。',
   /** What to do against the leak of the same place in the list above. */
   guard: [
@@ -137,12 +137,12 @@ export const own = {
   ],
   /** For a student: a name like "extra income" says nothing about an exam. */
   studyYear: (better: string) => `想等顺一点的年份再考大的，看${better}。`,
-  /** The title has already said whether to go, so a better year takes the place of the reason. */
+  /** The title has already said whether to go, so a better year takes the place of the reason. The year below names its subject. */
   jobYear: (when: string, thing: string, sign: Sign, better: string | null) =>
     better
       ? sign === 'bad'
-        ? `${when}碰上「${thing}」，${better}才好走。`
-        : `${when}有「${thing}」，想要更好的，看${better}。`
+        ? `${better}才好走。`
+        : `想要更好的，看${better}。`
       : {
           good: `${when}的有利条件是「${thing}」。`,
           flat: `${when}有「${thing}」，好处要你开口才有。`,
@@ -180,10 +180,10 @@ export const own = {
     })[from][to],
   /** One of two subjects leaves, the other stays. */
   turnLess: (stays: string, to: Tone, way: Way) =>
-    `一换运，重点就剩下「${stays}」${
+    `一换运，「${stays}」${
       to === 'smooth'
         ? '继续帮你，路会顺很多'
-        : { up: '，比现在好走', same: '，日子跟现在差不多', down: '，比现在吃力' }[way]
+        : { up: '还在，比现在好走', same: '还在，日子跟现在差不多', down: '还在，比现在吃力' }[way]
     }。`,
   /** A subject joins the one that stays. */
   turnMore: (stays: string, come: string, way: Way) =>
@@ -194,12 +194,15 @@ export const own = {
       ? `一换运，「${come}」就来帮你，路会顺很多，只是「${stays}」还没走。`
       : `一换运，「${come}」就压上来，会比现在累，好在「${stays}」还在帮你。`,
   /** The years that go against the direction of the change, by name. */
+  /** The same when the list below names them all, for the running period and for the next one. */
+  listed: (tone: Tone, next: boolean) =>
+    `不过${next ? '到时' : ''}也有${tone === 'heavy' ? '累' : '顺'}的年份，${next ? '逐年列在下面' : '下面逐年列出来'}。`,
   against: (years: string, tone: Tone) => `不过${years}还是${tone === 'heavy' ? '累' : '顺的'}。`,
   turnSame: (to: Tone, b: string) =>
     ({
       smooth: `好事再来一次，「${b}」还会再帮你十年。`,
       mixed: `题目还是「${b}」，上一次没解决的，会再考你一遍。`,
-      heavy: `「${b}」还要再缠你十年，上一次怎么熬过来的，这次早一点用。`,
+      heavy: `「${b}」还要再缠你十年，现在管用的办法，到时接着用。`,
     })[to],
   /** The best and the hardest year of the next period. All heavy years have no good one, and all smooth ones no hard one. */
   within: (best: string, good: Tone, worst: string, bad: Tone) =>

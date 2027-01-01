@@ -12,6 +12,7 @@ import { answer, topics, type Question, type Topic } from './cards';
 import {
   adviceNow,
   cardOf,
+  yearForAgent,
   isChild,
   selfFor,
   isMinor,
@@ -283,7 +284,9 @@ export const tools: Tool[] = [
       if (to < from || to - from > 29) refuse('to must be 0 to 29 years after from');
       return {
         decades: chart.decades.map((d) => decadeCard(chart, d, w, now)),
-        years: Array.from({ length: to - from + 1 }, (_, i) => cardOf(chart, from + i, w, now, unsaid)),
+        years: Array.from({ length: to - from + 1 }, (_, i) =>
+          yearForAgent(cardOf(chart, from + i, w, now, unsaid)),
+        ),
       };
     },
   ),
