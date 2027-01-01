@@ -142,7 +142,7 @@ export function describeChart(birth: Birth, chart: Chart, w: Words) {
     strength: {
       level: w.levels[chart.level],
       supportPercent: chart.side,
-      reason: w.levelWhy(chart.side, w.levels[chart.level], chart.firm),
+      reason: w.levelWhy(chart.side, chart.level, chart.firm),
       monthRuleAgrees: chart.firm,
     },
     helpfulElements: chart.help.map((t) => w.elements[(Math.floor(chart.me / 2) + t) % 5]!),

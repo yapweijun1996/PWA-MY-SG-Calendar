@@ -183,9 +183,13 @@ function find(q: Question, chart: Chart, w: Words, now: Date, who: Reader): Answ
       ? loveYears(chart, q.from, q.from + 9).all
       : topicYears(chart, topicTheme[q.topic], q.from, q.from + 9).map((y) => y.year)
   ).map((y) => cardOf(chart, y, w, now, who));
+  const [topic, say] =
+    chart.level === 'follow' && q.topic === 'study'
+      ? t.followStudy
+      : [t.topics[q.topic], t.topicSay[q.topic]];
   return {
-    title: t.topicTitle(t.topics[q.topic], w.list(years.map((y) => w.yearName(y.year)))),
-    say: t.topicSay[q.topic],
+    title: t.topicTitle(topic, w.list(years.map((y) => w.yearName(y.year)))),
+    say,
     why: t.topicWhy,
     years,
     top: null,

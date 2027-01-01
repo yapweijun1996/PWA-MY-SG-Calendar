@@ -85,7 +85,13 @@ export function sayMoney(
     [best, worst].flatMap((y) => (y ? [reason(y)] : [])).join('');
   const refund = best && unpaid(who) && best.money.side.god === 7;
   const text = [
-    !habits ? '' : rich === 'big' ? o.moneyBig[self.first]! : o.money[self.first]![column]!,
+    !habits
+      ? ''
+      : rich === 'follow'
+        ? '你最容易漏钱的时候，是熟人开口借钱。'
+        : rich === 'big'
+          ? o.moneyBig[self.first]!
+          : o.money[self.first]![column]!,
     !best
       ? ''
       : refund

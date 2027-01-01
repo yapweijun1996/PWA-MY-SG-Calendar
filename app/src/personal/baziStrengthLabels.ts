@@ -66,7 +66,7 @@ export function strengthLabels(locale: Locale) {
 }
 
 // Keep visible field values and the opt-in plain-text report in sync.
-export function seasonSummary(result: BaziResult, locale: Locale) {
+export function seasonSummary(result: BaziResult, locale: Locale, showVerdict = true) {
   const chart = natalEvidence(result);
   if (!chart) return null;
   const l = strengthLabels(locale);
@@ -76,9 +76,9 @@ export function seasonSummary(result: BaziResult, locale: Locale) {
     const role =
       element === chart.master
         ? bz.master
-        : element === chart.use
+        : showVerdict && element === chart.use
           ? d.use
-          : element === chart.favour
+          : showVerdict && element === chart.favour
             ? d.favour
             : '';
     return {

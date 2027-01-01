@@ -16,6 +16,7 @@ import './dayun.css';
 import { BaziStrengthTrack } from './BaziStrength';
 
 type Props = {
+  showVerdict?: boolean;
   offsetSeconds?: number;
   locale: Locale;
   result: BaziResult;
@@ -23,7 +24,7 @@ type Props = {
   minute: number | null;
 };
 
-export function Dayun({ locale, result, date, minute, offsetSeconds }: Props) {
+export function Dayun({ locale, result, date, minute, offsetSeconds, showVerdict = true }: Props) {
   const [options, setOptions] = useState<{ source: BaziResult; direction?: Direction; reading: boolean }>({
     source: result,
     reading: false,
@@ -71,7 +72,13 @@ export function Dayun({ locale, result, date, minute, offsetSeconds }: Props) {
               <p className="dy-start" role="status">
                 {l[direction]} · {l.ages}
               </p>
-              <BaziStrengthTrack key={direction} result={result} steps={steps} locale={locale} />
+              <BaziStrengthTrack
+                showVerdict={showVerdict}
+                key={direction}
+                result={result}
+                steps={steps}
+                locale={locale}
+              />
             </>
           )}
           <details>

@@ -28,7 +28,7 @@ export type Birth = {
 export type Decade = Pair & { theme: number; start: Date; end: Date; age: number };
 /** What the reader said about themselves: indexes in w.situations and w.loves, null before they say. */
 export type Reader = { job: number | null; love: number | null };
-export type Level = 'strong' | 'even' | 'weak';
+export type Level = 'strong' | 'even' | 'weak' | 'follow';
 export type Chart = {
   /** Year, month, day and, when known, hour. */
   pillars: Pair[];
@@ -40,7 +40,7 @@ export type Chart = {
   side: number;
   level: Level;
   sex: Sex;
-  /** All three month weights give the same strength. */
+  /** Stable across month weights and no uncertainty about following. */
   sure: boolean;
   /** True when the stricter month rule (BZ-MONTH-1) reaches the same answer by itself. */
   firm: boolean;
@@ -150,7 +150,17 @@ export function strengthOf(analysis: ThemeChart) {
   }, 0);
   const strength = (score: number): Level => (score >= 53 ? 'strong' : score <= 47 ? 'weak' : 'even');
   const score = side + rootPoints;
-  const level = strength(score);
+  const unrooted = side <= 20 && rootPoints === 0;
+  const level: Level = analysis.hourKnown && unrooted ? 'follow' : strength(score);
+  const lead = shares.indexOf(Math.max(...shares.slice(1, 4)), 1);
+  const help = (
+    {
+      strong: [1, 2],
+      weak: [4, 0],
+      even: [shares.indexOf(Math.min(...shares))],
+      follow: [lead, lead === 2 ? 1 : 2],
+    } satisfies Record<Level, number[]>
+  )[level];
   // The month counts double in the shares. Counting it once or one and a half times must not change the answer.
   const own = (t: number) => t === 0 || t === 4;
   const monthly = analysis.themes.map((t) =>
@@ -160,10 +170,16 @@ export function strengthOf(analysis: ThemeChart) {
     const left = points.map((p, t) => p - cut * monthly[t]!);
     return (100 * left.reduce((sum, p, t) => sum + (own(t) ? p : 0), 0)) / left.reduce((a, b) => a + b, 0);
   };
-  const sure = [0.5, 0.25].every((c) => strength(sideAt(c) + rootPoints) === level);
+  const sure = !unrooted && [0.5, 0.25].every((c) => strength(sideAt(c) + rootPoints) === level);
   const contested =
-    level !== 'even' && (level === 'strong') !== own(theme(me, hidden[pillars[1]!.branch]![0]!));
-  return { pillars, me, shares, side, roots, score, level, sure, contested };
+    level !== 'follow' &&
+    level !== 'even' &&
+    (level === 'strong') !== own(theme(me, hidden[pillars[1]!.branch]![0]!));
+  return { pillars, me, shares, side, roots, score, help, level, sure, contested };
+}
+
+export function agreesWithMonth(level: Level, natal: ReturnType<typeof natalEvidence>) {
+  return !!natal && ((level === 'strong' && natal.stronger) || (level === 'weak' && natal.weaker));
 }
 
 /** Rejects with 'boundary' when the birth is too close to a solar term to name the year or month. */
@@ -189,12 +205,9 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
   }
   const analysis = analyse(result, birth.policy);
   if (!analysis) throw new Error('boundary');
-  const { pillars, me, shares, side, roots, level, sure, contested } = strengthOf(analysis);
+  const { pillars, me, shares, side, roots, help, level, sure, contested } = strengthOf(analysis);
   const natal = natalEvidence(result);
-  const firm = !!natal && ((level === 'strong' && natal.stronger) || (level === 'weak' && natal.weaker));
-  const help =
-    level === 'strong' ? [1, 2] : level === 'weak' ? [4, 0] : [shares.indexOf(Math.min(...shares))];
-
+  const firm = agreesWithMonth(level, natal);
   const { year, month, day } = civilParts(birth.date)!;
   const basis = cycleBasis(counted, birth.date, birth.minute ?? 720, offset);
   const forward = (pillars[0]!.stem % 2 === 0) === (birth.sex === 'male');

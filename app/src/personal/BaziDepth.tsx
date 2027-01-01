@@ -9,7 +9,15 @@ import { relationSummary } from './baziRelationsSummary';
 import { strengthLabels } from './baziStrengthLabels';
 import './baziDepth.css';
 
-export function BaziDepth({ result, locale }: { result: BaziResult; locale: Locale }) {
+export function BaziDepth({
+  result,
+  locale,
+  showVerdict = true,
+}: {
+  showVerdict?: boolean;
+  result: BaziResult;
+  locale: Locale;
+}) {
   const [consent, setConsent] = useState<BaziResult | null>(null);
   const id = useId();
   const l = depthLabels(locale);
@@ -36,7 +44,7 @@ export function BaziDepth({ result, locale }: { result: BaziResult; locale: Loca
         {relations && (
           <>
             <div className="bd-result">
-              {depthSections(result, locale, relations).map(({ title, lines, note }) => (
+              {depthSections(result, locale, relations, showVerdict).map(({ title, lines, note }) => (
                 <section key={title}>
                   <h4>{title}</h4>
                   <ul>
@@ -50,7 +58,7 @@ export function BaziDepth({ result, locale }: { result: BaziResult; locale: Loca
             </div>
             <small>{DEPTH_VERSION}</small>
             <BaziRelations summary={relations} />
-            <BaziStrength result={result} locale={locale} />
+            <BaziStrength showVerdict={showVerdict} result={result} locale={locale} />
           </>
         )}
       </div>

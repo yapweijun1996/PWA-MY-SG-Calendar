@@ -11,11 +11,11 @@ import { dayunLabels } from './dayunLabels';
 import type { BaziResult } from './protocol';
 import './baziStrength.css';
 
-type Props = { locale: Locale; result: BaziResult };
+type Props = { showVerdict?: boolean; locale: Locale; result: BaziResult };
 
-export function BaziStrength({ locale, result }: Props) {
+export function BaziStrength({ locale, result, showVerdict = true }: Props) {
   const title = useId();
-  const summary = seasonSummary(result, locale);
+  const summary = seasonSummary(result, locale, showVerdict);
   if (!summary) return null;
   return (
     <section className="bs-month" aria-labelledby={title}>
@@ -37,7 +37,7 @@ export function BaziStrength({ locale, result }: Props) {
 
 type Steps = ReturnType<typeof decades>;
 
-export function BaziStrengthTrack({ locale, result, steps }: Props & { steps: Steps }) {
+export function BaziStrengthTrack({ locale, result, steps, showVerdict = true }: Props & { steps: Steps }) {
   const id = useId();
   const [choice, setChoice] = useState<{ selected: number; other: number } | null>(null);
   const l = strengthLabels(locale);
@@ -121,13 +121,15 @@ export function BaziStrengthTrack({ locale, result, steps }: Props & { steps: St
               <strong>
                 {stems[chart.day.stem]} {bz.elements[chart.master]}
               </strong>
-              {chart.use === null
-                ? ' · ' + d.inconclusive
-                : ' · ' +
-                  d.use +
-                  ' ' +
-                  bz.elements[chart.use] +
-                  (chart.favour === null ? '' : ' · ' + d.favour + ' ' + bz.elements[chart.favour])}
+              {!showVerdict
+                ? null
+                : chart.use === null
+                  ? ' · ' + d.inconclusive
+                  : ' · ' +
+                    d.use +
+                    ' ' +
+                    bz.elements[chart.use] +
+                    (chart.favour === null ? '' : ' · ' + d.favour + ' ' + bz.elements[chart.favour])}
             </p>
             <div className="bs-pair">
               {(['selected', 'other'] as const).map((key) => {
@@ -147,7 +149,7 @@ export function BaziStrengthTrack({ locale, result, steps }: Props & { steps: St
                             <strong lang="zh-Hans">{stems[item.stem]}</strong> · {bz.elements[item.element]} ·{' '}
                             {bz.gods[item.god]}
                           </dd>
-                          {item.match && (
+                          {showVerdict && item.match && (
                             <dd>
                               <b>{d[item.match]}</b>
                             </dd>

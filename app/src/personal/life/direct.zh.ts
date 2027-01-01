@@ -5,7 +5,8 @@
 import { own, things, signWord } from './own.zh';
 import { situation } from './situation.zh';
 import type { LoveSign, Sign, Tone } from './luck';
-import { strengthWhy } from './words.zh';
+import type { Level } from './facts';
+import { levels, strengthWhy } from './words.zh';
 
 type Pick = Record<Sign, [string, string]>;
 type Advice = Record<'good' | 'bad', [string, string]>;
@@ -17,11 +18,13 @@ const themesPlain = ['朋友和同辈', '才华和点子', '钱', '压力和规�
 const tenGods = ['比肩', '劫财', '食神', '伤官', '偏财', '正财', '七杀', '正官', '偏印', '正印'];
 const born = ['年份代表老家和长辈', '月份代表工作和家里', '那一天代表最亲近的人', '时辰代表以后的打算'];
 /** The strength of a chart as something a reader can feel. */
-const strengthPlain = (level: string) =>
-  strengthWhy(
-    level,
-    { 偏弱: '最怕再加担子', 偏强: '你扛得住，最怕没地方发挥' }[level] ?? '好坏要看那一年来的是什么',
-  );
+const strengthPlain = (level: Level) =>
+  level === 'follow'
+    ? '你顺着大环境走，事情就顺。'
+    : strengthWhy(
+        level,
+        { weak: '最怕再加担子', strong: '你扛得住，最怕没地方发挥', even: '好坏要看那一年来的是什么' }[level],
+      );
 
 // The general page can preview adult years before the reader turns 18.
 const wording = (preview: boolean, free = false) => ({
@@ -337,6 +340,12 @@ const wording = (preview: boolean, free = false) => ({
     ],
   } satisfies Partial<Record<LoveSign | 'showdown', Love>>,
   /** A year without signs of love, by the god of its stem. Ten years in a row have ten different ones. */
+  followQuiet: [
+    '日子安稳，没有新面孔',
+    '你常去的地方，碰到的总是那几个人。',
+    '一起吃顿好的，比讲大道理有用。',
+    '日子安稳，少了新鲜',
+  ] as const,
   quietLove: [
     [
       '朋友比恋人多',
@@ -569,8 +578,8 @@ const wording = (preview: boolean, free = false) => ({
 
   /** Marks ⟦…⟧ hold expert terms. compose.ts moves them behind the plain words. */
   why: {
-    level: (level: string, side: number, firm: boolean, help: string, burden: string) =>
-      `${strengthPlain(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，整体${level}。${firm ? '' : '有的师傅会归到另一边。'}${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。⟧`,
+    level: (level: Level, side: number, firm: boolean, help: string, burden: string) =>
+      `${strengthPlain(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，整体${levels[level]}。${level === 'follow' ? '这一项按一半算。' : firm ? '' : '有的师傅会归到另一边。'}${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。⟧`,
     /** The two things a year or a period brings, in everyday words. Expert terms follow in the marked part. */
     brings: (a: number, first: Sign, b: number, second: Sign) => {
       const name = (god: number, sign: Sign) => {
@@ -605,8 +614,7 @@ const wording = (preview: boolean, free = false) => ({
     trine: (element: string, t: number) =>
       `⟦「${themesPlain[t]!}」的影响特别大，加上你原本的盘或大运里的字，刚好凑成三合${element}局。⟧`,
     unsure: '⟦你的强弱很接近界线，这一项只算一半的力。⟧',
-    follow:
-      '⟦你自己几乎没有根，有的师傅当成「从格」，好坏会对调。这里照一般的看法来定，这一项只算一半的力。⟧',
+    unknownHour: '⟦时辰不详，时支有没有根还不知道，这一项按一半算。⟧',
     love: (signs: string) => `感情方面，这一年${signs}。`,
     /** Which day a year is held against, before a list of years about love. */
     loveDay: '感情看每一年跟你出生的那一天合不合，那一天代表你的另一半。',
@@ -724,6 +732,7 @@ const wording = (preview: boolean, free = false) => ({
     rich: '我会不会发财？',
     /** By the strength of the chart and the weight of wealth in it. */
     richTitle: {
+      follow: '哪里生意好，你跟过去就有钱赚',
       big: '论本事，大钱也接得住',
       seek: '接得住大钱，可惜门路不多',
       /** The same chart in a period that brings money. */
@@ -733,14 +742,20 @@ const wording = (preview: boolean, free = false) => ({
       skill: '平时难有外快，靠本事吃饭',
       enough: '平常够用，别指望一夜暴富',
     },
-    richWhy: (element: string, share: number, level: string) =>
-      `你出生的年、月、日、时里，代表钱的${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthWhy(
-        level,
-        {
-          偏弱: share < 25 ? '要量力而为' : '钱来得多，也留不住',
-          偏强: share < 15 ? '接得住，只是要自己去找' : '大钱也接得住',
-        }[level] ?? '够用就好',
-      ).replace('按你出生的年、月、日、时来算，', '')}⟦属${element}的字代表钱，占${share}%。整体${level}。⟧`,
+    richWhy: (element: string, share: number, level: Level) =>
+      level === 'follow'
+        ? `钱对你有利。你看准了门路，跟上去就容易赚到。⟦属${element}的字代表钱，占${share}%。整体顺势。⟧`
+        : `你出生的年、月、日、时里，代表钱的${share < 10 ? '很少' : share < 25 ? '不算多' : '很多'}。${strengthWhy(
+            level,
+            {
+              weak: share < 25 ? '要量力而为' : '钱来得多，也留不住',
+              strong: share < 15 ? '接得住，只是要自己去找' : '大钱也接得住',
+              even: '够用就好',
+            }[level],
+          ).replace(
+            '按你出生的年、月、日、时来算，',
+            '',
+          )}⟦属${element}的字代表钱，占${share}%。整体${levels[level]}。⟧`,
     richFlow: '⟦传统叫「富屋贫人」。⟧',
     love: '我的桃花和婚事在哪一年？',
     /** For a reader with a partner. */
@@ -843,7 +858,10 @@ const wording = (preview: boolean, free = false) => ({
         '参加街坊组织的短途旅行，一路聊聊各自的兴趣。',
       ],
     },
-    loveNoneNote: '不是没有姻缘，是不会突然掉下来。要靠朋友介绍，靠自己主动。',
+    followMeet: ['你去做自己喜欢的事，最容易遇到聊得来的人。'],
+    followNone: '你换个圈子，才容易认识新的人。',
+    loveNoneNote: '不是没有姻缘，是不会突然掉下来。',
+    loveIntroductions: '要靠朋友介绍，靠自己主动。',
     mate: '我的另一半是怎样的人？',
     /** For a build with the personal reading. */
     matchShort: (title: string) => {

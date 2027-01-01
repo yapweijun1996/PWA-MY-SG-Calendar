@@ -389,9 +389,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const next = front(near).turn!;
     expect(directDecade(w, near, next.decade, now)).not.toBeNull();
     const follow = front(await chart({ date: '1969-09-19', minute: 1115 }));
-    // The years use the usual rule, so the answer does too.
-    expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔');
-    expect(follow.asks[0]!.text).toMatch(/^论本事，赚得到大钱，守不住。/);
+    // The years welcome wealth, and the answer does too.
+    expect(follow.asks[0]!.a).toBe('这十年有6年能多赚一笔');
+    expect(follow.asks[0]!.text).toMatch(/^哪里生意好，你跟过去就有钱赚。/);
     const burden = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
     expect(burden.asks.at(-1)!.text).toMatch(/要防的是熟人/);
     // Nobody to watch when nothing burdens the chart.

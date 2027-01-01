@@ -13,18 +13,21 @@ import { labels } from '../labels';
 import { privateLabels } from '../privateLabels';
 import type { PrivateBazi } from '../privateAdapter';
 import { engine } from './engine';
-import { birthData, solarChart, type Birth } from './facts';
+import { natalEvidence } from '../baziStrengthRules';
+import { agreesWithMonth, type Level, birthData, solarChart, type Birth } from './facts';
 
 type Loaded = { result: PrivateBazi; solarEdge: boolean; offset: number };
 
 export function FullChart({
   locale,
+  level,
   birth,
   solarEdge,
   back,
   title,
 }: {
   locale: Locale;
+  level: Level;
   birth: Birth;
   solarEdge: string;
   back: () => void;
@@ -48,6 +51,7 @@ export function FullChart({
     );
     return () => abort.abort();
   }, [birth, policy]);
+  const showVerdict = !!loaded && loaded !== 'failed' && agreesWithMonth(level, natalEvidence(loaded.result));
   const time = clock(birth.minute);
   const ruleApplies = time === null || time.startsWith('23:') || data.longitude !== null;
   return (
@@ -103,8 +107,9 @@ export function FullChart({
               onSelect={select}
               result={loaded.result}
             />
-            <BaziDepth locale={locale} result={loaded.result} />
+            <BaziDepth showVerdict={showVerdict} locale={locale} result={loaded.result} />
             <Dayun
+              showVerdict={showVerdict}
               offsetSeconds={loaded.offset}
               locale={locale}
               result={loaded.result}

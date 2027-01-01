@@ -17,11 +17,6 @@ export const toneOf = (score: number): Tone =>
 export const signOf = (value: number): Sign =>
   value >= 0.2 - near ? 'good' : value <= near - 0.2 ? 'bad' : 'flat';
 
-/**
- * A day master without a root and almost without help may be read as following the strongest force (从格), where help
- * and burden change places. Schools disagree on when, so such a chart is judged with half a vote and says so.
- */
-export const mayFollow = ({ level, roots, side }: Chart) => level === 'weak' && !roots.length && side <= 10;
 const supports = (t: number) => t === 0 || t === 4;
 /**
  * What each theme does for this chart, from -1 to 1. Two traditional rules are averaged:
@@ -31,7 +26,7 @@ const supports = (t: number) => t === 0 || t === 4;
  */
 export function themeValues(chart: Chart): number[] {
   const { level, sure, shares, help } = chart;
-  const trust = sure && !mayFollow(chart) ? 1 : 0.5;
+  const trust = sure && level !== 'follow' ? 1 : 0.5;
   const wanted = (t: number) => (level === 'even' ? help.includes(t) : (level === 'weak') === supports(t));
   const values = shares.map((_, t) =>
     level === 'even' ? (wanted(t) ? 0.5 : 0) : wanted(t) ? trust : -trust,

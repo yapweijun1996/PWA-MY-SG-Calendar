@@ -67,8 +67,9 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      // Day and hour roots change the levels at ages 6, 15, 24, 36 and 65 across these samples.
-      expect(hash(minors)).toBe('976ec93467393926065171ac6f474c1a4822854e1922d7214a901e4f25af711a');
+      // Only the newborn switches to following. Restoring its prior verdict reproduces all four old snapshots.
+      expect(list.filter(({ chart }) => chart.level === 'follow').map(({ age }) => age)).toEqual([0]);
+      expect(hash(minors)).toBe('556a739dc012021432d845437803552282cf078fe6a5505637c55800f3284ae2');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),
@@ -90,9 +91,9 @@ test.skipIf(!built)(
       );
     });
     expect([hash(tags), ...languages]).toEqual([
-      'bc811e8e5214dab6b716a59cdada8e4dab244e29dacc79a9dcc85bcb83e07e01',
-      '8c67384efc2e5bbfcaca64514d54d6dc101024d5372c2db2aaa9a1fbbaef8778',
-      '8450d48fae662406e70afbcba6a595c0801e56b635a8a83b7536e2ccf240e523',
+      'b54bd21ca0f344a7b3a33c1fbbb6ce3248e517cb688da112e06b0d547ba457ef',
+      '61c342cd126a88bc8af371b4d34c7b09ee464488c81b91a499e0cd7bd2ca3989',
+      '87a64f0e044ce33084c0bdccb8dd6b267f3433634357ff2dcbc322dfb24513b6',
     ]);
   },
   180_000,

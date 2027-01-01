@@ -1,7 +1,8 @@
 // The deep page in the bold voice of direct.zh.ts, for an adult reader. It replaces only these keys of words.zh.ts:
 // a child keeps the calmer wording there. The same two lines stay: nothing about illness or length
 // of life, and nothing about what another person has secretly done. Not reviewed by a practitioner.
-import type { Words } from './words.zh';
+import type { Level } from './facts';
+import { followLine, zh, type Words } from './words.zh';
 
 const areas: Words['ui']['areas'] = {
   help: '什么最旺你？',
@@ -47,6 +48,7 @@ export const selfWords = {
     ],
   ],
   ground: {
+    follow: followLine,
     ownRoots: '你骨子很硬，不靠谁也站得住。坏处是，谁的话你都听不进去。',
     ownLight: '你有冲劲，但一个人走不远。有人一起做，你越做越起劲；单打独斗，很快就泄气。',
     outRoots: '外面一直给你压力，你偏偏撑得住。你从不喊累，别人就当你不累。',
@@ -140,6 +142,7 @@ export const selfWords = {
     ['你会突然不见人', '讯息不回，电话不接。你是在想事情，别人以为你不要他们了。'],
   ],
   ease: {
+    follow: zh.ease.follow,
     strong: ['别闷着。去流一身汗，或者把一件事做完，气就散了。', '你精力多，用出去比忍着好。'],
     weak: [
       '先睡够，再找一个信得过的人吃顿饭。没力气的时候，别做大决定。',
@@ -255,6 +258,7 @@ export const selfWords = {
   loveYears: (years: string) => `想定下来的话，先看${years}。`,
   healthText: (heavy: string, light: string) => `日常多照顾${heavy}，也留意${light}。`,
   vigour: {
+    follow: zh.vigour.follow,
     deep: ['底子算厚，累了恢复得比较快', '忙完就歇一歇，别靠熬夜撑。'],
     even: ['底子中等，看平常怎么养', '作息稳定时，状态会明显好很多。'],
     light: ['底子比较薄，力气要省着用', '慢慢养，比一次拼完有用。'],
@@ -280,15 +284,21 @@ export const selfWords = {
     '孩子贴心，晚年有人陪你说话',
   ],
   laterText: '没有孩子的话，你带的后辈也是这样。',
-  helpTitle: (_els: string[], level: string) =>
-    ({ strong: '把力气用出去，才会旺', weak: '先找人帮，再往前冲', even: '按自己的步子走，别跟风' })[level]!,
-  helpText: (level: string, els: string[], go: string) =>
+  helpTitle: (_els: string[], level: Level) =>
+    ({
+      follow: '你跟对人、跟对地方就旺',
+      strong: '把力气用出去，才会旺',
+      weak: '先找人帮，再往前冲',
+      even: '按自己的步子走，别跟风',
+    })[level],
+  helpText: (level: Level, els: string[], go: string) =>
     `${
       {
+        follow: '同一件事，换到合拍的地方，你做起来就顺了。',
         strong: `${go}。长期没有事做，你反而不顺。`,
         weak: '有人带着做，有人分担，你才走得快。',
         even: '帮你的和要你出力的差不多，别人说好的东西，照抄没有用。',
-      }[level]!
+      }[level]
     }金木水火土这五样里，${els.join('和')}对你最好，做法看下面的「怎样转运」。`,
   helpRival: (_mine: string, _other: string, els: string[]) =>
     `别的师傅算法不同，会说${els.join('和')}。两种说法不要混着用。`,
@@ -331,39 +341,44 @@ const standsOn: [string, string][] = [
   ['肯学、有人教', '有人肯教你，你就学得起来。'],
 ];
 /** Then how far the reader can carry it, for each theme. It continues the sentence above and agrees with the card about help. */
-const carries: Record<'strong' | 'weak' | 'even', string>[] = [
+const carries: Record<Level, string>[] = [
   {
+    follow: zh.followType[1],
     strong: '你的力气也够，自己就扛得起来。',
     weak: '可是你一个人撑不久，事情要找人分着做。',
     even: '平常的事你自己做得来，特别大的事就找人一起。',
   },
   {
+    follow: zh.followType[1],
     strong: '你也有力气做到最后，事情多一点都做得完。',
     weak: '可是你的力气不够，一次接太多就做不完。',
     even: '一次做一样，你做得最好。几样一起来，就会手忙脚乱。',
   },
   {
+    follow: zh.followType[1],
     strong: '你也有力气去赚，辛苦一点都撑得住。',
     weak: '可是要顾的事太多，你一个人顾不过来。',
     even: '一次顾好一样，赚得最稳。同时顾几样，就容易漏掉一样。',
   },
   {
+    follow: zh.followType[1],
     strong: '担子重，你也扛得住。做成一件，大家就更信你。',
     weak: '可是担子一直加，你一个人扛会累。你来负责，也要有人一起做。',
     even: '手上的事你做得来，再多塞一件，就喘不过气了。',
   },
   {
+    follow: zh.followType[1],
     strong: '你懂的已经够多，就差拿出来用。一直学、一直不做，才可惜。',
     weak: '可是样样自己摸索会很慢，有人带着，你就快得多。',
     even: '学一样，做一样，你进步最快。',
   },
 ];
 /** The card of the chart type for an adult: what it is, how it shows, how far it carries. Never a bare noun or "偏弱". */
-export function typeCard(god: number, level: 'strong' | 'weak' | 'even', older: boolean) {
+export function typeCard(god: number, level: Level, older: boolean) {
   const [by, line] = standsOn[god]!;
   return {
-    title: older ? `你这一生，靠${by}走过来` : `你靠${by}出头`,
-    line,
+    title: level === 'follow' ? zh.followType[0] : older ? `你这一生，靠${by}走过来` : `你靠${by}出头`,
+    line: level === 'follow' ? followLine : line,
     text: carries[Math.floor(god / 2)]![level],
   };
 }
@@ -376,7 +391,8 @@ export const pupilType: [title: string, line: string][] = [
   ['有人肯教，你就学得快', '不会的先看人做一遍，再自己做一遍。'],
 ];
 /** Where the older reading keeps its own title. */
-export const strengthLine = {
+export const strengthLine: Record<Level, string> = {
+  follow: '你看得出哪边有机会，也跟得快',
   strong: '你自己的力气够，扛得住事',
   weak: '你自己的力气不够，要有人帮',
   even: '你的力气刚好，不多也不少',

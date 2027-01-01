@@ -225,3 +225,20 @@ test('a sample covering all 60 days preserves theme order, total share and evide
     }
   }
 });
+
+test.each([
+  ['丙寅 庚寅 壬午 乙巳', 14, 'follow', false],
+  ['辛巳 癸丑 乙酉 丙戌', 20, 'follow', false],
+  // An hour branch with hidden 壬 vetoes following even though 庚 is principal.
+  ['丙寅 丙寅 壬午 戊申', 12, 'weak', true],
+  // Round peers and support separately: 10/80 and 6/80 give 13 + 8.
+  ['辛巳 辛丑 乙酉 乙酉', 21, 'weak', true],
+  // 寅 and 辰 supply seven earth points, in addition to ten metal points.
+  ['壬寅 辛亥 辛亥 壬辰', 22, 'weak', true],
+  // Both 戌 hide 丁. Two points out of 80 round to 3%.
+  ['壬子 壬子 丙戌 戊戌', 3, 'weak', true],
+  ['戊戌 丁巳 甲寅 己巳', 8, 'weak', true],
+  ['丙寅 庚寅 壬午 ?', 17, 'weak', false],
+] as const)('%s checks rounded support and roots before strength', (names, side, level, sure) => {
+  expect(strengthOf(analyse(chart(names), 1)!)).toMatchObject({ side, level, sure });
+});

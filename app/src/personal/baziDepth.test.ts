@@ -2,6 +2,8 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
+import { agreesWithMonth } from './life/facts';
+import { natalEvidence } from './baziStrengthRules';
 import { BaziDepth } from './BaziDepth';
 import { baziDepthReport, depthSections } from './baziDepthRules';
 import type { BaziResult, Pillar } from './protocol';
@@ -107,6 +109,29 @@ test('interpretation is opt-in, follows the same content as the report and reset
     await toggle();
     await render(sample());
     expect(host.querySelector('.bd-result')).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});
+
+test('life hides a conflicting month verdict and both element roles while retaining evidence', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  const result = sample();
+  try {
+    for (const level of ['strong', 'weak', 'even', 'follow'] as const) {
+      const showVerdict = agreesWithMonth(level, natalEvidence(result));
+      await act(async () =>
+        root.render(createElement(BaziDepth, { locale: 'zh-Hans', result, showVerdict })),
+      );
+      if (!host.querySelector('.bd-result')) await act(async () => host.querySelector('button')!.click());
+      expect(host.querySelector('.bs-elements')).not.toBeNull();
+      for (const text of ['倾向偏旺', '用神候选', '喜神候选'])
+        expect(host.textContent!.includes(text)).toBe(level === 'strong');
+    }
   } finally {
     await act(async () => root.unmount());
     host.remove();

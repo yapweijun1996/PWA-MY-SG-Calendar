@@ -20,7 +20,7 @@ export type Member = {
   age: number;
   hour: boolean;
   me: number;
-  level: string;
+  level: Chart['level'];
   first: number;
   keep: string;
   /** Better employed, better on their own, or both, as the page of one person says it. */
@@ -90,7 +90,7 @@ export type Circle = {
     single: boolean;
     /** The chart type lives by money, so the card about money must not say that the reader does not care to earn. */
     earns: boolean;
-    level: string;
+    level: Chart['level'];
     pillars: Pair[];
     shares: number[];
   }) => Person | null;

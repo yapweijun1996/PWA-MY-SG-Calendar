@@ -55,7 +55,9 @@ export function scenes(chart: Chart, who: Audience) {
     const time = moments[role]![stage]!;
     const timed = (line: string) => line.replace('@', time);
     const one =
-      y.love.kind === 'settle' && (role === 4 || role === 0) ? introductions[role][i]! : single[k]![i]!;
+      y.love.kind === 'settle' && (role === 4 || (role === 0 && chart.level !== 'follow'))
+        ? introductions[role][i]!
+        : single[k]![i]!;
     const two = paired[k]![i]!;
     const date = y.love.kind === 'quiet' ? quiet[y.stem.god]! : '';
     return (

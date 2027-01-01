@@ -71,6 +71,11 @@ const stemWhy = (w: Words, chart: Chart, stem: number) =>
     theme(chart.me, stem),
   );
 
+// The generic period text assumes peers and support are welcome.
+function followPeriod(chart: Chart, w: Words, t: number) {
+  return chart.level === 'follow' && (t === 0 || t === 4) ? w.followPeriod[t] : null;
+}
+
 // Childhood in an adult retrospective, where there is no direct reading.
 const schoolPast = [
   ['同伴多', '一起活动的机会多，彼此也爱比较。', '从家里走到人群里，开始学着跟同伴打交道。'],
@@ -122,7 +127,7 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
   if (school) return { ...base, ...school };
   // Adults looking back at their school years also have no workplace there.
   if (w.lang === 'zh-Hans' && !isMinor(chart, now) && unpaid(readerFor(chart, now, who))) {
-    const [title, text] = schoolPast[y.theme]!;
+    const [title, text] = followPeriod(chart, w, y.theme) ?? schoolPast[y.theme]!;
     return {
       ...base,
       title,
@@ -132,7 +137,7 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
       why: w.yearWhy(y.year, word(w, y)) + stemWhy(w, chart, y.stem) + w.liChun,
     };
   }
-  const [title, text] = w.year[y.theme]!;
+  const [title, text] = followPeriod(chart, w, y.theme) ?? w.year[y.theme]!;
   const own = [w.yearWhy(y.year, word(w, y)), stemWhy(w, chart, y.stem)];
   if (!lead)
     return {
@@ -144,7 +149,7 @@ function composeYear(chart: Chart, y: YearFacts, w: Words, now: Date, who: Reade
       why: join(w, [...own, w.liChun]),
     };
   if (lead.kind === 'decade') {
-    const [head, body, tip] = w.decade[lead.decade.theme]!;
+    const [head, body, tip] = followPeriod(chart, w, lead.decade.theme) ?? w.decade[lead.decade.theme]!;
     return {
       ...base,
       title: head,
@@ -201,7 +206,7 @@ function periodCard(chart: Chart, d: Decade, w: Words, now: Date, who: Reader) {
     return { id, when: span(w, d), title, text, tip, why };
   }
   if (w.lang === 'zh-Hans' && !isMinor(chart, now) && unpaid(readerFor(chart, now, who))) {
-    const [title, , text] = schoolPast[d.theme]!;
+    const [title, , text] = followPeriod(chart, w, d.theme) ?? schoolPast[d.theme]!;
     return {
       id: `decade-${d.start.getUTCFullYear()}`,
       when: span(w, d),
@@ -211,7 +216,7 @@ function periodCard(chart: Chart, d: Decade, w: Words, now: Date, who: Reader) {
       why: plainOnly(w.decadeWhy(word(w, d)) + stemWhy(w, chart, d.stem)),
     };
   }
-  const [title, text, tip] = w.decade[d.theme]!;
+  const [title, text, tip] = followPeriod(chart, w, d.theme) ?? w.decade[d.theme]!;
   return {
     id: `decade-${d.start.getUTCFullYear()}`,
     when: span(w, d),
@@ -289,11 +294,13 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const themeOf = (g: number) => Math.floor(g / 2);
   const [natureTitle, nature] = w.nature[me]!;
   const ground =
-    !s.ownSeason && !s.rooted && chart.level === 'strong'
-      ? 'carried'
-      : s.ownSeason && s.rooted && chart.level === 'weak'
-        ? 'loaded'
-        : (`${s.ownSeason ? 'own' : 'out'}${s.rooted ? 'Roots' : 'Light'}` as const);
+    chart.level === 'follow'
+      ? 'follow'
+      : !s.ownSeason && !s.rooted && chart.level === 'strong'
+        ? 'carried'
+        : s.ownSeason && s.rooted && chart.level === 'weak'
+          ? 'loaded'
+          : (`${s.ownSeason ? 'own' : 'out'}${s.rooted ? 'Roots' : 'Light'}` as const);
   // The verdict that some practitioners give instead, and what would help then.
   const rival = !chart.contested ? null : chart.level === 'strong' ? ('weak' as const) : ('strong' as const);
   const rivalHelps = (rival === 'weak' ? [4, 0] : [1, 2]).map((t) => w.elements[(elementOf(me) + t) % 5]!);
@@ -322,38 +329,45 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
           id: 'me-core',
           title: natureTitle,
           text: [nature, w.ground[ground]],
-          why: w.coreWhy(
-            w.stem(me),
-            element,
-            w.elements[(elementOf(me) + s.command) % 5]!,
-            s.ownSeason,
-            chart.roots.map((i) => w.seats[i]!),
-          ),
+          why:
+            chart.level === 'follow'
+              ? w.followReason
+              : w.coreWhy(
+                  w.stem(me),
+                  element,
+                  w.elements[(elementOf(me) + s.command) % 5]!,
+                  s.ownSeason,
+                  chart.roots.map((i) => w.seats[i]!),
+                ),
         });
-  const [typeTitle, typeText, typeTip] = w.types[s.type.god]!;
+  const [typeTitle, typeText, typeTip] = chart.level === 'follow' ? w.followType : w.types[s.type.god]!;
   const typeName = w.typeName(s.type.god, s.type.peer);
   const pattern =
     w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : '');
   // Whole sentences for an adult. The technical name stays in the reason, and character belongs to the personal reading.
   const stands = own ? typeCard(s.type.god, chart.level, !!reader.elder || who.job === 5) : null;
   const growing = pupil
-    ? pupilType[themeOf(s.type.god)]!.map((t) => (isChild(chart, now) ? t.replace('你', '孩子') : t))
+    ? pupilType[chart.level === 'follow' ? s.first : themeOf(s.type.god)]!.map((t) =>
+        isChild(chart, now) ? t.replace('你', '孩子') : t,
+      )
     : null;
   const type: Part & { line: string } = {
     id: 'me-type',
     title: growing?.[0] ?? stands?.title ?? w.typeTitle(typeName, typeTitle),
     line: growing?.[1] ?? stands?.line ?? (direct ? strengthLine[chart.level] : pattern),
-    text: [...(growing ? [] : [stands?.text ?? typeText])],
-    ...(!personal && { tip: typeTip }),
+    text: growing ? [] : [stands?.text ?? typeText],
+    ...(!personal && typeTip && { tip: typeTip }),
     why: join(w, [
       ...(direct || personal ? ['⟦' + pattern + '。⟧'] : []),
-      pupil
-        ? '八字里，每个出生月份都代表一样东西。你那个月代表的是「' +
-          ['朋友', '想法', '安排', '规矩', '学习'][themeOf(s.type.god)] +
-          '」，所以先讲这一样。'
-        : w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
+      pupil && chart.level === 'follow'
+        ? '你出生的年、月、日、时里，「' + ['朋友', '想法', '安排', '规矩', '学习'][s.first] + '」占得最多。'
+        : pupil
+          ? '八字里，每个出生月份都代表一样东西。你那个月代表的是「' +
+            ['朋友', '想法', '安排', '规矩', '学习'][themeOf(s.type.god)] +
+            '」，所以先讲这一样。'
+          : w.typeWhy(branch(1), w.stem(s.type.stem), s.type.shown, w.gods[s.type.god]!, typeName),
       // The card of a pupil says nothing about strength.
-      ...(pupil ? [] : [w.levelWhy(chart.side, level, chart.firm)]),
+      ...(pupil ? [] : [w.levelWhy(chart.side, chart.level, chart.firm)]),
     ]),
   };
   const face: (Part & { outer: string; inner: string }) | null = personal
@@ -389,15 +403,16 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         why: w.stressWhy(share(w, chart, s.first), easeWhy, s.first),
       };
   const [blindTitle, blindText, blindTip] = w.blind[s.last]!;
-  const blind: Part | null = personal
-    ? null
-    : {
-        id: 'me-blind',
-        title: blindTitle,
-        text: [blindText],
-        tip: blindTip,
-        why: w.blindWhy(share(w, chart, s.last)),
-      };
+  const blind: Part | null =
+    personal || (chart.level === 'follow' && (s.last === 0 || s.last === 4))
+      ? null
+      : {
+          id: 'me-blind',
+          title: blindTitle,
+          text: [blindText],
+          tip: blindTip,
+          why: w.blindWhy(share(w, chart, s.last)),
+        };
   const plain = w.lang === 'zh-Hans';
   const other = rival ? w.helpRival(level, w.levels[rival], rivalHelps) : '';
   const help: Part = {
@@ -413,7 +428,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     ],
     // The card gives one advice. Who would say the opposite is told in the reason.
     why: join(w, [
-      w.helpWhy(chart.side, level, helps),
+      w.helpWhy(chart.side, chart.level, helps),
       ...(rival && plain ? [other] : []),
       ...(chart.helpAgreed ? [] : [w.helpOpen]),
     ]),
@@ -516,7 +531,12 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       ...(!direct && !pupil ? [w.lifespan] : []),
     ],
     tip: w.healthNote,
-    why: w.healthWhy(w.elements[s.heavyElement]!, w.elements[s.lightElement]!, chart.roots.length, level),
+    why: w.healthWhy(
+      w.elements[s.heavyElement]!,
+      w.elements[s.lightElement]!,
+      chart.roots.length,
+      chart.level,
+    ),
   };
   const luck: Part & { rows: { name: string; habits: string[] }[] } = {
     id: 'me-luck',
@@ -552,6 +572,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         const meet = wording ? sayMeet(chart, d, wording, met) : null;
         if (direct && wording && !meet) return [];
         if (meet) met.push(meet);
+        const caution = followPeriod(chart, w, t);
         const place = s.order.indexOf(t);
         const how =
           chart.decades[at - 1]?.theme === t ? 'same' : place < 2 ? 'high' : place === 4 ? 'low' : 'mid';
@@ -560,9 +581,9 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
             now: when === 'now',
             label: w.turnLabels[when],
             when: span(w, d),
-            title: plain?.title ?? w.decade[t]![0],
+            title: plain?.title ?? caution?.[0] ?? w.decade[t]![0],
             ...(direct && (when !== 'past' || unpaid(who)) && { summaryOnly: true }),
-            text: meet ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
+            text: meet ?? caution?.[1] ?? (when === 'now' ? w.turn[how](w.themes[t]!) : w.decade[t]![1]),
             why: wording
               ? `${w.turnLabels[when]}：${bringsDecade(chart, d, wording)}`
               : w.turnWhy(w.turnLabels[when], word(w, d), w.themes[t]!, shares[t]!),
@@ -725,7 +746,7 @@ export function adviceNow(chart: Chart, words: Words, now: Date, job: number | n
         ? null
         : wording
           ? sayDecade(chart, d, w, wording, { who: reader }).text
-          : w.nowTheme[d.theme]!,
+          : (followPeriod(chart, w, d.theme)?.[1] ?? w.nowTheme[d.theme]!),
     job:
       job === null
         ? null

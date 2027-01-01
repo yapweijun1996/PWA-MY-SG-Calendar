@@ -89,7 +89,7 @@ export function readSelf(chart: Chart) {
     moneySeats: wealthTop >= 0 ? [wealthTop] : wealthIn,
     keep:
       // For a weak chart the peers are the help, so they are not named as the leak.
-      shares[0]! >= 25 && chart.level !== 'weak'
+      chart.level === 'follow' || (shares[0]! >= 25 && chart.level !== 'weak')
         ? ('friends' as const)
         : chart.level === 'weak' && shares[2]! >= 25
           ? ('chase' as const)
@@ -103,11 +103,13 @@ export function readSelf(chart: Chart) {
     heavyElement: (element + order[0]!) % 5,
     lightElement: (element + order[4]!) % 5,
     vigour:
-      roots.length >= 2 && chart.level !== 'weak'
-        ? ('deep' as const)
-        : roots.length === 0 && chart.level === 'weak'
-          ? ('light' as const)
-          : ('even' as const),
+      chart.level === 'follow'
+        ? ('follow' as const)
+        : roots.length >= 2 && chart.level !== 'weak'
+          ? ('deep' as const)
+          : roots.length === 0 && chart.level === 'weak'
+            ? ('light' as const)
+            : ('even' as const),
     helpElements: chart.help.map((t) => (element + t) % 5),
   };
 }

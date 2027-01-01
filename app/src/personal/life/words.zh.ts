@@ -1,7 +1,13 @@
 // Chinese wording for the BaZi reading. Traditional tendencies in plain speech; not yet reviewed by a practitioner.
 import { branches, stems } from '../../domain/day-cycle';
+import type { Level } from './facts';
 import type { PeerType } from './reading';
 
+export const levels = { strong: '偏强', weak: '偏弱', even: '平衡', follow: '顺势' } satisfies Record<
+  Level,
+  string
+>;
+export const followLine = '你不是硬撑的人。跟着大环境走，跟对地方、跟对人，你就旺。硬要自己来，反而难。';
 type Two = [string, string];
 type Three = [string, string, string];
 type Link = 'clash' | 'combine' | 'harm' | 'none';
@@ -26,10 +32,14 @@ const monthGives = [
  * Why somebody can carry much or little: the one place for this sentence. It names no count, because the month can
  * make a chart strong although more of it asks for effort.
  */
-export const strengthWhy = (level: string, then?: string) =>
-  `按你出生的年、月、日、时来算，${
-    { 偏弱: '帮你的不够多，所以', 偏强: '帮你的够多，所以' }[level] ?? '帮你的和要你出力的差不多，所以'
-  }${then ?? { 偏弱: '说你一个人顾不过来', 偏强: '说你扛得住' }[level] ?? '说你的力气刚好'}。`;
+export const strengthWhy = (level: Level, then?: string) =>
+  level === 'follow'
+    ? followLine
+    : `按你出生的年、月、日、时来算，${
+        { weak: '帮你的不够多，所以', strong: '帮你的够多，所以', even: '帮你的和要你出力的差不多，所以' }[
+          level
+        ]
+      }${then ?? { weak: '说你一个人顾不过来', strong: '说你扛得住', even: '说你的力气刚好' }[level]}。`;
 /** The same things as five groups, where a headline speaks of people or of a home. */
 const stands = ['同伴', '想法和表达', '钱', '规矩和压力', '读书和照顾'];
 const standsOf = (g: string) => stands[Math.floor(gods.indexOf(g) / 2)];
@@ -63,7 +73,14 @@ export const zh = {
     ['你像一条大河，停不下来', '你脑子转得快，什么都想试。一直守着同一件事，你会很闷。'],
     ['你像雨水，安静，却什么都渗得进去', '你心思细，很会感觉气氛。你想到的，往往比说出口的多很多。'],
   ] as Two[],
+  followType: ['你看得准风向', '人家还在犹豫，你已经看出哪件事做得起来了。'] as Two,
+  followPeriod: {
+    0: ['人多，争的也多', '你跟人做同一件事，分到的反而少了。', '合伙前先说好怎么分。'],
+    4: ['意见太多，反而难办', '这个叫你等，那个叫你改，你容易错过时机。', '听得越多，你越难拿主意。'],
+  } satisfies Record<0 | 4, Three>,
+  followReason: '你看周围的人怎么做，很快就能跟上。',
   ground: {
+    follow: followLine,
     ownRoots: '你底气足，做决定不太需要别人点头。难的是听进不同的意见。',
     ownLight: '你平时很有动力，但要有人和你站在一起，才走得久。',
     outRoots: '你身边的要求一直不少，但你撑得住。别人以为你很轻松，其实你只是没说。',
@@ -177,13 +194,14 @@ export const zh = {
     ['你会躲起来想', '想清楚之前你不回应，旁人会以为你不在乎。'],
   ] as Two[],
   ease: {
+    follow: ['换个合拍的环境，你就松快了。', '你容易受周围气氛影响。'],
     strong: [
       '动一动，做点东西，找人说说话。把力气放出去，你会恢复得比较快。',
       '你力气偏多，用出去比忍着好。',
     ],
     weak: ['先睡够，再找一个信得过的人陪你。把力气补回来，再做决定。', '你力气偏少，先补回来比硬撑好。'],
     even: ['先停一停，把手上的事分成两堆：真的要你做的，和别人可以做的。', '你不缺力气，缺的是分清楚先后。'],
-  } as Record<'strong' | 'weak' | 'even', Two>,
+  } satisfies Record<Level, Two>,
   stressWhy: (a: string, ease: string, t: number) =>
     `你出生的年、月、日、时里，${a}，是最多的一样。${
       [
@@ -241,13 +259,15 @@ export const zh = {
   helpRival: (mine: string, other: string, els: string[]) =>
     `你的盘有两种看法：别的师傅看成${other}，就会说最旺你的是${both(els)}。这里照${mine}讲到底。`,
   typeTitle: (_name: string, title: string) => title,
-  levels: { strong: '偏强', weak: '偏弱', even: '平衡' },
+  levels,
   typeLine: (me: string, el: string, level: string, name: string) =>
     `${me}${el}命，传统叫「${name}」，${level}`,
   typeWhy: (branch: string, stem: string, shown: boolean, g: string, name: string) =>
     `八字里，每个出生月份都代表一样东西。你那个月代表的是「${monthGives[gods.indexOf(g)]}」，所以说你靠的是它。⟦月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。⟧`,
-  levelWhy: (side: number, level: string, firm: boolean) =>
-    `${strengthWhy(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，算${level}。${firm ? '按月令看也一样。' : '这里按比重和根来算，有的师傅会归到另一边。'}⟧`,
+  levelWhy: (side: number, level: Level, firm: boolean) =>
+    level === 'follow'
+      ? `你顺势走更旺。⟦帮你的五行占${side}%，日支、时支都无根，算顺势（從格）。有些师傅会反过来看。⟧`
+      : `${strengthWhy(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，算${levels[level]}。${firm ? '按月令看也一样。' : '这里按比重和根来算，有的师傅会归到另一边。'}⟧`,
 
   work: [
     ['适合自己负责一块、范围清楚的工作', '分不清谁作主时，最容易起摩擦。'],
@@ -346,22 +366,25 @@ export const zh = {
   laterWhy: (branch: string, main: string, g: string) =>
     `孩子和晚年，看你出生的时辰。你那个时辰代表的是「${standsOf(g)}」，所以这样说。⟦时支「${branch}」以「${main}」为主，是${g}。⟧`,
 
-  helpTitle: ((els) => `${both(els)}对你比较有帮助`) as (els: string[], level: string) => string,
-  helpText: ((level: string, els: string[]) =>
+  helpTitle: ((els) => `${both(els)}对你比较有帮助`) as (els: string[], level: Level) => string,
+  helpText: ((level: Level, els: string[]) =>
     `${
       {
+        follow: '你在合拍的地方做事，越做越顺。',
         strong: '精力够用，多动手、多参加活动，别闲着。',
         weak: '先打好底子：多学一样，多跟肯教的人在一起。',
         even: '金木水火土这五样差不多一样多，不用大改。',
-      }[level]!
+      }[level]
     }平时可以多亲近${both(els)}，做法看下面的「怎样转运」。`) as (
-    level: string,
+    level: Level,
     els: string[],
     go: string,
   ) => string,
   helpOpen: '⟦另一套更严格的算法没给出同样的判断，这里只当参考。⟧',
-  helpWhy: (side: number, level: string, els: string[]) =>
-    `${strengthWhy(level, { 偏弱: '要先找帮手', 偏强: '要把力气用出去' }[level] ?? '不用大改')}照传统的算法，${both(els)}最帮得到你。这只是一种说法，不用去买东西。⟦帮你的五行占${side}%，再看日支、时支有没有根，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
+  helpWhy: (side: number, level: Level, els: string[]) =>
+    level === 'follow'
+      ? `你跟着最旺的那股劲走，${both(els)}最合你。⟦按顺势取${both(els)}。⟧`
+      : `${strengthWhy(level, { weak: '要先找帮手', strong: '要把力气用出去', even: '不用大改' }[level])}照传统的算法，${both(els)}最帮得到你。这只是一种说法，不用去买东西。⟦帮你的五行占${side}%，再看日支、时支有没有根，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
   guideTitle: (animals: string[]) => `属${animals.join('、')}的人是你的贵人`,
   guideText: [
     '真正能帮你的，是肯和你一起做的同伴。',
@@ -390,15 +413,18 @@ export const zh = {
     '按时喝水，天黑后让身体慢下来。',
   ],
   vigour: {
+    follow: ['你的作息容易跟着环境变', '身边的人晚睡，你也容易跟着熬夜。'],
     deep: ['底子算厚，累了恢复得比较快', '正因为撑得住，你容易忽略小毛病。'],
     even: ['底子中等，看你平常怎么养', '作息稳定时，你的状态会明显好很多。'],
     light: ['底子比较薄，要省着用力气', '慢慢养，比一次拼完更适合你。'],
-  } as Record<'deep' | 'even' | 'light', Two>,
+  } satisfies Record<'deep' | 'even' | 'light' | 'follow', Two>,
   healthText: (heavy: string, light: string) => `传统上，你可以多照顾${heavy}，也留意${light}。`,
   lifespan: '寿命不算。没有任何方法能算出一个人活多久。',
   healthNote: '这部分只供参考和娱乐，不是诊断。身体不舒服，请看医生；每年的检查也照做。',
-  healthWhy: (heavy: string, light: string, roots: number, level: string) =>
-    `底子厚不厚，看你出生的年、月、日、时里有几样撑着你，再看帮你的够不够。你有${roots}样撑着，帮你的${{ 偏弱: '不够多', 偏强: '够多' }[level] ?? '刚刚好'}。身体哪里要照顾，是老说法：金木水火土各管身体一处，你${heavy}最多，${light}最少。这不是检查身体。⟦${heavy}最多，${light}最少；日主有${roots}个根。木配肝胆、火配心、土配脾胃、金配肺、水配肾。⟧`,
+  healthWhy: (heavy: string, light: string, roots: number, level: Level) =>
+    level === 'follow'
+      ? `你的作息跟着环境变，体力不能单看出生时辰。⟦${heavy}最多，${light}最少。⟧`
+      : `底子厚不厚，看你出生的年、月、日、时里有几样撑着你，再看帮你的够不够。你有${roots}样撑着，帮你的${{ weak: '不够多', strong: '够多', even: '刚刚好' }[level]}。身体哪里要照顾，是老说法：金木水火土各管身体一处，你${heavy}最多，${light}最少。这不是检查身体。⟦${heavy}最多，${light}最少；日主有${roots}个根。木配肝胆、火配心、土配脾胃、金配肺、水配肾。⟧`,
 
   // Free adjustments. Nothing is sold and no purchase is suggested.
   luck: [
@@ -579,6 +605,7 @@ export const zh = {
       work: '工作要求比较高的年份',
       study: '适合学习休整的年份',
     },
+    followStudy: ['学习上容易拿不定主意的年份', '这些年你听到的意见多，容易学到一半又换方向。'] as Two,
     topicSay: {
       love: '这些年份的感情讯号比较多，适合谈定或修补感情。你不开口，讯号再多也没用。',
       money: '这些年份轮到钱的事，收入和开销都会变动。',

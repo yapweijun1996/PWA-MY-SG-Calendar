@@ -352,8 +352,9 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
         else close();
       }}
     >
-      {full && saved ? (
+      {full && saved && chart ? (
         <FullChart
+          level={chart.level}
           locale={locale}
           birth={mine!.person}
           title={u.title}

@@ -106,7 +106,7 @@ describe.skipIf(!built)('whole reading facts', () => {
   test('the version and all changing facts identify the saved text', () => {
     const base = tellFacts(chart, saved, now)!;
     const key = tellKey(base);
-    expect(TELL_VERSION).toBe('2');
+    expect(TELL_VERSION).toBe('3');
     expect(JSON.parse(key)).toEqual([TELL_VERSION, base]);
     expect(tellKey(tellFacts(chart, saved, new Date(+now + 1))!)).toBe(key);
     for (const [job, name] of [

@@ -136,7 +136,26 @@ export const en: Words = {
       'You are perceptive and feel the mood of a room. You think far more than you say.',
     ],
   ],
+  followType: [
+    'You see where things are heading',
+    'You spot what will work while others are still weighing it up.',
+  ],
+  followPeriod: {
+    0: [
+      'More competition',
+      'The more people doing the same thing, the smaller your share.',
+      'Agree on the split up front.',
+    ],
+    4: [
+      'Too much advice',
+      'Conflicting advice can make you miss your chance.',
+      'More opinions make it harder to decide.',
+    ],
+  },
+  followReason: 'You quickly pick up how people around you do things.',
   ground: {
+    follow:
+      'You do best when you go with the tide. In the right place with the right people, you thrive. Going it alone is harder.',
     ownRoots:
       'You have firm ground and rarely need approval to decide. The hard part is hearing a different view.',
     ownLight: 'You have plenty of drive, but you go further when someone stands with you.',
@@ -252,6 +271,7 @@ export const en: Words = {
     ['You withdraw to think', 'You go quiet until it is clear, and others may think you do not care.'],
   ],
   ease: {
+    follow: ['A change of scene helps you unwind.', 'You pick up the mood around you.'],
     strong: [
       'Move, make something, talk to someone. You recover faster when you let energy out.',
       'Your chart has plenty of support, so tradition suggests releasing: using your energy.',
@@ -361,12 +381,14 @@ export const en: Words = {
   helpRival: (mine, other, els) =>
     `Practitioners read your chart in two ways. Those who call it ${other} choose ${both(els)} instead. This page keeps to ${mine}.`,
   typeTitle: (_name, title) => `${title[0]!.toUpperCase()}${title.slice(1)}`,
-  levels: { strong: 'strong', weak: 'gentle', even: 'balanced' },
+  levels: { follow: 'going along', strong: 'strong', weak: 'gentle', even: 'balanced' },
   typeLine: (me, el, level, name) => `${me} ${el} day master, ${level}, ${name}`,
   typeWhy: (branch, stem, shown, g, name) =>
     `The chart type starts from the birth month. In ${branch}, ${shown ? `${stem} also appears on top of a pillar` : `${stem} leads`}. For you it is ${g}, which gives the ${name}.`,
   levelWhy: (side, level, firm) =>
-    `About ${side}% of your chart supports you. That share and any roots in the day or hour branch make it ${level}. ${firm ? 'The stricter month method agrees.' : 'Some practitioners may judge it the other way.'}`,
+    level === 'follow'
+      ? `Going along suits you. Support accounts for ${side}%. Neither the day nor the hour branch has a root. Some practitioners read this the other way.`
+      : `About ${side}% of your chart supports you. That share and any roots in the day or hour branch make it ${en.levels[level]}. ${firm ? 'The stricter month method agrees.' : 'Some practitioners may judge it the other way.'}`,
 
   work: [
     ['Work with your own clear area suits you', 'Friction starts when nobody knows who decides.'],
@@ -497,13 +519,16 @@ export const en: Words = {
   helpTitle: (els) => `${both(els)} help${els.length > 1 ? '' : 's'} you most`,
   helpText: (level) =>
     ({
+      follow: 'You thrive where the work and the people suit you.',
       strong: 'You have enough strength of your own. Use it: make things and turn them into results.',
       weak: 'You do not have much strength to spare. Fill up first: learn, and stay near people who support you.',
       even: 'You are balanced overall. Just add to your smallest area.',
-    })[level]!,
+    })[level],
   helpOpen: 'The stricter method does not confirm this reading, so treat it as an estimate.',
   helpWhy: (side, level, els) =>
-    `About ${side}% of your chart supports you. Counting roots too, the chart is ${level}, so ${both(els)} ${els.length > 1 ? 'are' : 'is'} chosen. Practitioners call this the useful god (用神) and the favourable god (喜神).`,
+    level === 'follow'
+      ? `Going along with the strongest influence points to ${both(els)}.`
+      : `About ${side}% of your chart supports you. Counting roots too, the chart is ${en.levels[level]}, so ${both(els)} ${els.length > 1 ? 'are' : 'is'} chosen. Practitioners call this the useful god (用神) and the favourable god (喜神).`,
   guideTitle: (animals) => `Traditionally, people born in the years of the ${both(animals)} tend to help you`,
   guideText: [
     'Your real helpers are often companions willing to work with you.',
@@ -537,6 +562,10 @@ export const en: Words = {
     'Drink water regularly and slow down after dark.',
   ],
   vigour: {
+    follow: [
+      'Your routine shifts with your surroundings',
+      'When others stay up late, you tend to do the same.',
+    ],
     deep: [
       'Your base is solid and you recover fairly quickly',
       'Because you can take a lot, you may overlook small complaints.',
@@ -775,6 +804,10 @@ export const en: Words = {
       work: 'Years with higher demands at work',
       study: 'Years for learning and rest',
     },
+    followStudy: [
+      'Years when choosing what to study gets harder',
+      'Too much advice can make you switch courses halfway through.',
+    ],
     topicSay: {
       love: 'These years carry more relationship signs and are better for settling or repairing one. That is no promise of marriage.',
       money: 'These years bring your money element. Income and spending may both change.',

@@ -9,7 +9,6 @@ import {
   lastDirect,
   lifeRun,
   loveYears,
-  mayFollow,
   pastYears,
   speakers,
   themeValues,
@@ -145,16 +144,22 @@ function toldBy({ side }: Piece, y: YearLuck) {
     : null;
 }
 /** Relationship words by the sign that makes the year, so that two years of one kind differ. */
-function loveWords(y: YearLuck, d: Direct) {
+function loveWords(chart: Chart, y: YearLuck, d: Direct) {
   const { kind, signs } = y.love;
   const has = (s: LoveSign) => signs.includes(s);
   if (kind === 'settle') {
     if (has('join') && y.seats.some((s) => s.kind === 'clash')) return d.loveBy.showdown;
-    return has('join') ? d.loveBy.join : has('trio') ? d.loveBy.trio : d.love.settle;
+    return has('join')
+      ? d.loveBy.join
+      : has('trio') && chart.level !== 'follow'
+        ? d.loveBy.trio
+        : d.love.settle;
   }
   if (kind === 'some')
     for (const s of ['star', 'phoenix', 'joy', 'blossom', 'starInside'] as const)
       if (has(s)) return d.loveBy[s];
+  if (chart.level === 'follow' && (kind === 'quiet' || kind === 'some') && y.stem.god === 2)
+    return d.followQuiet;
   return kind === 'quiet' || kind === 'some' ? d.quietLove[y.stem.god]! : d.love[kind];
 }
 /** What decides the verdict of a year about love. */
@@ -169,8 +174,8 @@ const whyLove = ({ love }: YearLuck, d: Direct) => {
   return love.kind === 'clash' ? d.why.loveClash : love.kind === 'strain' ? d.why.strained(signs) : signs;
 };
 /** Only the half that is for this reader; both before the reader says which. */
-function sayLoveYear(y: YearLuck, d: Direct, { love }: Reader): [string, string] {
-  const [title, single, pair, pairTitle = title] = loveWords(y, d);
+function sayLoveYear(chart: Chart, y: YearLuck, d: Direct, { love }: Reader): [string, string] {
+  const [title, single, pair, pairTitle = title] = loveWords(chart, y, d);
   return love === null
     ? [title, `单身的，${single}有对象的，${pair}`]
     : love
@@ -195,14 +200,21 @@ export function whyLevel(chart: Chart, w: Words, d: Direct, brief = false) {
   const name = (t: number) => w.elements[(elementOf(chart.me) + t) % 5]!;
   const burden = themeValues(chart).flatMap((v, t) => (v <= -0.5 ? [name(t)] : []));
   const level = d.why.level(
-    w.levels[chart.level],
+    chart.level,
     chart.side,
     chart.firm,
     w.list(chart.help.map(name)),
     w.list(burden),
   );
   if (brief) return level.slice(level.indexOf('⟦'));
-  return level + (mayFollow(chart) ? d.why.follow : chart.sure ? '' : d.why.unsure);
+  return (
+    level +
+    (chart.sure || chart.level === 'follow'
+      ? ''
+      : !chart.hourKnown && chart.side <= 20
+        ? d.why.unknownHour
+        : d.why.unsure)
+  );
 }
 
 function sayWork({ work: { side, sign, moves } }: YearLuck, d: Direct, who: Reader & { elder?: boolean }) {
@@ -320,8 +332,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
     return { id, name: areaName(id, d, who), ...(half && { half }), verdict, text };
   };
   const [money, moneyText] = sayMoneyYear(y, d);
-  const [loveTitle, loveText] = sayLoveYear(y, d, who);
-  const [pairTitle] = sayLoveYear(y, d, { ...who, love: 1 });
+  const [loveTitle, loveText] = sayLoveYear(chart, y, d, who);
+  const [pairTitle] = sayLoveYear(chart, y, d, { ...who, love: 1 });
   const [workTitle, workText] = sayWork(y, d, who);
   const areas = [
     area('work', [workTitle, scene?.job(y.work) ?? workText]),
@@ -443,7 +455,7 @@ export function sayDecade(
     text,
     tip: adviceFor(j, d, scene),
     why: plainOnly(
-      whyLevel(chart, w, d, brief) +
+      whyLevel(chart, w, d, brief || chart.level === 'follow') +
         w.decadeWhy(w.pair(x.stem, x.branch)) +
         whyChars(w, d, x, j) +
         (j.trine === null ? '' : d.why.trine(w.elements[(elementOf(chart.me) + j.trine) % 5]!, j.trine)),
@@ -563,7 +575,7 @@ export function sayLove(
     const y = run[year - from]!;
     const verdict =
       y.love.kind !== 'both' || (meet.includes(year) && settle.includes(year))
-        ? sayLoveYear(y, d, who)[0]
+        ? sayLoveYear(chart, y, d, who)[0]
         : meet.includes(year)
           ? d.love.meet[0]
           : d.love.settle[0];
@@ -582,10 +594,12 @@ export function sayLove(
     settle,
     title: (all.length ? '' : d.ask.loveNone) + (parts.length ? `${parts.join('。')}。` : ''),
     text:
-      (!all.length ? d.ask.loveNoneNote : '') +
+      (!all.length
+        ? d.ask.loveNoneNote + (chart.level === 'follow' ? d.ask.followNone : d.ask.loveIntroductions)
+        : '') +
       (below && all.includes(from)
         ? ''
-        : advice(meet, byJob(d.ask.singleNote, who)) +
+        : advice(meet, chart.level === 'follow' ? d.ask.followMeet : byJob(d.ask.singleNote, who)) +
           advice(settle, meet.some((year) => settle.includes(year)) ? d.ask.bothNote : d.ask.settleNote)) +
       (below && mixed.includes(from) ? '' : advice(mixed, d.ask.singleMixedNote)),
     why: reasons(years),
@@ -597,6 +611,7 @@ const wealth = 2;
 function richKind(chart: Chart) {
   const { level, shares } = chart;
   const share = shares[wealth]!;
+  if (level === 'follow') return 'follow';
   if (level === 'even') return 'enough';
   if (level === 'strong') return share >= 15 ? 'big' : 'seek';
   return share >= 25 ? 'flow' : share >= 10 ? 'small' : 'skill';
@@ -733,14 +748,9 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           money.text
         : money.text,
       why:
-        d.ask.richWhy(
-          w.elements[(elementOf(chart.me) + wealth) % 5]!,
-          chart.shares[wealth]!,
-          w.levels[chart.level],
-        ) +
+        d.ask.richWhy(w.elements[(elementOf(chart.me) + wealth) % 5]!, chart.shares[wealth]!, chart.level) +
         (rich === 'flow' ? d.ask.richFlow : '') +
-        money.why +
-        (mayFollow(chart) ? d.why.follow : ''),
+        money.why,
     },
     loveAnswer(love),
     own

@@ -14,6 +14,7 @@ export function depthSections(
   result: BaziResult,
   locale: Locale,
   relations = relationSummary(result, locale),
+  showVerdict = true,
 ) {
   const l = depthLabels(locale);
   const bz = baziLabels(locale);
@@ -82,11 +83,12 @@ export function depthSections(
       supported ? l.inSeason : l.outSeason,
       l.root + ' · ' + (roots.map((i) => bz.names[i]).join(' / ') || l.none),
       l.support + ' · ' + (support.map((p) => stems[p.stem]).join(' / ') || l.none),
-      orientation,
+      ...(showVerdict ? [orientation] : []),
     ],
     note: l.strengthNote,
   });
 
+  if (!showVerdict) return sections;
   const lines: string[] = [];
   if (use !== null) {
     lines.push(l.use + ' · ' + name(use), stronger ? l.drain : l.nourish);

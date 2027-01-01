@@ -136,7 +136,26 @@ export const ms: Words = {
       'Anda peka dan cepat merasai suasana. Apa yang anda fikir jauh lebih banyak daripada yang anda cakap.',
     ],
   ],
+  followType: [
+    'Anda cepat nampak arah perubahan',
+    'Orang lain masih menimbang, anda sudah nampak apa yang boleh berjaya.',
+  ],
+  followPeriod: {
+    0: [
+      'Persaingan bertambah',
+      'Makin ramai buat kerja yang sama, makin kecil bahagian anda.',
+      'Tentukan pembahagian dari awal.',
+    ],
+    4: [
+      'Terlalu banyak nasihat',
+      'Nasihat yang bercanggah boleh membuat anda terlepas peluang.',
+      'Makin banyak pendapat, makin sukar anda membuat keputusan.',
+    ],
+  },
+  followReason: 'Anda cepat menangkap cara orang di sekeliling bekerja.',
   ground: {
+    follow:
+      'Anda lebih maju bila ikut arus. Di tempat yang sesuai, dengan orang yang serasi, anda berkembang. Bergerak sendiri lebih susah.',
     ownRoots:
       'Asas anda kukuh dan anda jarang memerlukan persetujuan orang. Yang susah ialah mendengar pendapat lain.',
     ownLight: 'Anda bersemangat, tetapi anda pergi lebih jauh apabila ada orang berdiri bersama anda.',
@@ -259,6 +278,10 @@ export const ms: Words = {
     ],
   ],
   ease: {
+    follow: [
+      'Tukar suasana dan anda lebih mudah bertenang.',
+      'Perasaan orang di sekeliling mempengaruhi anda.',
+    ],
     strong: [
       'Bergerak, hasilkan sesuatu, berbual dengan orang. Anda cepat pulih apabila tenaga disalurkan.',
       'Sokongan dalam carta anda banyak, jadi tradisi mencadangkan supaya tenaga digunakan.',
@@ -368,12 +391,14 @@ export const ms: Words = {
   helpRival: (mine, other, els) =>
     `Pengamal membaca carta anda dengan dua cara. Yang menganggapnya ${other} memilih ${both(els)}. Halaman ini kekal dengan ${mine}.`,
   typeTitle: (_name, title) => `${title[0]!.toUpperCase()}${title.slice(1)}`,
-  levels: { strong: 'kuat', weak: 'lembut', even: 'seimbang' },
+  levels: { follow: 'ikut arus', strong: 'kuat', weak: 'lembut', even: 'seimbang' },
   typeLine: (me, el, level, name) => `Tuan hari ${me} ${el}, ${level}, ${name}`,
   typeWhy: (branch, stem, shown, g, name) =>
     `Jenis carta bermula daripada bulan lahir. Dalam ${branch}, ${shown ? `${stem} juga muncul di atas satu tiang` : `${stem} memimpin`}. Bagi anda ia ialah ${g}, jadi dipilih ${name}.`,
   levelWhy: (side, level, firm) =>
-    `Kira-kira ${side}% carta menyokong anda. Berdasarkan peratusan ini dan akar pada cabang hari atau jam, carta ini ${level}. ${firm ? 'Kaedah bulan yang lebih ketat juga memberi hasil yang sama.' : 'Ada pengamal yang menilainya sebaliknya.'}`,
+    level === 'follow'
+      ? `Anda sesuai ikut arus. Sokongan berjumlah ${side}%. Cabang hari dan jam tiada akar. Ada pengamal yang membacanya secara terbalik.`
+      : `Kira-kira ${side}% carta menyokong anda. Berdasarkan peratusan ini dan akar pada cabang hari atau jam, carta ini ${ms.levels[level]}. ${firm ? 'Kaedah bulan yang lebih ketat juga memberi hasil yang sama.' : 'Ada pengamal yang menilainya sebaliknya.'}`,
 
   work: [
     [
@@ -518,13 +543,16 @@ export const ms: Words = {
   helpTitle: (els) => `${both(els)} paling membantu anda`,
   helpText: (level) =>
     ({
+      follow: 'Anda maju bila kerja dan orang di sekeliling serasi dengan anda.',
       strong: 'Tenaga anda sendiri sudah cukup. Gunakannya untuk menghasilkan sesuatu.',
       weak: 'Tenaga anda tidak banyak. Tambah dahulu: belajar dan dekati orang yang menyokong anda.',
       even: 'Anda seimbang secara keseluruhan. Tambah sahaja bahagian yang paling kecil.',
-    })[level]!,
+    })[level],
   helpOpen: 'Kaedah yang lebih ketat tidak mengesahkan bacaan ini, jadi anggap ini sebagai anggaran.',
   helpWhy: (side, level, els) =>
-    `Kira-kira ${side}% carta menyokong anda. Selepas mengambil kira akar, carta ini dianggap ${level}, jadi dipilih ${both(els)}. Pengamal memanggilnya unsur berguna (用神) dan unsur baik (喜神).`,
+    level === 'follow'
+      ? `Bila anda ikut arus, unsur yang sesuai ialah ${both(els)}.`
+      : `Kira-kira ${side}% carta menyokong anda. Selepas mengambil kira akar, carta ini dianggap ${ms.levels[level]}, jadi dipilih ${both(els)}. Pengamal memanggilnya unsur berguna (用神) dan unsur baik (喜神).`,
   guideTitle: (animals) =>
     `Mengikut tradisi, orang yang lahir pada tahun ${both(animals)} mudah membantu anda`,
   guideText: [
@@ -559,6 +587,7 @@ export const ms: Words = {
     'Minum air mengikut masa dan perlahankan badan selepas gelap.',
   ],
   vigour: {
+    follow: ['Rutin anda berubah mengikut suasana', 'Bila orang lain tidur lewat, anda pun ikut.'],
     deep: [
       'Asas badan anda agak kukuh dan cepat pulih',
       'Kerana mampu bertahan, anda mudah mengabaikan masalah kecil.',
@@ -800,6 +829,10 @@ export const ms: Words = {
       work: 'Tahun tuntutan kerja lebih tinggi',
       study: 'Tahun sesuai belajar dan berehat',
     },
+    followStudy: [
+      'Tahun anda sukar memilih bidang pengajian',
+      'Terlalu banyak nasihat boleh membuat anda bertukar kursus di tengah jalan.',
+    ],
     topicSay: {
       love: 'Tahun-tahun ini membawa lebih banyak petanda hubungan, sesuai untuk mengikat atau memulihkannya. Ini bukan jaminan perkahwinan.',
       money: 'Tahun-tahun ini membawa unsur wang anda. Pendapatan dan belanja mungkin berubah.',
