@@ -216,6 +216,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
   const { w, chart, now, saved, show } = useLife();
   const [index, choose] = useState(0);
   const [openYear, expand] = useState<number | null>(null);
+  const [picked, pickedYear] = useState(false);
   const u = d.ui;
   const f = composeFront(chart, w, d, now, focus, saved);
   const topics = f.asks.slice(0, 3);
@@ -232,9 +233,9 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
   const selected = other ?? f.year;
   const area = selected.areas.find((a) => a.id === view);
   // The selected area moves into the full year when opened. Show and speak it only once.
-  // "Should I change jobs?" has its own answer, and the work of the year is another matter.
+  // "Should I change jobs?" has its own answer. The work of a year shows once the reader picks one.
   const closed = openYear !== selected.year;
-  const preview = closed && answer.id !== 'job' && area;
+  const preview = closed && (answer.id !== 'job' || picked) && area;
   const verdictOf = (y: SaidYear, a: SaidYear['areas'][number]) =>
     a.id === view && (answer.a.includes(a.verdict) || answer.text.includes(y.when + '：' + a.verdict))
       ? ''
@@ -306,6 +307,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
             year={selected.year}
             pick={(y) => {
               expand(null);
+              pickedYear(true);
               setYear(y);
             }}
           />

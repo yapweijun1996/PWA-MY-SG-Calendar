@@ -55,6 +55,17 @@ test.skipIf(!built)(
     try {
       await act(async () => root.render(<Page />));
       expect(find('.situation').textContent).toContain('还没选');
+      // The work of a year stays out of the answer about changing jobs until the reader picks that year.
+      const job = [...host.querySelectorAll<HTMLElement>('.topics button')].find(
+        (b) => b.textContent === '工作',
+      )!;
+      await act(async () => job.click());
+      expect(find('.first').id).toBe('q-job');
+      expect(host.querySelectorAll('.chosen-year p')).toHaveLength(1);
+      await press('.first .ten button:first-child');
+      expect(host.querySelectorAll('.chosen-year p')).toHaveLength(2);
+      const work = find('.chosen-year p:last-child').textContent!;
+      expect(host.textContent!.split(work)).toHaveLength(2);
       await press('.situation');
       await press('.chips button:nth-child(2)');
       await press('.topics button:last-child');
