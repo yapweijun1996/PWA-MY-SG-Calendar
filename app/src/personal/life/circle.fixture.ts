@@ -11,5 +11,5 @@ const ids = { core: 'c', pair: 'p', single: 's', money: 'm', match: 'k' };
 export const circle = {
   sky: { person: () => null, say: () => ({}) },
   person: ({ age, pillars }: { age: number; pillars: unknown[] }) =>
-    age < 18 || pillars.length < 4 ? null : { link: 'none', ...parts, ids },
+    age < 18 || pillars.length < 4 ? null : { link: 'none', at: null, ...parts, ids },
 };

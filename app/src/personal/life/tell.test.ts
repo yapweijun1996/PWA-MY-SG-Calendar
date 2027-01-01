@@ -82,15 +82,13 @@ describe.skipIf(!built)('whole reading facts', () => {
     expect(years(now)).toEqual([2027, 2028, 2029, 2030, 2031]);
   });
 
-  test('a clash takes precedence, then the first matching position', () => {
-    const tie = (...branches: number[]) => {
-      const pillars = branches.map((branch) => ({ stem: 0, branch }));
-      return tellFacts({ ...chart, pillars }, saved, now)!.tie;
-    };
-    expect(tie(1, 6, 0, 6)).toEqual({ kind: 'clash', at: 1 });
-    expect(tie(6, 6, 0, 1)).toEqual({ kind: 'clash', at: 0 });
-    expect(tie(7, 1, 0, 1)).toEqual({ kind: 'bond', at: 1 });
-    expect(tie(4, 3, 0, 1)).toEqual({ kind: 'bond', at: 3 });
+  test('the marriage comes from the private page, and only its kind and pillar', () => {
+    const tie = (link: 'clash' | 'harm' | 'combine' | 'none', at: 0 | 1 | 3 | null) =>
+      tellFacts(chart, saved, now, { link, at })!.tie;
+    expect(tie('clash', 0)).toEqual({ kind: 'clash', at: 0 });
+    expect(tie('harm', 1)).toEqual({ kind: 'harm', at: 1 });
+    expect(tie('combine', 3)).toEqual({ kind: 'bond', at: 3 });
+    expect(tie('none', null)).toBeNull();
   });
 
   test('no estimates for missing inputs or unsupported situations', () => {

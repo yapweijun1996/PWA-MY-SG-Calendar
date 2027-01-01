@@ -345,7 +345,9 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const pattern =
     w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : '');
   // Whole sentences for an adult. The technical name stays in the reason, and character belongs to the personal reading.
-  const stands = own ? typeCard(s.type.god, chart.level, !!reader.elder || who.job === 5) : null;
+  const stands = own
+    ? typeCard(s.type.god, chart.level, !!reader.elder || who.job === 5, chart.help[0]!)
+    : null;
   const growing = pupil
     ? pupilType[chart.level === 'follow' ? s.first : themeOf(s.type.god)]!.map((t) =>
         isChild(chart, now) ? t.replace('你', '孩子') : t,

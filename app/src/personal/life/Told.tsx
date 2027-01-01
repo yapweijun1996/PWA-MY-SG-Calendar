@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AiError, type Send } from './aiService';
 import { Card, useLife } from './bits';
+import { personOf } from './circle';
 import { isToldText } from './store';
 import { canTell, tellFacts, tellKey, type Facts } from './tell';
 
@@ -10,8 +11,8 @@ export function Told() {
   const enabled = !!tell && w.lang === 'zh-Hans';
   // Typing in the adjacent chat also renders this page.
   const facts = useMemo(
-    () => (enabled ? tellFacts(chart, { job, love }, now) : null),
-    [enabled, chart, job, love, now],
+    () => (enabled ? tellFacts(chart, { job, love }, now, personOf(chart, w, now, { job, love })) : null),
+    [enabled, chart, job, love, now, w],
   );
   if (!enabled || (!facts && !canTell(chart, now))) return null;
   const key = facts && tellKey(facts);

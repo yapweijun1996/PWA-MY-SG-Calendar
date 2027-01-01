@@ -66,9 +66,9 @@ test('who fits and who does not are two separate lines', () => {
 });
 test('the chart type is told in whole sentences, never as a bare noun beside a strength', () => {
   for (let god = 0; god < 10; god++)
-    for (const level of ['strong', 'weak', 'even'] as const)
+    for (const level of ['strong', 'weak', 'even', 'follow'] as const)
       for (const older of [false, true]) {
-        const card = typeCard(god, level, older);
+        const card = typeCard(god, level, older, 1 + (god % 3));
         expect(card.title).toMatch(/^你(靠.+出头|这一生，靠.+走过来)$/);
         expect(card.line + card.text).toMatch(/。.+。$/);
         expect(card.title + card.line + card.text).not.toMatch(/偏弱|偏强|平衡|命格/);

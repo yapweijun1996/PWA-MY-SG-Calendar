@@ -284,9 +284,9 @@ export const selfWords = {
     '孩子贴心，晚年有人陪你说话',
   ],
   laterText: '没有孩子的话，你带的后辈也是这样。',
-  helpTitle: (_els: string[], level: Level) =>
+  helpTitle: (els: string[], level: Level) =>
     ({
-      follow: '地方选对了，你就旺',
+      follow: `${els[0]}最旺你，缺的不用补`,
       strong: '把力气用出去，才会旺',
       weak: '先找人帮，再往前冲',
       even: '按自己的步子走，别跟风',
@@ -294,7 +294,7 @@ export const selfWords = {
   helpText: (level: Level, els: string[], go: string) =>
     `${
       {
-        follow: '同一件事，换到合拍的地方，你做起来就顺了。',
+        follow: '你出生的年、月、日、时里，哪一样最多，你就跟着哪一样走。',
         strong: `${go}。长期没有事做，你反而不顺。`,
         weak: '有人带着做，有人分担，你才走得快。',
         even: '帮你的和要你出力的差不多，别人说好的东西，照抄没有用。',
@@ -341,46 +341,47 @@ const standsOn: [string, string][] = [
   ['肯学、有人教', '有人肯教你，你就学得起来。'],
 ];
 /** Then how far the reader can carry it, for each theme. It continues the sentence above and agrees with the card about help. */
-const carries: Record<Level, string>[] = [
+const carries: Record<Exclude<Level, 'follow'>, string>[] = [
   {
-    follow: zh.followType[1],
     strong: '你的力气也够，自己就扛得起来。',
     weak: '可是你一个人撑不久，事情要找人分着做。',
     even: '平常的事你自己做得来，特别大的事就找人一起。',
   },
   {
-    follow: zh.followType[1],
     strong: '你也有力气做到最后，事情多一点都做得完。',
     weak: '可是你的力气不够，一次接太多就做不完。',
     even: '一次做一样，你做得最好。几样一起来，就会手忙脚乱。',
   },
   {
-    follow: zh.followType[1],
     strong: '你也有力气去赚，辛苦一点都撑得住。',
     weak: '可是要顾的事太多，你一个人顾不过来。',
     even: '一次顾好一样，赚得最稳。同时顾几样，就容易漏掉一样。',
   },
   {
-    follow: zh.followType[1],
     strong: '担子重，你也扛得住。做成一件，大家就更信你。',
     weak: '可是担子一直加，你一个人扛会累。你来负责，也要有人一起做。',
     even: '手上的事你做得来，再多塞一件，就喘不过气了。',
   },
   {
-    follow: zh.followType[1],
     strong: '你懂的已经够多，就差拿出来用。一直学、一直不做，才可惜。',
     weak: '可是样样自己摸索会很慢，有人带着，你就快得多。',
     even: '学一样，做一样，你进步最快。',
   },
 ];
-/** The card of the chart type for an adult: what it is, how it shows, how far it carries. Never a bare noun or "偏弱". */
-export function typeCard(god: number, level: Level, older: boolean) {
-  const [by, line] = standsOn[god]!;
-  return {
-    title: level === 'follow' ? zh.followType[0] : older ? `你这一生，靠${by}走过来` : `你靠${by}出头`,
-    line: level === 'follow' ? strengthLine.follow : line,
-    text: carries[Math.floor(god / 2)]![level],
-  };
+/** A chart that goes along stands on its strongest force, whatever its type: skill, money or the people above. */
+const goesAlong: Record<number, [by: string, line: string, text: string]> = {
+  1: ['拿手的本事', '同一样本事做久了，来找你的人就多。', '样样都学一点，反而没有人记得你会什么。'],
+  2: ['看准人家要什么', '人家要什么，你就给什么，钱就进来。', '只顾自己喜欢、没有人要的，做了也白做。'],
+  3: ['跟对人', '有本事的人带着你，你做事就顺。', '带你的人没有本事，你也跟着停下来。'],
+};
+/**
+ * The card of the chart type for an adult: what it is, how it shows, how far it carries. Never a bare noun or "偏弱".
+ * `lead`: the strongest force of a chart that goes along.
+ */
+export function typeCard(god: number, level: Level, older: boolean, lead: number) {
+  const [by, line, text] =
+    level === 'follow' ? goesAlong[lead]! : [...standsOn[god]!, carries[Math.floor(god / 2)]![level]];
+  return { title: older ? `你这一生，靠${by}走过来` : `你靠${by}出头`, line: line!, text: text! };
 }
 /** The same card for a reader under 18: what helps to grow, never what somebody is like. That belongs to the youth cards. */
 export const pupilType: [title: string, line: string][] = [
@@ -392,7 +393,7 @@ export const pupilType: [title: string, line: string][] = [
 ];
 /** Where the older reading keeps its own title. */
 export const strengthLine: Record<Level, string> = {
-  follow: '你看得出哪边有机会，也跟得快',
+  follow: '人家做得起来的事，你一跟就上手',
   strong: '你自己的力气够，扛得住事',
   weak: '你自己的力气不够，要有人帮',
   even: '你的力气刚好，不多也不少',

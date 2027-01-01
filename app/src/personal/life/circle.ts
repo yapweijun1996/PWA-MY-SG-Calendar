@@ -65,6 +65,8 @@ type Said = { title: string; text: string; why: string; scene?: boolean; work?: 
 export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said> & {
   /** How the day branch meets the others, as this reading counts it. */
   link: Link;
+  /** The pillar of the strongest link: year, month or hour. */
+  at: 0 | 1 | 3 | null;
   ids: Record<'core' | 'pair' | 'single' | 'money' | 'match', string>;
 };
 export type Young = Record<ReturnType<typeof youthTopics>[number], Pick<Said, 'title' | 'text' | 'why'>>;

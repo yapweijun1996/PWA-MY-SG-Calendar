@@ -7,7 +7,7 @@ export const levels = { strong: '偏强', weak: '偏弱', even: '平衡', follow
   Level,
   string
 >;
-export const followLine = '你不是硬撑的人。跟着大环境走，跟对地方、跟对人，你就旺。硬要自己来，反而难。';
+export const followLine = '你不是硬撑的人。人家做得起来的事，你跟着做就旺。自己另外闯一条路，反而难。';
 type Two = [string, string];
 type Three = [string, string, string];
 type Link = 'clash' | 'combine' | 'harm' | 'none';
@@ -73,7 +73,7 @@ export const zh = {
     ['你像一条大河，停不下来', '你脑子转得快，什么都想试。一直守着同一件事，你会很闷。'],
     ['你像雨水，安静，却什么都渗得进去', '你心思细，很会感觉气氛。你想到的，往往比说出口的多很多。'],
   ] as Two[],
-  followType: ['你看得准风向', '人家还在犹豫，你已经看出哪件事做得起来了。'] as Two,
+  followType: ['你靠跟对路出头', '人家做得起来的事，你一跟就上手。'] as Two,
   followPeriod: {
     0: ['人多，争的也多', '你跟人做同一件事，分到的反而少了。', '合伙前先说好怎么分。'],
     4: ['意见太多，反而难办', '这个叫你等，那个叫你改，你容易错过时机。', '听得越多，你越难拿主意。'],
@@ -194,7 +194,7 @@ export const zh = {
     ['你会躲起来想', '想清楚之前你不回应，旁人会以为你不在乎。'],
   ] as Two[],
   ease: {
-    follow: ['换个合拍的环境，你就松快了。', '你容易受周围气氛影响。'],
+    follow: ['先放下硬撑的那件事，你就松快了。', '你最累的，是样样要自己来。'],
     strong: [
       '动一动，做点东西，找人说说话。把力气放出去，你会恢复得比较快。',
       '你力气偏多，用出去比忍着好。',
@@ -370,7 +370,7 @@ export const zh = {
   helpText: ((level: Level, els: string[]) =>
     `${
       {
-        follow: '你在合拍的地方做事，越做越顺。',
+        follow: '哪一样最多，你就跟着哪一样走，缺的不用补。',
         strong: '精力够用，多动手、多参加活动，别闲着。',
         weak: '先打好底子：多学一样，多跟肯教的人在一起。',
         even: '金木水火土这五样差不多一样多，不用大改。',
@@ -413,7 +413,7 @@ export const zh = {
     '按时喝水，天黑后让身体慢下来。',
   ],
   vigour: {
-    follow: ['你的作息容易跟着环境变', '身边的人晚睡，你也容易跟着熬夜。'],
+    follow: ['做得顺，你就有精神', '硬撑一件事，你很快就累。'],
     deep: ['底子算厚，累了恢复得比较快', '正因为撑得住，你容易忽略小毛病。'],
     even: ['底子中等，看你平常怎么养', '作息稳定时，你的状态会明显好很多。'],
     light: ['底子比较薄，要省着用力气', '慢慢养，比一次拼完更适合你。'],
@@ -423,7 +423,7 @@ export const zh = {
   healthNote: '这部分只供参考和娱乐，不是诊断。身体不舒服，请看医生；每年的检查也照做。',
   healthWhy: (heavy: string, light: string, roots: number, level: Level) =>
     level === 'follow'
-      ? `你的作息跟着环境变，体力不能单看出生时辰。⟦${heavy}最多，${light}最少。⟧`
+      ? `帮你的很少，所以硬撑最耗你的力气。⟦${heavy}最多，${light}最少。⟧`
       : `底子厚不厚，看你出生的年、月、日、时里有几样撑着你，再看帮你的够不够。你有${roots}样撑着，帮你的${{ weak: '不够多', strong: '够多', even: '刚刚好' }[level]}。身体哪里要照顾，是老说法：金木水火土各管身体一处，你${heavy}最多，${light}最少。这不是检查身体。⟦${heavy}最多，${light}最少；日主有${roots}个根。木配肝胆、火配心、土配脾胃、金配肺、水配肾。⟧`,
 
   // Free adjustments. Nothing is sold and no purchase is suggested.

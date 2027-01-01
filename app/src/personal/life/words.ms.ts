@@ -137,8 +137,8 @@ export const ms: Words = {
     ],
   ],
   followType: [
-    'Anda cepat nampak arah perubahan',
-    'Orang lain masih menimbang, anda sudah nampak apa yang boleh berjaya.',
+    'Anda maju dengan menyertai apa yang sudah berjaya',
+    'Kerja yang sedang berjalan baik, anda cepat kuasai.',
   ],
   followPeriod: {
     0: [
@@ -280,7 +280,7 @@ export const ms: Words = {
   ease: {
     follow: [
       'Tukar suasana dan anda lebih mudah bertenang.',
-      'Perasaan orang di sekeliling mempengaruhi anda.',
+      'Membuat semuanya sendiri paling meletihkan anda.',
     ],
     strong: [
       'Bergerak, hasilkan sesuatu, berbual dengan orang. Anda cepat pulih apabila tenaga disalurkan.',
@@ -587,7 +587,7 @@ export const ms: Words = {
     'Minum air mengikut masa dan perlahankan badan selepas gelap.',
   ],
   vigour: {
-    follow: ['Rutin anda berubah mengikut suasana', 'Bila orang lain tidur lewat, anda pun ikut.'],
+    follow: ['Anda bertenaga bila kerja lancar', 'Memaksa diri membuat anda cepat letih.'],
     deep: [
       'Asas badan anda agak kukuh dan cepat pulih',
       'Kerana mampu bertahan, anda mudah mengabaikan masalah kecil.',

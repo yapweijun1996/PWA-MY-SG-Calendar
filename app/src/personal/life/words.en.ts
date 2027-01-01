@@ -137,8 +137,8 @@ export const en: Words = {
     ],
   ],
   followType: [
-    'You see where things are heading',
-    'You spot what will work while others are still weighing it up.',
+    'You rise by joining what already works',
+    'Show you something that is going well and you pick it up at once.',
   ],
   followPeriod: {
     0: [
@@ -271,7 +271,7 @@ export const en: Words = {
     ['You withdraw to think', 'You go quiet until it is clear, and others may think you do not care.'],
   ],
   ease: {
-    follow: ['A change of scene helps you unwind.', 'You pick up the mood around you.'],
+    follow: ['A change of scene helps you unwind.', 'Doing everything by yourself wears you out most.'],
     strong: [
       'Move, make something, talk to someone. You recover faster when you let energy out.',
       'Your chart has plenty of support, so tradition suggests releasing: using your energy.',
@@ -562,10 +562,7 @@ export const en: Words = {
     'Drink water regularly and slow down after dark.',
   ],
   vigour: {
-    follow: [
-      'Your routine shifts with your surroundings',
-      'When others stay up late, you tend to do the same.',
-    ],
+    follow: ['You have energy when things go smoothly', 'Forcing something through tires you quickly.'],
     deep: [
       'Your base is solid and you recover fairly quickly',
       'Because you can take a lot, you may overlook small complaints.',

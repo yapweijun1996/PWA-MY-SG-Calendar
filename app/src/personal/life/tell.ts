@@ -1,22 +1,18 @@
 import { regionalToday } from '../../domain/civil-date';
 import { ageIn, type Chart, type Decade, type Reader } from './facts';
 import { judgeDecade, speakers, yearsOf } from './luck';
-import { link, readSelf } from './reading';
+import type { Person } from './circle';
+import { readSelf } from './reading';
 import { adult } from './stage';
 
 export const TELL_VERSION = '3';
 const jobs = ['staff', 'boss', null, null, 'study', 'retired'] as const;
 const loves = ['single', 'partner'] as const;
 
-function tie({ pillars }: Chart) {
-  const day = pillars[2]!.branch;
-  for (const kind of ['clash', 'combine'] as const) {
-    for (const at of [0, 1, 3] as const) {
-      if (link(day, pillars[at]!.branch) === kind)
-        return { kind: kind === 'clash' ? 'clash' : 'bond', at } as const;
-    }
-  }
-  return null;
+// The private page words the marriage by this link, so the AI is told the same one and never counts its own.
+const ties = { clash: 'clash', harm: 'harm', combine: 'bond' } as const;
+function tie(own: Pick<Person, 'link' | 'at'> | null) {
+  return !own || own.link === 'none' || own.at === null ? null : { kind: ties[own.link], at: own.at };
 }
 
 const sides = (judgment: Parameters<typeof speakers>[0]) =>
@@ -32,7 +28,12 @@ export function canTell(chart: Chart, now: Date) {
 }
 
 /** Only the fields accepted by /tell. Never spread a chart, judgment or saved record here. */
-export function tellFacts(chart: Chart, saved: Reader, now: Date) {
+export function tellFacts(
+  chart: Chart,
+  saved: Reader,
+  now: Date,
+  own: Pick<Person, 'link' | 'at'> | null = null,
+) {
   const job = saved.job === null ? null : jobs[saved.job];
   const love = saved.love === null ? null : loves[saved.love];
   if (!job || !love || !canTell(chart, now)) return null;
@@ -48,7 +49,7 @@ export function tellFacts(chart: Chart, saved: Reader, now: Date) {
     first,
     inner,
     shares: chart.shares,
-    tie: tie(chart),
+    tie: tie(own),
     decades: chart.decades.filter(inRange).map((d) => {
       const j = judgeDecade(chart, d);
       return {
