@@ -40,12 +40,8 @@ export type PairAnswer = {
   kind: Kind;
   level: Level;
   verdict: string;
-  /** Whether BaZi and Zi Wei say the same. */
-  two: { agree: boolean; title: string; says: string[] } | null;
-  /** The Western signs of both, as a second opinion that never changes the verdict. */
-  sky: { level: Level; q: string; title: string; lines: string[]; note: string } | null;
   /** Could these friends become a couple? */
-  turn: (Note & { title: string; more: string }) | null;
+  turn: (Note & { title: string }) | null;
   sees: { who: string; text: string }[];
   good: Note | null;
   trouble: { q: string; lines: string[] } | null;
@@ -118,10 +114,8 @@ export type Circle = {
       what: string;
       where: string;
       none: string;
-      better: string;
-      plate: string;
       failed: string;
-      clock: (civil: string, solar: string, until: string) => string;
+      clock: (civil: string, until: string) => string;
     };
   };
   /** Choosing a day. `people[0]` in `events` is the owner. */

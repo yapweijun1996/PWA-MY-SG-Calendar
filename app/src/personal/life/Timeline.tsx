@@ -65,6 +65,7 @@ export function Timeline({
   const card = cardOf(chart, year, w, now, saved);
   // A year that is over shows no areas, so its text stands alone.
   const told = year >= thisYear ? (card.brief ?? card.text) : card.text;
+  const last = year >= thisYear && !!card.areasFirst;
   const next = upcomingKeys(chart, thisYear, pupil ? grown - 1 : undefined)[0];
   const nextCard = next && yearCard(chart, next, w, now, saved);
   const self = composeSelf(chart, w, now, saved);
@@ -180,8 +181,10 @@ export function Timeline({
           <span className="tag">{card.tag}</span>
           <p className="when">{card.when}</p>
           <h2>{card.title}</h2>
-          {told && <p>{told}</p>}
-          {card.areas && year >= thisYear && <Areas areas={card.areas} />}
+          {told && !last && <p>{told}</p>}
+          {card.areas && year >= thisYear && (
+            <Areas areas={card.areas} other={!!direct && last && [direct.ui.other, told]} />
+          )}
           {!card.areas && year >= thisYear && <p className="tip">{card.tip}</p>}
           <div className="acts">
             <Reason key={year}>{card.why}</Reason>

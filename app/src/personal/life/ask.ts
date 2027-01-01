@@ -16,14 +16,14 @@ export type Answer = {
   tag: string;
   level: 'good' | 'fair' | 'bad';
   /** Sky, ground, people, spirits: whether each one helps. */
-  signs: { name: string; ok: boolean }[];
   lines: string[];
   todo: string;
   /** Later hours that are good for the same question. */
   better: string[];
+  /** What to do in those hours. */
+  later: string;
   why: string;
   /** The nine palaces as shown, south at the top. */
-  plate: { name: string; text: string[]; mark: boolean }[];
 };
 export type Moment = { place: string; today: string; civil: string; solar: string; now: Hour; later: Hour[] };
 

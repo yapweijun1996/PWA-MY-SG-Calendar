@@ -204,9 +204,7 @@ async function perform(name: string, args: Args, page: AiPage): Promise<{ result
   if (name === 'ask_now') {
     const circle = circleFor(w) ?? refuse('This page answers such a question in Chinese only, for now.');
     const topic = askTopic(circle, args, chart, now);
-    const { plate, ...result } = askNow(circle, topic, await page.moment(), isChild(chart, now));
-    void plate;
-    return { result, shown: { topic } };
+    return { result: askNow(circle, topic, await page.moment(), isChild(chart, now)), shown: { topic } };
   }
   return refuse(`Unknown tool. Use: ${definitions.map((d) => d.name).join(', ')}`);
 }

@@ -122,7 +122,9 @@ test.skipIf(!built)('money and love distinguish readers without changing the ver
           [2, 3, 4],
         ]) {
           const same = group.map((k) => cards[k]![i]!);
-          expect(new Set(same.map((a) => a.text)).size).toBe(3);
+          // Without a known relationship, and in a mixed or quiet year, the text explains the title and not the job.
+          const plain = i === 2 && (love === null || y.love.kind === 'some' || y.love.kind === 'quiet');
+          expect(new Set(same.map((a) => a.text)).size).toBe(plain ? 1 : 3);
         }
       }
     }

@@ -103,7 +103,7 @@ const wording = (preview: boolean, free = false) => ({
     },
     {
       good: [
-        free ? '点子有人喜欢' : '点子有人买单',
+        '点子有人喜欢',
         free
           ? '你提的办法正好帮大家省了一趟路，下回遇事还会来问你。'
           : '这时候提出来的点子，有人听，也有人肯付钱。',
@@ -283,6 +283,7 @@ const wording = (preview: boolean, free = false) => ({
       '又爱又吵',
     ],
   } satisfies Record<string, Love>,
+  bothLove: (single: string, pair: string) => `单身：${single}；有伴：${pair}`,
   /** The same kind of year read by its own sign, so two such years do not sound alike. */
   loveBy: {
     /** A combination with the partner branch, while the year clashes with another pillar. */
@@ -310,7 +311,12 @@ const wording = (preview: boolean, free = false) => ({
       '有心事就跟另一半讲清楚，别让对方猜。',
       '有些心事要说开',
     ],
-    phoenix: ['喜事临门的一年', '亲友的喜酒多去几次，会有人介绍。', '家里容易有喜事，两个人一起出面。'],
+    phoenix: [
+      '喝喜酒会认识人',
+      '亲友的喜酒多去几次，会有人介绍对象给你。',
+      '家里容易有喜事，两个人一起出面。',
+      '家里有喜事',
+    ],
     joy: [
       '有人跟你聊得来',
       '聊得来就当场约下一次，散场就没了。',
@@ -548,7 +554,7 @@ const wording = (preview: boolean, free = false) => ({
     /** That period is over, so there is nothing left to wait for. */
     peakPastText: '前面打下的底子，现在慢慢用，不用再拼。',
     best: (span: string, smooth: boolean, when: 'past' | 'now' | 'fading' | 'next' | 'neutral') =>
-      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${span}${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，可是剩下的日子没有那么顺', next: '', neutral: '' }[when]}。`,
+      `${smooth ? '最旺的十年，' : '比较好走的十年，'}是${span}${{ past: '，已经走过了', now: '，就是现在', fading: '，就是现在，不过最顺的那几年已经过了', next: '', neutral: '' }[when]}。`,
     /** The lowest period of a life without a heavy one is only weaker, as its own verdict says. */
     weaker: (span: string) => `比较没那么顺的十年，是${span}。`,
     hardest: (span: string, when: 'past' | 'now' | 'next') =>
@@ -645,6 +651,7 @@ const wording = (preview: boolean, free = false) => ({
     } satisfies Record<string, Record<Sign, string>>,
     fullYear: '看这一年全部',
     yearOpen: '已在下面打开，去看',
+    other: '另外',
     run: {
       all: ['顺的是', '累的是', '每年都平平，没有大起大落。'],
       work: ['适合往前冲的是', '别乱动的是', '每年都平平，看实际条件决定。'],
@@ -654,6 +661,7 @@ const wording = (preview: boolean, free = false) => ({
     /** For a reader with a partner. */
     runPair: ['两个人最合的是', '容易闹分手的是', '没有特别明显的年份。'],
     tenPair: { good: '合', flat: '平', bad: '吵' } satisfies Record<Sign, string>,
+    loveApart: '这里看的是整年，感情要另外看。',
     someLove: (years: string) => `有小桃花的是${years}。`,
     /** The badge of such a year in the list. */
     mixedTag: '磨',
@@ -874,6 +882,7 @@ const wording = (preview: boolean, free = false) => ({
       }[style],
     partner: (years: string) => `想找人合伙，${years}比较有人肯帮。`,
     people: '谁是贵人，谁是小人？',
+    helperOnly: '谁是你的贵人？',
     helper: [
       '真正会拉你一把的，是肯和你一起干活的同伴，不是只会出主意的人。',
       '真正会拉你一把的，是欣赏你想法、还肯用你想法的人。',

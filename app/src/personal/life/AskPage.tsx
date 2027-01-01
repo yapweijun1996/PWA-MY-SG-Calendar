@@ -77,20 +77,13 @@ export function AskPage({
         <article className="card ruling" id="ask-answer">
           <span className={`tone ${{ good: 'smooth', fair: 'mixed', bad: 'heavy' }[r.level]}`}>{r.tag}</span>
           <h3>{r.title}</h3>
-          <ul className="omens">
-            {r.signs.map((x) => (
-              <li key={x.name} className={x.ok ? 'ok' : ''}>
-                {x.name} {x.ok ? '✓' : '✗'}
-              </li>
-            ))}
-          </ul>
           {r.lines.map((x) => (
             <p key={x}>{x}</p>
           ))}
           <p className="tip">{r.todo}</p>
           {r.level !== 'good' && (
             <p>
-              <b>{r.better.length ? t.better : t.none}</b>
+              <b>{r.better.length ? r.later : t.none}</b>
               {r.better.map((x) => (
                 <span className="slot" key={x}>
                   {x}
@@ -98,23 +91,10 @@ export function AskPage({
               ))}
             </p>
           )}
-          <p className="small soft">{t.clock(ready.civil, ready.solar, clockOf(ready.now.end))}</p>
+          <p className="small soft">{t.clock(ready.civil, clockOf(ready.now.end))}</p>
           <div className="acts">
             <Reason>{r.why}</Reason>
           </div>
-          <details>
-            <summary>{t.plate}</summary>
-            <ol className="plate">
-              {r.plate.map((c) => (
-                <li key={c.name} className={c.mark ? 'on' : ''}>
-                  <b>{c.name}</b>
-                  {c.text.map((x) => (
-                    <span key={x}>{x}</span>
-                  ))}
-                </li>
-              ))}
-            </ol>
-          </details>
         </article>
       )}
       <p className="foot small soft">{w.ui.foot}</p>

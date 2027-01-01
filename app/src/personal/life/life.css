@@ -598,48 +598,8 @@
     width: fit-content;
     margin: 0;
   }
-  .omens {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    li {
-      padding: 3px 10px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      color: var(--soft);
-    }
-    .ok {
-      border-color: var(--main);
-      color: var(--main);
-      font-weight: 700;
-    }
-  }
   .slot {
     display: block;
-  }
-  .plate {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-    margin: 8px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 14px;
-    text-align: center;
-    li {
-      display: grid;
-      align-content: center;
-      min-height: 108px;
-      padding: 4px 2px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-    }
-    .on {
-      border: 2px solid var(--main);
-    }
   }
   .spans button {
     padding-inline: 2px;
@@ -1009,24 +969,6 @@
     overflow-wrap: anywhere;
     span {
       display: inline-block;
-    }
-  }
-  .two {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 14px;
-    margin: 8px 0 0;
-    padding-left: 12px;
-    border-left: 3px solid var(--line);
-    font-size: 15px;
-    b {
-      flex-basis: 100%;
-    }
-    span {
-      color: var(--soft);
-    }
-    &.same {
-      border-color: var(--main);
     }
   }
   .kinds {

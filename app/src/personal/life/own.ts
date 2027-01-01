@@ -5,7 +5,6 @@ import type { Direct } from './direct.zh';
 import type { Chart, Decade, Reader } from './facts';
 import {
   judgeDecade,
-  lastDirect,
   speakers,
   wayTo,
   yearsOf,
@@ -170,13 +169,11 @@ function subject(j: Judged) {
   return j.tone === 'mixed' && a.god !== b.god && b.sign !== 'flat' ? [one, name(b)] : [one];
 }
 /** Several years against the verdict of their period would look like a mistake in the list of years, so the card admits
- * them. `last` is the end of that list, for the next period: the card names the years itself when one of them comes later. */
-function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct, last?: number) {
+ * them. The next period runs past the end of that list, so its card names the years itself. */
+function sayAgainst(years: YearLuck[], tone: Tone | null, d: Direct, next = false) {
   const list = years.filter((y) => y.tone === tone).map((y) => y.year);
   if (!tone || list.length < 2) return '';
-  return list.every((y) => y <= (last ?? y))
-    ? d.own.listed(tone, last !== undefined)
-    : d.own.against(list.join('、') + '年', tone);
+  return next ? d.own.against(list.join('、') + '年', tone) : d.own.listed(tone);
 }
 /** The same for the years that are left of the period that runs now, after its own text. */
 export function sayLeft(chart: Chart, now: Decade, ten: YearLuck[], d: Direct, after = '') {
@@ -221,7 +218,7 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
       : to.tone === 'heavy' || way === 'down'
         ? 'smooth'
         : null;
-  const against = sayAgainst(years, other, d, lastDirect(focus));
+  const against = sayAgainst(years, other, d, true);
   return [
     !from || (!gone.length && !come.length)
       ? o.turnSame(to.tone, say(has))

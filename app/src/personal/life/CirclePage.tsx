@@ -202,6 +202,7 @@ export function CirclePage({
             <span key={x}>{x}</span>
           ))}
         </p>
+        {r.note && <p className="small soft">{r.note}</p>}
         <p className="soft" role="status">
           {litName ? t.only(litName) : t.whole}
         </p>
@@ -248,7 +249,6 @@ export function CirclePage({
           </button>
         ))}
       </div>
-      {r.note && <p className="small soft gap">{r.note}</p>}
       <section className="card every">
         <p className="soft">{t.every}</p>
         {r.pairs.map((p) => (
@@ -269,20 +269,11 @@ function Answer({ r }: { r: PairAnswer }) {
   return (
     <div className="answer">
       <p className="verdict">{r.verdict}</p>
-      {r.two && (
-        <p className={`two ${r.two.agree ? 'same' : ''}`}>
-          <b>{r.two.title}</b>
-          {r.two.says.map((x) => (
-            <span key={x}>{x}</span>
-          ))}
-        </p>
-      )}
       {r.turn && (
         <div className="say">
           <small>{r.turn.q}</small>
           <b>{r.turn.title}</b>
           <p>{r.turn.text}</p>
-          <p>{r.turn.more}</p>
         </div>
       )}
       {r.sees.map((s) => (
@@ -311,19 +302,7 @@ function Answer({ r }: { r: PairAnswer }) {
           <b>{r.todo.text}</b>
         </div>
       )}
-      {r.sky && (
-        <div className="say">
-          <small>{r.sky.q}</small>
-          <b>{r.sky.title}</b>
-          {r.sky.lines.map((x) => (
-            <p key={x}>{x}</p>
-          ))}
-        </div>
-      )}
-      <p className="small soft gap">
-        {r.note}
-        {r.sky?.note}
-      </p>
+      {r.note && <p className="small soft gap">{r.note}</p>}
     </div>
   );
 }

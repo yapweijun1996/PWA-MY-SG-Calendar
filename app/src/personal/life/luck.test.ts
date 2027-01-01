@@ -257,7 +257,11 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     const f = composeFront(c, w, directFor(w, c, 2027)!, now, 2027, unsaid);
     expect([f.now!.tag, f.now!.title]).toEqual(['累', '漏财，被事情追着跑']);
     expect(f.year.tag).toBe('累');
-    expect(f.year.areas.map((a) => a.verdict)).toEqual(['吃力，还不讨好', '看得到，拿不到', '桃花很旺']);
+    expect(f.year.areas.map((a) => a.verdict)).toEqual([
+      '吃力，还不讨好',
+      '看得到，拿不到',
+      '单身：桃花很旺；有伴：人缘旺，界线要清楚',
+    ]);
     expect(f.turn!.title).toBe('担子加重，但贵人到');
     expect(f.past.map((p) => p.year)).toEqual([2018, 2022, 2025]);
     // The job answer gives reasons about work only.

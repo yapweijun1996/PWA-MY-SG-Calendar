@@ -122,7 +122,6 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       expect(result.verdict).toMatchObject({
         kind: 'friend',
         turn: expect.anything(),
-        two: expect.anything(),
       });
     else expect(result).not.toHaveProperty('verdict');
     for (const kind of [0, 3]) {
@@ -249,7 +248,9 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
       const pair = await run('read_pair', { number: 1 });
       for (const output of [chart.output, pair.output, JSON.stringify(result)])
         expect(output).not.toMatch(/\d\s*[°度]|longitude|latitude/);
-      expect((pair.result.verdict as { sky: object }).sky).toHaveProperty('title');
+      // One page, one answer: no second opinion beside the verdict of two people.
+      expect(pair.result.verdict).not.toHaveProperty('sky');
+      expect(pair.result.verdict).not.toHaveProperty('two');
     },
   );
 

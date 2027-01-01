@@ -19,7 +19,14 @@ const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
 );
 
 /** Work, money and love of one year, each with its verdict first. */
-export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
+/** `other` is what the year brings beside the three, under a name of its own so that it does not read as part of the last one. */
+export function Areas({
+  areas,
+  other,
+}: {
+  areas: NonNullable<YearCard['areas']>;
+  other?: [string, string] | false;
+}) {
   return (
     <dl className="areas">
       {areas.map((a) => (
@@ -31,6 +38,12 @@ export function Areas({ areas }: { areas: NonNullable<YearCard['areas']> }) {
           </dd>
         </div>
       ))}
+      {other && other[1] && (
+        <div>
+          <dt>{other[0]}</dt>
+          <dd>{other[1]}</dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -219,7 +232,9 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
   const selected = other ?? f.year;
   const area = selected.areas.find((a) => a.id === view);
   // The selected area moves into the full year when opened. Show and speak it only once.
-  const preview = openYear !== selected.year && area;
+  // "Should I change jobs?" has its own answer, and the work of the year is another matter.
+  const closed = openYear !== selected.year;
+  const preview = closed && answer.id !== 'job' && area;
   const verdictOf = (y: SaidYear, a: SaidYear['areas'][number]) =>
     a.id === view && (answer.a.includes(a.verdict) || answer.text.includes(y.when + '：' + a.verdict))
       ? ''
@@ -252,10 +267,11 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
     ...years.map((y) => ({
       id: yearId(y),
       text:
-        `${y.when}，${y.title}。${y.brief}` +
+        `${y.when}，${y.title}。${y.areasFirst ? '' : y.brief}` +
         areasOf(y)
           .map((a) => `${a.name}：${a.verdict && a.verdict + '。'}${areaText(a)}`)
-          .join(''),
+          .join('') +
+        (y.areasFirst ? y.brief : ''),
     })),
     f.turn && { id: 'turn', text: `${then}：${f.turn.title}。${f.turn.text}${f.turn.tip}` },
     { id: 'ten', text: `${ten}。${overall.text}` },
@@ -307,7 +323,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
               )}
             </div>
             <button className="text" onClick={() => full(selected.year)}>
-              {preview ? u.fullYear : u.yearOpen}
+              {closed ? u.fullYear : u.yearOpen}
             </button>
           </div>
         )}
@@ -338,8 +354,8 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
           open={y === selected ? openYear === y.year : undefined}
           onOpen={y === selected ? (open) => expand(open ? y.year : null) : undefined}
         >
-          {y.brief && <p>{y.brief}</p>}
-          <Areas areas={areasOf(y)} />
+          {!y.areasFirst && y.brief && <p>{y.brief}</p>}
+          <Areas areas={areasOf(y)} other={y.areasFirst && [u.other, y.brief]} />
           <div className="acts">
             <Reason about={y.when}>{y.why}</Reason>
             <button className="text" onClick={() => months(y.year)}>
@@ -356,7 +372,7 @@ function Reading({ deeper, d, focus, year, setYear, months }: FrontProps) {
           badge={<Badge tone={f.turn.tone}>{f.turn.tag}</Badge>}
         >
           <p>{f.turn.text}</p>
-          <p className="tip">{f.turn.tip}</p>
+          {f.turn.tip && <p className="tip">{f.turn.tip}</p>}
           <div className="acts">
             <Reason about={then}>{f.turn.why}</Reason>
           </div>

@@ -193,10 +193,9 @@ export const own = {
     to === 'smooth'
       ? `一换运，「${come}」就来帮你，路会顺很多，只是「${stays}」还没走。`
       : `一换运，「${come}」就压上来，会比现在累，好在「${stays}」还在帮你。`,
-  /** The years that go against the direction of the change, by name. */
-  /** The same when the list below names them all, for the running period and for the next one. */
-  listed: (tone: Tone, next: boolean) =>
-    `不过${next ? '到时' : ''}也有${tone === 'heavy' ? '累' : '顺'}的年份，${next ? '逐年列在下面' : '下面逐年列出来'}。`,
+  /** The years that go against the running period: the list below names them all. */
+  listed: (tone: Tone) => `不过也有${tone === 'heavy' ? '累' : '顺'}的年份，下面逐年列出来。`,
+  /** The same for the next period, by name. */
   against: (years: string, tone: Tone) => `不过${years}还是${tone === 'heavy' ? '累' : '顺的'}。`,
   turnSame: (to: Tone, b: string) =>
     ({

@@ -214,6 +214,28 @@ export const areaText = ({ half, text }: { half?: string; text: string }) => (ha
 export const areaName = (id: 'work' | 'money' | 'love', d: Direct, who: Reader) =>
   id === 'work' ? byJob(d.situation.workName, who) : d.areas[id];
 
+/** The signs of each god that its advice was written for. */
+const advised: readonly (readonly Sign[])[] = [
+  ['good'],
+  ['bad'],
+  ['good'],
+  ['good'],
+  ['good', 'flat', 'bad'],
+  ['good', 'flat', 'bad'],
+  ['bad'],
+  ['good', 'bad'],
+  ['good'],
+  ['good'],
+];
+/** Advice about something that the title names. Without one that fits there is none. */
+function adviceFor(j: Halves, d: Direct, scene: ReturnType<typeof scenes> | undefined) {
+  const [a, b] = speakers(j);
+  const named = b.sign === 'flat' ? [a] : [a, b];
+  if (scene && named.some((s) => s.god === 8 && s.sign === 'bad')) return d.unclear[scene.slot]!;
+  const side = named.find((s) => advised[s.god]!.includes(s.sign));
+  return side ? (scene?.tip(side.god) ?? d.decadeTip[side.god]!) : '';
+}
+
 /** The reason for a question about the past names only the link that the question is about. */
 const whyPast = (said: SaidYear, ask: ReturnType<typeof pastYears>[number]['ask']) =>
   ask === 'clash'
@@ -293,11 +315,18 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
   };
   const [money, moneyText] = sayMoneyYear(y, d);
   const [loveTitle, loveText] = sayLoveYear(y, d, who);
+  const [pairTitle] = sayLoveYear(y, d, { ...who, love: 1 });
   const [workTitle, workText] = sayWork(y, d, who);
   const areas = [
     area('work', [workTitle, scene?.job(y.work) ?? workText]),
     area('money', [money, scene?.cash(y.money) ?? moneyText]),
-    area('love', [loveTitle, scene?.love(y) ?? loveText]),
+    area('love', [
+      who.love === null && pairTitle !== loveTitle ? d.bothLove(loveTitle, pairTitle) : loveTitle,
+      // These words belong to the title, so a reader of either kind sees why it says so.
+      who.love === null || y.love.kind === 'some' || y.love.kind === 'quiet'
+        ? loveText
+        : (scene?.love(y) ?? loveText),
+    ]),
   ];
   const link = (s: YearLuck['seats'][number]) => {
     const place =
@@ -357,6 +386,8 @@ export function sayYear(chart: Chart, y: YearLuck, w: Words, d: Direct, who: Rea
       ...seats,
       y.starts ? d.turnBrief(month, changes) : '',
     ].join(''),
+    /** The headline is explained by an area, so the areas come before the rest. */
+    areasFirst: owners[0] !== null,
     /** The first advice of the year, for places that show no areas. */
     tip: areas[0]!.text,
     areas,
@@ -404,10 +435,7 @@ export function sayDecade(
     tag: d.tones[j.tone],
     title,
     text,
-    tip:
-      scene && speakers(j).some((s) => s.god === 8 && s.sign === 'bad')
-        ? d.unclear[scene.slot]!
-        : (scene?.tip(j.branch.god) ?? d.decadeTip[j.branch.god]!),
+    tip: adviceFor(j, d, scene),
     why: plainOnly(
       whyLevel(chart, w, d, brief) +
         w.decadeWhy(w.pair(x.stem, x.branch)) +
@@ -752,7 +780,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
     },
     {
       id: 'people',
-      q: d.ask.people,
+      q: values[watch]! < 0 ? d.ask.people : d.ask.helperOnly,
       a: d.ask.peopleTitle(w.list(self.nobles.map((b) => w.animals[b]!))),
       text: d.ask.helper[chart.help[0]!]! + (values[watch]! < 0 ? d.ask.watch[watch]! : ''),
       why: d.ask.peopleWhy(
@@ -784,7 +812,14 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
       why: plainOnly(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
-    ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),
+    ten: views.map((view) => {
+      const run = sayRun(ten, view, w, d, who);
+      // A hard year can be a good one for love, and the other way round.
+      const apart = ten.some(
+        (y) => [viewSign(y, 'love', who), viewSign(y, 'all', who)].sort().join() === 'bad,good',
+      );
+      return { view, ...run, text: run.text + (view === 'all' && apart ? d.ui.loveApart : '') };
+    }),
     life: sayLife(chart, now, w, d, ten),
     asks: order.map((id) => questions.find((a) => a.id === id)!),
     past: pastYears(chart, now)
