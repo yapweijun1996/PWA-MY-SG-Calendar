@@ -183,11 +183,15 @@ export const own = {
     `一换运，「${stays}」${
       to === 'smooth'
         ? '继续帮你，路会顺很多'
-        : { up: '还在，比现在好走', same: '还在，日子跟现在差不多', down: '还在，比现在吃力' }[way]
+        : {
+            up: to === 'heavy' ? '还在，还是累，但比现在轻一点' : '还在，比现在好走',
+            same: '还在，日子跟现在差不多',
+            down: '还在，比现在吃力',
+          }[way]
     }。`,
   /** A subject joins the one that stays. */
-  turnMore: (stays: string, come: string, way: Way) =>
-    `「${stays}」还在，再加上「${come}」，${{ up: '比现在好走', same: '日子跟现在差不多', down: '比现在吃力' }[way]}。`,
+  turnMore: (stays: string, come: string, to: Tone, way: Way) =>
+    `「${stays}」还在，再加上「${come}」，${{ up: to === 'heavy' ? '还是累，但比现在轻一点' : '比现在好走', same: '日子跟现在差不多', down: '比现在吃力' }[way]}。`,
   /** The new subject decides, while the old one stays and pulls the other way. */
   turnKeep: (stays: string, come: string, to: Tone) =>
     to === 'smooth'

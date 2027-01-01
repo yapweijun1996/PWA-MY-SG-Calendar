@@ -49,7 +49,7 @@ async function samples() {
   );
 }
 const hash = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex');
-// Captured before changing the page. Include all ten verdicts even where the old UI stopped early.
+// Include all ten verdicts even where the old UI stopped early.
 test.skipIf(!built)(
   'keeps the verdicts and the English and Malay readings',
   async () => {
@@ -67,8 +67,8 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      // 2027-01-01: only the help card and the reason of the chart type changed, both into plainer words.
-      expect(hash(minors)).toBe('5cf00e7d31c51ae358abbbbae69e835355cea548c6dd6a3510c76b36caf5b72d');
+      // Day and hour roots change the levels at ages 6, 15, 24, 36 and 65 across these samples.
+      expect(hash(minors)).toBe('976ec93467393926065171ac6f474c1a4822854e1922d7214a901e4f25af711a');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),
@@ -90,9 +90,9 @@ test.skipIf(!built)(
       );
     });
     expect([hash(tags), ...languages]).toEqual([
-      '408a89610c1dcb6f898a22b7c6591231cd6171ebe7ca7ad1cf6039ebe692edc9',
-      '872e2ec0ba713b7abe1fc35c957e37deef865b84b4311034a623bf0925982a69',
-      'da5a42c26da33fdf73626cca0e382edc62173d162dd865304d5d12a23539c1f8',
+      'bc811e8e5214dab6b716a59cdada8e4dab244e29dacc79a9dcc85bcb83e07e01',
+      '8c67384efc2e5bbfcaca64514d54d6dc101024d5372c2db2aaa9a1fbbaef8778',
+      '8450d48fae662406e70afbcba6a595c0801e56b635a8a83b7536e2ccf240e523',
     ]);
   },
   180_000,

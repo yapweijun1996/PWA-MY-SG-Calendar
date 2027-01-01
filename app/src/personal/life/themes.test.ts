@@ -4,6 +4,7 @@ import { hourStem } from '../../domain/day-hours';
 import { stemRelation, type BaziResult, type Pillar } from '../protocol';
 import { themeIds, type Theme } from './contract';
 import { demos } from './examples.fixture';
+import { strengthOf } from './facts';
 import { analyse, band } from './themes';
 
 function chart(names: string): BaziResult {
@@ -22,6 +23,36 @@ function chart(names: string): BaziResult {
   });
   return { pillars, hourBasis: pairs[3] === '?' ? null : day };
 }
+
+// Score = rounded peers + rounded support + day and hour bonuses.
+test.each([
+  ['壬辰 壬子 丙寅 癸巳', 34, 'weak'], // 11 + 11 + 4 + 8
+  ['己巳 癸酉 丙寅 庚寅', 38, 'weak'], // 15 + 15 + 4 + 4
+  ['戊午 己未 壬申 辛亥', 45, 'weak'], // 13 + 20 + 4 + 8
+  ['辛丑 癸巳 丙子 丁酉', 28, 'weak'], // 28 + 0
+  ['辛酉 辛丑 己酉 丙寅', 36, 'weak'], // 16 + 16 + 0 + 4
+  ['甲申 甲戌 甲寅 甲戌', 53, 'strong'], // 45 + 4 + 8/2 (申 clashes with 寅)
+] as const)('%s includes day and hour roots', (names, score, level) => {
+  expect(strengthOf(analyse(chart(names), 1)!)).toMatchObject({ score, level });
+});
+
+test('an unknown hour adds no roots and still allows a stable verdict', () => {
+  // 28/60 rounds to 47. The two 寅 roots are outside the day and hour.
+  expect(strengthOf(analyse(chart('戊寅 甲寅 甲午 ?'), 1)!)).toMatchObject({
+    score: 47,
+    level: 'weak',
+    sure: true,
+    contested: true,
+    roots: [0, 1],
+  });
+  // 10 + 32 + 8 for 申. Removing half the month leaves 19/50 × 100 + 8 = 46.
+  expect(strengthOf(analyse(chart('癸未 丙辰 庚申 ?'), 1)!)).toMatchObject({
+    score: 50,
+    level: 'even',
+    sure: false,
+    contested: false,
+  });
+});
 
 function points(theme: Theme) {
   return theme.evidence.reduce((sum, item) => sum + item.points, 0);

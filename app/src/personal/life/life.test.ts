@@ -150,18 +150,25 @@ describe.skipIf(!built)('readings from the real engine', () => {
     await callTool('bazi_advice_now', { birth: teen, situation: 'studying' }, use);
   });
 
-  test('helpful elements say when the stricter rule names none', async () => {
+  test('helpful elements flag missing or conflicting month evidence', async () => {
     const engine = await nodeEngine();
     const w = wordsFor('en');
     let open = 0;
+    const conflicts: number[] = [];
     for (let year = 1950; year < 2010; year++) {
       const c = await buildChart(person({ date: `${year}-08-20` }), engine, signal);
       const natal = natalEvidence(c.result);
       const { help } = composeSelf(c, w, now, unsaid);
-      expect(help.why.includes(w.helpOpen)).toBe(natal?.use == null);
-      if (natal?.use != null) expect((Math.floor(c.me / 2) + c.help[0]!) % 5).toBe(natal.use);
+      const agrees = !!natal && (natal.stronger ? c.level === 'strong' : natal.weaker && c.level === 'weak');
+      expect(c.firm).toBe(agrees);
+      expect(c.helpAgreed).toBe(agrees && natal?.use != null);
+      expect(help.why.includes(w.helpOpen)).toBe(!agrees || natal?.use == null);
+      if (!agrees && natal?.use != null) conflicts.push(year);
+      if (agrees && natal?.use != null) expect((Math.floor(c.me / 2) + c.help[0]!) % 5).toBe(natal.use);
       else open++;
     }
+    // No day or hour roots. The four scores are 46, 40, 36 and 46 despite month support.
+    expect(conflicts).toEqual([1960, 1962, 1974, 1983]);
     expect(open).toBeGreaterThan(0);
     expect(open).toBeLessThan(60);
   });

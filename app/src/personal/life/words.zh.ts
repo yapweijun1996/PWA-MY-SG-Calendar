@@ -247,7 +247,7 @@ export const zh = {
   typeWhy: (branch: string, stem: string, shown: boolean, g: string, name: string) =>
     `八字里，每个出生月份都代表一样东西。你那个月代表的是「${monthGives[gods.indexOf(g)]}」，所以说你靠的是它。⟦月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。⟧`,
   levelWhy: (side: number, level: string, firm: boolean) =>
-    `${strengthWhy(level)}⟦帮你的五行占${side}%，算${level}。${firm ? '按月令看也一样。' : '这是按比重算的，只看月令还分不出来，有的师傅会归到另一边。'}⟧`,
+    `${strengthWhy(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，算${level}。${firm ? '按月令看也一样。' : '这里按比重和根来算，有的师傅会归到另一边。'}⟧`,
 
   work: [
     ['适合自己负责一块、范围清楚的工作', '分不清谁作主时，最容易起摩擦。'],
@@ -359,9 +359,9 @@ export const zh = {
     els: string[],
     go: string,
   ) => string,
-  helpOpen: '⟦另一套更严格的算法没有选出用神，所以这里只当参考。⟧',
+  helpOpen: '⟦另一套更严格的算法没给出同样的判断，这里只当参考。⟧',
   helpWhy: (side: number, level: string, els: string[]) =>
-    `${strengthWhy(level, { 偏弱: '要先找帮手', 偏强: '要把力气用出去' }[level] ?? '不用大改')}照传统的算法，${both(els)}最帮得到你。这只是一种说法，不用去买东西。⟦帮你的五行占${side}%，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
+    `${strengthWhy(level, { 偏弱: '要先找帮手', 偏强: '要把力气用出去' }[level] ?? '不用大改')}照传统的算法，${both(els)}最帮得到你。这只是一种说法，不用去买东西。⟦帮你的五行占${side}%，再看日支、时支有没有根，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
   guideTitle: (animals: string[]) => `属${animals.join('、')}的人是你的贵人`,
   guideText: [
     '真正能帮你的，是肯和你一起做的同伴。',

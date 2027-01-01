@@ -109,12 +109,12 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
 
   test('the example, worked by hand', async () => {
     const c = await chart();
-    // Near the line between weak and even, so strength has half a vote. Duty weighs 36 percent.
-    expect([c.level, c.sure, c.shares]).toEqual(['weak', false, [28, 25, 4, 36, 8]]);
-    expect(themeValues(c)).toEqual([0.25, 0.25, -0.75, -0.75, 0.75]);
-    // 2027 丁未: 丁 -0.75, 未 = 己 0.6, 丁 0.3, 乙 0.1 = -0.65, so -0.7. The 丁未 period is -0.69. Seven parts to three.
+    // 28 + 8 + 8 for 亥 = 44. Even at single month weight, 27/70 × 100 + 8 stays below 47.
+    expect([c.level, c.sure, c.shares]).toEqual(['weak', true, [28, 25, 4, 36, 8]]);
+    expect(themeValues(c)).toEqual([0.5, 0, -1, -1, 1]);
+    // 2027 丁未: 丁 -1, 未 = -0.6 - 0.3 + 0 = -0.9, so -0.95. The 丁未 period is -0.94. Seven parts to three.
     const y = judgeYear(c, 2027);
-    expect(y.score).toBeCloseTo(-0.7 * 0.7 - 0.69 * 0.3);
+    expect(y.score).toBeCloseTo(-0.95 * 0.7 - 0.94 * 0.3);
     expect(y.twice).toBe(true);
     const tones = Object.fromEntries(yearsOf(c, 2026, 2036).map((x) => [x.year, x.tone]));
     expect(tones).toMatchObject({ 2027: 'heavy', 2028: 'mixed', 2031: 'smooth', 2036: 'heavy' });
@@ -123,9 +123,9 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     // 2028 戊申 is also the pair of the period that starts in it.
     const turn = judgeYear(c, 2028);
     expect([turn.twice, turn.begins, turn.starts?.start.getUTCMonth()]).toEqual([false, true, 3]);
-    // Two of twelve months in the old period: -0.0859 alone, -0.69 and -0.18 for the periods.
+    // Two of twelve months in the old period: 戊 -1 and 申 0.65 give -0.175 alone, -0.94 and -0.01 for the periods.
     expect(turn.halves).toEqual(['heavy', 'mixed']);
-    expect(turn.score).toBeCloseTo((-0.312 * 2 + -0.114 * 10) / 12, 2);
+    expect(turn.score).toBeCloseTo((-0.4045 * 2 + -0.1255 * 10) / 12, 2);
     // 子 completes 申子辰 (water, peers); 卯 completes 亥卯未 (wood, output).
     expect([2032, 2035, 2029].map((y) => judgeYear(c, y).completes)).toEqual([[0], [1], []]);
     expect(judgeYear(c, 2030).work.moves).toBe(true);
@@ -269,7 +269,7 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(f.asks.map((a) => a.id)).toEqual(['job', 'rich', 'love', 'boss', 'mate', 'people']);
     expect(asked('job').why).not.toMatch(/感情|红鸾|配偶/);
     expect(asked('job').a).toBe('别急着动，动了更累。');
-    expect(asked('rich').a).toBe('这十年有1年能多赚一笔');
+    expect(asked('rich').a).toBe('这十年有2年能多赚一笔');
     expect(asked('rich').text).toMatch(/^平时难有外快，靠本事吃饭。/);
     expect(f.life!.title).toBe('大器晚成');
     // A question about a relationship gives the link with the partner pillar as its reason.
@@ -298,8 +298,10 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
   test('equal years share the first place', async () => {
     const c = await chart();
     const w = wordsFor('zh-Hans');
-    const even = answer({ tool: 'years', years: [2032, 2035] }, c, w, today, unsaid);
-    expect([even.top, even.title]).toEqual([null, '2032年和2035年差不多，没有哪一年特别突出']);
+    const ranked = answer({ tool: 'years', years: [2032, 2035] }, c, w, today, unsaid);
+    expect([ranked.top, ranked.title]).toEqual([2032, '2032年最顺，2035年普通']);
+    const even = answer({ tool: 'years', years: [2029, 2035] }, c, w, today, unsaid);
+    expect([even.top, even.title]).toEqual([null, '2029年和2035年差不多，没有哪一年特别突出']);
     expect(answer({ tool: 'years', years: [2027, 2031] }, c, w, today, unsaid).top).toBe(2031);
   });
 
@@ -320,8 +322,13 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(judgeYear(old, 2035).decade).toBe(old.decades.at(-1));
   });
 
+  test('two main roots move the best period into middle age', async () => {
+    const c = await chart({ date: '2005-04-05' });
+    expect(lifeRun(c)).toMatchObject({ shape: 'middle', best: { age: 40 } });
+  });
+
   test.each([
-    ['2005-04-05', 30],
+    ['2005-04-06', 30],
     ['2005-04-01', 18],
     ['2004-04-26', 13],
     ['2003-04-11', 12],
@@ -385,8 +392,10 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     // The years use the usual rule, so the answer does too.
     expect(follow.asks[0]!.a).toBe('这十年有5年能多赚一笔');
     expect(follow.asks[0]!.text).toMatch(/^论本事，赚得到大钱，守不住。/);
+    const burden = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
+    expect(burden.asks.at(-1)!.text).toMatch(/要防的是熟人/);
     // Nobody to watch when nothing burdens the chart.
-    const light = front(await chart({ sex: 'female', date: '1997-03-07', minute: 754 }));
+    const light = front(await chart({ sex: 'female', date: '1998-12-16', minute: 754 }));
     expect(light.asks.at(-1)!.text).not.toMatch(/要防/);
   });
 
@@ -403,13 +412,17 @@ describe.skipIf(!built)('years and periods from the real engine', () => {
     expect(settle.every((y) => y >= 2028)).toBe(true);
     const love = composeSelf(teen, w, new Date(2026, 11, 29), unsaid).all.find((x) => x.id === 'me-love')!;
     expect(love.text.join('')).toContain(w.list(settle.map((y) => w.yearName(y))));
+    expect(lifeRun(await chart({ date: '1963-01-17', minute: null }))!.shape).toBe('late');
     // A late peak with a hard period after it does not promise "better and better".
-    expect(lifeRun(await chart({ date: '1963-01-17', minute: null }))!.shape).toBe('peak');
-    // The compare card names the better year although both have the same verdict.
+    expect(lifeRun(await chart({ date: '1963-01-21', minute: null }))!.shape).toBe('peak');
     const c = await chart({ sex: 'female', date: '1975-07-10', minute: 1254 });
     const card = answer({ tool: 'years', years: [2032, 2035] }, c, w, today, unsaid);
-    expect(card.title).toMatch(/2032年好一点，2035年差一点/);
+    expect(card.title).toBe('2032年最顺，2035年最累');
     expect(card).toMatchObject({ top: 2032 });
+    // The compare card names the better year although both have the same verdict.
+    const mixed = answer({ tool: 'years', years: [2029, 2030] }, await chart(), w, today, unsaid);
+    expect(mixed.title).toMatch(/2030年好一点，2029年差一点/);
+    expect(mixed).toMatchObject({ top: 2030 });
   });
 
   test('ten years without romance do not repeat one text', async () => {

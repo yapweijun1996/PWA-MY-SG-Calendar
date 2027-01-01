@@ -227,7 +227,7 @@ export function sayTurn(chart: Chart, now: Decade | null, next: Decade, focus: n
         : !gone.length
           ? to.tone !== 'mixed' && opposed
             ? o.turnKeep(say(kept), say(come), to.tone)
-            : o.turnMore(say(had), say(come), way)
+            : o.turnMore(say(had), say(come), to.tone, way)
           : o.turn(from.tone, to.tone, say(gone), say(come), way),
     against ||
       (best && worst && best.score - worst.score >= 0.1

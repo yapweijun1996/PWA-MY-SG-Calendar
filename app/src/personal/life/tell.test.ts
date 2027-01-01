@@ -58,7 +58,7 @@ describe.skipIf(!built)('whole reading facts', () => {
     expect(facts.years[0]).toEqual({
       year: 2027,
       tone: 'heavy',
-      score: expect.closeTo(-0.697),
+      score: expect.closeTo(-0.947),
       sides: [
         [2, 'bad'],
         [3, 'bad'],
@@ -106,7 +106,7 @@ describe.skipIf(!built)('whole reading facts', () => {
   test('the version and all changing facts identify the saved text', () => {
     const base = tellFacts(chart, saved, now)!;
     const key = tellKey(base);
-    expect(TELL_VERSION).toBe('1');
+    expect(TELL_VERSION).toBe('2');
     expect(JSON.parse(key)).toEqual([TELL_VERSION, base]);
     expect(tellKey(tellFacts(chart, saved, new Date(+now + 1))!)).toBe(key);
     for (const [job, name] of [

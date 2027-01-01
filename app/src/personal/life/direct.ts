@@ -194,7 +194,13 @@ function whyChars(w: Words, d: Direct, p: { stem: number; branch: number }, j: J
 export function whyLevel(chart: Chart, w: Words, d: Direct, brief = false) {
   const name = (t: number) => w.elements[(elementOf(chart.me) + t) % 5]!;
   const burden = themeValues(chart).flatMap((v, t) => (v <= -0.5 ? [name(t)] : []));
-  const level = d.why.level(w.levels[chart.level], chart.side, w.list(chart.help.map(name)), w.list(burden));
+  const level = d.why.level(
+    w.levels[chart.level],
+    chart.side,
+    chart.firm,
+    w.list(chart.help.map(name)),
+    w.list(burden),
+  );
   if (brief) return level.slice(level.indexOf('⟦'));
   return level + (mayFollow(chart) ? d.why.follow : chart.sure ? '' : d.why.unsure);
 }

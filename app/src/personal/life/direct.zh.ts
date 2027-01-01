@@ -569,8 +569,8 @@ const wording = (preview: boolean, free = false) => ({
 
   /** Marks ⟦…⟧ hold expert terms. compose.ts moves them behind the plain words. */
   why: {
-    level: (level: string, side: number, help: string, burden: string) =>
-      `${strengthPlain(level)}⟦帮你的五行占${side}%，其余占${100 - side}%，整体${level}。${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。⟧`,
+    level: (level: string, side: number, firm: boolean, help: string, burden: string) =>
+      `${strengthPlain(level)}⟦帮你的五行占${side}%，再看日支、时支有没有根，整体${level}。${firm ? '' : '有的师傅会归到另一边。'}${help}对你有帮助${burden ? `，${burden}会让你更吃力` : ''}。⟧`,
     /** The two things a year or a period brings, in everyday words. Expert terms follow in the marked part. */
     brings: (a: number, first: Sign, b: number, second: Sign) => {
       const name = (god: number, sign: Sign) => {
@@ -604,7 +604,7 @@ const wording = (preview: boolean, free = false) => ({
       `⟦${month}以前走「${before}」大运，之后走「${after}」大运，两段按月份算。⟧`,
     trine: (element: string, t: number) =>
       `⟦「${themesPlain[t]!}」的影响特别大，加上你原本的盘或大运里的字，刚好凑成三合${element}局。⟧`,
-    unsure: '⟦你的强弱很接近界线，有的师傅会归到另一边。这里照五行的比重来定，这一项只算一半的力。⟧',
+    unsure: '⟦你的强弱很接近界线，这一项只算一半的力。⟧',
     follow:
       '⟦你自己几乎没有根，有的师傅当成「从格」，好坏会对调。这里照一般的看法来定，这一项只算一半的力。⟧',
     love: (signs: string) => `感情方面，这一年${signs}。`,

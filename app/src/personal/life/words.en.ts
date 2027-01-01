@@ -366,7 +366,7 @@ export const en: Words = {
   typeWhy: (branch, stem, shown, g, name) =>
     `The chart type starts from the birth month. In ${branch}, ${shown ? `${stem} also appears on top of a pillar` : `${stem} leads`}. For you it is ${g}, which gives the ${name}.`,
   levelWhy: (side, level, firm) =>
-    `About ${side}% of your chart supports you, so it counts as ${level}. ${firm ? 'This follows the stricter month method.' : 'This is estimated from the shares. The stricter month method does not decide, so practitioners may differ.'}`,
+    `About ${side}% of your chart supports you. That share and any roots in the day or hour branch make it ${level}. ${firm ? 'The stricter month method agrees.' : 'Some practitioners may judge it the other way.'}`,
 
   work: [
     ['Work with your own clear area suits you', 'Friction starts when nobody knows who decides.'],
@@ -501,9 +501,9 @@ export const en: Words = {
       weak: 'You do not have much strength to spare. Fill up first: learn, and stay near people who support you.',
       even: 'You are balanced overall. Just add to your smallest area.',
     })[level]!,
-  helpOpen: 'The full chart uses a stricter rule and names no useful god here, so treat this as an estimate.',
+  helpOpen: 'The stricter method does not confirm this reading, so treat it as an estimate.',
   helpWhy: (side, level, els) =>
-    `About ${side}% of your chart supports you, which counts as ${level}, so ${both(els)} ${els.length > 1 ? 'are' : 'is'} chosen. Practitioners call this the useful god (用神) and the favourable god (喜神).`,
+    `About ${side}% of your chart supports you. Counting roots too, the chart is ${level}, so ${both(els)} ${els.length > 1 ? 'are' : 'is'} chosen. Practitioners call this the useful god (用神) and the favourable god (喜神).`,
   guideTitle: (animals) => `Traditionally, people born in the years of the ${both(animals)} tend to help you`,
   guideText: [
     'Your real helpers are often companions willing to work with you.',

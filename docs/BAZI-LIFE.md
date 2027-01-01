@@ -43,8 +43,8 @@ Pages and agent tools both use `compose.ts`, so they cannot disagree.
 | Solar time | Longitude of the city centre plus the equation of time, on by default when a time is given |
 | 23:00 to 23:59 | Same day, hour stem of the next day by default. Two other rules can be chosen |
 | Shares | [BZ-THEME-1](BAZI-THEME-SPEC.md), month branch counted twice |
-| Strength | [BZ-MONTH-1](BAZI-DEPTH.md) when it decides, otherwise peers plus support: 48% and above strong, 38% and below weak |
-| Helpful elements | Strong: expression and wealth. Weak: support and peers. Even: the lowest share. The reason says so when the stricter BZ-MONTH-1 names none |
+| Strength | Add the rounded peer and support percentages. For the day branch and known hour branch, add 8 each if the main hidden stem shares the day element, 4 if only another hidden stem does, otherwise 0. Halve each clashed branch’s bonus once (any other branch six apart). Scores ≥53 are strong, ≤47 weak, otherwise even. The full chart’s [BZ-MONTH-1](BAZI-DEPTH.md) can differ and only confirms a matching verdict here. |
+| Helpful elements | Strong: expression and wealth. Weak: support and peers. Even: the lowest share. The reason says so when BZ-MONTH-1 names none or disagrees on strength |
 | Chart type | The month's hidden stem that shows on top, otherwise its main stem. A month led by the day master's own element keeps its main stem |
 | Ten-year periods | [DY-JIE-1](DAYUN.md), ten periods, by sex and the year stem |
 | Key years | A new period, a clash with the month or day branch, or a combination with the day branch |

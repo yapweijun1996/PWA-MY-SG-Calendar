@@ -9,6 +9,7 @@ import { birthRegion, type PrivateBirth } from '../privateInput';
 import type { ZiweiResult } from '../protocol';
 import type { Signs } from './signs';
 import { starsOf, type Stars } from './stars';
+import type { ThemeChart } from './contract';
 import { analyse } from './themes';
 
 export type Sex = 'male' | 'female';
@@ -39,11 +40,11 @@ export type Chart = {
   side: number;
   level: Level;
   sex: Sex;
-  /** The strict rule decides, or every month weight that the shares allow gives the same strength. */
+  /** All three month weights give the same strength. */
   sure: boolean;
   /** True when the stricter month rule (BZ-MONTH-1) reaches the same answer by itself. */
   firm: boolean;
-  /** The full chart page names the same helpful elements. */
+  /** The month rule agrees on strength and names a helpful element. */
   helpAgreed: boolean;
   contested: boolean;
   /** Helpful themes, most helpful first. */
@@ -132,6 +133,39 @@ async function placeSigns({ city }: Birth, data: PrivateBirth, engine: Engine, s
   }
 }
 
+export function strengthOf(analysis: ThemeChart) {
+  const pillars = analysis.pillars.filter((p) => p !== null);
+  const me = pillars[2]!.stem;
+  const points = analysis.themes.map((t) => t.evidence.reduce((sum, e) => sum + e.points, 0));
+  const total = points.reduce((a, b) => a + b, 0);
+  const shares = points.map((p) => Math.round((100 * p) / total));
+  const side = shares[0]! + shares[4]!;
+  const roots = natalRoots(pillars, me);
+  const rootPoints = roots.reduce((sum, i) => {
+    if (i < 2) return sum;
+    const { branch } = pillars[i]!;
+    const main = theme(me, hidden[branch]![0]!) === 0;
+    const clashed = analysis.relations.some(({ kind, a, b }) => kind === 'clash' && (a === i || b === i));
+    return sum + (main ? 8 : 4) * (clashed ? 0.5 : 1);
+  }, 0);
+  const strength = (score: number): Level => (score >= 53 ? 'strong' : score <= 47 ? 'weak' : 'even');
+  const score = side + rootPoints;
+  const level = strength(score);
+  // The month counts double in the shares. Counting it once or one and a half times must not change the answer.
+  const own = (t: number) => t === 0 || t === 4;
+  const monthly = analysis.themes.map((t) =>
+    t.evidence.reduce((sum, e) => sum + (e.pillar === 1 && e.part === 'branch' ? e.points : 0), 0),
+  );
+  const sideAt = (cut: number) => {
+    const left = points.map((p, t) => p - cut * monthly[t]!);
+    return (100 * left.reduce((sum, p, t) => sum + (own(t) ? p : 0), 0)) / left.reduce((a, b) => a + b, 0);
+  };
+  const sure = [0.5, 0.25].every((c) => strength(sideAt(c) + rootPoints) === level);
+  const contested =
+    level !== 'even' && (level === 'strong') !== own(theme(me, hidden[pillars[1]!.branch]![0]!));
+  return { pillars, me, shares, side, roots, score, level, sure, contested };
+}
+
 /** Rejects with 'boundary' when the birth is too close to a solar term to name the year or month. */
 export async function buildChart(birth: Birth, engine: Engine, signal: AbortSignal): Promise<Chart> {
   const data = birthData(birth);
@@ -155,27 +189,9 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
   }
   const analysis = analyse(result, birth.policy);
   if (!analysis) throw new Error('boundary');
-  const pillars = analysis.pillars.filter((p) => p !== null);
-  const me = pillars[2]!.stem;
-  const points = analysis.themes.map((t) => t.evidence.reduce((sum, e) => sum + e.points, 0));
-  const total = points.reduce((a, b) => a + b, 0);
-  const shares = points.map((p) => Math.round((100 * p) / total));
+  const { pillars, me, shares, side, roots, level, sure, contested } = strengthOf(analysis);
   const natal = natalEvidence(result);
-  const side = shares[0]! + shares[4]!;
-  const byShare = (percent: number): Level => (percent >= 48 ? 'strong' : percent <= 38 ? 'weak' : 'even');
-  // The full chart page uses the stricter month rule. Where it decides, it decides here too.
-  const level: Level = natal?.stronger ? 'strong' : natal?.weaker ? 'weak' : byShare(side);
-  // The month counts double in the shares. Counting it once or one and a half times must not change the answer.
-  const own = (t: number) => t === 0 || t === 4;
-  const monthly = analysis.themes.map((t) =>
-    t.evidence.reduce((sum, e) => sum + (e.pillar === 1 && e.part === 'branch' ? e.points : 0), 0),
-  );
-  const sideAt = (cut: number) => {
-    const left = points.map((p, t) => p - cut * monthly[t]!);
-    return (100 * left.reduce((sum, p, t) => sum + (own(t) ? p : 0), 0)) / left.reduce((a, b) => a + b, 0);
-  };
-  const sure =
-    !!natal && (natal.stronger || natal.weaker || [0.5, 0.25].every((c) => byShare(sideAt(c)) === level));
+  const firm = !!natal && ((level === 'strong' && natal.stronger) || (level === 'weak' && natal.weaker));
   const help =
     level === 'strong' ? [1, 2] : level === 'weak' ? [4, 0] : [shares.indexOf(Math.min(...shares))];
 
@@ -203,15 +219,11 @@ export async function buildChart(birth: Birth, engine: Engine, signal: AbortSign
     level,
     sex: birth.sex,
     sure,
-    firm: !!natal && (natal.stronger || natal.weaker),
+    firm,
     help,
-    helpAgreed: typeof natal?.use === 'number',
-    // The shares decided against the month, so some practitioners reach the opposite verdict.
-    contested:
-      !(natal?.stronger || natal?.weaker) &&
-      level !== 'even' &&
-      (level === 'strong') !== own(theme(me, hidden[pillars[1]!.branch]![0]!)),
-    roots: natalRoots(pillars, me),
+    helpAgreed: firm && typeof natal?.use === 'number',
+    contested,
+    roots,
     decades,
     born: { year, month, day },
     hourKnown: analysis.hourKnown,

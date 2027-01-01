@@ -139,7 +139,12 @@ export function describeChart(birth: Birth, chart: Chart, w: Words) {
     pillars: chart.pillars.map((p, i) => ({ pillar: w.seats[i]!, value: word(w, p) })),
     dayMaster: `${w.stem(chart.me)} (${w.elements[Math.floor(chart.me / 2)]!})`,
     hourKnown: chart.hourKnown,
-    strength: { level: w.levels[chart.level], supportPercent: chart.side, monthRuleAgrees: chart.firm },
+    strength: {
+      level: w.levels[chart.level],
+      supportPercent: chart.side,
+      reason: w.levelWhy(chart.side, w.levels[chart.level], chart.firm),
+      monthRuleAgrees: chart.firm,
+    },
     helpfulElements: chart.help.map((t) => w.elements[(Math.floor(chart.me / 2) + t) % 5]!),
     shares: w.themes.map((name, t) => ({ name, percent: chart.shares[t]! })),
     ...(chart.signs && circle && { westernSigns: circle.sky.say(chart.signs) }),

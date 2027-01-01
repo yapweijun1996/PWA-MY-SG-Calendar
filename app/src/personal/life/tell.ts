@@ -4,7 +4,7 @@ import { judgeDecade, speakers, yearsOf } from './luck';
 import { link, readSelf } from './reading';
 import { adult } from './stage';
 
-export const TELL_VERSION = '1';
+export const TELL_VERSION = '2';
 const jobs = ['staff', 'boss', null, null, 'study', 'retired'] as const;
 const loves = ['single', 'partner'] as const;
 

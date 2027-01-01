@@ -373,7 +373,7 @@ export const ms: Words = {
   typeWhy: (branch, stem, shown, g, name) =>
     `Jenis carta bermula daripada bulan lahir. Dalam ${branch}, ${shown ? `${stem} juga muncul di atas satu tiang` : `${stem} memimpin`}. Bagi anda ia ialah ${g}, jadi dipilih ${name}.`,
   levelWhy: (side, level, firm) =>
-    `Kira-kira ${side}% carta menyokong anda, jadi ia dianggap ${level}. ${firm ? 'Ini mengikut kaedah bulan yang lebih ketat.' : 'Ini anggaran daripada peratusan. Kaedah bulan yang lebih ketat tidak membuat keputusan, jadi pendapat pengamal mungkin berbeza.'}`,
+    `Kira-kira ${side}% carta menyokong anda. Berdasarkan peratusan ini dan akar pada cabang hari atau jam, carta ini ${level}. ${firm ? 'Kaedah bulan yang lebih ketat juga memberi hasil yang sama.' : 'Ada pengamal yang menilainya sebaliknya.'}`,
 
   work: [
     [
@@ -522,10 +522,9 @@ export const ms: Words = {
       weak: 'Tenaga anda tidak banyak. Tambah dahulu: belajar dan dekati orang yang menyokong anda.',
       even: 'Anda seimbang secara keseluruhan. Tambah sahaja bahagian yang paling kecil.',
     })[level]!,
-  helpOpen:
-    'Carta penuh guna peraturan lebih ketat dan tidak menetapkan Yong Shen di sini, jadi anggap ini sebagai anggaran.',
+  helpOpen: 'Kaedah yang lebih ketat tidak mengesahkan bacaan ini, jadi anggap ini sebagai anggaran.',
   helpWhy: (side, level, els) =>
-    `Kira-kira ${side}% carta menyokong anda, dianggap ${level}, jadi dipilih ${both(els)}. Pengamal memanggilnya unsur berguna (用神) dan unsur baik (喜神).`,
+    `Kira-kira ${side}% carta menyokong anda. Selepas mengambil kira akar, carta ini dianggap ${level}, jadi dipilih ${both(els)}. Pengamal memanggilnya unsur berguna (用神) dan unsur baik (喜神).`,
   guideTitle: (animals) =>
     `Mengikut tradisi, orang yang lahir pada tahun ${both(animals)} mudah membantu anda`,
   guideText: [
