@@ -327,12 +327,17 @@ Elsewhere the chat says that the AI is not available and the ready questions sti
   receives a name, birth date, birth time or place. A test checks
   every tool in three languages for this.
 - A line under the text box always says what the AI receives, with details one tap
-  away, including that pillars can reveal an approximate time of birth. Nothing is
-  sent until the reader sends a question or starts a call.
+  away, including that pillars can reveal an approximate time of birth. Chat sends
+  content only when the reader sends a question or starts a call.
 - The conversation is kept in memory only. Closing the page, clearing the data or
   changing the birth details ends a call and removes the words.
-- The AI adds cards by calling the same functions as the buttons, so a card shows
-  calculated text, never text written by the AI.
+- Question cards added from chat use the same local calculations as the buttons.
+- The Chinese timeline offers a separate whole reading to adults with a known birth
+  time and supported work and relationship choices. Only a tap sends age, sex,
+  those choices and selected calculations to `/api/calendar-ai/tell`. The request
+  excludes names, birth dates, times, places and pillars. The browser keeps one
+  reply per person and shows it only when the facts and `TELL_VERSION` still match.
+  Bump that version in `tell.ts` when the rules or prompt change.
 - A copy of `ai-tools.json` belongs to the server. Change both together.
 
 `scripts/test-bazi-life.mjs` walks both ways with a scripted AI. It cannot show how

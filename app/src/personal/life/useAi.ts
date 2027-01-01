@@ -61,8 +61,9 @@ export function useAi(options: Options) {
     try {
       return await sender(token.current, spent)(action, body, signal);
     } catch (e) {
-      if (!(e instanceof AiError && e.code === 'RELOAD') || !/^(chat|live-start)$/.test(action)) throw e;
+      if (!(e instanceof AiError && e.code === 'RELOAD') || !/^(chat|tell|live-start)$/.test(action)) throw e;
       if ((await refresh()).access !== 'open') throw e;
+      signal?.throwIfAborted();
       return sender(token.current, spent)(action, body, signal);
     }
   };
@@ -202,6 +203,21 @@ export function useAi(options: Options) {
     setBusy(false);
     setTrouble(null);
   }
-  return { access, turns, draft, setDraft, busy, trouble, live, ask, local, phone, mute, hangUp, reset };
+  return {
+    access,
+    send,
+    turns,
+    draft,
+    setDraft,
+    busy,
+    trouble,
+    live,
+    ask,
+    local,
+    phone,
+    mute,
+    hangUp,
+    reset,
+  };
 }
 export type Ai = ReturnType<typeof useAi>;

@@ -71,3 +71,23 @@ test('specific school and family relationships survive reopening and reversing a
   expect(data.partners).toMatchObject(partners);
   expect(partners.map(({ id }) => viewOf(data, id).partners[0]!.kind)).toEqual([6, 7, 5]);
 });
+
+test('whole readings survive reopening separately for the owner and another person', async () => {
+  const owner = { key: 'same', text: 'Owner reading' };
+  const other = { key: 'same', text: 'x'.repeat(2000) };
+  await save(patchView({ ...(old as Saved), told: owner }, 'x', { told: other }));
+  const data = (await load())!;
+  expect(data.told).toEqual(owner);
+  expect(viewOf(data, 'x').told).toEqual(other);
+  expect(viewOf(data, 'y').told).toBeNull();
+});
+
+test.each([
+  { key: 1, text: 'words' },
+  { key: 'a', text: 1 },
+  { key: 'b', text: 'x'.repeat(2001) },
+  { key: 'c', text: ' ' },
+])('a damaged reading is ignored without losing the record (%#)', async (told) => {
+  await save({ ...old, told } as unknown as Saved);
+  expect(await load()).toMatchObject({ ...old, told: null });
+});

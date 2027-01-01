@@ -1,5 +1,6 @@
 import { createContext, use, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Words } from './compose';
+import type { Send } from './aiService';
 import type { Chart } from './facts';
 import { speak, type Speech } from './speech';
 import type { Saved } from './store';
@@ -9,6 +10,7 @@ export type Life = {
   chart: Chart;
   now: Date;
   saved: Saved;
+  tell?: { who: string; send: Send; credit: boolean };
   update: (patch: Partial<Saved>) => void;
   /** The part to point at after a jump. */
   glow: string;

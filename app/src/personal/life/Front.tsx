@@ -13,6 +13,7 @@ import {
 import type { Direct } from './direct.zh';
 import { readerFor } from './stage';
 import type { Tone } from './luck';
+import { Told } from './Told';
 
 const Badge = ({ tone, children }: { tone: Tone; children: ReactNode }) => (
   <span className={`tone ${tone}`}>{children}</span>
@@ -207,6 +208,7 @@ export function Front(props: FrontProps) {
   return (
     <>
       <SituationLine d={props.d} />
+      <Told />
       <Reading key={`${saved.job}/${saved.love}`} {...props} />
     </>
   );

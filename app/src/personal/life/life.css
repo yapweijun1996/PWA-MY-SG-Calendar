@@ -373,6 +373,10 @@
   .chips + .lens.topics {
     margin-top: 16px;
   }
+  #tell {
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
   .lens.topics {
     gap: 8px;
     margin: 2px 0 10px;

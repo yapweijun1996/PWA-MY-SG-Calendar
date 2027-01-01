@@ -1,5 +1,5 @@
 // One record in this browser: birth details, the other people, cards and answers.
-// Its own database, because the platform shares this origin. This record is never sent; see aiTools.ts for what the AI gets.
+// Its own database, because the platform shares this origin. Only aiTools.ts and tell.ts select facts for the AI.
 import { isBirth } from './birth';
 import { isQuestion, type Question } from './cards';
 import type { Birth } from './facts';
@@ -7,7 +7,7 @@ import type { Birth } from './facts';
 export const looks = ['paper', 'clean', 'night'] as const;
 export type Look = (typeof looks)[number];
 /** What belongs to one person: answers and cards about their own chart. */
-type Own = Pick<Saved, 'job' | 'love' | 'fit' | 'cards'>;
+type Own = Pick<Saved, 'job' | 'love' | 'fit' | 'cards' | 'told'>;
 export type Partner = { id: string; kind: number; birth: Birth } & Partial<Own>;
 export type Saved = {
   person: Birth;
@@ -18,7 +18,10 @@ export type Saved = {
   /** Answers to "does it fit?", by part. 0 fits, 1 not really, 2 not sure. */
   fit: Record<string, number>;
   cards: Question[];
+  told?: { key: string; text: string } | null;
 };
+export const isToldText = (text: unknown): text is string =>
+  typeof text === 'string' && text.length <= 2000 && !!text.trim();
 const name = 'my-sg-calendar-bazi';
 export const mostPeople = 12;
 
@@ -36,6 +39,7 @@ export function viewOf(data: Saved, id: string): Saved {
     love: p.love ?? null,
     fit: p.fit ?? {},
     cards: p.cards ?? [],
+    told: p.told ?? null,
   };
 }
 /** Writes a change of that view to where it belongs. The list of people is never written from a view. */
@@ -85,6 +89,10 @@ export async function load(): Promise<Saved | null> {
     love: within(x.love, 2),
     fit: Object.fromEntries(Object.entries(x.fit ?? {}).filter(([, v]) => within(v, 3) !== null)),
     cards: list(x.cards, isQuestion),
+    told:
+      typeof x.told?.key === 'string' && isToldText(x.told.text)
+        ? { key: x.told.key, text: x.told.text }
+        : null,
   });
   return {
     person: raw.person,

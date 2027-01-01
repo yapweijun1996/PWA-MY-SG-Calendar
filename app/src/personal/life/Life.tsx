@@ -388,7 +388,13 @@ export function Life({ locale, dark, close }: { locale: Locale; dark: boolean; c
               />
             </main>
           ) : (
-            <LifeContext value={life}>
+            <LifeContext
+              value={
+                ai.access?.access === 'open'
+                  ? { ...life, tell: { who, send: ai.send, credit: ai.access.credit } }
+                  : life
+              }
+            >
               <div className="columns">
                 <main>
                   <Top w={w} close={close}>
