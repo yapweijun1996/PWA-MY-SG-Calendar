@@ -117,7 +117,9 @@ test.skipIf(!built)(
         for (const d of c.decades) check(decadeCard(c, d, words, now));
         for (let year = focus; year < focus + 12; year++) check(cardOf(c, year, words, now, nobody));
         check(composeSelf(c, words, new Date(c.born.year + 12, 11, 31), nobody).all);
-        expect(JSON.stringify(self.all).split(words.ground.follow)).toHaveLength(2);
+        // Said once on the page, whichever card owns it.
+        const verdict = lang === 'zh-Hans' ? '你不是硬撑的人' : words.ground.follow;
+        expect(JSON.stringify(self.all).split(verdict)).toHaveLength(2);
       }
       check(composeFront(c, w, direct, now, focus, nobody).asks);
       check(composeFront(c, w, direct, now, focus, { job: 0, love: 0 }).asks);

@@ -286,7 +286,7 @@ export const selfWords = {
   laterText: '没有孩子的话，你带的后辈也是这样。',
   helpTitle: (_els: string[], level: Level) =>
     ({
-      follow: '你跟对人、跟对地方就旺',
+      follow: '地方选对了，你就旺',
       strong: '把力气用出去，才会旺',
       weak: '先找人帮，再往前冲',
       even: '按自己的步子走，别跟风',
@@ -378,7 +378,7 @@ export function typeCard(god: number, level: Level, older: boolean) {
   const [by, line] = standsOn[god]!;
   return {
     title: level === 'follow' ? zh.followType[0] : older ? `你这一生，靠${by}走过来` : `你靠${by}出头`,
-    line: level === 'follow' ? followLine : line,
+    line: level === 'follow' ? strengthLine.follow : line,
     text: carries[Math.floor(god / 2)]![level],
   };
 }
