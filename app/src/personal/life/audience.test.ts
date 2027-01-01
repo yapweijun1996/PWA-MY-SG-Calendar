@@ -264,7 +264,7 @@ test.skipIf(!built || !process.env.LIFE_OVERLAP)(
         w.luckNote,
         w.ui.healthWarn,
         personWords.care,
-        personWords.type,
+
         w.ui.dot,
         w.ui.nowSub,
         w.ui.consider,

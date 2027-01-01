@@ -33,7 +33,7 @@ import {
 import { circleFor, personOf, youngOf, type Person } from './circle';
 import { decadeAt, god, readSelf } from './reading';
 import { paysNow, sayJob, sayLeft, sayMeet, sayMoney, sayTurn, yearRuns } from './own';
-import { atWork, byJob, forSituation, workText, workCard } from './situation.zh';
+import { byJob, forSituation, workText, workCard } from './situation.zh';
 import { plainFirst, type Words } from './words.zh';
 import { scenes, told } from './scenes.zh';
 
@@ -649,7 +649,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
   const love = sayLove(chart, focus, last, w, d, who, true);
   // Who the reader is, where a build has the personal reading. The years stay with luck.ts.
   const own = forSituation(personOf(chart, w, now, who), who);
-  const say = ({ title, ...rest }: Person['core']) => ({ title, text: atWork(rest, who) });
+  const say = ({ title, text }: Person['core']) => ({ title, text });
   const self = readSelf(chart);
   const job = sayJob(self, ten, w, d, workReader(who), !own && !who.elder, scenes(chart, who).slot);
   const trade = workCard(chart, self, w, who, true, !!own);
@@ -707,7 +707,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
           id: 'mate',
           q: d.ask.match,
           a: d.ask.matchShort(own.match.title),
-          text: atWork(own.match, who),
+          text: own.match.text,
           why: own.match.why,
           target: 'me-match',
         }
@@ -774,7 +774,7 @@ export function composeFront(chart: Chart, w: Words, d: Direct, now: Date, focus
       : null,
     temper: {
       id: 'temper',
-      text: own ? `${own.core.title}。${atWork(own.core, who)}` : d.temper[manner]!,
+      text: own ? `${own.core.title}。${own.core.text}` : d.temper[manner]!,
       why: plainFirst(own?.core.why ?? d.temperWhy(w.stem(month), w.gods[manner]!)),
     },
     ten: views.map((view) => ({ view, ...sayRun(ten, view, w, d, who) })),

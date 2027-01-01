@@ -133,10 +133,7 @@ describe.skipIf(!built)('the personal reading', () => {
     const love = (status: number | null) => composeSelf(c, zh, now, { job: null, love: status }).love!;
     expect(love(0)).toMatchObject({ title: '单身结论', mark: 's-1' });
     expect(love(1)).toMatchObject({ title: '有伴结论', mark: 'p-1' });
-    expect(love(null).text.slice(0, 2)).toEqual([
-      '有伴的话，有伴结论。有伴故事。',
-      '单身的话，单身结论。单身故事。',
-    ]);
+    expect(love(null)).toMatchObject({ title: '有伴的话，有伴结论', text: ['单身的话，单身结论。'] });
     expect(JSON.stringify(love(0))).not.toContain('有伴');
     const page = { w: zh, chart: c, now, saved: { person: birth(), love: 0 } } as unknown as AiPage;
     const { output } = await runAiTool('read_person', '{"part":"love"}', page);

@@ -67,8 +67,8 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      // Adult previews include the revised work advice for shared tasks and new methods.
-      expect(hash(minors)).toBe('2aa0691b19792fac23e9ab77842e406b72088cd61309779bb8bf5db7db7e30ae');
+      // 2027-01-01: only the help card and the reason of the chart type changed, both into plainer words.
+      expect(hash(minors)).toBe('5cf00e7d31c51ae358abbbbae69e835355cea548c6dd6a3510c76b36caf5b72d');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),

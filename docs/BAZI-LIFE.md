@@ -93,8 +93,8 @@ known birth time; everybody else keeps the page as it was. The rule for such a r
 **who somebody is comes only from the personal reading, when things happen comes only from
 `luck.ts`.** So the older character, two-sided, stress, blind-spot, money and partner
 sentences stay out, and the cards about a year, a period or a job drop their half sentence
-about the reader (`habits` in `own.ts`). Star signs stay, with a line that BaZi counts when
-the two differ. Love shows life with a partner or single life as the reader chose, and both
+about the reader (`habits` in `own.ts`). Star signs stay at the end of the page and leave
+character to BaZi. Love shows life with a partner or single life as the reader chose, and both
 when nothing is chosen. The texts are not in this repository. `person.test.ts` checks all
 this with an invented reading; run the life tests with `CALENDAR_CIRCLE` as well before a
 release.
@@ -247,6 +247,18 @@ income. Capacity and the current period come second. The annual card owns the lo
 boundaries, ten years apart. With a personal reading, Timeline owns
 the current period, employment versus business, helpers and love years. About me owns the full match
 reading and the trades. Short answers link there. Omit empty cards and their jump buttons. A test reads the wording tables for sentences in the wrong place.
+
+**Every card says one thing that a reader can repeat.** The parts of a card were once checked one by one, and together they
+said something else: "钱" above "偏弱" read as "your money is weak". So a card is judged as a whole, by a reader who has to say in one
+sentence what it tells them.
+- The chart type is a full sentence for each god, then how it shows, then whether the reader can carry it (`typeCard` in `self.zh.ts`). A bare noun
+  or 偏弱 never stands on a card; the technical name stays in the reason.
+- A personal card goes verdict, then a scene that shows this verdict, announced by 比如 (`forSituation`). The love card opens with how the
+  two get along; the kind of person is a second fact and comes last. As a title it promised an example that never came. Who fits and who does not are two
+  separate lines. A scene that does not fit the reader goes as a whole, never sentence by sentence. Without a choice of love the
+  card gives both verdicts and no scene.
+- Star signs come last and only say what lifts an adult's mood and what helps after a tiring day. Character, first impression and love
+  belong to BaZi.
 
 **Labels and empty answers.** The heading of a period names both ends (下一个十年，2028年5月到2038年5月), because a verdict of
 ten years under one year number reads as the verdict of that year. A year that pulls a couple together and apart

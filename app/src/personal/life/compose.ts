@@ -2,7 +2,7 @@
 import { dailyHabits } from './scenes.zh';
 import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
-import { circleFor, personOf, pupilPage, youngOf, type Person } from './circle';
+import { circleFor, personOf, pupilPage, youngOf } from './circle';
 import { hidden } from '../baziStrengthRules';
 import {
   monthYear,
@@ -20,9 +20,9 @@ import { focusYear, lastDirect, loveYears as strongest } from './luck';
 import { forOwner, ruleKind } from './relations';
 import { en } from './words.en';
 import { ms } from './words.ms';
-import { personWords, selfAreas, selfWords } from './self.zh';
+import { personWords, pupilType, selfAreas, selfWords, strengthLine, typeCard } from './self.zh';
 import { adult, isMinor, isChild, readerFor, showTrade, stageOf, unpaid } from './stage';
-import { atWork, forSituation, situation, workCard } from './situation.zh';
+import { forSituation, situation, workCard } from './situation.zh';
 import { plainFirst, zh, type Words } from './words.zh';
 
 export type { Words };
@@ -305,8 +305,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const career = !young && !pupil && (!direct || showTrade(stageOf(chart, now), who.job));
   const personal = own || young || pupil;
   const said = (id: string, key: 'core' | 'money' | 'match'): Part => {
-    const { title, text, why } = own![key];
-    return { id, title, text: text ? [atWork(own![key], who)] : [], why, mark: own!.ids[key] };
+    const { title, lines, why } = own![key];
+    return { id, title, text: lines, why, mark: own!.ids[key] };
   };
   const core: Part =
     young?.[0] ??
@@ -328,38 +328,16 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const typeName = w.typeName(s.type.god, s.type.peer);
   const pattern =
     w.typeLine(w.stem(me), element, level, typeName) + (rival ? w.typeRival(w.levels[rival]) : '');
+  // Whole sentences for an adult. The technical name stays in the reason, and character belongs to the personal reading.
+  const stands = own ? typeCard(s.type.god, chart.level, !!reader.elder || who.job === 5) : null;
+  const growing = pupil
+    ? pupilType[themeOf(s.type.god)]!.map((t) => (isChild(chart, now) ? t.replace('你', '孩子') : t))
+    : null;
   const type: Part & { line: string } = {
     id: 'me-type',
-    // Keep the technical name in the reason and leave character to the personal reading.
-    title: pupil
-      ? schoolThemes[themeOf(s.type.god)]!
-      : personal
-        ? w.themes[themeOf(s.type.god)]!
-        : w.typeTitle(typeName, typeTitle),
-    line: pupil
-      ? level +
-        '，' +
-        {
-          strong: '自己有主见，遇到难事也有力气应付。',
-          even: '自己能做一些，碰到难处也用得上别人的帮忙。',
-          weak: '遇到难事，有人先带着做一遍更顺手。',
-        }[chart.level]
-      : direct || personal
-        ? level
-        : pattern,
-    text: [
-      pupil
-        ? [
-            '同伴这一项看孩子跟人一起做事时，爱不爱跟别人比。',
-            '表达看的是孩子怎样把心里的想法讲出来。',
-            '分配看的是孩子怎样安排时间、分东西。',
-            '规矩看的是孩子遇到要求时会怎样做。',
-            '学习看的是孩子怎样把别人教的东西学会。',
-          ][themeOf(s.type.god)]!.replace('孩子', isChild(chart, now) ? '孩子' : '你')
-        : personal
-          ? personWords.type
-          : typeText,
-    ],
+    title: growing?.[0] ?? stands?.title ?? w.typeTitle(typeName, typeTitle),
+    line: growing?.[1] ?? stands?.line ?? (direct ? strengthLine[chart.level] : pattern),
+    text: [...(growing ? [] : [stands?.text ?? typeText])],
     ...(!personal && { tip: typeTip }),
     why: join(w, [
       ...(direct || personal ? ['⟦' + pattern + '。⟧'] : []),
@@ -415,6 +393,8 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         tip: blindTip,
         why: w.blindWhy(share(w, chart, s.last)),
       };
+  const plain = w.lang === 'zh-Hans';
+  const other = rival ? w.helpRival(level, w.levels[rival], rivalHelps) : '';
   const help: Part = {
     id: 'me-help',
     title: w.helpTitle(helps, chart.level),
@@ -424,9 +404,14 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         helps,
         (who.job ?? 0) > 1 ? situation.strongFree : situation.strong[s.workStyle],
       ),
-      ...(rival ? [w.helpRival(level, w.levels[rival], rivalHelps)] : []),
+      ...(rival && !plain ? [other] : []),
     ],
-    why: join(w, [w.helpWhy(chart.side, level, helps), ...(chart.helpAgreed ? [] : [w.helpOpen])]),
+    // The card gives one advice. Who would say the opposite is told in the reason.
+    why: join(w, [
+      w.helpWhy(chart.side, level, helps),
+      ...(rival && plain ? [other] : []),
+      ...(chart.helpAgreed ? [] : [w.helpOpen]),
+    ]),
   };
   // The direct wording speaks of living parents and of having children, which must fit the reader.
   const older = direct && ['later', 'elder'].includes(stageOf(chart, now));
@@ -499,20 +484,16 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
           why: w.laterWhy(branch(3), main(3), w.gods[s.childGod]!),
         };
   const guides = pupil
-    ? [
-        '一起练习的同学最帮得上忙。',
-        '愿意听新点子的人能帮上忙。',
-        '遇到难题，找会安排时间的人。',
-        '有耐心讲清规矩的老师最能帮忙。',
-        '有问题就请教愿意示范的长辈。',
-      ]
+    ? ['一起练习的同学', '愿意听新点子的人', '会安排时间的人', '有耐心讲清规矩的老师', '愿意示范的长辈']
     : w.guideText;
   const guide: Part | null = own
     ? null
     : {
         id: 'me-guide',
         title: w.guideTitle(s.nobles.map((b) => w.animals[b]!)),
-        text: [guides[chart.help[0]!]!],
+        text: [
+          pupil ? `身边没有的话，就找${guides[chart.help[0]!]}，一样帮得上忙。` : guides[chart.help[0]!]!,
+        ],
         why: w.guideWhy(
           w.stem(me),
           s.nobles.map((b) => w.branch(b)),
@@ -534,7 +515,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   };
   const luck: Part & { rows: { name: string; habits: string[] }[] } = {
     id: 'me-luck',
-    title: w.luckTitle,
+    title: circleFor(w) ? `想转运，多亲近${helps.join('和')}` : w.luckTitle,
     text: [],
     rows: s.helpElements.map((e) => {
       const [color, way, place, habit] = w.luck[e]!;
@@ -596,11 +577,9 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       }
     : null;
   // Western signs, where a build has their wording.
-  const sky =
-    (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now), own !== null)) ?? null;
+  const sky = (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now))) ?? null;
   const parts = [
     ...(young ?? [core]),
-    sky,
     type,
     face,
     pull,
@@ -616,6 +595,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     guide,
     health,
     luck,
+    sky,
     time,
   ];
   if (aboutChild(w, chart, now)) {
@@ -665,28 +645,25 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   };
 }
 /** Love as it is for this reader. Before the reader says which, both, each with its condition. */
-function sayStatus(own: Person, who: Reader): Part {
+function sayStatus(own: NonNullable<ReturnType<typeof forSituation>>, who: Reader): Part {
   const status = who.love;
   const part = { id: 'me-love', why: own.pair.why };
   if (status !== null) {
     const key = status ? 'pair' : 'single';
-    const { title, why } = own[key];
+    const { title, lines, why } = own[key];
     return {
       ...part,
       title,
-      text: own[key].text ? [atWork(own[key], who)] : [],
+      text: lines,
       why,
       mark: own.ids[key],
     };
   }
-  const both = ([1, 0] as const).map((i) => {
-    const part = own[i ? 'pair' : 'single'];
-    return `${personWords.either[i]}${part.title}。${atWork(part, who)}`;
-  });
+  // Both verdicts without their scenes: two stories in one card leave the reader lost.
   return {
     ...part,
-    title: personWords.both,
-    text: both,
+    title: personWords.either[1] + own.pair.title,
+    text: [`${personWords.either[0]}${own.single.title}。`, own.pair.mate].filter(Boolean),
     mark: `${own.ids.pair} ${own.ids.single}`,
   };
 }

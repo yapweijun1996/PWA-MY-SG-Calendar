@@ -9,6 +9,7 @@ import { focus, now, nobody, people, w } from './people.fixture';
 import { sayLeft } from './own';
 import { told } from './scenes.zh';
 import { readSelf } from './reading';
+import { typeCard } from './self.zh';
 import { forSituation } from './situation.zh';
 import { circle } from './circle.fixture';
 import type { Person } from './circle';
@@ -37,11 +38,38 @@ test('flat sides have their own subject in period and work reasons', () => {
 test('a recurring theme makes no ranking claim', () => {
   expect(direct.peak.join('')).not.toMatch(/关键一年|最明显/);
 });
-test('filtering a story keeps a quoted question intact', () => {
+test('a story is announced as an example, and goes as a whole when it does not fit the reader', () => {
   const p = circle.person({ age: 30, pillars: [1, 2, 3, 4] }) as Person;
-  const text = '他说：“几点出发？”多半没人回答。';
-  const kept = forSituation({ ...p, core: { ...p.core, text } }, nobody)!.core;
-  expect(kept.text).toBe('他说：“几点出发？”');
+  const text = '他说：“几点出发？”多半没人回答。你先去公司等。';
+  const row = { ...p, core: { ...p.core, text, scene: true } };
+  expect(forSituation(row, nobody)!.core.lines).toEqual(['比如，' + text]);
+  expect(forSituation(row, { job: 5, love: null })!.core).toMatchObject({ title: p.core.title, lines: [] });
+});
+test('who fits and who does not are two separate lines', () => {
+  const p = circle.person({ age: 30, pillars: [1, 2, 3, 4] }) as Person;
+  const match = {
+    title: '跟你最合的，是慢的人',
+    text: '你等他。会吵的，是急的人。他催你。',
+    why: '',
+    scene: true,
+  };
+  const pair = { title: '你容易遇到急的人，出门常常吵', text: '他先走。', why: '', scene: true };
+  const said = forSituation({ ...p, match, pair }, nobody)!;
+  expect(said.match.lines).toEqual(['比如，你等他。', '跟你合不来的，是急的人。比如，他催你。']);
+  expect(said.pair).toMatchObject({
+    title: '出门常常吵',
+    lines: ['比如，他先走。', '你容易遇到的，是急的人。'],
+  });
+});
+test('the chart type is told in whole sentences, never as a bare noun beside a strength', () => {
+  for (let god = 0; god < 10; god++)
+    for (const level of ['strong', 'weak', 'even'] as const)
+      for (const older of [false, true]) {
+        const card = typeCard(god, level, older);
+        expect(card.title).toMatch(/^你(靠.+出头|这一生，靠.+走过来)$/);
+        expect(card.line + card.text).toMatch(/。.+。$/);
+        expect(card.title + card.line + card.text).not.toMatch(/偏弱|偏强|平衡|命格/);
+      }
 });
 test.skipIf(!built)('money explains the deciding side for each named year', async () => {
   let count = 0;

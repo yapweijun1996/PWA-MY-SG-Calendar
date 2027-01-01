@@ -600,55 +600,51 @@ export const situation = {
   strongFree: '去学新的、去带人、去做别人不敢做的事',
 };
 
-/** Mark an employment example for readers starting a business or looking for work. */
-export const atWork = ({ text, work }: { text: string; work?: boolean }, { job }: Reader) =>
-  work && (job === 1 || job === 3) ? '拿上班来讲，你会这样。' + text : text;
+const outside =
+  /上司|上班|老板|客户|客人|熟客|客源|顾客|开店|公司|同事|主管|薪水|工资|加薪|升职|奖金|加班|办公室|开会|工作|职位|生意|合伙|创业|接单|订单|跳槽|辞职/;
+const early = /升职|上司|跳槽|换工作|第一笔钱|孩子|父母/;
+/** Words that make a story wrong for this reader: no work, or an old age. */
+const wrongFor = (who: Reader & { elder?: boolean }) => {
+  const list = [...(unpaid(who) ? [outside.source] : []), ...(who.elder ? [early.source] : [])];
+  return list.length ? new RegExp(list.join('|')) : null;
+};
 
-// Keep the closing mark with its sentence, even when quoted speech spans several sentences.
-function sentences(text: string) {
-  const lines: string[] = [];
-  let start = 0,
-    depth = 0;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i]!;
-    if ('“「'.includes(ch)) depth++;
-    if ('”」'.includes(ch)) depth--;
-    if (
-      !depth &&
-      (/[。！？]/.test(ch) || ('”」'.includes(ch) && /[。！？]/.test(text[i - 1]!) && text[i + 1] !== '。'))
-    ) {
-      lines.push(text.slice(start, i + 1));
-      start = i + 1;
-    }
-  }
-  if (start < text.length) lines.push(text.slice(start));
-  return lines;
-}
-
-// A story can mix a useful observation with an example about a customer, even without the workplace flag.
-// Keep whole sentences only. Never edit the cached reading or invent a replacement trait.
+/**
+ * Sets one personal paragraph out as a reading: the verdict, what it means, then the scene, announced as an example.
+ * Without "比如" a scene reads like a story that starts from nowhere. A scene that does not fit the reader goes as a
+ * whole: single sentences taken out of it leave a story that nobody can follow. Never invent a replacement trait.
+ */
 export function forSituation(person: Person | null, who: Reader & { elder?: boolean }) {
   if (!person) return null;
-  const outside =
-    /上司|上班|老板|客户|客人|熟客|客源|顾客|开店|公司|同事|主管|薪水|工资|加薪|升职|奖金|加班|办公室|开会|工作|职位|生意|合伙|创业|接单|订单|跳槽|辞职/;
-  const keep = (part: Person['core']) => {
-    const lines = [part.title, ...sentences(part.text)].filter(
-      (s) =>
-        s &&
-        (!who.elder || !/升职|上司|跳槽|换工作|第一笔钱|孩子|父母/.test(s)) &&
-        (!unpaid(who) || !outside.test(s)) &&
-        !/可能|多半|传统上|比较容易|较容易|倾向|不代表|不一定|看情况|仅供参考|未必|大方向/.test(s),
-    );
-    const title = lines.shift() ?? part.why.split('。')[0]!;
-    return { ...part, title: title.replace(/。$/, ''), text: lines.join('') };
+  const wrong = wrongFor(who);
+  const lay = (part: Person['core']) => {
+    const scene = (text: string) =>
+      !text || wrong?.test(text)
+        ? ''
+        : (!part.scene ? '' : part.work && (who.job === 1 || who.job === 3) ? '拿上班来讲，' : '比如，') +
+          text;
+    const title = wrong?.test(part.title) ? part.why.split('。')[0]! : part.title;
+    // "You meet such a person, and it goes like this": how it goes is the verdict that the scene shows. The person is a
+    // second fact, so it comes last and on its own. As a title it promised an example that never came.
+    const [, mate, how] = title.match(/^(你容易遇到.+?的人)，(.+)$/) ?? [];
+    // Who fits comes first, then who does not.
+    const at = part.text.search(/(会吵|合不来)的，是/);
+    const [, other, rest] = at < 0 ? [] : (part.text.slice(at).match(/^.+?的，是(.+?)。(.*)$/s) ?? []);
+    const partner = mate ? mate.replace('你容易遇到', '你容易遇到的，是') + '。' : '';
+    const lines = [
+      scene(at < 0 ? part.text : part.text.slice(0, at)),
+      other ? `跟你合不来的，是${other}。${scene(rest!)}` : '',
+      partner,
+    ].filter(Boolean);
+    return { ...part, title: how ?? title, mate: partner, lines, text: lines.join('') };
   };
   return {
     ...person,
-    core: keep(person.core),
-    single: keep(person.single),
-    pair: keep(person.pair),
-    money: keep(person.money),
-    match: keep(person.match),
+    core: lay(person.core),
+    single: lay(person.single),
+    pair: lay(person.pair),
+    money: lay(person.money),
+    match: lay(person.match),
   };
 }
 
@@ -656,7 +652,7 @@ export function forSituation(person: Person | null, who: Reader & { elder?: bool
 function tradeOf(w: Words, god: number, who: Reader) {
   const title = unpaid(who)
     ? [
-        '独立带队',
+        '自己带一队人做事',
         '策划活动',
         '动手做东西',
         '写作和设计',
@@ -667,14 +663,16 @@ function tradeOf(w: Words, god: number, who: Reader) {
         '研究和分析',
         '教人和照顾人',
       ][god]!
-    : selfWords.work[god]![0];
+    : who.job === 1 && god === 7
+      ? '跟公司和单位打交道、讲规矩的生意'
+      : selfWords.work[god]![0];
   const jobs = unpaid(who)
     ? [
-        ['维修', '带队', '指导', '策划'],
+        ['教练', '领队', '维修组长', '活动策划'],
         ['运动', '活动统筹', '演讲', '联络'],
         ['烘焙', '手工', '绘画', '摄影'],
         ['设计', '写作', '辩论', '表演'],
-        ['推广', '外语', '采访', '活动策划'],
+        ['推广', '翻译', '采访', '活动策划'],
         ['记账', '统计', '整理资料', '规划预算'],
         ['工程', '机械', '运动训练', '应急处理'],
         ['法律', '行政', '协调', '规划'],

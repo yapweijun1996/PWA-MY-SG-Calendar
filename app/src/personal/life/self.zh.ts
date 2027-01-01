@@ -9,10 +9,17 @@ const areas: Words['ui']['areas'] = {
   money: '你的钱从哪里来，又漏在哪里？',
   love: '你该找怎样的人？什么时候定下来？',
   home: '你长大的家',
-  kids: '孩子和你的晚年',
+  kids: '你和孩子',
   guide: '贵人在哪里？',
   health: '身体要顾哪里？',
   luck: '怎样转运？',
+};
+
+/** Strength in words that say what it means. Beside another noun, "偏弱" reads as a verdict on that noun. */
+const strengthPlain: Record<string, string> = {
+  偏强: '「力气够」',
+  偏弱: '「力气不够」',
+  平衡: '「力气刚好」',
 };
 
 export const selfWords = {
@@ -267,29 +274,31 @@ export const selfWords = {
     '家里有人教、有人顾，是你的后盾',
   ],
   parents: {
-    clash: '和父母住在一起容易吵，分开住反而亲。',
-    harm: '两边都关心，却没有人说出口，误会越积越多。这个月先打一通电话。',
-    combine: '和父母来往很密，大事他们都会开口。你自己的大事，自己拿主意。',
+    clash: '现在，你和父母住在一起容易吵，分开住反而亲。',
+    harm: '现在，你和父母都关心对方，却没有人说出口，误会越积越多。这个月先打一通电话。',
+    combine: '现在，你和父母来往很密，遇到大事他们都会来给意见。你自己的事，最后自己拿主意。',
     none: '见面的日子先定下来，不然一年拖一年。',
   },
   later: [
     '孩子像你的朋友，硬管没有用',
     '孩子点子多、话也多，家里不会闷',
-    '孩子花钱的地方多，也要先留好自己的',
+    '孩子花钱的地方多，你也要先留好自己的养老钱',
     '孩子怕管，管得越紧，躲得越远',
     '孩子贴心，晚年有人陪你说话',
   ],
   laterText: '没有孩子的话，你带的后辈也是这样。',
   helpTitle: (_els: string[], level: string) =>
-    ({ strong: '把力气用出去，才会旺', weak: '先找人帮，再往前冲', even: '缺一样补一样，别跟风' })[level]!,
+    ({ strong: '把力气用出去，才会旺', weak: '先找人帮，再往前冲', even: '按自己的步子走，别跟风' })[level]!,
   helpText: (level: string, els: string[], go: string) =>
     `${
       {
-        strong: `${go}。闲下来的日子，反而最不顺。`,
-        weak: '多学一样本事。',
-        even: '',
+        strong: `${go}。长期没有事做，你反而不顺。`,
+        weak: '有人带着做，有人分担，你才走得快。',
+        even: '你的八字很平均，别人说旺的东西，照抄没有用。',
       }[level]!
-    }最旺你的是${els.join('和')}。`,
+    }金木水火土这五样里，${els.join('和')}对你最好，做法看下面的「怎样转运」。`,
+  helpRival: (mine: string, other: string, els: string[]) =>
+    `也有师傅看成${strengthPlain[other]}，就会说${els.join('和')}对你最好。这里照${strengthPlain[mine]}来讲。`,
   guideTitle: (animals: string[]) => `遇到属${animals.join('、')}的人，对他好一点`,
   guideText: [
     '你的贵人就在一起做事的人里：肯陪你做到最后的那一个。',
@@ -306,7 +315,7 @@ export const selfWords = {
       none: '先聊聊平常怎样过日子，看看彼此的习惯合不合。',
     },
     {
-      clash: '大事提早一个星期讲。当天才说，一定吵。',
+      clash: '要紧的事，提早一个星期跟对方讲。等到当天才说，就会吵起来。',
       harm: '别冷战。委屈当天讲完，不要留过夜。',
       combine: '别整天绑在一起，各自留一点时间，才不会腻。',
       none: '每周固定一起吃一顿饭，不看手机。',
@@ -315,15 +324,81 @@ export const selfWords = {
 } satisfies Partial<Words>;
 export const selfAreas = areas;
 
+/** What somebody lives by, for each of the ten gods: for the title, then how it shows. */
+const standsOn: [string, string][] = [
+  ['自己打拼', '机会要你自己去找，找到了就是你的。'],
+  ['敢争敢拼', '该争的时候你肯争，机会才轮到你。'],
+  ['手艺和口碑', '东西做得好，人家会再来找你，也会介绍别人来。'],
+  ['点子', '别人想不到的办法，你想得到。'],
+  ['抓住赚钱的机会', '哪里有钱赚，你看得比别人快。'],
+  ['做得久、做得稳', '一步一步做，钱就一笔一笔进来。'],
+  ['扛下难事', '别人怕的事，你敢接，所以轮得到你。'],
+  ['守信用、肯负责', '大家放心把要紧的事交给你。'],
+  ['一门专长', '有一样东西，你懂得比别人深。'],
+  ['肯学、有人教', '有人肯教你，你就学得起来。'],
+];
+/** Then how far the reader can carry it, for each theme. It continues the sentence above and agrees with the card about help. */
+const carries: Record<'strong' | 'weak' | 'even', string>[] = [
+  {
+    strong: '你的力气也够，自己就扛得起来。',
+    weak: '可是你一个人撑不久，事情要找人分着做。',
+    even: '平常的事你自己做得来，特别大的事就找人一起。',
+  },
+  {
+    strong: '你也有力气做到最后，事情多一点都做得完。',
+    weak: '可是你的力气不够，一次接太多就做不完。',
+    even: '一次做一样，你做得最好。几样一起来，就会手忙脚乱。',
+  },
+  {
+    strong: '你也有力气去赚，辛苦一点都撑得住。',
+    weak: '可是要顾的事太多，你一个人顾不过来。',
+    even: '一次顾好一样，赚得最稳。同时顾几样，就容易漏掉一样。',
+  },
+  {
+    strong: '担子重，你也扛得住。做成一件，大家就更信你。',
+    weak: '可是担子一直加，你一个人扛会累。你来负责，也要有人一起做。',
+    even: '手上的事你做得来，再多塞一件，就喘不过气了。',
+  },
+  {
+    strong: '你懂的已经够多，就差拿出来用。一直学、一直不做，才可惜。',
+    weak: '可是样样自己摸索会很慢，有人带着，你就快得多。',
+    even: '学一样，做一样，你进步最快。',
+  },
+];
+/** The card of the chart type for an adult: what it is, how it shows, how far it carries. Never a bare noun or "偏弱". */
+export function typeCard(god: number, level: 'strong' | 'weak' | 'even', older: boolean) {
+  const [by, line] = standsOn[god]!;
+  return {
+    title: older ? `你这一生，靠${by}走过来` : `你靠${by}出头`,
+    line,
+    text: carries[Math.floor(god / 2)]![level],
+  };
+}
+/** The same card for a reader under 18: what helps to grow, never what somebody is like. That belongs to the youth cards. */
+export const pupilType: [title: string, line: string][] = [
+  ['同伴对你的影响最大', '选对一起读书、一起玩的人，比什么都要紧。'],
+  ['把想法讲出来，你就会进步', '多说、多画、多动手，比一直听更有用。'],
+  ['学会自己安排，你就会进步', '时间和零用钱自己分一次，比听人讲十次有用。'],
+  ['规矩讲清楚，你就做得好', '先问明白要做到哪里，再开始做。'],
+  ['有人肯教，你就学得快', '不会的先看人做一遍，再自己做一遍。'],
+];
+/** Where the older reading keeps its own title. */
+export const strengthLine = {
+  strong: '你自己的力气够，扛得住事',
+  weak: '你自己的力气不够，要有人帮',
+  even: '你的力气刚好，不多也不少',
+};
+
 /** Around the personal reading of a build that has it. */
 export const personWords = {
   care: '这里只讲日常习惯，身体不舒服请看医生。',
   /** Beside the title about money for children. */
-  laterSave: '没有孩子的话，这笔钱留给自己养老。',
+  laterSave: '没有孩子的话，养老钱一样要早点开始留。',
+  core: '你的性格',
+  pillars: '你的八字',
   money: '你怎样用钱？',
   love: '你的感情怎样？',
   match: '你跟怎样的人合得来？',
-  type: '命格讲的是你靠什么出头，不是讲你的脾气。',
   /** The years for a couple, beside the paragraph about the two of them. */
   singleClose: {
     clash: '刚认识就想把日子排满，遇到慢热的人，反而容易错过。',
@@ -332,6 +407,5 @@ export const personWords = {
     none: '你看重相处起来自然，感情往往从熟悉的朋友圈开始。',
   },
   pairYears: (years: string) => `两个人最合、适合办大事的，先看${years}。`,
-  both: '有伴和单身，各有各的读法',
   either: ['单身的话，', '有伴的话，'],
 } as const;

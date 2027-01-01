@@ -63,8 +63,8 @@ export type GroupAnswer = {
   note: string;
   pairs: { a: string; b: string; level: Level; word: string }[];
 };
-/** `work`: the story happens at a workplace. */
-type Said = { title: string; text: string; why: string; work?: boolean; tip?: string };
+/** `scene`: the text is an example. `work`: it happens at a workplace. */
+type Said = { title: string; text: string; why: string; scene?: boolean; work?: boolean; tip?: string };
 /** The personal reading: who somebody is. `title` is the verdict, `ids` name the chosen paragraphs. */
 export type Person = Record<'core' | 'pair' | 'single' | 'money' | 'match', Said> & {
   /** How the day branch meets the others, as this reading counts it. */
@@ -84,12 +84,7 @@ export type Circle = {
   sky: {
     /** The names of the signs. */
     say: (signs: Signs) => Record<keyof Signs, string>;
-    /** The part of the reading about them. `own`: the page also has the personal reading, which speaks about love. */
-    person: (
-      signs: Signs,
-      age: number,
-      own: boolean,
-    ) => Part & { rows: { name: string; habits: string[] }[] };
+    person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
   };
   /** Null for a reader that it has no words for: under 18, or without a birth time. */
   person: (row: {
@@ -97,6 +92,8 @@ export type Circle = {
     age: number;
     work: boolean;
     single: boolean;
+    /** The chart type lives by money, so the card about money must not say that the reader does not care to earn. */
+    earns: boolean;
     level: string;
     pillars: Pair[];
     shares: number[];
@@ -197,7 +194,13 @@ export function personOf(
   let known = read.get(chart);
   if (known?.age !== age || known.work !== work || known.single !== single) {
     const { sex, level, pillars, shares } = chart;
-    known = { age, work, single, person: circle.person({ sex, age, work, single, level, pillars, shares }) };
+    const earns = Math.floor(readSelf(chart).type.god / 2) === 2;
+    known = {
+      age,
+      work,
+      single,
+      person: circle.person({ sex, age, work, single, earns, level, pillars, shares }),
+    };
     read.set(chart, known);
   }
   return known.person;

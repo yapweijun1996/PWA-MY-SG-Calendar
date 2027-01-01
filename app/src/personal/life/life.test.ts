@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { forSituation } from './situation.zh';
 import { describe, expect, test, vi } from 'vitest';
 import { capitals } from '../../domain/capitals';
 import { natalEvidence } from '../baziStrengthRules';
@@ -186,9 +187,9 @@ describe.skipIf(!built)('readings from the real engine', () => {
         composePair(c, all[(i + 1) % all.length]!, 'A', i % 6, w, now),
       ];
       // The stories of the personal reading, where a build has it, are checked with their own list of words.
-      const own = personOf(c, w, now);
+      const own = forSituation(personOf(c, w, now), unsaid);
       const stories = own
-        ? [own.core, own.pair, own.single, own.money, own.match].flatMap((x) => [x.title, x.text])
+        ? [own.core, own.pair, own.single, own.money, own.match].flatMap((x) => [x.title, ...x.lines])
         : [];
       const text = stories.reduce(
         (all, story) => all.replaceAll(JSON.stringify(story).slice(1, -1), ''),
@@ -327,7 +328,7 @@ describe.skipIf(!built)('readings from the real engine', () => {
     for (const locale of locales) {
       const text = aiBrief(c, wordsFor(locale), now, unsaid);
       expect(text).not.toMatch(/1992|14:30|MY-14|Kuala Lumpur|吉隆坡/);
-      expect(text.length).toBeGreaterThan(1500);
+      expect(text.length).toBeGreaterThan(1200);
     }
   });
 });
@@ -389,7 +390,7 @@ describe.skipIf(!built)('a verdict that holds together', () => {
     const seen = new Map<string, number>();
     for (const c of await many(600)) {
       const { why: line } = composeSelf(c, w, now, unsaid).type;
-      const name = /「(.+?)」/.exec(line)![1]!;
+      const name = /传统叫「(.+?)」/.exec(line)![1]!;
       seen.set(name, (seen.get(name) ?? 0) + 1);
       const month = w.branch(c.pillars[1]!.branch);
       if (months[name]) expect(months[name][c.me], `${line} ${month}`).toBe(month);

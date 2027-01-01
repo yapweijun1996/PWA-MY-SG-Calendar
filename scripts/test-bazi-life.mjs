@@ -490,7 +490,10 @@ async function journey({ width, language, dark }) {
       await app.locator('.layer .line').nth(1).click();
       await app.locator('.layer [role=status]:not(:empty)').waitFor();
       const copied = await page.evaluate(() => navigator.clipboard.readText());
-      assert.ok(copied.length > 1500 && !/1992|Mei/.test(copied), `${name} copied text`);
+      assert.ok(
+        copied.length > 1200 && copied.split('\n- ').length > 10 && !/1992|Mei/.test(copied),
+        `${name} copied text`,
+      );
       await app.locator('.layer .top .ic').click();
     }
     assert.ok((await app.locator('.asked .card').count()) >= 5, `${name} cards`);
@@ -541,8 +544,8 @@ async function journey({ width, language, dark }) {
     while (await closed.count()) await closed.first().click();
     await step('8-self-open', false);
     await page.screenshot({ path: `${output}/${name}-8-now.png` });
-    // Star signs: three rows in Chinese, nothing in a language without wording.
-    assert.equal(await app.locator('#me-sky .habit').count(), direct ? 3 : 0, `${name} star signs`);
+    // Star signs: two rows in Chinese, nothing in a language without wording.
+    assert.equal(await app.locator('#me-sky .habit').count(), direct ? 2 : 0, `${name} star signs`);
     for (const id of [
       ...(direct ? ['me-sky'] : []),
       'me-help',

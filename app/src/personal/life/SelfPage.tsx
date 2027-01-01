@@ -70,7 +70,6 @@ export function SelfPage({ full }: { full: () => void }) {
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
   const targets = [
-    s.sky && 'me-sky',
     showNow ? 'me-now' : null,
     'me-type',
     s.face && 'me-face',
@@ -82,6 +81,7 @@ export function SelfPage({ full }: { full: () => void }) {
     'me-health',
     'me-luck',
     s.time && 'me-time',
+    s.sky && 'me-sky',
   ];
   const judged = s.all.filter((p) => !advice.includes(p.id));
   const said = judged.filter((p) => saved.fit[markOf(p)] === 0).length;
@@ -96,7 +96,7 @@ export function SelfPage({ full }: { full: () => void }) {
           (id, i) =>
             id && (
               <button key={id} onClick={() => show(id)}>
-                {i ? u.jumps[i - 1] : u.sky}
+                {u.jumps[i] ?? u.sky}
               </button>
             ),
         )}
@@ -109,7 +109,7 @@ export function SelfPage({ full }: { full: () => void }) {
             {w.stem(chart.me).slice(-1)}
           </span>
           <div>
-            {s.young && <p className="when">性格</p>}
+            {(s.young || s.match) && <p className="when">{s.young ? '性格' : personWords.core}</p>}
             <h2>{s.core.title}</h2>
           </div>
         </div>
@@ -123,11 +123,6 @@ export function SelfPage({ full }: { full: () => void }) {
       {s.young?.slice(1).map((part) => (
         <Body key={part.id} part={part} area={sections[part.id]!} />
       ))}
-      {s.sky && (
-        <Body part={s.sky} area={u.sky}>
-          <Rows rows={s.sky.rows} />
-        </Body>
-      )}
       <div className="grid">
         {showNow && (
           <Card id="me-now">
@@ -156,7 +151,7 @@ export function SelfPage({ full }: { full: () => void }) {
           </Card>
         )}
         <Card id={s.type.id}>
-          <p className="small soft">{u.yourType}</p>
+          <p className="small soft">{s.pupil && !child ? '你的命格' : u.yourType}</p>
           <h2>{s.type.title}</h2>
           <p className="when">{s.type.line}</p>
           <p>{s.type.text[0]}</p>
@@ -241,6 +236,11 @@ export function SelfPage({ full }: { full: () => void }) {
         <Body part={s.luck} area={u.areas.luck}>
           <Rows rows={s.luck.rows} />
         </Body>
+        {s.sky && (
+          <Body part={s.sky} area={u.sky}>
+            <Rows rows={s.sky.rows} />
+          </Body>
+        )}
       </div>
       {s.time && (
         <Card id={s.time.id}>
@@ -260,6 +260,7 @@ export function SelfPage({ full }: { full: () => void }) {
       )}
       {said > 0 && <p className="foot">{u.fitCount(said, judged.length)}</p>}
       <article className="card">
+        {s.match && <p className="when">{personWords.pillars}</p>}
         <div className="pillars">
           {w.shortSeats.map((name, i) => {
             const p = chart.pillars[i];

@@ -208,9 +208,9 @@ export const zh = {
   typeLine: (me: string, el: string, level: string, name: string) =>
     `${me}${el}命，传统叫「${name}」，${level}`,
   typeWhy: (branch: string, stem: string, shown: boolean, g: string, name: string) =>
-    `命格看的是你出生的月份：那个月哪样最突出，你就靠哪样吃饭。⟦月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。⟧`,
+    `命格看的是你出生的月份。那个月，「${themes[Math.floor(gods.indexOf(g) / 2)]}」最突出，所以从这里看你靠什么出头。⟦月支「${branch}」里${shown ? `的「${stem}」也露在天干上` : `以「${stem}」为主`}，对你来说是${g}，所以取${name}。⟧`,
   levelWhy: (side: number, level: string, firm: boolean) =>
-    `⟦帮你的五行占${side}%，算${level}。${firm ? '按月令看也一样。' : '这是按比重算的，只看月令还分不出来，有的师傅会归到另一边。'}⟧`,
+    `${level === '偏弱' ? '帮你的字少，费你力气的字多，所以说你力气不够' : level === '偏强' ? '帮你的字比费你力气的多，所以说你力气够' : '帮你的字和费你力气的差不多，所以说力气刚好'}。⟦帮你的五行占${side}%，算${level}。${firm ? '按月令看也一样。' : '这是按比重算的，只看月令还分不出来，有的师傅会归到另一边。'}⟧`,
 
   work: [
     ['适合自己负责一块、范围清楚的工作', '分不清谁作主时，最容易起摩擦。'],
@@ -310,12 +310,18 @@ export const zh = {
     `孩子和晚年，看的是你出生的时辰。⟦时支「${branch}」以「${main}」为主，是${g}。⟧`,
 
   helpTitle: ((els) => `${both(els)}对你比较有帮助`) as (els: string[], level: string) => string,
-  helpText: ((level: string) =>
-    ({
-      strong: '你自己的力量够了，适合把力气用出去，做出东西、换成成果。',
-      weak: '你自己的力量不多，适合先补：多学习、多靠近支持你的人。',
-      even: '你整体算平衡，补最少的那一块就好。',
-    })[level]!) as (level: string, els: string[], go: string) => string,
+  helpText: ((level: string, els: string[]) =>
+    `${
+      {
+        strong: '精力够用，多动手、多参加活动，别闲着。',
+        weak: '先打好底子：多学一样，多跟肯教的人在一起。',
+        even: '金木水火土这五样差不多一样多，不用大改。',
+      }[level]!
+    }平时可以多亲近${both(els)}，做法看下面的「怎样转运」。`) as (
+    level: string,
+    els: string[],
+    go: string,
+  ) => string,
   helpOpen: '⟦另一套更严格的算法没有选出用神，所以这里只当参考。⟧',
   helpWhy: (side: number, level: string, els: string[]) =>
     `${level === '偏弱' ? '你的八字里，拖累你的比帮你的多，所以要找能帮你的' : level === '偏强' ? '你的八字里，帮你的比拖累你的多，所以要找能让你发挥的' : '你的八字算平衡，所以补最少的那一样'}。金木水火土只是分类，不用去买东西。⟦帮你的五行占${side}%，取${both(els)}，就是师傅说的「用神」和「喜神」。⟧`,
@@ -812,7 +818,7 @@ export const zh = {
     jumps: ['现在的你', '命格', '性格', '五行', '事业', '钱', '感情', '家人', '健康', '改运', '时间'],
     nowTitle: '给现在的你',
     nowSub: '选一下，建议会跟着变',
-    yourType: '你的命格',
+    yourType: '你的命格：靠什么出头？',
     faceTitle: '别人看到的你，和私下的你',
     faceOut: '别人看到',
     faceIn: '私下',
@@ -829,10 +835,10 @@ export const zh = {
       kids: '孩子和以后',
       guide: '贵人',
       health: '身体要顾哪里',
-      luck: '改运和风水',
+      luck: '怎样转运？',
     },
-    consider: '可以考虑',
-    helpFields: '对你有帮助的行业',
+    consider: '可以考虑的工作',
+    helpFields: '同样的工作，放在这些行业做更顺',
     timeHead: '时间怎样改变你',
     healthOpen: '想看健康',
     healthWarn: '这一块有人看了会担心。它只是传统说法，仅供参考和娱乐，不能代替医生。',
