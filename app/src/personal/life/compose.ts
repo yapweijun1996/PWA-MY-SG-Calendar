@@ -610,7 +610,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const sky = (chart.signs && circle?.sky.person(chart.signs, age)) ?? null;
   const result =
     own && age >= adult && chart.hourKnown && chart.stars
-      ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids, face: s.outer })
+      ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids })
       : null;
   const ziwei = result?.cards.length
     ? {

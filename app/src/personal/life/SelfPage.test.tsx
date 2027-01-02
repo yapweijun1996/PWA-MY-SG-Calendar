@@ -7,7 +7,6 @@ import { composeSelf, wordsFor } from './compose';
 import { buildChart } from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
 import { nobody, now, w } from './people.fixture';
-import { readSelf } from './reading';
 import { SelfPage } from './SelfPage';
 import { readBirth } from './tools';
 
@@ -32,7 +31,6 @@ test.skipIf(!built)('on the 18th birthday Zi Wei follows the star signs in the s
     age: 18,
     stars: chart.stars,
     ids: expect.objectContaining({ core: 'c' }),
-    face: readSelf(chart).outer,
   });
   expect(s.all.slice(-5).map((p) => p.id)).toEqual(['me-sky', ...ids]);
   expect(s.all.slice(-4)).toEqual(s.ziwei?.parts);
