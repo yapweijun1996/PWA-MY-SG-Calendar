@@ -410,6 +410,11 @@ for it. The meaning and the weight belong to the rules file. A missing birth tim
 that Zi Wei cannot place, leaves the reading to BaZi alone. The page of two people and the
 ten-year view use BaZi only.
 
+The optional `Circle.ziwei` supplies cards after the star signs on the Chinese personal
+page for adults with a known hour, placements and a personal reading. `Stars.year` holds
+the branch of the lunar year, which some small stars follow; the lunar date itself stays out.
+The rules and wording stay outside this repository.
+
 `signs.ts` adds the Western Sun, Moon and rising sign of each person, always from the civil
 clock and the place of birth. Method and limits: [WESTERN-SIGNS.md](WESTERN-SIGNS.md).
 

@@ -8,7 +8,7 @@ import type { DayAsk, DayFacts, DayPlan, Event, LoveYear, Meets } from './days';
 import { readPair, readSelf, type Link, type PairFacts } from './reading';
 import type { Part, Words } from './compose';
 import type { Signs } from './signs';
-import { landing, seat, type Seat } from './stars';
+import { landing, seat, type Seat, type Stars } from './stars';
 
 export type Kind = 'family' | 'couple' | 'friend' | 'work';
 export type Level = 'good' | 'plain' | 'bad';
@@ -96,6 +96,18 @@ export type Circle = {
     pillars: Pair[];
     shares: number[];
   }) => Person | null;
+  /** Zi Wei for one adult with a known birth hour. Null when there is nothing to say. */
+  ziwei?: (row: { sex: Sex; age: number; stars: Stars; ids: Person['ids']; face: number }) => {
+    head: string;
+    note: string;
+    cards: {
+      topic: 'self' | 'home' | 'travel' | 'friends';
+      area: string;
+      title: string;
+      text: string;
+      why: string;
+    }[];
+  } | null;
   youngTime?: (row: {
     age: number;
     teen: boolean;

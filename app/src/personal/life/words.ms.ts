@@ -1195,6 +1195,7 @@ export const ms: Words = {
     noVoice: 'Peranti ini tiada suara untuk bahasa ini.',
     /** Only shown where a build has wording for the signs. */
     sky: 'Bintang',
+    ziwei: 'Zi Wei',
     jumps: [
       'Anda kini',
       'Jenis',

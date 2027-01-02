@@ -60,7 +60,7 @@ describe.skipIf(!built)('Zi Wei placements beside the pillars', () => {
     expect(stars).toBeNull();
     expect(rest).toEqual(same);
     // Placements only: the lunar birth date stays out of the chart that tools read.
-    expect(Object.keys(placed!).sort()).toEqual(['at', 'changes', 'palaces']);
+    expect(Object.keys(placed!).sort()).toEqual(['at', 'changes', 'palaces', 'year']);
   });
   test('what one person sends to another lands on a palace of the other', async () => {
     const engine = await nodeEngine();

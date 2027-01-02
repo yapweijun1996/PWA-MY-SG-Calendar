@@ -605,7 +605,26 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       }
     : null;
   // Western signs, where a build has their wording.
-  const sky = (chart.signs && circleFor(words)?.sky.person(chart.signs, ageIn(chart, now))) ?? null;
+  const age = ageIn(chart, now);
+  const circle = circleFor(words);
+  const sky = (chart.signs && circle?.sky.person(chart.signs, age)) ?? null;
+  const result =
+    own && age >= adult && chart.hourKnown && chart.stars
+      ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids, face: s.outer })
+      : null;
+  const ziwei = result?.cards.length
+    ? {
+        head: result.head,
+        note: result.note,
+        parts: result.cards.map(({ topic, area, title, text, why }) => ({
+          id: `me-zw-${topic}`,
+          area,
+          title,
+          text: [text],
+          why,
+        })),
+      }
+    : null;
   const parts = [
     ...(young ?? [core]),
     type,
@@ -624,6 +643,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     health,
     luck,
     sky,
+    ...(ziwei?.parts ?? []),
     time,
   ];
   if (aboutChild(w, chart, now)) {
@@ -653,6 +673,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     pupil,
     career,
     sky,
+    ziwei,
     type,
     face,
     pull,

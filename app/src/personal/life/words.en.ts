@@ -1173,6 +1173,7 @@ export const en: Words = {
     noVoice: 'This device has no voice for this language.',
     /** Only shown where a build has wording for the signs. */
     sky: 'Star signs',
+    ziwei: 'Zi Wei',
     jumps: [
       'You now',
       'Type',

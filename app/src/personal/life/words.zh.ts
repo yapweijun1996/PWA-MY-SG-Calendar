@@ -880,6 +880,7 @@ export const zh = {
     noVoice: '这台设备没有这个语言的声音。',
     /** Only shown where a build has wording for the signs. */
     sky: '星座',
+    ziwei: '紫微',
     jumps: ['现在的你', '命格', '性格', '五行', '事业', '钱', '感情', '家人', '健康', '改运', '时间'],
     nowTitle: '给现在的你',
     nowSub: '选一下，建议会跟着变',

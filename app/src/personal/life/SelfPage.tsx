@@ -69,6 +69,7 @@ export function SelfPage({ full }: { full: () => void }) {
   const showNow = !child && !s.pupil && !s.young;
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
+  const jumps = [...u.jumps, u.sky, u.ziwei];
   const targets = [
     showNow ? 'me-now' : null,
     'me-type',
@@ -82,6 +83,7 @@ export function SelfPage({ full }: { full: () => void }) {
     'me-luck',
     s.time && 'me-time',
     s.sky && 'me-sky',
+    s.ziwei && 'me-zw',
   ];
   const judged = s.all.filter((p) => !advice.includes(p.id));
   const said = judged.filter((p) => saved.fit[markOf(p)] === 0).length;
@@ -96,7 +98,7 @@ export function SelfPage({ full }: { full: () => void }) {
           (id, i) =>
             id && (
               <button key={id} onClick={() => show(id)}>
-                {u.jumps[i] ?? u.sky}
+                {jumps[i]}
               </button>
             ),
         )}
@@ -242,6 +244,19 @@ export function SelfPage({ full }: { full: () => void }) {
           </Body>
         )}
       </div>
+      {s.ziwei && (
+        <>
+          <h2 className="head" id="me-zw">
+            {s.ziwei.head}
+          </h2>
+          <p className="small soft">{s.ziwei.note}</p>
+          <div className="grid">
+            {s.ziwei.parts.map((part) => (
+              <Body key={part.id} part={part} area={part.area} />
+            ))}
+          </div>
+        </>
+      )}
       {s.time && (
         <Card id={s.time.id}>
           <h2>{s.time.title}</h2>

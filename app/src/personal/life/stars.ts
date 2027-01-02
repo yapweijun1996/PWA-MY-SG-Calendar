@@ -4,6 +4,8 @@ import type { ZiweiResult } from '../protocol';
 import { natalLayers } from '../ziweiLayers';
 
 export type Stars = {
+  /** The branch of the lunar year of birth: some small stars follow it. */
+  year: number;
   /** The branch of every palace. */
   palaces: number[];
   /** The branch of every star; null for a month star of a leap month. */
@@ -15,8 +17,9 @@ export type Seat = { stars: number[]; borrowed: boolean; ji: boolean };
 
 export function starsOf(result: ZiweiResult): Stars | null {
   if ('unavailable' in result) return null;
-  const { auxiliary, changes } = natalLayers(result);
+  const { auxiliary, changes, branch } = natalLayers(result);
   return {
+    year: branch,
     palaces: result.palaces.map((p) => p.branch),
     at: [...result.stars, ...auxiliary],
     changes: changes.map((c) => c.star),
