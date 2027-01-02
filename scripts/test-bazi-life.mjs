@@ -512,7 +512,16 @@ async function journey({ width, language, dark }) {
     await app.locator('#me-now .chips').nth(0).locator('button').nth(1).click();
     await app.locator('#me-now .chips').nth(1).locator('button').nth(0).click();
     await app.locator('.mini button').first().click();
-    const shown = open + (await app.locator('main').innerText());
+    let shown = open + (await app.locator('main').innerText());
+    // The map of the home shows one side at a time: tap all eight.
+    const sides = app.locator('#me-house .house button');
+    assert.ok([0, 8].includes(await sides.count()), `${name} sides of the home`);
+    for (const side of await sides.all()) {
+      await side.click();
+      assert.equal(await app.locator('#me-house [aria-pressed=true]').count(), 1);
+      for (const line of await app.locator('#me-house .lines').allInnerTexts())
+        shown += `\n${await side.locator('b').innerText()} · ${line}`;
+    }
     const said = await page.evaluate(
       async ([birth, lang]) => ({
         reading: await window.baziTools.call('bazi_reading', { birth, lang }),
