@@ -628,6 +628,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       `level-${chart.level}`,
       ...(family === null ? [] : [`family-${family}`]),
       ...(career ? [`month-${s.type.god}`] : []),
+      ...(older ? [] : [`parents-${s.parents}`]),
       ...(result?.cards ?? []).map(({ topic, group }) => `${topic}-${group}`),
     ],
   };

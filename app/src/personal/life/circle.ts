@@ -84,7 +84,8 @@ export type Circle = {
     say: (signs: Signs) => Record<'sun' | 'moon' | 'rising', string>;
     /**
      * `above`: what the page already says of an adult, so that the signs neither deny nor repeat it. `cards` holds the
-     * strength (`level-weak`), the theme of the family card, the month god of the work card, and the Zi Wei groups.
+     * strength (`level-weak`), the theme of the family card and how parents get along with the reader, the month god
+     * of the work card, and the Zi Wei groups.
      */
     person: (
       signs: Signs,
