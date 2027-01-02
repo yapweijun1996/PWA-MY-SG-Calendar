@@ -1,4 +1,4 @@
-//! Western signs of one birth: Sun, Moon and rising sign, tropical zodiac. Method: docs/WESTERN-SIGNS.md.
+//! Western signs of one birth: Sun, Moon, rising sign, Venus and Mars, tropical zodiac. Method: docs/WESTERN-SIGNS.md.
 use super::Birth;
 use crate::chinese::{delta_t_seconds, sun_longitude};
 
@@ -11,7 +11,7 @@ const SUN_ERROR: f64 = 0.02;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sign {
     pub sign: u8,
-    /// The neighbour that a small error in the time would give. For an unknown time, the sign at the end of the day.
+    /// A neighbouring sign allowed by the time interval or longitude error.
     pub other: Option<u8>,
 }
 
@@ -21,6 +21,9 @@ pub struct Signs {
     pub moon: Sign,
     /// None without a birth time.
     pub rising: Option<Sign>,
+    /// Planet signs are available for civil years 1925 through 2045 only.
+    pub venus: Option<Sign>,
+    pub mars: Option<Sign>,
 }
 
 fn sin(degrees: f64) -> f64 {
@@ -121,6 +124,78 @@ fn moon_longitude(jde: f64) -> f64 {
     (mean + series / 1e6 + nutation / 3600.0).rem_euclid(360.0)
 }
 
+// JPL, Approximate Positions of the Planets, Table 1 (1800–2050).
+// J2000 elements and rates per Julian century: a (AU), e, I, L, perihelion and node (degrees).
+type Orbit = [[f64; 6]; 2];
+#[rustfmt::skip]
+const EARTH_MOON: Orbit = [
+    [1.00000261, 0.01671123, -0.00001531, 100.46457166, 102.93768193, 0.0],
+    [0.00000562, -0.00004392, -0.01294668, 35999.37244981, 0.32327364, 0.0],
+];
+#[rustfmt::skip]
+const VENUS: Orbit = [
+    [0.72333566, 0.00677672, 3.39467605, 181.97909950, 131.60246718, 76.67984255],
+    [0.00000390, -0.00004107, -0.00078890, 58517.81538729, 0.00268329, -0.27769418],
+];
+#[rustfmt::skip]
+const MARS: Orbit = [
+    [1.52371034, 0.09339410, 1.84969142, -4.55343205, -23.94362959, 49.55953891],
+    [0.00001847, 0.00007882, -0.00813131, 19140.30268499, 0.44441088, -0.29257343],
+];
+
+// Largest sampled Horizons errors, rounded up in degrees.
+const VENUS_ERROR: f64 = 0.014_335;
+const MARS_ERROR: f64 = 0.041_209;
+
+fn heliocentric(orbit: &Orbit, t: f64) -> [f64; 3] {
+    let [a, e, i, l, peri, node] = std::array::from_fn(|k| orbit[0][k] + orbit[1][k] * t);
+    let m = (l - peri).to_radians();
+    let mut anomaly = m;
+    for _ in 0..4 {
+        anomaly -= (anomaly - e * anomaly.sin() - m) / (1.0 - e * anomaly.cos());
+    }
+    let x = a * (anomaly.cos() - e);
+    let y = a * (1.0 - e * e).sqrt() * anomaly.sin();
+    let w = peri - node;
+    let u = x * cos(w) - y * sin(w);
+    let v = x * sin(w) + y * cos(w);
+    [
+        u * cos(node) - v * cos(i) * sin(node),
+        u * sin(node) + v * cos(i) * cos(node),
+        v * sin(i),
+    ]
+}
+
+fn nutation(t: f64) -> f64 {
+    (-17.2 * sin(125.04 - 1934.136 * t)
+        - 1.32 * sin(2.0 * (280.4665 + 36_000.769_8 * t))
+        - 0.23 * sin(2.0 * (218.316_447_7 + 481_267.881_234_21 * t)))
+        / 3600.0
+}
+
+/// Apparent geocentric longitude of date. Approximate Earth by the Earth-Moon barycentre.
+fn planet_longitude(orbit: &Orbit, jde: f64) -> f64 {
+    let t = (jde - 2_451_545.0) / 36_525.0;
+    let [ex, ey, ez] = heliocentric(&EARTH_MOON, t);
+    let relative = |time| {
+        let [x, y, z] = heliocentric(orbit, time);
+        [x - ex, y - ey, z - ez]
+    };
+    // Retard the planet by one light travel time, keeping Earth at reception.
+    let [x, y, z] = relative(t);
+    let distance = (x * x + y * y + z * z).sqrt();
+    let [x, y, _] = relative(t - distance * 0.005_775_518 / 36_525.0);
+    let longitude = y.atan2(x).to_degrees();
+    let sun = (-ey).atan2(-ex).to_degrees();
+    let aberration = -0.00569 * cos(longitude - sun);
+    (longitude + precession(t) + nutation(t) + aberration).rem_euclid(360.0)
+}
+
+/// IAU 2006 general precession in longitude, as in sky-times.ts.
+fn precession(t: f64) -> f64 {
+    (5_028.796_195 * t + 1.105_434_8 * t * t) / 3600.0
+}
+
 /// The degree of the ecliptic that rises in the east, for an instant in universal time.
 fn ascendant(ut: f64, latitude: f64, longitude: f64) -> f64 {
     let days = ut - 2_451_545.0;
@@ -147,16 +222,33 @@ pub fn signs(birth: Birth, latitude: f64, longitude: f64) -> Option<Signs> {
     let known = birth.minute().is_some();
     let doubt = if known { DOUBT_MIN / 1440.0 } else { 0.0 };
     let read = |margin: f64, at: &dyn Fn(f64) -> f64| {
-        let first = sign_of(at(start - doubt) - margin);
-        let last = sign_of(at(end + doubt) + margin);
+        let begin = at(start - doubt);
+        let finish = at(end + doubt);
+        let first = sign_of(begin - margin);
+        let last = sign_of(finish + margin);
         // A whole unknown day starts with its first sign. A known minute has a sign of its own.
         let sign = if known { sign_of(at(start)) } else { first };
-        let other = [last, first].into_iter().find(|&s| s != sign);
+        // Either endpoint can be the lower longitude during retrograde motion.
+        let other = [
+            last,
+            first,
+            sign_of(begin + margin),
+            sign_of(finish - margin),
+        ]
+        .into_iter()
+        .find(|&s| s != sign);
         Sign { sign, other }
+    };
+    let planet = |orbit: &Orbit, margin| {
+        (1925..=2045)
+            .contains(&birth.date().year)
+            .then(|| read(margin, &|ut| planet_longitude(orbit, ut + later)))
     };
     Some(Signs {
         sun: read(SUN_ERROR, &|ut| sun_longitude(ut + later)),
         moon: read(0.0, &|ut| moon_longitude(ut + later)),
+        venus: planet(&VENUS, VENUS_ERROR),
+        mars: planet(&MARS, MARS_ERROR),
         rising: known.then(|| read(0.0, &|ut| ascendant(ut, latitude, longitude))),
     })
 }
@@ -178,6 +270,64 @@ mod tests {
             Region::PeninsularMalaysia,
         )
         .unwrap()
+    }
+
+    #[test]
+    fn planets_agree_with_horizons() {
+        let table = include_str!("../../../../tests/fixtures/planets-jpl-1925-2045.csv");
+        let (mut rows, mut venus, mut mars) = (0, 0.0_f64, 0.0_f64);
+        for line in table.lines().filter(|l| !l.starts_with('#')).skip(1) {
+            let mut cells = line.split(',');
+            let date = CivilDate::parse(cells.next().unwrap()).unwrap();
+            assert_eq!(
+                date,
+                CivilDate::new(1925, 1, 1).unwrap().add_days(73 * rows)
+            );
+            let jde = date.to_jdn() as f64 - 0.5 + delta_t_seconds(date.year) / 86_400.0;
+            let mut error = |orbit| {
+                apart(
+                    planet_longitude(orbit, jde),
+                    cells.next().unwrap().parse().unwrap(),
+                )
+            };
+            venus = venus.max(error(&VENUS));
+            mars = mars.max(error(&MARS));
+            rows += 1;
+        }
+        println!("{rows} moments, degrees: Venus {venus:.10}, Mars {mars:.10}");
+        assert_eq!(rows, 601);
+        for (worst, margin) in [(venus, VENUS_ERROR), (mars, MARS_ERROR)] {
+            assert!(worst <= margin && margin - worst < 1e-6 && margin <= 0.1);
+        }
+    }
+
+    #[test]
+    fn planet_range_and_retrograde_borders() {
+        let at = |date, minute| signs(birth(date, minute), 1.49, 103.74).unwrap();
+        for day in ["1924-12-31", "2046-01-01"] {
+            let s = at(day, Some(720));
+            assert_eq!((s.venus, s.mars), (None, None));
+            assert!(s.rising.is_some());
+        }
+        for day in ["1925-01-01", "2045-12-31"] {
+            let s = at(day, None);
+            assert!(s.venus.is_some() && s.mars.is_some());
+        }
+        // Both pass into the preceding sign during the local day.
+        assert_eq!(
+            at("2025-03-27", None).venus,
+            Some(Sign {
+                sign: 0,
+                other: Some(11)
+            })
+        );
+        assert_eq!(
+            at("2025-01-06", None).mars,
+            Some(Sign {
+                sign: 4,
+                other: Some(3)
+            })
+        );
     }
 
     #[test]

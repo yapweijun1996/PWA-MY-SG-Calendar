@@ -81,8 +81,13 @@ export type Circle = {
   group: (kind: Kind, people: Member[], f: Facts) => GroupAnswer;
   sky: {
     /** The names of the signs. */
-    say: (signs: Signs) => Record<keyof Signs, string>;
-    person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
+    say: (signs: Signs) => Record<'sun' | 'moon' | 'rising', string>;
+    /** `above`: what the page already says of an adult, so that the signs neither deny nor repeat it. */
+    person: (
+      signs: Signs,
+      age: number,
+      above?: { ids: Person['ids']; ziwei: string[] } | null,
+    ) => Part & { rows: { name: string; habits: string[] }[] };
   };
   /** Null for a reader that it has no words for. */
   person: (row: {
@@ -123,6 +128,8 @@ export type Circle = {
     note: string;
     cards: {
       topic: 'self' | 'home' | 'travel' | 'friends';
+      /** Names the claim that was told. */
+      group: string;
       area: string;
       title: string;
       text: string;

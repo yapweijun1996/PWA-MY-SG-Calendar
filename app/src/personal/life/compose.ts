@@ -617,12 +617,16 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
         ),
       }
     : null;
-  // Western signs, where a build has their wording.
-  const sky = (chart.signs && circle?.sky.person(chart.signs, age)) ?? null;
   const result =
     own && age >= adult && chart.hourKnown && chart.stars
       ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids, family })
       : null;
+  // Western signs, where a build has their wording.
+  const above = own && {
+    ids: own.ids,
+    ziwei: (result?.cards ?? []).map(({ topic, group }) => `${topic}-${group}`),
+  };
+  const sky = (chart.signs && circle?.sky.person(chart.signs, age, above)) ?? null;
   const ziwei = result?.cards.length
     ? {
         head: result.head,

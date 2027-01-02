@@ -90,7 +90,8 @@ async function run(data: unknown) {
           { SG: 0, MY: 1, EAST: 2 }[region],
           ...data.place,
         );
-        return count === 6 ? Array.from({ length: 6 }, (_, i) => private_field(i)) : 'bad-request';
+        // Venus and Mars follow the six counted fields.
+        return count === 6 ? Array.from({ length: 10 }, (_, i) => private_field(i)) : 'bad-request';
       }
       const { kind, input } = data;
       const raw = Number(input.date.replaceAll('-', ''));

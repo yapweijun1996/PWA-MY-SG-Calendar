@@ -48,7 +48,7 @@ export async function nodeEngine(): Promise<Engine> {
       const { latitude, longitude } = capitals[city]!;
       const count = call.private_signs!(raw(b), b.minute ?? -1, region[b.region], latitude, longitude);
       return decodeSigns(
-        Array.from({ length: count }, (_, i) => call.private_field!(i)),
+        Array.from({ length: count + 4 }, (_, i) => call.private_field!(i)),
         b.minute !== null,
       );
     },

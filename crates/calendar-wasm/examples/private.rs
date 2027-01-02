@@ -139,6 +139,7 @@ pub extern "C" fn private_calculate(
 }
 
 /// Sun, Moon and rising sign, each followed by its neighbour or -1. Always the civil clock of the birth.
+/// Venus and Mars follow in fields 6 to 9. The count stays 6: a page kept from an earlier release accepts nothing else.
 /// Degrees stay inside: together they would give away the birth time.
 #[no_mangle]
 pub extern "C" fn private_signs(
@@ -152,7 +153,7 @@ pub extern "C" fn private_signs(
         .ok()
         .and_then(|b| western::signs(b, latitude, longitude))
         .map(|s| {
-            [Some(s.sun), Some(s.moon), s.rising]
+            [Some(s.sun), Some(s.moon), s.rising, s.venus, s.mars]
                 .into_iter()
                 .flat_map(|x| {
                     let code = |n: Option<u8>| n.map_or(-1., f64::from);
@@ -161,7 +162,7 @@ pub extern "C" fn private_signs(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    let size = row.len() as i32;
+    let size = row.len().min(6) as i32;
     RECORD.set(row);
     size
 }
