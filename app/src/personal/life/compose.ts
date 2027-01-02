@@ -481,12 +481,10 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
           ),
         };
   const match = own && said('me-match', 'match');
+  const family = direct && !older && s.parents === 'none' ? null : themeOf(s.homeGod);
   const home: Part = {
     id: 'me-home',
-    title:
-      direct && !older && s.parents === 'none'
-        ? '跟父母少有争执，忙起来就少见面'
-        : w.home[themeOf(s.homeGod)]!,
+    title: family === null ? '跟父母少有争执，忙起来就少见面' : w.home[family]!,
     text: older
       ? []
       : [
@@ -610,7 +608,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   const sky = (chart.signs && circle?.sky.person(chart.signs, age)) ?? null;
   const result =
     own && age >= adult && chart.hourKnown && chart.stars
-      ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids })
+      ? circle?.ziwei?.({ sex: chart.sex, age, stars: chart.stars, ids: own.ids, family })
       : null;
   const ziwei = result?.cards.length
     ? {

@@ -97,7 +97,14 @@ export type Circle = {
     shares: number[];
   }) => Person | null;
   /** Zi Wei for one adult with a known birth hour. Null when there is nothing to say. */
-  ziwei?: (row: { sex: Sex; age: number; stars: Stars; ids: Person['ids'] }) => {
+  ziwei?: (row: {
+    sex: Sex;
+    age: number;
+    stars: Stars;
+    ids: Person['ids'];
+    /** The theme that the card about the family speaks of; null when that card speaks of something else. */
+    family: number | null;
+  }) => {
     head: string;
     note: string;
     cards: {

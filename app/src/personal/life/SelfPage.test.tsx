@@ -31,6 +31,7 @@ test.skipIf(!built)('on the 18th birthday Zi Wei follows the star signs in the s
     age: 18,
     stars: chart.stars,
     ids: expect.objectContaining({ core: 'c' }),
+    family: null,
   });
   expect(s.all.slice(-5).map((p) => p.id)).toEqual(['me-sky', ...ids]);
   expect(s.all.slice(-4)).toEqual(s.ziwei?.parts);
