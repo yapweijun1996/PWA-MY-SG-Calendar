@@ -544,7 +544,9 @@ async function journey({ width, language, dark }) {
     await step('8-self-open', false);
     await page.screenshot({ path: `${output}/${name}-8-now.png` });
     // Star signs: two rows in Chinese, nothing in a language without wording.
-    assert.equal(await app.locator('#me-sky .habit').count(), direct ? 2 : 0, `${name} star signs`);
+    // The Sun and the Moon, and Venus and Mars where no other card says the same or the opposite.
+    const signs = await app.locator('#me-sky .habit').count();
+    assert.ok(direct ? signs >= 2 && signs <= 4 : signs === 0, `${name} star signs: ${signs}`);
     for (const id of [
       ...(direct ? ['me-sky'] : []),
       'me-help',
