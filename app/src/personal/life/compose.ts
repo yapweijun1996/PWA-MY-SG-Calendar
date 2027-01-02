@@ -624,7 +624,12 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
   // Western signs, where a build has their wording.
   const above = own && {
     ids: own.ids,
-    ziwei: (result?.cards ?? []).map(({ topic, group }) => `${topic}-${group}`),
+    cards: [
+      `level-${chart.level}`,
+      ...(family === null ? [] : [`family-${family}`]),
+      ...(career ? [`month-${s.type.god}`] : []),
+      ...(result?.cards ?? []).map(({ topic, group }) => `${topic}-${group}`),
+    ],
   };
   const sky = (chart.signs && circle?.sky.person(chart.signs, age, above)) ?? null;
   const ziwei = result?.cards.length

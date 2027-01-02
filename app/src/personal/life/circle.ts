@@ -82,11 +82,14 @@ export type Circle = {
   sky: {
     /** The names of the signs. */
     say: (signs: Signs) => Record<'sun' | 'moon' | 'rising', string>;
-    /** `above`: what the page already says of an adult, so that the signs neither deny nor repeat it. */
+    /**
+     * `above`: what the page already says of an adult, so that the signs neither deny nor repeat it. `cards` holds the
+     * strength (`level-weak`), the theme of the family card, the month god of the work card, and the Zi Wei groups.
+     */
     person: (
       signs: Signs,
       age: number,
-      above?: { ids: Person['ids']; ziwei: string[] } | null,
+      above?: { ids: Person['ids']; cards: string[] } | null,
     ) => Part & { rows: { name: string; habits: string[] }[] };
   };
   /** Null for a reader that it has no words for. */
