@@ -1,7 +1,7 @@
 /**
  * Walks the BaZi reading in a real Chrome against a running preview (`npm run preview:bazi`).
  * The AI service is always a stand-in here.
- * Usage: node scripts/test-bazi-life.mjs [address] [widths, for example 390,1360] [webkit]. Pictures go to test-results/bazi-life.
+ * Usage: node scripts/test-bazi-life.mjs [address] [widths, for example 390,1360] [webkit or chrome] [one job, for example zh-Hans-390]. Pictures go to test-results/bazi-life.
  */
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -201,15 +201,10 @@ async function circle(page, app, name, step) {
         if (await views.count()) await views.nth(v).click();
         await fits(page, `${name} ${pair} ${v}`);
         const text = await sheet.innerText();
-        assert.match(text, /星座怎么看/, `${pair} star signs`);
+        // One answer only: no second method beside it.
+        assert.doesNotMatch(text, /星座|紫微|两套/, `${pair} second opinion`);
         if (/小雨|小杰|秀兰|大伟/.test(pair)) assert.doesNotMatch(text, /当情侣看|变成情侣/, pair);
       }
-      // BaZi and Zi Wei are both named, unless a birth time is missing.
-      const both = await app.locator('.layer .two span').count();
-      assert.ok(
-        both === 2 || /没填出生时间|排不出来/.test(await app.locator('.layer').innerText()),
-        `${name} two systems`,
-      );
       if (!i) await page.screenshot({ path: `${output}/${name}-10-circle${kind}-pair.png` });
       await shut();
     }
@@ -337,17 +332,11 @@ async function ask(page, app, name, step) {
   }
   await page.screenshot({ path: `${output}/${name}-13-ask.png` });
   await app.locator('#ask-answer .acts .text').click();
-  await app.locator('#ask-answer summary').click();
-  assert.equal(await app.locator('.plate li').count(), 9);
-  assert.equal(await app.locator('.plate .on').count(), 1);
+  assert.equal(await app.locator('.plate').count(), 0, 'no board beside the answer');
   await app.locator('[name=where]').selectOption('MY-12');
   await app.locator('#ask-answer').waitFor();
-  await app.locator('#ask-answer .plate, #ask-answer summary').first().waitFor();
-  if (!(await app.locator('.plate').isVisible())) await app.locator('#ask-answer summary').click();
   await readable(page, `${name} ask`);
-  await step('13-ask-plate', false);
-  await app.locator('.plate').evaluate((d) => d.scrollIntoView({ block: 'end' }));
-  await page.screenshot({ path: `${output}/${name}-13-ask-plate.png` });
+  await step('13-ask-place', false);
 }
 
 async function journey({ width, language, dark }) {
@@ -1048,6 +1037,7 @@ const jobs = [
     })),
   ),
 ];
+if (process.argv[5]) jobs.splice(0, jobs.length, ...jobs.filter((job) => job.name === process.argv[5]));
 const results = [];
 // Four at a time keeps the computer responsive.
 await Promise.all(
