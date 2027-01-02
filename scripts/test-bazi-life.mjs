@@ -447,7 +447,8 @@ async function journey({ width, language, dark }) {
       await app.locator('#year .areas > div').nth(2).waitFor();
       assert.match(await app.locator('#year summary').innerText(), /2031/);
       assert.ok((await app.locator('#year .areas').innerText()).includes(preview));
-      assert.equal(await app.locator('#year .areas > div').count(), 3);
+      // What belongs to none of the three matters stands apart as a last row.
+      assert.match((await app.locator('#year .areas dt').allTextContents()).join(), /^工作,钱,感情(,另外)?$/);
       await app.locator('#year').getByRole('button', { name: '逐月细看' }).click();
       await app.locator('.asked .months').first().waitFor();
       assert.equal(await app.locator('.asked .months > div').count(), 12);

@@ -167,26 +167,36 @@ describe.skipIf(!built)('whole reading on the first page', () => {
     expect(card()).toBeNull();
   });
 
-  test.each(['person', 'tab', 'pagehide'])(
-    'a late reply cannot be saved after switching %s',
+  test.each(['person', 'tab'])(
+    'a reading that was asked for is kept while another %s is open, and asked for once',
     async (change) => {
       const other = { id: 'other', kind: 3, birth: { ...saved.person, name: 'Other' }, job: 0, love: 1 };
-      const { fetch, click, save } = await mount({ ...saved, partners: [other] });
+      const { fetch, card, button, click, save } = await mount({ ...saved, partners: [other] });
+      const away = async () => {
+        if (change === 'tab') return click('.tabs button:nth-child(2)');
+        await click('.who');
+        await click('.persons button:nth-child(2)');
+      };
+      const back = async () => {
+        if (change === 'tab') return click('.tabs button:first-child');
+        await click('.who');
+        await click('.persons button:first-child');
+      };
       let finish!: (response: Response) => void;
       fetch.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
       await click();
-      const signal = fetch.mock.calls[1]![1]!.signal!;
-      if (change === 'person') {
-        await click('.who');
-        await click('.persons button:nth-child(2)');
-      } else if (change === 'tab') await click('.tabs button:nth-child(2)');
-      else
-        await act(async () => {
-          window.dispatchEvent(new Event('pagehide'));
-        });
-      expect(signal.aborted).toBe(true);
-      await act(async () => finish(Response.json({ text: 'Too late' })));
+      await away();
+      if (change === 'person') expect(button().disabled).toBe(false);
+      await back();
+      expect(button().disabled).toBe(true);
+      await away();
+      await act(async () => finish(Response.json({ text: 'Paid once' })));
       expect(save).not.toHaveBeenCalled();
+      await back();
+      expect(card().textContent).toContain('Paid once');
+      expect(button()).toBeNull();
+      expect(fetch.mock.calls.filter(([url]) => String(url).endsWith('/tell'))).toHaveLength(1);
+      expect(save).toHaveBeenCalledTimes(1);
     },
   );
 });
