@@ -1174,6 +1174,7 @@ export const en: Words = {
     /** Only shown where a build has wording for the signs. */
     sky: 'Star signs',
     ziwei: 'Zi Wei',
+    house: 'Home',
     jumps: [
       'You now',
       'Type',

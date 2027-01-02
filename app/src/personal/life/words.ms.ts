@@ -1196,6 +1196,7 @@ export const ms: Words = {
     /** Only shown where a build has wording for the signs. */
     sky: 'Bintang',
     ziwei: 'Zi Wei',
+    house: 'Rumah',
     jumps: [
       'Anda kini',
       'Jenis',

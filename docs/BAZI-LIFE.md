@@ -415,6 +415,11 @@ page for adults with a known hour, placements and a personal reading. `Stars.yea
 the branch of the lunar year, which some small stars follow; the lunar date itself stays out.
 The rules and wording stay outside this repository.
 
+The optional `Circle.house` adds `me-house` for adults with a Chinese personal reading.
+It uses the chart’s Li Chun year and needs no birth hour unless that year is uncertain.
+The shared reading lists all eight sides. The page keeps the selected side in memory
+and omits directions from `me-luck` while the map is present.
+
 `signs.ts` adds the Western Sun, Moon and rising sign of each person, always from the civil
 clock and the place of birth. Method and limits: [WESTERN-SIGNS.md](WESTERN-SIGNS.md).
 

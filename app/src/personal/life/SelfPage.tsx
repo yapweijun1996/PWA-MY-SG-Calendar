@@ -14,7 +14,7 @@ import { Card, Fit, Listen, Reason, Situation, useLife } from './bits';
 import { personWords } from './self.zh';
 
 /** Advice has nothing to agree with, so it only shows its reason. */
-const advice = ['me-now', 'me-luck'];
+const advice = ['me-now', 'me-luck', 'me-house'];
 const markOf = (part: Pick<Part, 'id' | 'mark'>) => part.mark ?? part.id;
 function Foot({ part }: { part: Pick<Part, 'id' | 'why' | 'mark'> }) {
   return (
@@ -51,6 +51,45 @@ const Rows = ({ rows }: { rows: { name: string; habits: string[] }[] }) =>
     </div>
   ));
 
+function House({ house }: { house: NonNullable<ReturnType<typeof composeSelf>['house']> }) {
+  const [chosen, choose] = useState(house.first);
+  const side = house.sides[chosen]!;
+  return (
+    <Body part={house} area={house.area}>
+      <div className="ten house" role="group" aria-label={house.area}>
+        {[7, 0, 1, 6, null, 2, 5, 4, 3].map((i) => {
+          if (i === null) return <b key="centre">{house.centre}</b>;
+          const { name, mark, good } = house.sides[i]!;
+          return (
+            <button
+              key={i}
+              className={good ? 'good' : 'bad'}
+              aria-pressed={chosen === i}
+              onClick={() => choose(i)}
+            >
+              <b>{name}</b>
+              <span>{mark}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <b>
+          {side.name} · {side.mark}
+        </b>
+        {side.lines.map(({ place, good, text }) => (
+          <p className="lines" key={place}>
+            <b className={good ? 'when' : 'bad'}>
+              {place} {good ? '✓' : '✗'}
+            </b>{' '}
+            {text}
+          </p>
+        ))}
+      </div>
+    </Body>
+  );
+}
+
 export function SelfPage({ full }: { full: () => void }) {
   const life = useLife();
   const { w, chart, now, saved, show } = life;
@@ -69,7 +108,7 @@ export function SelfPage({ full }: { full: () => void }) {
   const showNow = !child && !s.pupil && !s.young;
   const today = adviceNow(chart, w, now, saved.job, saved.love);
   const colon = w.lang === 'zh-Hans' ? '：' : ': ';
-  const jumps = [...u.jumps, u.sky, u.ziwei];
+  const jumps = [...u.jumps, u.sky, u.ziwei, u.house];
   const targets = [
     showNow ? 'me-now' : null,
     'me-type',
@@ -84,6 +123,7 @@ export function SelfPage({ full }: { full: () => void }) {
     s.time && 'me-time',
     s.sky && 'me-sky',
     s.ziwei && 'me-zw',
+    s.house?.id,
   ];
   const judged = s.all.filter((p) => !advice.includes(p.id));
   const said = judged.filter((p) => saved.fit[markOf(p)] === 0).length;
@@ -257,6 +297,7 @@ export function SelfPage({ full }: { full: () => void }) {
           </div>
         </>
       )}
+      {s.house && <House key={s.house.first} house={s.house} />}
       {s.time && (
         <Card id={s.time.id}>
           <h2>{s.time.title}</h2>

@@ -534,6 +534,12 @@
         0 0 0 3px var(--main);
     }
   }
+  .ten.house {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    > b {
+      place-self: center;
+    }
+  }
   .answers summary {
     min-height: 44px;
     padding: 0;

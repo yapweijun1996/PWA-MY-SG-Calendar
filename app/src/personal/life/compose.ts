@@ -1,4 +1,5 @@
 // Puts the facts of reading.ts into sentences. Pages, cards, read-aloud and agent tools all use these results.
+import { sidesOf } from './house';
 import { dailyHabits } from './scenes.zh';
 import { ageIn, mod, theme, type Chart, type Decade, type Reader } from './facts';
 import { decadeAt, isKey, readPair, readSelf, readYear, type PairTone, type YearFacts } from './reading';
@@ -538,19 +539,33 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       chart.level,
     ),
   };
+  const age = ageIn(chart, now);
+  const circle = circleFor(words);
+  const sides = own && age >= adult ? sidesOf(chart) : null;
+  const map = sides && circle?.house?.({ sex: chart.sex, age, sides });
+  const house =
+    map && sides
+      ? {
+          ...map,
+          id: 'me-house',
+          first: sides.indexOf(0),
+          text: [map.text],
+          why: plainOnly(map.why),
+        }
+      : null;
   const luck: Part & { rows: { name: string; habits: string[] }[] } = {
     id: 'me-luck',
-    title: circleFor(w) ? `想转运，多亲近${helps.join('和')}` : w.luckTitle,
+    title: circle ? `想转运，多亲近${helps.join('和')}` : w.luckTitle,
     text: [],
     rows: s.helpElements.map((e) => {
       const [color, way, place, habit] = w.luck[e]!;
       return {
-        name: w.luckRow(w.elements[e]!, color, way),
+        name: w.luckRow(w.elements[e]!, color, house ? '' : way),
         habits: pupil || direct ? dailyHabits(chart, e, reader.stage) : [place, habit],
       };
     }),
     tip: w.luckNote,
-    why: w.luckWhy(helps),
+    why: w.luckWhy(helps, !house),
   };
 
   const at = decadeAt(chart, now);
@@ -603,8 +618,6 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
       }
     : null;
   // Western signs, where a build has their wording.
-  const age = ageIn(chart, now);
-  const circle = circleFor(words);
   const sky = (chart.signs && circle?.sky.person(chart.signs, age)) ?? null;
   const result =
     own && age >= adult && chart.hourKnown && chart.stars
@@ -642,6 +655,17 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     luck,
     sky,
     ...(ziwei?.parts ?? []),
+    house && {
+      id: house.id,
+      title: house.title,
+      why: house.why,
+      text: [
+        ...house.text,
+        ...house.sides.flatMap(({ name, lines }) =>
+          lines.map(({ place, good, text }) => `${name} · ${place} ${good ? '✓' : '✗'} ${text}`),
+        ),
+      ],
+    },
     time,
   ];
   if (aboutChild(w, chart, now)) {
@@ -672,6 +696,7 @@ export function composeSelf(chart: Chart, words: Words, now: Date, who: Reader) 
     career,
     sky,
     ziwei,
+    house,
     type,
     face,
     pull,

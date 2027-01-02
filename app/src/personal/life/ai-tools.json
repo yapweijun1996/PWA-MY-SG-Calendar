@@ -11,7 +11,7 @@
   },
   {
     "name": "read_person",
-    "description": "The personal reading with its reasons. Name one part, or leave it out for all parts. sky is the Western star signs (星座): Sun, Moon and rising.",
+    "description": "The personal reading with its reasons. Name one part, or leave it out for all parts. sky is the Western star signs (星座): Sun, Moon and rising. house is which sides of the home suit the bedroom, the kitchen and the main door (Chinese, 18 and over).",
     "parameters": {
       "type": "object",
       "properties": {
@@ -34,7 +34,8 @@
             "guide",
             "health",
             "luck",
-            "time"
+            "time",
+            "house"
           ]
         }
       },

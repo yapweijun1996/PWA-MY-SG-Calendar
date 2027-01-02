@@ -84,7 +84,7 @@ export type Circle = {
     say: (signs: Signs) => Record<keyof Signs, string>;
     person: (signs: Signs, age: number) => Part & { rows: { name: string; habits: string[] }[] };
   };
-  /** Null for a reader that it has no words for: under 18, or without a birth time. */
+  /** Null for a reader that it has no words for. */
   person: (row: {
     sex: Sex;
     age: number;
@@ -96,6 +96,20 @@ export type Circle = {
     pillars: Pair[];
     shares: number[];
   }) => Person | null;
+  /** Which sides of the home suit one adult, clockwise from north. */
+  house?: (row: { sex: Sex; age: number; sides: number[] }) => {
+    area: string;
+    title: string;
+    text: string;
+    centre: string;
+    why: string;
+    sides: {
+      name: string;
+      good: boolean;
+      mark: string;
+      lines: { place: string; good: boolean; text: string }[];
+    }[];
+  } | null;
   /** Zi Wei for one adult with a known birth hour. Null when there is nothing to say. */
   ziwei?: (row: {
     sex: Sex;

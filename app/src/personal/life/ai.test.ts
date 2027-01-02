@@ -136,11 +136,13 @@ describe.skipIf(!built)('tools of the built-in AI', () => {
   test('every part in the list can be read and says what the page says', async () => {
     const { page, run } = await pageOf(mei);
     const shown = composeSelf(page.chart, page.w, now, unsaid).all;
-    // Star signs have no English wording.
-    expect((await run('read_person', { part: 'sky' })).result.error).toMatch(/no such part/);
+    // Star signs and the sides of the home have no English wording.
+    const chinese = ['sky', 'house'];
+    for (const part of chinese)
+      expect((await run('read_person', { part })).result.error).toMatch(/no such part/);
     const parts = definitions
       .find((d) => d.name === 'read_person')!
-      .parameters.properties.part!.enum.filter((p) => p !== 'sky');
+      .parameters.properties.part!.enum.filter((p) => !chinese.includes(p));
     expect(shown.map((p) => p.id)).toEqual(expect.arrayContaining(parts.map((p) => `me-${p}`)));
     for (const part of parts) {
       const { result, shown: at } = await run('read_person', { part });

@@ -445,10 +445,10 @@ export const zh = {
     ['蓝色和黑色', '北边', '保持浴室和厨房干爽，漏水马上修。', '留一段安静的时间，散步时走近水边。'],
   ] as [string, string, string, string][],
   luckTitle: '想调整运气，可以从这些小事开始',
-  luckRow: (el: string, color: string, way: string) => `${el}：${color}，${way}`,
+  luckRow: (el: string, color: string, way: string) => `${el}：${color}${way ? '，' + way : ''}`,
   luckNote: '当作生活习惯就好，不用为它花钱，也不用买任何开运物品。',
-  luckWhy: (els: string[]) =>
-    `照传统的算法，${both(els)}最帮得到你，所以列的是${els.length > 1 ? '它们' : '它'}的颜色和方向。这是民间说法，图个心安。⟦取${both(els)}。⟧`,
+  luckWhy: (els: string[], directions = true) =>
+    `照传统的算法，${both(els)}最帮得到你，所以列的是${els.length > 1 ? '它们' : '它'}的颜色${directions ? '和方向' : ''}。这是民间说法，图个心安。⟦取${both(els)}。⟧`,
 
   situations: ['上班', '创业', '带孩子', '找工作', '读书', '退休'],
   loves: ['单身', '有伴侣'],
@@ -881,6 +881,7 @@ export const zh = {
     /** Only shown where a build has wording for the signs. */
     sky: '星座',
     ziwei: '紫微',
+    house: '方位',
     jumps: ['现在的你', '命格', '性格', '五行', '事业', '钱', '感情', '家人', '健康', '改运', '时间'],
     nowTitle: '给现在的你',
     nowSub: '选一下，建议会跟着变',
