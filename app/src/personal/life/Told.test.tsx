@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { personOf } from './circle';
 import { Life } from './Life';
 import * as facts from './facts';
 import { built, nodeEngine } from './nodeEngine.fixture';
@@ -71,7 +72,7 @@ describe.skipIf(!built)('whole reading on the first page', () => {
     });
     expect(button().disabled).toBe(true);
     expect(card().textContent).toContain(w.ai.thinking);
-    const expected = tellFacts(chart, saved, now)!;
+    const expected = tellFacts(chart, saved, now, personOf(chart, w, now, saved))!;
     expect(fetch).toHaveBeenCalledTimes(2);
     expect(fetch.mock.calls[1]![0]).toBe('/api/calendar-ai/tell');
     expect(JSON.parse(String(fetch.mock.calls[1]![1]!.body))).toEqual({ facts: expected });
@@ -136,7 +137,7 @@ describe.skipIf(!built)('whole reading on the first page', () => {
 
   test('on reopening, only a matching reading replaces the button', async () => {
     const chart = await facts.buildChart(saved.person, await nodeEngine(), new AbortController().signal);
-    const key = tellKey(tellFacts(chart, saved, now)!);
+    const key = tellKey(tellFacts(chart, saved, now, personOf(chart, w, now, saved))!);
     const { card, button, click, fetch } = await mount({ ...saved, told: { key, text: 'Saved reading' } });
     expect(card().textContent).toContain('Saved reading');
     expect(button()).toBeNull();

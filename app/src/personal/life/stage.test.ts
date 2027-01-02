@@ -67,9 +67,9 @@ test.skipIf(!built)(
           ]),
           Array.from({ length: 90 }, (_, i) => cardOf(c, focus + i, w, now, nobody)),
         ]);
-      // Only the newborn switches to following. Its words changed once more on 2027-01-02: nine sentences, checked one by one.
+      // Only the newborn switches to following. Its words changed once more on 2027-01-02: ten sentences, checked one by one.
       expect(list.filter(({ chart }) => chart.level === 'follow').map(({ age }) => age)).toEqual([0]);
-      expect(hash(minors)).toBe('4aed21ef3c0b185ee3a5ce7c398643022a40bdea711e63878a4a489207d3939c');
+      expect(hash(minors)).toBe('678f6e9d05d8490f8794e0552e6329adfb1cb037bfdca24219bec971f4589b42');
     }
     const tags = list.map(({ chart: c }) => [
       c.decades.map((d) => judgeDecade(c, d).tone),
